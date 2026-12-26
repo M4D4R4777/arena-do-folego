@@ -420,7 +420,8 @@
     background: rgba(0,0,0,.28); border-radius: 999px; padding: 5px 11px;
     font-size: 12px; font-weight: 800; white-space: nowrap;
   }
-  #modeSeg, #mapSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+  #mapSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+  #modeSeg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
   #mapSeg { margin-top: 7px; }
   #mapLabel { margin-top: 15px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #93a4c8; }
   #mapDesc { color: #c3cfee; font-size: 12.5px; line-height: 1.55; margin: 9px 0 0; }
@@ -711,15 +712,16 @@
   #menuCharName { font-family:"Luckiest Guy",cursive; font-size:clamp(28px,4.6cqw,44px); line-height:1; color:#fff; }
   #menuCharSkin { color:#fde68a; font-weight:800; font-size:13px; margin-top:4px; }
   /* nome/características do selecionado no Cofre e na Loja:
-     placa NÃO interativa sobre a área livre do boneco */
+     placa NÃO interativa DENTRO do painel da direita, dividindo
+     o espaço com os ícones/skins — rola junto no #lobbyScroll
+     (pra baixo vê ícones e skins, pra cima volta pras infos).
+     O boneco em destaque fica livre à esquerda, sem nada por cima. */
   #vaultHero {
-    position:absolute; z-index:11; pointer-events:none;
-    left:calc(12px + env(safe-area-inset-left,0px));
-    top:calc(10px + env(safe-area-inset-top,0px));
-    width:min(310px, 31.5cqw); padding:8px 12px 9px; border-radius:16px;
-    background:linear-gradient(180deg, rgba(13,20,44,.88), rgba(8,12,28,.92));
-    border:1.5px solid rgba(255,255,255,.22);
-    box-shadow:0 16px 38px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
+    pointer-events:none; margin:0 0 12px;
+    padding:10px 14px 11px; border-radius:16px;
+    background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border:1.5px solid rgba(255,255,255,.2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 10px 24px rgba(0,0,0,.3);
     color:#e2e8f0;
   }
   #vaultHero[hidden] { display:none; }
@@ -731,7 +733,6 @@
   #vaultHeroBuilds { font-size:11.5px; font-weight:700; line-height:1.5; margin-top:4px; color:#93a4c8; }
   #vaultHeroBuilds b { color:#5eead4; }
   @container (max-width: 640px) {
-    #vaultHero { width:min(320px, 76cqw); top:auto; bottom:calc(57cqh + 10px); padding:8px 11px 9px; }
     #vaultHeroName { font-size:24px; }
     #vaultHeroStats { font-size:11px; }
   }
@@ -919,6 +920,80 @@
   .skinCard .miniSkin { height: 104px; width: auto; max-width: 100%; object-fit: contain;
     filter: drop-shadow(0 7px 9px rgba(0,0,0,.55)); pointer-events: none; }
   .skinCard .skinInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  /* ===== Cofre x Loja: identidades próprias =====
+     COFRE = coleção (verde-água, progresso, só o que já é seu).
+     LOJA = vitrine de compras (roxo/dourado, preço em destaque,
+     o que falta e o que dá pra comprar com o ouro atual). */
+  #screenVault .panelHead h2 { color:#5eead4; }
+  #screenShop .panelHead h2 { color:#e9d5ff; }
+  #vaultProgress {
+    margin:0 0 12px; padding:10px 13px 11px; border-radius:16px;
+    background:linear-gradient(160deg, rgba(13,148,136,.28), rgba(19,78,74,.18));
+    border:1.5px solid rgba(94,234,212,.45); color:#ccfbf1;
+  }
+  #vaultProgress .cpHead { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  #vaultProgress .cpHead b { font-family:"Luckiest Guy",cursive; font-weight:400;
+    font-size:21px; letter-spacing:.03em; color:#fff; }
+  #vaultProgress .cpHead span { font-size:11.5px; font-weight:800; color:#99f6e4; }
+  #vaultProgress .cpBar { height:11px; border-radius:999px; margin-top:7px; overflow:hidden;
+    background:rgba(2,20,18,.65); border:1px solid rgba(94,234,212,.4); }
+  #vaultProgress .cpBar i { display:block; height:100%; border-radius:999px;
+    background:linear-gradient(90deg,#14b8a6,#5eead4 70%,#facc15);
+    transition:width .35s ease; }
+  #vaultProgress .cpRar { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  #vaultProgress .cpRar span { font-size:10.5px; font-weight:800; padding:3px 8px;
+    border-radius:999px; background:rgba(2,20,18,.5); border:1px solid rgba(255,255,255,.18); }
+  #shopMissing {
+    margin:0 0 12px; padding:10px 13px; border-radius:16px; font-size:12.5px;
+    font-weight:700; line-height:1.5; color:#f3e8ff;
+    background:linear-gradient(160deg, rgba(124,58,237,.32), rgba(76,29,149,.2));
+    border:1.5px solid rgba(250,204,21,.5);
+  }
+  #shopMissing b { color:#fde047; }
+  .skinCharChip { position:relative; }
+  .chipBadge {
+    position:absolute; right:2px; bottom:2px; z-index:2; pointer-events:none;
+    font-size:9px; font-weight:900; line-height:1; padding:2.5px 5px; border-radius:999px;
+    background:rgba(8,12,28,.88); border:1px solid rgba(255,255,255,.35); color:#e2e8f0;
+  }
+  #screenVault .chipBadge { color:#99f6e4; border-color:rgba(94,234,212,.6); }
+  #screenVault .chipBadge.zero { color:#8fa1c7; border-color:rgba(255,255,255,.22); }
+  #screenShop .chipBadge { color:#fde047; border-color:rgba(250,204,21,.6); }
+  #screenShop .chipBadge.done { color:#042f2e; background:#5eead4; border-color:#5eead4; }
+  .skinCard .cardBadge {
+    display:inline-block; font-size:9.5px; font-weight:900; letter-spacing:.08em;
+    text-transform:uppercase; padding:2.5px 8px; border-radius:999px; margin:0 0 7px 5px;
+    vertical-align:top;
+  }
+  #screenVault .skinCard { border-color:rgba(94,234,212,.35); }
+  #screenVault .skinCard.isEquipped {
+    border-color:#ffd23f; box-shadow:0 0 18px rgba(255,210,63,.35); }
+  #screenVault .cardBadge.eq { background:#ffd23f; color:#451a03; }
+  #screenVault .cardBadge.own { background:rgba(20,184,166,.3); color:#99f6e4;
+    border:1px solid rgba(94,234,212,.55); }
+  .vaultEmpty {
+    grid-column:1 / -1; padding:14px; border-radius:16px; text-align:center;
+    font-size:12.5px; font-weight:700; line-height:1.55; color:#a7f3ea;
+    background:rgba(13,148,136,.14); border:1.5px dashed rgba(94,234,212,.5);
+  }
+  .vaultEmpty b { color:#fff; }
+  #screenShop .skinCard.missingCard { border-color:rgba(192,132,252,.55); }
+  #screenShop .skinCard.affordCard {
+    border-color:rgba(250,204,21,.85);
+    box-shadow:0 0 18px rgba(250,204,21,.32); }
+  #screenShop .skinCard.ownedCard { opacity:.72; border-color:rgba(94,234,212,.4); }
+  #screenShop .cardBadge.afford { background:#facc15; color:#451a03; }
+  #screenShop .cardBadge.own { background:rgba(20,184,166,.3); color:#99f6e4;
+    border:1px solid rgba(94,234,212,.55); }
+  .priceTag {
+    display:flex; align-items:center; gap:7px; margin-top:7px;
+    font-family:"Luckiest Guy",cursive; font-size:20px; letter-spacing:.03em; color:#fde047;
+    text-shadow:0 2px 0 rgba(0,0,0,.45);
+  }
+  .priceTag .coin { width:20px; height:20px; border-width:1.5px; }
+  .priceTag small { font-family:inherit; font-size:10.5px; font-weight:800; color:#c4b5fd;
+    letter-spacing:.06em; text-transform:uppercase; }
+
   .skinCard .skinInfo .skinAction { margin-top: auto; }
   .tIcon { overflow: hidden; padding: 0; }
   .tIcon img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%;
@@ -1120,6 +1195,53 @@
   .buildDetail .minus { color: #fda4af; font-weight: 800; }
 
   /* ---------- Escolha de times 3v3 (draft sem repetidos) ---------- */
+  /* cadeado nos cards de lutador bloqueado */
+  .charCard.locked .mini { filter: grayscale(.85) brightness(.62); }
+  .skinCharChip { position:relative; }
+  .chipLock { position:absolute; left:3px; bottom:3px; font-size:11px;
+    background:rgba(2,6,23,.85); border:1px solid rgba(255,210,63,.7);
+    border-radius:999px; padding:1px 5px; pointer-events:none; }
+  .charCard .lockTag { position:absolute; top:5px; right:5px; z-index:2;
+    background:rgba(2,6,23,.88); border:1px solid rgba(255,210,63,.75);
+    color:#ffd23f; font-size:10.5px; font-weight:900; border-radius:999px;
+    padding:2px 7px; pointer-events:none; }
+  .charCard { position:relative; }
+  #unlockBar { display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    margin-top:10px; padding:10px 12px; border-radius:14px;
+    background:linear-gradient(135deg, rgba(120,53,15,.55), rgba(30,27,75,.6));
+    border:1px solid rgba(255,210,63,.55); }
+  #unlockBar[hidden] { display:none; }
+  #unlockTxt { flex:1 1 200px; font-size:13px; line-height:1.45; color:#fde68a; }
+  #unlockTxt b { color:#fff7d6; }
+  #btnUnlock { border:0; cursor:pointer; font:inherit; font-weight:900;
+    font-size:14px; color:#3a2403; border-radius:12px; padding:11px 16px;
+    background:linear-gradient(180deg,#ffe066,#f59e0b);
+    box-shadow:0 3px 0 #92400e; }
+  #btnUnlock:disabled { filter:grayscale(.7) brightness(.75); cursor:default;
+    box-shadow:none; }
+  #unlockBar.flash { animation: unlockFlash .45s ease-in-out 2; }
+  @keyframes unlockFlash { 50% { border-color:#fff7d6;
+    box-shadow:0 0 0 3px rgba(255,210,63,.55); } }
+  /* ordem de escolha do 3v3 + troca de vez */
+  #draftOrder { display:flex; gap:5px; flex-wrap:wrap; margin:2px 0 8px; }
+  .ordChip { flex:1 1 0; min-width:64px; text-align:center; font-size:11px;
+    font-weight:800; padding:6px 3px; border-radius:10px; line-height:1.3;
+    background:rgba(15,23,42,.72); border:1px solid rgba(148,163,184,.35);
+    color:#cbd5e1; }
+  .ordChip small { display:block; font-size:9.5px; font-weight:700;
+    color:#8fa3c8; }
+  .ordChip.blue { border-color:rgba(56,189,248,.65); }
+  .ordChip.red { border-color:rgba(248,113,113,.6); }
+  .ordChip.me { background:rgba(2,132,199,.5); color:#e0f2fe;
+    border-color:#7dd3fc; }
+  .ordChip.now { outline:2px solid #ffd23f; outline-offset:1px; }
+  .ordChip.done { opacity:.55; }
+  #draftSwap { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:9px; }
+  #draftSwap:empty { display:none; }
+  .swapBtn { border:1px solid rgba(125,211,252,.6); cursor:pointer;
+    font:inherit; font-size:12.5px; font-weight:800; color:#bae6fd;
+    background:rgba(8,47,73,.75); border-radius:11px; padding:9px 12px; }
+  .swapBtn:disabled { opacity:.45; cursor:default; }
   #draftStatus {
     margin: 0 0 11px; font-size: 13px; font-weight: 700; line-height: 1.5; color: #dbe4ff;
     background: rgba(9,13,26,.5); border: 1.5px solid rgba(94,234,212,.45);
@@ -1326,13 +1448,6 @@
       </nav>
     </div>
 
-    <div id="vaultHero" hidden aria-live="polite">
-      <div id="vaultHeroName">Voltaje</div>
-      <div id="vaultHeroTitle"></div>
-      <div id="vaultHeroStats"></div>
-      <div id="vaultHeroBuilds"></div>
-    </div>
-
     <div id="lobbyPanel">
       <div id="lobbyScroll">
 
@@ -1342,6 +1457,7 @@
         <div class="modeHead"><span id="patentChip">Patente Bronze · 0 pts</span></div>
         <div id="modeSeg" role="group" aria-label="Escolha o modo">
           <button type="button" data-mode="solo" class="sel"><strong>Todos x Todos</strong><small>Você + 5 bots</small></button>
+          <button type="button" data-mode="duel"><strong>1v1</strong><small>Você x 1 bot · primeiro a 5</small></button>
           <button type="button" data-mode="team"><strong>3v3</strong><small>Escolha em turnos · sem repetir</small></button>
           <button type="button" data-mode="ranked"><strong>Ranqueada</strong><small>10 lutadores · top 3 sobem</small></button>
         </div>
@@ -1386,6 +1502,10 @@
       <section id="screenChar" class="screenSection" hidden aria-label="Escolha seu personagem">
         <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Escolha seu lutador</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
         <div id="charGrid" role="listbox" aria-label="Escolha seu personagem"></div>
+        <div id="unlockBar" hidden>
+          <span id="unlockTxt"></span>
+          <button id="btnUnlock" type="button"></button>
+        </div>
         <div id="charDetail">
         <div id="detailMain">
           <h2 id="detailName">Voltaje</h2>
@@ -1415,6 +1535,8 @@
       <section id="screenDraft" class="screenSection" hidden aria-label="Escolha de times do 3v3">
         <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Escolha de times · 3v3</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
         <p id="draftStatus" role="status"></p>
+        <div id="draftOrder" aria-label="Ordem de escolha"></div>
+        <div id="draftSwap"></div>
         <div id="draftTeams">
           <div class="draftTeam blue"><h3>Seu time</h3><div class="draftSlots" id="draftSlots0"></div></div>
           <div class="draftVs">×</div>
@@ -1428,7 +1550,14 @@
       <!-- Cofre / inventário -->
       <section id="screenVault" class="screenSection" hidden aria-label="Cofre de skins">
         <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Seu cofre</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
-        <p class="screenHint">Toque num lutador e numa skin pra <b>ver no boneco</b>. Equipe a que você já tem — ela entra com você na arena.</p>
+        <div id="vaultHero" hidden aria-live="polite">
+          <div id="vaultHeroName">Voltaje</div>
+          <div id="vaultHeroTitle"></div>
+          <div id="vaultHeroStats"></div>
+          <div id="vaultHeroBuilds"></div>
+        </div>
+        <p class="screenHint">Sua <b>coleção</b>: só os lutadores e skins que você <b>já tem</b>. Toque pra ver no boneco e equipar — a equipada entra com você na arena.</p>
+        <div id="vaultProgress"></div>
         <div class="skinCharRow" id="vaultCharRow"></div>
         <div class="skinGrid" id="vaultGrid"></div>
         <p class="skinMsg" id="vaultMsg"></p>
@@ -1437,11 +1566,12 @@
       <!-- Loja -->
       <section id="screenShop" class="screenSection" hidden aria-label="Loja de skins">
         <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Loja de skins</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
-        <p class="screenHint">Só com <b>ouro ganho jogando</b>: partida, kills, assistências, vitória e colocação na ranqueada. Toque numa skin pra provar no boneco antes de comprar.</p>
+        <p class="screenHint">Vitrine de <b>compras</b> com ouro ganho jogando. Toque numa skin pra <b>provar no boneco</b> antes de comprar — o que falta pra sua coleção fica em destaque.</p>
         <div class="priceGuide">
           <span class="r1">Comum · 150</span><span class="r2">Rara · 450</span>
           <span class="r3">Épica · 1.000</span><span class="r4">Lendária · 2.200</span>
         </div>
+        <div id="shopMissing"></div>
         <div class="skinCharRow" id="shopCharRow"></div>
         <div class="skinGrid" id="shopGrid"></div>
         <p class="skinMsg" id="shopMsg"></p>
@@ -1933,6 +2063,7 @@
     return qx * qx + qz * qz;
   }
   var TEAM_KILLS_TO_WIN = 10; /* 3v3: primeiro time a 10 */
+  var DUEL_KILLS_TO_WIN = 5;  /* 1v1: primeiro a 5 eliminações */
   var RANKED_FIGHTERS = 10;   /* ranqueada: você + 9 bots */
   var RANKED_PROMOTE = 3;     /* 10 lutadores = só o top 3 sobe */
   var RANKED_TIME = 180;      /* 3 minutos contando kills/mortes */
@@ -2312,7 +2443,8 @@
     return s;
   }
   function loadProfile() {
-    var base = { gold:150, owned:{}, equipped:{}, selected:0, mode:"solo", diff:1, map:0,
+    var base = { gold:350, owned:{}, equipped:{}, selected:0, mode:"solo", diff:1, map:0,
+      unlocked: [], teamForm: [],
       builds: [], buildsCustom:false, settings: sanitizeSettings(null) };
     try {
       var raw = window.localStorage.getItem(PROFILE_KEY);
@@ -2322,7 +2454,7 @@
       if (d.owned && typeof d.owned === "object") base.owned = d.owned;
       if (d.equipped && typeof d.equipped === "object") base.equipped = d.equipped;
       base.selected = clamp(Math.round(d.selected) || 0, 0, CHARS.length - 1);
-      if (["solo","team","ranked"].indexOf(d.mode) >= 0) base.mode = d.mode;
+      if (["solo","team","ranked","duel"].indexOf(d.mode) >= 0) base.mode = d.mode;
       base.diff = clamp(Math.round(d.diff == null ? 1 : d.diff), 0, 2);
       base.map = clamp(Math.round(d.map == null ? 0 : d.map), 0, 2);
       base.builds = sanitizeBuilds(d.builds);
@@ -2332,6 +2464,29 @@
         : !!d.buildsCustom;
       if (!base.buildsCustom) base.builds = recommendedBuildsFor(CHARS[base.selected]);
       base.settings = sanitizeSettings(d.settings);
+      /* lutadores desbloqueados + forma recente no 3v3 (vitórias) */
+      if (Array.isArray(d.unlocked)) {
+        base.unlocked = d.unlocked.filter(function (id) {
+          return typeof id === "string";
+        });
+      } else {
+        /* TRANSIÇÃO JUSTA: perfil antigo (de quando todos eram
+           grátis) não perde ninguém que já usava — desbloqueia de
+           graça quem tem skin comprada/equipada e o lutador que
+           estava selecionado. Os 6 grátis valem pra todo mundo. */
+        CHARS.forEach(function (ch) {
+          if ((base.owned[ch.id] || []).length || (base.equipped[ch.id] || 0) > 0)
+            base.unlocked.push(ch.id);
+        });
+        var selCh = CHARS[base.selected];
+        if (selCh && base.unlocked.indexOf(selCh.id) < 0)
+          base.unlocked.push(selCh.id);
+      }
+      if (Array.isArray(d.teamForm)) {
+        base.teamForm = d.teamForm.filter(function (v) {
+          return v === 0 || v === 0.5 || v === 1;
+        }).slice(-10);
+      }
     } catch (e) { /* sem armazenamento: joga sem salvar */ }
     return base;
   }
@@ -2362,6 +2517,32 @@
   function saveProfile() {
     try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
     catch (e) { /* sem armazenamento disponível */ }
+  }
+  /* ===== LUTADORES: 6 GRÁTIS + DESBLOQUEIO COM OURO =====
+     Grátis pra todo mundo (um de cada estilo, equilibrados):
+     Voltaje, Víbora, Berserk, Astra, Falcão e Medusa. Os outros
+     14 desbloqueiam juntando o ouro das partidas — preço por
+     complexidade do estilo, NUNCA por força (sem pay-to-win:
+     lutador caro não é mais forte, só é outro jeito de jogar).
+     Renda média: ~100-170 de ouro por vitória, ~50-90 por derrota,
+     então o primeiro desbloqueio sai em 2-3 partidas. */
+  var FREE_FIGHTERS = { rafa:1, bia:1, caio:1, luna:1, theo:1, maya:1 };
+  var FIGHTER_PRICE = { igor:350, nina:350, otto:400, zara:450, enzo:500,
+    pri:500, leo:550, pyra:600, nevia:550, mare:600, nox:700,
+    trovao:450, machado:500, corrente:650 };
+  function fighterPrice(ch) {
+    return FREE_FIGHTERS[ch.id] ? 0 : (FIGHTER_PRICE[ch.id] || 500);
+  }
+  function isFighterUnlocked(ch) {
+    return !!FREE_FIGHTERS[ch.id] ||
+      (profile.unlocked || []).indexOf(ch.id) >= 0;
+  }
+  function unlockFighter(ch) {
+    if (!profile.unlocked) profile.unlocked = [];
+    if (profile.unlocked.indexOf(ch.id) < 0) profile.unlocked.push(ch.id);
+  }
+  function unlockedFighterCount() {
+    return CHARS.filter(isFighterUnlocked).length;
   }
   function ownsSkin(charId, skinIdx) {
     return skinIdx === 0 || (profile.owned[charId] || []).indexOf(skinIdx) >= 0;
@@ -2513,10 +2694,180 @@
     noiseHit(0.1, 0.11, "bandpass", 950 + Math.random() * 500, 320);
     tone(190 + Math.random() * 70, 0.11, "triangle", 0.075, 72, 0, null, 900);
   };
-  var sndShoot = function () {
-    noiseHit(0.16, 0.05, "bandpass", 2600, 700);
-    tone(920 + Math.random() * 260, 0.1, "square", 0.018, 430, 0, null, 3200);
-  };
+  /* SOM DE ATAQUE POR LUTADOR E POR GOLPE DO COMBO.
+     Cada lutador tem o timbre do estilo dele (tiro, espada, faca,
+     gelo, fogo, raio, pedra, água, luz, trevas...) e os 3 golpes
+     do combo soam DIFERENTES: golpe 1 rápido/agudo, golpe 2 com
+     variação própria do gesto, golpe 3 mais grave, forte e com uma
+     camada extra. Chamado no instante exato em que o golpe/projétil
+     sai da arma (executeStrike na arena, disparo na prévia) — nunca
+     no aperto do botão. Tudo sintetizado (tom + ruído filtrado),
+     passando pelo volume de efeitos das Configurações.
+     vol = atenuação por distância até o jogador (1 = colado). */
+  function sndAtk(ch, step, vol, second) {
+    if (!ensureAudio()) return;
+    var t = audioCtx.currentTime;
+    var v = (vol == null ? 1 : vol) * [0.85, 1, 1.3][step];
+    var pf = [1, 1.12, 0.84][step]; /* altura: 1 agudo, 2 variação, 3 grave */
+    function T(freq, dur, type, gain, slide, at, cutoff) {
+      tone(freq * pf, dur, type, gain * v, slide ? slide * pf : 0,
+        t + (at || 0), null, cutoff || 0);
+    }
+    function N(dur, gain, fType, f0, f1, at, q) {
+      noiseHit(dur, gain * v, fType, f0 * pf, f1 ? f1 * pf : 0, t + (at || 0), null, q);
+    }
+    switch (ch.id) {
+      case "rafa": /* Voltaje: soco de boxe com faísca elétrica */
+        N(0.09, 0.05, "bandpass", 1500, 500);
+        T(step === 2 ? 150 : 210, 0.13, "triangle", 0.09, 70, 0, 900);
+        if (step === 1) T(320, 0.1, "square", 0.02, 140, 0.02, 2600);
+        if (step === 2) { /* uppercut: zap subindo */
+          N(0.22, 0.045, "highpass", 3000, 8000, 0.03);
+          T(700, 0.2, "sawtooth", 0.03, 2100, 0.03, 4200);
+        }
+        break;
+      case "bia": /* Víbora: assobio de adaga; 2 = duas intercaladas; 3 = shuriken girando */
+        if (step === 2) {
+          for (var bi = 0; bi < 5; bi++)
+            N(0.05, 0.04, "bandpass", 3800, 6200, bi * 0.055, 6);
+          T(1250, 0.3, "sine", 0.025, 2400, 0, 6000);
+        } else {
+          N(0.11, 0.055, "bandpass", second ? 2900 : 3400, 6800, 0, 5);
+          T(second ? 980 : 1150, 0.09, "sine", 0.02, 1900, 0, 6000);
+        }
+        break;
+      case "caio": /* Berserk: martelo pesado cortando o ar + baque */
+        N(step === 1 ? 0.2 : 0.14, 0.06, "bandpass", step === 1 ? 700 : 900, 240);
+        T(step === 2 ? 78 : 105, step === 2 ? 0.34 : 0.2, "sine", 0.15, 42, 0.04, 600);
+        if (step === 2) N(0.3, 0.07, "lowpass", 900, 140, 0.05);
+        break;
+      case "luna": /* Astra: descarga elétrica do cajado */
+        N(0.13, 0.055, "highpass", 2600, 7000);
+        T(1500, 0.12, "sawtooth", 0.03, 320, 0, 4800);
+        if (step === 1) { N(0.1, 0.04, "highpass", 3400, 8000, 0.09); T(1800, 0.1, "sawtooth", 0.022, 420, 0.09, 4800); }
+        if (step === 2) { T(95, 0.3, "sine", 0.11, 48, 0.05, 700); N(0.26, 0.05, "lowpass", 1400, 300, 0.05); }
+        break;
+      case "theo": /* Falcão: estocada de lança; 2 = giro; 3 = chute + estocada */
+        N(step === 1 ? 0.24 : 0.12, 0.05, "bandpass", 2100, step === 1 ? 900 : 4200, 0, 4);
+        T(880, 0.08, "triangle", 0.022, 1500, 0, 5000);
+        if (step === 2) T(190, 0.12, "triangle", 0.08, 80, 0.1, 900);
+        break;
+      case "maya": /* Medusa: corda soltando + flecha assobiando */
+        T(step === 2 ? 240 : 330, 0.09, "triangle", 0.05, 120, 0, 1800); /* corda */
+        N(step === 2 ? 0.26 : 0.18, 0.045, "bandpass", 2600, 5600, 0.015, 6);
+        T(1560, 0.14, "sine", 0.02, 2350, 0.02, 6500); /* moeda tilintando */
+        if (step === 1) T(1170, 0.12, "sine", 0.018, 1750, 0.05, 6500);
+        break;
+      case "igor": /* Ceifador: escopeta — boom seco, cintura mais grave, explosão + bomba */
+        N(step === 2 ? 0.34 : 0.22, 0.13, "lowpass", step === 1 ? 1500 : 2100, 160);
+        T(step === 2 ? 82 : 110, 0.26, "sine", 0.16, 40, 0, 650);
+        N(0.07, 0.06, "highpass", 4200, 8000);
+        /* bombeia depois do tiro: click-clack sincronizado com a mão */
+        N(0.04, 0.035, "bandpass", 1800, 900, 0.17, 4);
+        N(0.04, 0.045, "bandpass", 1200, 700, 0.26, 4);
+        break;
+      case "nina": /* Rajada: pew de pistola — direita, esquerda (outra altura), as duas */
+        if (step === 2) {
+          N(0.09, 0.07, "bandpass", 2400, 800);
+          T(1180, 0.09, "square", 0.032, 520, 0, 3400);
+          T(1420, 0.09, "square", 0.032, 640, 0.012, 3400);
+        } else {
+          N(0.07, 0.055, "bandpass", 3000, 1000);
+          T(step === 0 ? 1520 : 1240, 0.07, "square", 0.028, step === 0 ? 720 : 580, 0, 3400);
+        }
+        break;
+      case "otto": /* Colosso: mochila baque abafado + moedas tilintando */
+        N(0.16, 0.06, "bandpass", 800, 260);
+        T(step === 2 ? 88 : 125, 0.2, "sine", 0.12, 50, 0.03, 700);
+        T(2093, 0.09, "sine", 0.016, 0, 0.05);
+        T(2637, 0.08, "sine", 0.013, 0, 0.1);
+        if (step === 1) T(1760, 0.09, "sine", 0.015, 0, 0.16);
+        break;
+      case "zara": /* Miragem: espada cortando; 2 = duas; 3 = lâmina arremessada girando */
+        if (step === 2) {
+          for (var zi = 0; zi < 4; zi++)
+            N(0.06, 0.04, "bandpass", 3200, 5800, zi * 0.07, 6);
+          T(1046, 0.32, "sine", 0.022, 2093, 0, 6000);
+        } else {
+          N(0.13, 0.055, "bandpass", 2600, 5400, 0, 5);
+          T(1318, 0.1, "sine", 0.02, 1975, 0, 6000);
+          if (step === 1) { N(0.13, 0.05, "bandpass", 2300, 4800, 0.07, 5); T(1174, 0.1, "sine", 0.018, 1760, 0.07, 6000); }
+        }
+        break;
+      case "enzo": /* Eco Mortal: onda sonora do megafone */
+        T(step === 2 ? 196 : 262, step === 2 ? 0.4 : 0.24, "sawtooth", 0.06,
+          step === 1 ? 523 : step === 2 ? 98 : 196, 0, 1600);
+        N(0.2, 0.04, "bandpass", 900, step === 1 ? 2400 : 500);
+        if (step === 2) T(98, 0.42, "sine", 0.1, 55, 0.02, 700);
+        break;
+      case "pri": /* Gaia: pedra/terra — baque seco e grave */
+        N(0.14, 0.055, "bandpass", 1100, 300);
+        T(step === 2 ? 92 : 140, 0.22, "triangle", 0.1, 55, 0.02, 800);
+        if (step === 1) { for (var pri2 = 0; pri2 < 3; pri2++) N(0.05, 0.03, "bandpass", 1600, 900, 0.06 + pri2 * 0.07, 4); }
+        if (step === 2) N(0.3, 0.06, "lowpass", 800, 160, 0.04);
+        break;
+      case "leo": /* Solaris: carta de luz cortando + sino brilhante */
+        if (step === 1) { /* leque: três cartas em sequência */
+          for (var li = 0; li < 3; li++) {
+            N(0.08, 0.04, "bandpass", 3400 + li * 500, 6400, li * 0.06, 6);
+            T(1568 + li * 262, 0.12, "sine", 0.02, 0, li * 0.06);
+          }
+        } else {
+          N(0.1, 0.045, "bandpass", 3600, 6600, 0, 6);
+          T(1760, 0.16, "sine", 0.028, 0, 0);
+          T(2637, 0.12, "sine", 0.016, 0, 0.03);
+          if (step === 2) { T(1046, 0.34, "triangle", 0.05, 0, 0.02); T(1568, 0.3, "sine", 0.03, 0, 0.08); }
+        }
+        break;
+      case "pyra": /* Fênix: chama — sopro de fogo */
+        N(step === 2 ? 0.4 : 0.24, 0.07, "bandpass", 700, 2400, 0, 0.8);
+        T(step === 2 ? 130 : 190, 0.26, "sawtooth", 0.035, 65, 0, 1100);
+        if (step === 1) N(0.22, 0.05, "bandpass", 1600, 500, 0.08, 0.8);
+        break;
+      case "nevia": /* Nevasca: gelo tilintando e quebrando */
+        T(2093, 0.14, "sine", 0.03, 0, 0);
+        T(2637, 0.11, "sine", 0.024, 0, 0.04);
+        N(0.12, 0.04, "highpass", 5200, 9000);
+        if (step === 1) T(3135, 0.1, "sine", 0.02, 0, 0.02);
+        if (step === 2) { /* cristal maior estourando */
+          N(0.28, 0.07, "bandpass", 3800, 900, 0.02, 2);
+          T(1568, 0.2, "sine", 0.03, 784, 0.02);
+        }
+        break;
+      case "mare": /* Hydra Louco: onda de água */
+        N(step === 2 ? 0.42 : 0.28, 0.075, "bandpass", 500, step === 1 ? 1900 : 1300, 0, 0.7);
+        T(step === 2 ? 110 : 165, 0.3, "sine", 0.07, 60, 0.03, 800);
+        if (step === 1) N(0.24, 0.05, "bandpass", 1800, 600, 0.1, 0.7);
+        break;
+      case "nox": /* Abismo: corrente sombria + lâmina */
+        for (var ni = 0; ni < (step === 2 ? 6 : 4); ni++)
+          T(880 + (ni % 3) * 220, 0.06, "square", 0.014, 0, ni * 0.05, 5200);
+        N(0.16, 0.05, "bandpass", 1900, 4200, 0.02, 5);
+        if (step === 1) N(0.16, 0.045, "bandpass", 1600, 3600, 0.1, 5); /* corte em X */
+        if (step === 2) T(87, 0.36, "sine", 0.1, 44, 0.04, 650);
+        break;
+      case "trovao": /* Trovão de Aço: estocada metálica da lança */
+        N(step === 2 ? 0.3 : 0.14, 0.055, "bandpass", 2400, 5200, 0, 5);
+        T(1174, 0.12, "triangle", 0.028, 1760, 0, 5600);
+        if (step === 1) T(880, 0.12, "triangle", 0.024, 1318, 0.02, 5600);
+        if (step === 2) T(98, 0.28, "sine", 0.09, 52, 0.06, 700);
+        break;
+      case "machado": /* Machado Cego: machadada pesada */
+        N(step === 1 ? 0.24 : 0.16, 0.065, "bandpass", step === 1 ? 650 : 850, 220);
+        T(step === 2 ? 84 : 112, 0.24, "sine", 0.14, 45, 0.05, 650);
+        if (step === 2) { N(0.3, 0.05, "bandpass", 500, 1600, 0.02, 1.2); }
+        break;
+      case "corrente": /* Corrente Viva: elos tilintando + foice assobiando */
+        for (var ci = 0; ci < (step === 1 ? 6 : 4); ci++)
+          T(1320 + (ci % 3) * 330, 0.055, "square", 0.015, 0, ci * 0.045, 6000);
+        N(step === 2 ? 0.24 : 0.16, 0.05, "bandpass", 2800, 5600, 0.02, 5);
+        if (step === 2) T(220, 0.2, "triangle", 0.05, 110, 0.03, 1200);
+        break;
+      default:
+        N(0.12, 0.05, "bandpass", 1600, 600);
+        T(330, 0.12, "triangle", 0.05, 165, 0, 1600);
+    }
+  }
   var sndAbi = function () {
     if (!ensureAudio()) return;
     var t = audioCtx.currentTime;
@@ -2843,8 +3194,8 @@
      Médio = manchas no chão; Alto = manchas + cristais/pedrinhas.
      Nenhum efeito novo aloca objeto por frame depois que o pool aquece. */
   function makeFx(scene) {
-    var particles = [], rings = [], grounds = [], shards = [];
-    var spritePool = [], ringPool = [], groundPool = [], shardPool = [];
+    var particles = [], rings = [], grounds = [], shards = [], flashes = [];
+    var spritePool = [], ringPool = [], groundPool = [], shardPool = [], flashPool = [];
     var ringGeo = null, groundGeo = null, shardGeo = null;
     function cap(kind) {
       var q = settings.quality;
@@ -2868,6 +3219,42 @@
       return sp;
     }
     return {
+      /* CLARÃO de disparo/impacto: estrela brilhante + cone de luz
+         saindo da boca do cano na direção do tiro. É o que faz o
+         olho ler "atirou DAQUI, pra LÁ" mesmo com a câmera longe —
+         partícula solta sozinha sumia no meio da arena. */
+      flash: function (x, y, z, angle, color, scale, dur) {
+        if (flashes.length >= 18) {
+          var oldF = flashes.shift(); scene.remove(oldF.grp); flashPool.push(oldF.grp);
+        }
+        var grp = flashPool.pop();
+        if (!grp) {
+          grp = new THREE.Group();
+          var spF = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: softTex, transparent: true, opacity: 0.95, depthWrite: false,
+            blending: THREE.AdditiveBlending }));
+          grp.add(spF);
+          var coneF = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.9, 12, 1, true),
+            new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8,
+              depthWrite: false, side: THREE.DoubleSide,
+              blending: THREE.AdditiveBlending }));
+          coneF.rotation.x = -Math.PI / 2; /* ápice na boca, abrindo pra frente */
+          coneF.position.z = 0.95;
+          grp.add(coneF);
+          grp.userData.sp = spF; grp.userData.cone = coneF;
+        }
+        var sc = scale || 1;
+        grp.position.set(x, y, z);
+        grp.rotation.set(0, angle || 0, 0);
+        grp.scale.set(sc, sc, sc);
+        grp.visible = true;
+        grp.userData.sp.material.color.set(0xfff7d6);
+        grp.userData.sp.material.opacity = 0.95;
+        grp.userData.cone.material.color.set(color);
+        grp.userData.cone.material.opacity = 0.8;
+        scene.add(grp);
+        flashes.push({ grp: grp, t: 0, dur: dur || 0.09, scale: sc });
+      },
       burst: function (x, y, z, color, n, speed, size, up) {
         /* menos partículas nos gráficos baixos (celular fraco agradece) */
         n = Math.max(1, Math.round(n * [0.4, 0.7, 1][settings.quality] *
@@ -2949,6 +3336,16 @@
         }
       },
       update: function (dt) {
+        for (var fi = flashes.length - 1; fi >= 0; fi--) {
+          var fl = flashes[fi]; fl.t += dt;
+          var fk = fl.t / fl.dur;
+          if (fk >= 1) { scene.remove(fl.grp); fl.grp.visible = false; flashPool.push(fl.grp); flashes.splice(fi, 1); continue; }
+          var grow = 0.65 + fk * 1.15;
+          fl.grp.userData.sp.scale.set(grow * 1.7, grow * 1.7, 1);
+          fl.grp.userData.sp.material.opacity = 0.95 * (1 - fk);
+          fl.grp.userData.cone.scale.set(1 + fk * 0.6, 0.55 + fk * 0.85, 1 + fk * 0.6);
+          fl.grp.userData.cone.material.opacity = 0.8 * Math.pow(1 - fk, 1.4);
+        }
         for (var i = particles.length - 1; i >= 0; i--) {
           var p = particles[i]; p.t += dt;
           if (p.t >= p.life) { scene.remove(p.sp); p.sp.visible = false; spritePool.push(p.sp); particles.splice(i, 1); continue; }
@@ -2990,7 +3387,8 @@
         rings.forEach(function (r) { scene.remove(r.m); ringPool.push(r.m); });
         grounds.forEach(function (g) { scene.remove(g.m); groundPool.push(g.m); });
         shards.forEach(function (s) { scene.remove(s.m); shardPool.push(s.m); });
-        particles = []; rings = []; grounds = []; shards = [];
+        flashes.forEach(function (f) { scene.remove(f.grp); flashPool.push(f.grp); });
+        particles = []; rings = []; grounds = []; shards = []; flashes = [];
       }
     };
   }
@@ -3310,14 +3708,99 @@
   function elementKindOf(ch) {
     return { pyra: "fire", mare: "water", nevia: "ice", luna: "bolt",
       pri: "seed", leo: "light", maya: "arrow", bia: "knife",
-      nina: "bolt", igor: "pellet", nox: "shadow", enzo: "sound" }[ch.id] || "orb";
+      nina: "bullet", igor: "pellet", corrente: "sickle",
+      nox: "shadow", enzo: "sound" }[ch.id] || "orb";
+  }
+  /* RASTRO LUMINOSO (tracer): cone aditivo atrás do projétil +
+     halo que sempre encara a câmera. Sem isso a bala era um pontinho
+     de 0,2 voando a 34/s com a câmera a ~39 de distância — o olho
+     simplesmente não registrava tiro nenhum ("pum, não sai nada").
+     Com o rastro, cada tiro vira uma linha de luz legível da boca
+     da arma até o alvo, sem mexer em velocidade nem em dano. */
+  function addTracer(grp, color, len, radius, haloScale) {
+    var cone = new THREE.Mesh(new THREE.ConeGeometry(radius, len, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.42,
+        depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    cone.rotation.x = Math.PI / 2; /* ápice na cabeça, cauda abrindo atrás */
+    cone.position.z = -len / 2 + 0.12;
+    grp.add(cone);
+    var core = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.34, radius * 0.1, len * 0.82, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55,
+        depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    core.rotation.x = Math.PI / 2;
+    core.position.z = -len * 0.41 + 0.1;
+    grp.add(core);
+    if (haloScale > 0) {
+      var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex,
+        color: color, transparent: true, opacity: 0.85, depthWrite: false,
+        blending: THREE.AdditiveBlending }));
+      halo.scale.set(haloScale, haloScale, 1);
+      grp.add(halo);
+    }
   }
   function makeElementMesh(kind, color, size) {
     var grp = new THREE.Group();
     var spin = new THREE.Group(); grp.add(spin);
     grp.userData.spin = spin;
+    grp.userData.kind = kind;
     var s = size || 0.34;
-    if (kind === "fire") {
+    if (kind === "bullet") { /* bala da Rajada: cápsula brilhante com ponta */
+      var slugB = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.52, s * 0.58, s * 2.1, 12),
+        glowMat(color, 1, 1.05));
+      slugB.rotation.x = Math.PI / 2; spin.add(slugB);
+      var tipB = new THREE.Mesh(new THREE.ConeGeometry(s * 0.52, s * 1.15, 12),
+        glowMat(0xfff7d6, 1, 1.25));
+      tipB.rotation.x = Math.PI / 2; tipB.position.z = s * 1.6; spin.add(tipB);
+      var heartB = new THREE.Mesh(new THREE.SphereGeometry(s * 0.62, 12, 10),
+        glowMat(0xffffff, 0.95, 1.3));
+      spin.add(heartB);
+      addTracer(grp, color, 2.7, 0.17, 1.25);
+    } else if (kind === "pellet") { /* chumbo da escopeta do Ceifador */
+      var slugP = new THREE.Mesh(new THREE.SphereGeometry(s * 0.95, 12, 10),
+        glowMat(0xd9f99d, 1, 1.1));
+      slugP.scale.set(1, 1, 1.7); spin.add(slugP);
+      var heartP = new THREE.Mesh(new THREE.SphereGeometry(s * 0.55, 10, 8),
+        glowMat(0xffffff, 0.95, 1.3));
+      heartP.position.z = s * 0.5; spin.add(heartP);
+      addTracer(grp, 0xa3e635, 2.0, 0.15, 0.95);
+    } else if (kind === "sickle") { /* foice da Corrente Viva voando com a corrente atrás */
+      var bladeK = new THREE.Mesh(new THREE.TorusGeometry(s * 1.7, s * 0.42, 8, 18, Math.PI * 1.05),
+        glowMat(0xe2e8f0, 1, 0.55));
+      bladeK.scale.z = 0.45; bladeK.rotation.z = -0.4; spin.add(bladeK);
+      var tipK = new THREE.Mesh(new THREE.ConeGeometry(s * 0.4, s * 1.5, 6),
+        glowMat(0xf8fafc, 1, 0.7));
+      tipK.position.set(s * 1.9, -s * 0.5, 0); tipK.rotation.z = 2.3; tipK.scale.z = 0.45;
+      spin.add(tipK);
+      var gripK = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.26, s * 0.3, s * 1.9, 8),
+        glowMat(0x134e4a, 1, 0.25));
+      gripK.position.set(-s * 0.7, -s * 1.1, 0); gripK.rotation.z = 0.5; spin.add(gripK);
+      var gemK = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.55), glowMat(0x2dd4bf, 1, 1.15));
+      gemK.position.set(-s * 0.2, s * 0.4, 0); spin.add(gemK);
+      for (var lk = 0; lk < 5; lk++) { /* elos da corrente arrastando atrás */
+        var linkK = new THREE.Mesh(new THREE.TorusGeometry(s * 0.42, s * 0.15, 6, 12),
+          glowMat(0x9ca3af, 1, 0.45));
+        linkK.position.set(-s * (1.1 + lk * 0.55), -s * (1.7 + lk * 0.3), -s * lk * 0.5);
+        linkK.rotation.y = lk * 0.85;
+        spin.add(linkK);
+      }
+      grp.userData.spinMode = "tumble";
+      addTracer(grp, 0x2dd4bf, 1.9, 0.2, 1.15);
+    } else if (kind === "shuriken") { /* golpe 3 da Víbora: estrela girando */
+      var gemS = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.7), glowMat(0xa78bfa, 1, 1.15));
+      spin.add(gemS);
+      for (var sb = 0; sb < 4; sb++) {
+        var bladeS = new THREE.Mesh(new THREE.ConeGeometry(s * 0.62, s * 2.5, 4),
+          glowMat(0xe2e8f0, 1, 0.6));
+        bladeS.scale.x = 0.32; /* achata na vertical: estrela deitada */
+        var holderS = new THREE.Group();
+        bladeS.position.x = s * 1.55; bladeS.rotation.z = -Math.PI / 2 + 0.35;
+        holderS.add(bladeS);
+        holderS.rotation.y = sb * Math.PI / 2;
+        spin.add(holderS);
+      }
+      grp.userData.spinMode = "flat";
+      addTracer(grp, 0xa78bfa, 1.8, 0.18, 1.1);
+    } else if (kind === "fire") {
       var fl = flameMesh(s * 1.5, 0xea580c, 0xf97316, 0xfde047);
       fl.rotation.x = Math.PI / 2; /* chama deitada, ponta pra frente */
       fl.position.z = -s * 0.7;
@@ -3327,6 +3810,7 @@
         ember.position.set(Math.cos(i * 2.1) * s * 0.85, Math.sin(i * 2.1) * s * 0.85, -s * 0.5);
         spin.add(ember);
       }
+      addTracer(grp, 0xf97316, 2.1, 0.3, 1.5);
     } else if (kind === "water") {
       var dr = dropletMesh(s * 1.25, 0x0284c7);
       dr.rotation.x = Math.PI / 2; dr.position.z = -s * 0.6;
@@ -3337,15 +3821,18 @@
         bub.position.set(Math.cos(b * 1.7) * s * 0.8, Math.sin(b * 1.7) * s * 0.8, -s * (0.4 + b * 0.22));
         spin.add(bub);
       }
+      addTracer(grp, 0x38bdf8, 1.9, 0.28, 1.35);
     } else if (kind === "ice") {
       var sh = shardMesh(s * 1.15, 0xbae6fd);
       sh.rotation.x = Math.PI / 2;
       spin.add(sh);
+      addTracer(grp, 0xbae6fd, 2.0, 0.24, 1.3);
     } else if (kind === "bolt") {
       var bo = boltMesh(s * 1.5, color);
       spin.add(bo);
       var core = new THREE.Mesh(new THREE.SphereGeometry(s * 0.42, 12, 10), glowMat(0xffffff, 0.9, 1.2));
       spin.add(core);
+      addTracer(grp, color, 2.2, 0.22, 1.35);
     } else if (kind === "seed") {
       var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s * 0.95),
         glowMat(0x78716c, 1, 0.12));
@@ -3354,29 +3841,49 @@
       spin.add(lf);
       var lf2 = leafMesh(s * 0.7, 0x22c55e); lf2.position.y = s * 0.62; lf2.rotation.z = 0.6;
       spin.add(lf2);
+      grp.userData.spinMode = "tumble";
+      addTracer(grp, 0x4ade80, 1.7, 0.26, 1.2);
     } else if (kind === "light") {
       var card = new THREE.Mesh(new THREE.BoxGeometry(s * 1.15, s * 1.6, 0.05),
         glowMat(0xfff7cc, 1, 0.95));
       spin.add(card);
       var sun = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.5), glowMat(0xf59e0b, 1, 1.1));
       sun.position.z = 0.06; spin.add(sun);
-    } else if (kind === "arrow") {
-      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, s * 3.4, 8),
-        glowMat(0x78350f, 1, 0.05));
+      addTracer(grp, 0xfde68a, 1.9, 0.24, 1.3);
+    } else if (kind === "arrow") { /* flecha-moeda da Medusa: grossa e dourada */
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, s * 4.6, 8),
+        glowMat(0x92400e, 1, 0.25));
       shaft.rotation.x = Math.PI / 2; spin.add(shaft);
-      var tip = new THREE.Mesh(new THREE.ConeGeometry(s * 0.42, s * 1.1, 8), glowMat(0xfacc15, 1, 0.8));
-      tip.rotation.x = Math.PI / 2; tip.position.z = s * 2.1; spin.add(tip);
-      var coin = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.62, s * 0.62, 0.07, 16),
-        glowMat(0xfacc15, 1, 0.7));
-      coin.rotation.x = Math.PI / 2; coin.position.z = -s * 0.4; spin.add(coin);
-    } else if (kind === "knife") {
-      var blade = new THREE.Mesh(new THREE.ConeGeometry(s * 0.5, s * 2.6, 4),
-        glowMat(0xe2e8f0, 1, 0.35));
-      blade.scale.z = 0.4; blade.rotation.x = Math.PI / 2; blade.position.z = s * 0.7;
+      var tip = new THREE.Mesh(new THREE.ConeGeometry(s * 0.58, s * 1.5, 8), glowMat(0xfacc15, 1, 1.05));
+      tip.rotation.x = Math.PI / 2; tip.position.z = s * 2.9; spin.add(tip);
+      var coin = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.85, s * 0.85, 0.09, 16),
+        glowMat(0xfacc15, 1, 0.9));
+      coin.rotation.x = Math.PI / 2; coin.position.z = -s * 0.3; spin.add(coin);
+      [-1, 1].forEach(function (sd) { /* penas vermelhas atrás */
+        var fletch = new THREE.Mesh(new THREE.BoxGeometry(0.05, s * 1.15, s * 1.1),
+          glowMat(0xdc2626, 1, 0.45));
+        fletch.position.set(sd * s * 0.42, 0, -s * 2.0);
+        fletch.rotation.z = sd * 0.45;
+        spin.add(fletch);
+      });
+      grp.userData.spinMode = "roll";
+      addTracer(grp, 0xfacc15, 2.4, 0.16, 1.15);
+    } else if (kind === "knife") { /* adaga da Víbora: lâmina grande com fio violeta */
+      var blade = new THREE.Mesh(new THREE.ConeGeometry(s * 0.72, s * 3.6, 4),
+        glowMat(0xf1f5f9, 1, 0.55));
+      blade.scale.z = 0.38; blade.rotation.x = Math.PI / 2; blade.position.z = s * 1.0;
       spin.add(blade);
-      var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, s * 1.1, 8),
-        glowMat(0x312e81, 1, 0.1));
-      grip.rotation.x = Math.PI / 2; grip.position.z = -s * 0.9; spin.add(grip);
+      var edge = new THREE.Mesh(new THREE.BoxGeometry(0.045, s * 2.9, 0.05),
+        glowMat(0xa78bfa, 1, 1.1));
+      edge.position.set(0, s * 0.16, s * 0.9); edge.rotation.x = Math.PI / 2;
+      spin.add(edge);
+      var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, s * 1.5, 8),
+        glowMat(0x312e81, 1, 0.2));
+      grip.rotation.x = Math.PI / 2; grip.position.z = -s * 1.35; spin.add(grip);
+      var pommel = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.42), glowMat(0xa78bfa, 1, 1.1));
+      pommel.position.z = -s * 2.2; spin.add(pommel);
+      grp.userData.spinMode = "tumble";
+      addTracer(grp, 0xa78bfa, 1.9, 0.17, 1.1);
     } else if (kind === "shadow") {
       var wisp = new THREE.Mesh(new THREE.SphereGeometry(s * 0.95, 14, 10),
         glowMat(0x312e81, 0.88, 0.7));
@@ -3384,6 +3891,7 @@
       var eye1 = new THREE.Mesh(new THREE.SphereGeometry(s * 0.16, 8, 8), glowMat(0xa78bfa, 1, 1.2));
       eye1.position.set(-s * 0.3, s * 0.2, s * 1.15); spin.add(eye1);
       var eye2 = eye1.clone(); eye2.position.x = s * 0.3; spin.add(eye2);
+      addTracer(grp, 0x7c3aed, 1.8, 0.3, 1.25);
     } else if (kind === "sound") {
       for (var r2 = 0; r2 < 3; r2++) {
         var ringM = new THREE.Mesh(new THREE.TorusGeometry(s * (0.7 + r2 * 0.55), 0.05, 8, 24),
@@ -3391,18 +3899,30 @@
         ringM.position.z = r2 * s * 0.7;
         spin.add(ringM);
       }
-    } else { /* orb / pellet */
+      addTracer(grp, color, 1.6, 0.3, 1.2);
+    } else { /* orb */
       var orb = new THREE.Mesh(new THREE.SphereGeometry(s, 16, 12), glowMat(color, 1, 0.85));
       spin.add(orb);
       var halo = new THREE.Mesh(new THREE.TorusGeometry(s * 1.45, 0.045, 8, 24),
         glowMat(color, 0.8, 0.9));
       halo.rotation.x = Math.PI / 2.6; spin.add(halo);
+      addTracer(grp, color, 1.9, 0.26, 1.3);
     }
     return grp;
   }
   function animateElementMesh(grp, dt, t) {
     if (!grp || !grp.userData) return;
-    if (grp.userData.spin) grp.userData.spin.rotation.z += dt * 9;
+    var spin = grp.userData.spin;
+    if (spin) {
+      /* cada projétil gira do jeito da arma: adaga/foice tombam de
+         ponta a ponta, shuriken gira deitado, flecha só rola devagar
+         no próprio eixo, bala não gira (o rastro já conta a história) */
+      if (grp.userData.spinMode === "tumble") spin.rotation.x += dt * 17;
+      else if (grp.userData.spinMode === "flat") spin.rotation.y += dt * 26;
+      else if (grp.userData.spinMode === "roll") spin.rotation.z += dt * 3.2;
+      else if (grp.userData.kind !== "bullet" && grp.userData.kind !== "pellet")
+        spin.rotation.z += dt * 9;
+    }
     var fl = grp.userData.flame;
     if (fl && fl.userData.layers) {
       var bs = fl.userData.baseScale || 1;
@@ -6066,6 +6586,7 @@
           else if (at < 0.72) bowDraw = seg(0.46, 0.72, at) * drawAmp;
           else if (at < 0.76) bowDraw = -1;
           else bowDraw = -2 - Math.sin((at - 0.76) * 46) * 0.07 * Math.exp(-(at - 0.76) * 10);
+          armL += 0.16 * rel; /* braço do arco empurra pra frente ao soltar */
           yaw = (step === 1 ? 0.85 : 0.52) * aimB;
           lean += (step === 2 ? -0.08 : 0.12) * aimB + 0.16 * rel;
           roll += 0.08 * aimB; headTilt = 0.1 * aimB;
@@ -6073,22 +6594,27 @@
           bob += 0.1 * rel;
           break;
         }
-        case "shotgun": { /* Ceifador: ombro · cintura · explosão de chumbo */
-          var recS = Math.pow(Math.max(0, 1 - at * 2.6), 1.6) * (step === 2 ? 1.5 : 1);
-          var aimS = seg(0, 0.14, at) * (1 - seg(0.72, 1, at) * 0.55);
+        case "shotgun": { /* Ceifador: ombro · cintura · explosão de chumbo
+             mira com as DUAS mãos (uma no gatilho, outra na bomba),
+             o tiro sai em at=0.30 e o RECUO é um tranco seco nesse
+             instante — antes o recuo vinha no começo da animação,
+             antes do chumbo existir, e parecia gesto sem tiro. */
+          var recS = seg(0.28, 0.36, at) * (1 - seg(0.48, 0.88, at)) * (step === 2 ? 1.45 : 1);
+          var aimS = seg(0, 0.24, at) * (1 - seg(0.78, 1, at) * 0.6);
+          var pumpS = seg(0.52, 0.66, at) * (1 - seg(0.8, 0.98, at)); /* bombeia depois do tiro */
           var hipK = step === 1 ? 1 : 0;
-          armR = mix(mix(-0.66, -1.52 + hipK * 0.55, aimS), -0.66, 0) + 0.34 * recS;
-          armL = mix(-0.98, -1.44 + hipK * 0.5, aimS) + 0.26 * recS +
-            (step === 2 ? Math.sin(at * Math.PI * 3) * 0.22 * aimS : 0); /* bombeia */
+          armR = mix(-0.66, -1.52 + hipK * 0.55, aimS) + 0.4 * recS;
+          armL = mix(-0.98, -1.44 + hipK * 0.5, aimS) + 0.3 * recS +
+            0.34 * pumpS; /* mão da bomba puxa pra trás */
           armRz = mix(-0.4, -0.3 - hipK * 0.25, aimS); armLz = mix(-0.16, -0.2, aimS);
-          elbowAddR = mix(-0.1, 0.3, aimS) - 0.35 * recS;
-          elbowAddL = mix(-0.5, 0.05, aimS) - 0.3 * recS;
-          weaponPitch = 1.48 + hipK * 0.28 + 0.42 * recS;
+          elbowAddR = mix(-0.1, 0.3, aimS) - 0.4 * recS;
+          elbowAddL = mix(-0.5, 0.05, aimS) - 0.34 * recS - 0.3 * pumpS;
+          weaponPitch = 1.48 + hipK * 0.28 + 0.5 * recS; /* cano sobe no tranco */
           weaponYaw = mix(-0.2, 0, aimS);
           weaponKick = recS;
-          lean += (0.18 + hipK * 0.22) * aimS - 0.42 * recS; yaw = 0.16 * recS;
-          bob += 0.08 * recS; legL = -0.55 * aimS; legR = 0.65 * aimS;
-          headTilt = 0.22 * recS; crouch += (0.12 + hipK * 0.14) * aimS;
+          lean += (0.2 + hipK * 0.22) * aimS - 0.5 * recS; yaw = 0.18 * recS;
+          bob += 0.1 * recS; legL = -0.55 * aimS; legR = 0.65 * aimS;
+          headTilt = 0.26 * recS; crouch += (0.12 + hipK * 0.14) * aimS;
           break;
         }
         case "rapidfire": { /* Rajada: tiro da DIREITA · tiro da ESQUERDA ·
@@ -6098,16 +6624,17 @@
              recuo é um pulso único no instante do tiro — nada de corpo
              vibrando/triplicando nem pistola apontada de lado. */
           var useR = step !== 1, useL = step !== 0;
-          var aim = seg(0.04, 0.34, at) * (1 - seg(0.78, 1, at));
-          var rec = seg(0.4, 0.47, at) * (1 - seg(0.52, 0.82, at)); /* recuo do tiro */
+          var aim = seg(0.02, 0.3, at) * (1 - seg(0.8, 1, at));
+          /* tiro sai em at=0.42: recuo seco e curto colado nele */
+          var rec = seg(0.4, 0.46, at) * (1 - seg(0.52, 0.8, at));
           var spread = step === 2 ? 0.22 : 0.16; /* golpe 3: pistolas paralelas */
           if (useR) {
-            armR = mix(-1.02, -1.48, aim) + 0.22 * rec;
+            armR = mix(-1.02, -1.54, aim) + 0.34 * rec; /* braço esticado mirando */
             armRz = mix(-0.5, -spread, aim);
-            elbowAddR = mix(-0.32, 0.32, aim) - 0.25 * rec;
-            weaponPitch = mix(1.5, 1.6, aim) + 0.38 * rec; /* cano reto, sobe no recuo */
+            elbowAddR = mix(-0.32, 0.36, aim) - 0.38 * rec;
+            weaponPitch = mix(1.5, 1.62, aim) + 0.55 * rec; /* cano reto, sobe no recuo */
             weaponYaw = 0.18 * aim; /* compensa o giro do tronco: cano no alvo */
-            weaponKick = rec;
+            weaponKick = rec * 1.3;
           } else { /* guarda: pistola recolhida ao lado do ombro, cano pra cima */
             armR = mix(-1.02, -0.78, aim);
             armRz = mix(-0.5, -0.62, aim);
@@ -6115,21 +6642,22 @@
             weaponPitch = mix(1.5, 1.35, aim);
           }
           if (useL) {
-            armL = mix(-1.02, -1.48, aim) + 0.22 * rec;
+            armL = mix(-1.02, -1.54, aim) + 0.34 * rec;
             armLz = mix(0.5, spread, aim);
-            elbowAddL = mix(-0.32, 0.32, aim) - 0.25 * rec;
-            weaponPitchL = mix(1.5, 1.6, aim) + 0.38 * rec;
+            elbowAddL = mix(-0.32, 0.36, aim) - 0.38 * rec;
+            weaponPitchL = mix(1.5, 1.62, aim) + 0.55 * rec;
             weaponYawL = 0.18 * aim;
-            weaponKickL = rec;
+            weaponKickL = rec * 1.3;
           } else {
             armL = mix(-1.02, -0.78, aim);
             armLz = mix(0.5, 0.62, aim);
             elbowAddL = mix(-0.32, -0.62, aim);
             weaponPitchL = mix(1.5, 1.35, aim);
           }
-          yaw = (step === 0 ? -0.18 : step === 1 ? 0.18 : 0) * aim;
+          yaw = (step === 0 ? -0.18 : step === 1 ? 0.18 : 0) * aim +
+            (step === 0 ? 0.07 : step === 1 ? -0.07 : 0) * rec;
           roll += (step === 0 ? 0.08 : step === 1 ? -0.08 : 0) * aim;
-          lean += 0.16 * aim - 0.06 * rec;
+          lean += 0.18 * aim - 0.14 * rec;
           crouch += 0.2 * aim; bob += 0.05 * rec;
           headTilt = (step === 0 ? 0.07 : step === 1 ? -0.07 : 0) * aim;
           /* base firme: perna do lado que atira fica atrás */
@@ -7035,21 +7563,75 @@
 
   /* ---------- UI do lobby ---------- */
   var charGrid = $("charGrid");
-  CHARS.forEach(function (ch, i) {
-    var btn = document.createElement("button");
-    btn.className = "charCard" + (i === 0 ? " sel" : "");
-    btn.setAttribute("role", "option");
-    btn.setAttribute("aria-label", ch.name + ", " + ch.title + ", função " + roleOf(ch).label + ", " + maxStaminaOf(ch) + " de stamina, " + maxManaOf(ch) + " de mana, habilidade " + ch.abiName);
-    var hex = "#" + ("000000" + ch.color.toString(16)).slice(-6);
-    btn.style.setProperty("--char", hex);
-    btn.innerHTML = '<span class="miniWrap"><img class="mini" alt="" data-thumb="' + i + "|" +
-      equippedSkinIdx(ch.id) + '" src="' + THUMB_PLACEHOLDER + '"><span class="elemBadge">' + charBadge(ch) +
-      '</span></span><span class="nm">' + ch.name + '</span><span class="tp">' +
-      roleOf(ch).label + (ch.element ? " · " + ch.element : "") + "</span>";
-    btn.addEventListener("click", function () { selectChar(i, true); });
-    charGrid.appendChild(btn);
+  function renderCharGrid() {
+    charGrid.innerHTML = "";
+    CHARS.forEach(function (ch, i) {
+      var locked = !isFighterUnlocked(ch);
+      var btn = document.createElement("button");
+      btn.className = "charCard" + (i === selectedIdx ? " sel" : "") +
+        (locked ? " locked" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-label", ch.name + ", " + ch.title + ", função " +
+        roleOf(ch).label + (locked
+          ? ", bloqueado — desbloqueia por " + fighterPrice(ch) + " de ouro"
+          : ", " + maxStaminaOf(ch) + " de stamina, " + maxManaOf(ch) +
+            " de mana, habilidade " + ch.abiName));
+      var hex = "#" + ("000000" + ch.color.toString(16)).slice(-6);
+      btn.style.setProperty("--char", hex);
+      btn.innerHTML = '<span class="miniWrap"><img class="mini" alt="" data-thumb="' + i + "|" +
+        equippedSkinIdx(ch.id) + '" src="' + THUMB_PLACEHOLDER + '"><span class="elemBadge">' + charBadge(ch) +
+        '</span></span>' +
+        (locked ? '<span class="lockTag">🔒 ' + fmtGold(fighterPrice(ch)) + "</span>" : "") +
+        '<span class="nm">' + ch.name + '</span><span class="tp">' +
+        roleOf(ch).label + (ch.element ? " · " + ch.element : "") + "</span>";
+      btn.addEventListener("click", function () { selectChar(i, true); });
+      charGrid.appendChild(btn);
+    });
+    fillThumbs(charGrid);
+  }
+  renderCharGrid();
+  /* barra de desbloqueio do lutador selecionado (provar pode,
+     jogar só depois de desbloquear com o ouro das partidas) */
+  function refreshUnlockBar() {
+    var ch = CHARS[selectedIdx], bar = $("unlockBar");
+    if (!bar) return;
+    var playBtn = $("btnPlay");
+    if (isFighterUnlocked(ch)) {
+      bar.hidden = true;
+      if (playBtn && playBtn.textContent.indexOf("🔒") === 0) refreshModeUI();
+      return;
+    }
+    if (playBtn && gameMode !== "team")
+      playBtn.textContent = "🔒 " + ch.name.toUpperCase() + " BLOQUEADO";
+    var price = fighterPrice(ch), falta = price - profile.gold;
+    bar.hidden = false;
+    $("unlockTxt").innerHTML = "🔒 <b>" + ch.name + "</b> está bloqueado. " +
+      "Você pode provar ele aqui e no Cofre — pra <b>jogar</b> com ele, " +
+      "desbloqueie por <b>" + fmtGold(price) + " de ouro</b> (você tem " +
+      fmtGold(profile.gold) + "). Lutador caro não é mais forte: é só " +
+      "outro estilo — <b>" + unlockedFighterCount() + " de " + CHARS.length +
+      "</b> lutadores já são seus.";
+    var btn = $("btnUnlock");
+    btn.disabled = falta > 0;
+    btn.textContent = falta > 0
+      ? "Faltam " + fmtGold(falta) + " de ouro"
+      : "DESBLOQUEAR · " + fmtGold(price) + " de ouro";
+  }
+  $("btnUnlock").addEventListener("click", function () {
+    var ch = CHARS[selectedIdx], price = fighterPrice(ch);
+    if (isFighterUnlocked(ch) || profile.gold < price) return;
+    profile.gold -= price;
+    unlockFighter(ch);
+    saveProfile();
+    refreshGoldUI();
+    renderCharGrid();
+    refreshUnlockBar();
+    refreshModeUI();
+    lobbyModels[selectedIdx].abiT = 0;
+    lobbyFx.burst(lobbyGroup.position.x, 2.6 + lobbyGroup.position.y, 1.4, 0xfacc15, 46, 7, 0.7, 8);
+    lobbyFx.ring(lobbyGroup.position.x, 0.62 + lobbyGroup.position.y, 1.4, 0xfacc15, 4.6, 0.7);
+    sndKO();
   });
-  fillThumbs(charGrid);
   function statPct(v, min, max) { return Math.round(clamp((v - min) / (max - min), 0.06, 1) * 100) + "%"; }
   function selectChar(i, sound) {
     if (i !== selectedIdx && typeof stopPreview === "function") stopPreview();
@@ -7115,6 +7697,7 @@
     $("abilityName").textContent = ch.abiName.split(" ")[0];
     updateMenuHero();
     updateCharSkinLine();
+    refreshUnlockBar();
     if (menuScreen === "vault" || menuScreen === "shop") renderSkinScreen(menuScreen);
     if (lobbySpotLight) lobbySpotLight.color.set(ch.color);
     if (lobbySpotConeMat) lobbySpotConeMat.color.set(ch.color);
@@ -7175,8 +7758,8 @@
     Array.prototype.forEach.call(document.querySelectorAll(".emoteAct"), function (b) {
       b.classList.toggle("playing", b.getAttribute("data-act") === kind);
     });
-    if (kind === "atk") beep(300, 0.1, "triangle", 0.04, 620);
-    else if (kind === "block") beep(520, 0.12, "triangle", 0.045, 760);
+    /* ataque: sem som no toque — o som sai junto com o golpe (sndAtk) */
+    if (kind === "block") beep(520, 0.12, "triangle", 0.045, 760);
     else if (kind === "dash") beep(900, 0.22, "sine", 0.05, 240);
     else { sndAbi(); lobbyFx.burst(lobbyGroup.position.x, 3 + lobbyGroup.position.y, 1.4, 0xec4899, 20, 4.5, 0.55, 5); }
   }
@@ -7297,47 +7880,78 @@
   }
   canvas.addEventListener("pointerup", function (e) { heroTouchEnd(e, false); });
   canvas.addEventListener("pointercancel", function (e) { heroTouchEnd(e, true); });
-  /* tiro elemental da vitrine: o ataque voa pra câmera com a cara do elemento */
-  function spawnLobbyShot(ch, side) {
-    var kind = elementKindOf(ch);
+  /* tiro da vitrine: nasce na ponta da arma que atirou, com clarão,
+     e voa pra frente do boneco (pra câmera) com rastro luminoso —
+     o mesmo projétil da arena, pra prévia contar a mesma história */
+  function spawnLobbyShot(ch, side, angOff, kindOverride, flashScale, step, second, quiet) {
+    var kind = kindOverride || elementKindOf(ch);
     var colors = { bia: 0xc4b5fd, luna: 0xfde047, maya: 0xfacc15, nina: 0xf472b6,
+      igor: 0xa3e635, corrente: 0x2dd4bf,
       pri: 0x4ade80, leo: 0xfef08a, pyra: 0xf97316, nevia: 0xbae6fd, mare: 0x22d3ee };
-    var mesh = makeElementMesh(kind, colors[ch.id] || ch.color,
-      ch.id === "pyra" ? 0.42 : 0.34);
+    var color = colors[ch.id] || ch.color;
+    var mesh = makeElementMesh(kind, color, ch.id === "pyra" ? 0.42 : 0.34);
+    var model = lobbyModels[selectedIdx].model;
     /* nasce na boca da arma que está atirando (direita ou esquerda) */
-    var tipW = weaponTipWorld(lobbyModels[selectedIdx].model, side);
+    var tipW = weaponTipWorld(model, side);
     if (tipW) mesh.position.copy(tipW);
     else mesh.position.set(lobbyGroup.position.x + 0.7, 2.5 + lobbyGroup.position.y, 2.6);
-    if (ch.weapon === "blaster" || ch.weapon === "blaster2") {
-      /* clarão na boca do cano: mostra de qual pistola saiu */
-      lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z,
-        0xfde047, 7, 3.2, 0.22, 1.2);
-      lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z,
-        colors[ch.id] || ch.color, 5, 2.0, 0.32, 1.6);
+    var yaw = model.root.rotation.y + (angOff || 0);
+    mesh.rotation.y = yaw;
+    var fs = flashScale == null ? 1 : flashScale;
+    if (fs > 0) {
+      if (ch.weapon === "blaster") {
+        lobbyFx.flash(mesh.position.x, mesh.position.y, mesh.position.z, yaw, 0xfbbf24, 1.9, 0.14);
+        lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z, 0x9ca3af, 7, 1.7, 0.85, 2.2);
+      } else if (ch.weapon === "blaster2") {
+        lobbyFx.flash(mesh.position.x, mesh.position.y, mesh.position.z, yaw, color, 1.25, 0.09);
+        lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z, 0xfde047, 5, 3.4, 0.34, 1.4);
+      } else if (isMagicWeapon(ch)) {
+        lobbyFx.flash(mesh.position.x, mesh.position.y, mesh.position.z, yaw, elementColorOf(ch), 1.5, 0.12);
+        lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z, elementColorOf(ch), 12, 3.2, 0.5, 1.8);
+      } else {
+        lobbyFx.flash(mesh.position.x, mesh.position.y, mesh.position.z, yaw, color, 0.95, 0.1);
+        lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z, color, 6, 2.8, 0.42, 1.6);
+      }
     }
-    if (isMagicWeapon(ch)) {
-      lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z,
-        elementColorOf(ch), 12, 3.2, 0.45, 1.8);
+    var hideWeapon = null;
+    if ((kind === "sickle" || kind === "shuriken") && model.weapon) {
+      hideWeapon = model.weapon;
+      hideWeapon.visible = false;
     }
     lobbyScene.add(mesh);
-    lobbyShots.push({ mesh: mesh, t: 0, life: 0.62, color: colors[ch.id] || ch.color });
-    sndShoot();
+    var spd = kind === "pellet" ? 15 : 13.5;
+    lobbyShots.push({ mesh: mesh, t: 0, life: 0.58, color: color, kind: kind,
+      vx: Math.sin(yaw) * spd, vz: Math.cos(yaw) * spd, vy: 1.15,
+      hideWeapon: hideWeapon });
+    /* mesmo som da arena: timbre do lutador + golpe do combo,
+       no instante em que o projétil sai da arma */
+    if (!quiet) sndAtk(ch, step || 0, 1, !!second);
   }
   function updateLobbyShots(dt) {
     for (var i = lobbyShots.length - 1; i >= 0; i--) {
       var s = lobbyShots[i];
       s.t += dt;
-      s.mesh.position.z += dt * 9.5;
       if (s.blade) { /* lâmina girando, caindo no chão da vitrine */
+        s.mesh.position.z += dt * 9.5;
         if (s.mesh.userData.spin) s.mesh.userData.spin.rotation.x += dt * 20;
         s.mesh.position.y += (s.t < 0.3 ? dt * 1.2 : -dt * 7);
         if (s.mesh.position.y < 0.75) s.mesh.position.y = 0.75;
-      } else s.mesh.position.y += dt * 1.1;
+      } else {
+        s.mesh.position.x += (s.vx || 0) * dt;
+        s.mesh.position.z += (s.vz || 9.5) * dt;
+        s.mesh.position.y += (s.vy == null ? 1.1 : s.vy) * dt;
+      }
       animateElementMesh(s.mesh, dt, elapsed);
-      if (Math.random() < dt * 40)
-        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 1, 0.5, 0.5, 0.4);
+      if (["fire", "water", "ice", "bolt", "seed", "light", "shadow", "orb"].indexOf(s.kind) >= 0 &&
+          Math.random() < dt * 45)
+        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 1, 0.35, 0.62, 0.4);
       if (s.t >= s.life) {
-        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 18, 4.5, 0.6, 3);
+        /* impacto no fim do voo da prévia */
+        lobbyFx.flash(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z,
+          s.mesh.rotation.y, s.color, 1.25, 0.12);
+        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 16, 4.5, 0.6, 3);
+        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, 0xfff7d6, 6, 4.6, 0.42, 3.2);
+        if (s.hideWeapon) s.hideWeapon.visible = true;
         lobbyScene.remove(s.mesh);
         lobbyShots.splice(i, 1);
       }
@@ -7363,12 +7977,20 @@
     if (gameMode === "solo") {
       desc = "Você e 5 bots, cada um por si e <b>sem personagem repetido</b>. Primeiro a <b>" + KILLS_TO_WIN + " eliminações</b> vence. Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NA ARENA";
+    } else if (gameMode === "duel") {
+      desc = "<b>Duelo 1v1</b>: só você e um bot, frente a frente, sem ninguém pra te salvar. Primeiro a <b>" + DUEL_KILLS_TO_WIN + " eliminações</b> vence — leitura de defesa, esquiva e fôlego decide. Suas <b>3 builds</b> valem aqui também.";
+      $("btnPlay").textContent = "ENTRAR NO DUELO 1V1";
     } else if (gameMode === "team") {
-      desc = "<b>Escolha de times em turnos</b>: você escolhe, depois o inimigo, depois seu aliado… <b>personagem escolhido trava pros dois times</b> — ninguém repete, nem no seu time nem no outro. Monte sua composição, equipe <b>3 builds</b> (bônus com custo, nada roubado) e vença: primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
+      desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else {
       desc = "<b>10 lutadores</b> por 3 minutos no andar " + floor + ". Só o <b>top 3 sobe</b> de andar.";
       $("btnPlay").textContent = floor >= 10 ? "DEFENDER O TOPO (ANDAR 10)" : "LUTAR NO ANDAR " + floor + " · TOP 3 SOBEM";
+    }
+    if (gameMode !== "team" && !isFighterUnlocked(CHARS[selectedIdx])) {
+      desc += "<br>🔒 <b>" + CHARS[selectedIdx].name + "</b> ainda está bloqueado (" +
+        fmtGold(fighterPrice(CHARS[selectedIdx])) + " de ouro) — desbloqueie na tela " +
+        "do lutador ou escolha um dos <b>" + unlockedFighterCount() + " seus</b>.";
     }
     $("modeDesc").innerHTML = desc;
     Array.prototype.forEach.call($("mapSeg").children, function (btn) {
@@ -7479,8 +8101,17 @@
     $("screenChar").hidden = name !== "char";
     $("screenDraft").hidden = name !== "draft";
     $("screenVault").hidden = name !== "vault";
-    $("vaultHero").hidden = !(name === "vault" || name === "shop");
     $("screenShop").hidden = name !== "shop";
+    /* placa de informações mora no painel da direita (Cofre/Loja),
+       logo abaixo do título, dividindo espaço com ícones/skins na
+       rolagem — boneco livre à esquerda */
+    if (name === "vault" || name === "shop") {
+      var sec = $(name === "vault" ? "screenVault" : "screenShop");
+      var head = sec.querySelector(".panelHead");
+      if (head && head.nextSibling !== $("vaultHero"))
+        sec.insertBefore($("vaultHero"), head.nextSibling);
+    }
+    $("vaultHero").hidden = !(name === "vault" || name === "shop");
     $("btnToChar").hidden = name !== "mode";
     $("btnPlay").hidden = name !== "char";
     $("btnDraft").hidden = name !== "draft";
@@ -7522,9 +8153,48 @@
     $("vaultHeroBuilds").innerHTML = "Builds recomendadas: <b>" +
       buildNames(recommendedBuildsFor(ch)) + "</b>";
   }
+  /* COFRE x LOJA — telas diferentes de verdade:
+     COFRE (coleção): progresso X de 80, só skins que o jogador JÁ
+       TEM (padrão + compradas), equipar/equipada, nenhum preço
+       nem botão de comprar. Ícone do lutador mostra quantas ele tem.
+     LOJA (vitrine): todas as skins com preço em destaque, provar
+       no boneco antes de comprar, selo no que dá pra comprar com o
+       ouro atual, o que já é seu marcado e o que falta em evidência.
+     Nas duas, a placa de informações fica no painel da direita,
+     dividindo espaço com ícones/skins na rolagem. */
   function renderSkinScreen(kind) {
     var ch = CHARS[selectedIdx];
     updateVaultHero();
+    var total = CHARS.length * 4, ownedTotal = ownedSkinCount();
+    if (kind === "vault") {
+      var perRar = [0, 0, 0, 0, 0];
+      CHARS.forEach(function (c) {
+        (profile.owned[c.id] || []).forEach(function (si) { perRar[si]++; });
+      });
+      $("vaultProgress").innerHTML =
+        '<div class="cpHead"><b>' + ownedTotal + " de " + total + " skins</b>" +
+        "<span>" + Math.round(ownedTotal / total * 100) + "% da coleção" +
+        (ownedTotal >= total ? " · coleção completa!" : "") + "</span></div>" +
+        '<div class="cpBar"><i style="width:' + Math.round(ownedTotal / total * 100) + '%"></i></div>' +
+        '<div class="cpRar">' + [1, 2, 3, 4].map(function (r) {
+          return '<span class="r' + r + '">' + RARITIES[r].name + " " +
+            perRar[r] + "/" + CHARS.length + "</span>";
+        }).join("") + "</div>";
+    } else {
+      var missing = total - ownedTotal, affordable = 0;
+      CHARS.forEach(function (c, ci) {
+        for (var si2 = 1; si2 <= 4; si2++)
+          if (!ownsSkin(c.id, si2) && profile.gold >= skinDef(ci, si2).price) affordable++;
+      });
+      $("shopMissing").innerHTML = missing <= 0
+        ? "<b>Coleção completa!</b> Você já tem todas as " + total + " skins."
+        : "Faltam <b>" + missing + (missing === 1 ? " skin" : " skins") +
+          "</b> pra coleção completa" +
+          (affordable > 0
+            ? " · com <b>" + fmtGold(profile.gold) + " de ouro</b> você já consegue comprar <b>" +
+              affordable + (affordable === 1 ? " skin" : " skins") + "</b> (selo dourado)."
+            : " · junte ouro jogando pra começar a comprar.");
+    }
     var row = $(kind === "vault" ? "vaultCharRow" : "shopCharRow");
     row.innerHTML = "";
     CHARS.forEach(function (c, i) {
@@ -7532,57 +8202,89 @@
       b.type = "button";
       b.className = "skinCharChip" + (i === selectedIdx ? " sel" : "");
       b.style.setProperty("--char", hexCss(c.color));
+      var have = (profile.owned[c.id] || []).length;
+      var badge = kind === "vault"
+        ? '<span class="chipBadge' + (have ? "" : " zero") + '">' + have + "/4</span>"
+        : (have >= 4 ? '<span class="chipBadge done">✓</span>'
+                     : '<span class="chipBadge">falta ' + (4 - have) + "</span>");
+      var fighterLocked = !isFighterUnlocked(c);
       b.innerHTML = '<img alt="" data-thumb="' + i + "|" + equippedSkinIdx(c.id) +
-        '" src="' + THUMB_PLACEHOLDER + '">';
-      b.title = c.name + " — " + c.title;
-      b.setAttribute("aria-label", "Ver skins de " + c.name);
+        '" src="' + THUMB_PLACEHOLDER + '">' + badge +
+        (fighterLocked ? '<span class="chipLock" title="Lutador bloqueado">🔒</span>' : "");
+      b.title = c.name + " — " + c.title +
+        (fighterLocked ? " · lutador bloqueado (" + fmtGold(fighterPrice(c)) +
+          " de ouro; comprar uma skin dele libera o lutador)" : "") + (kind === "vault"
+        ? " · você tem " + have + " de 4 skins"
+        : have >= 4 ? " · coleção completa" : " · faltam " + (4 - have) + " skins");
+      b.setAttribute("aria-label", (kind === "vault" ? "Ver suas skins de " : "Comprar skins de ") + c.name);
       b.addEventListener("click", function () { selectChar(i, false); previewSkin(equippedSkinIdx(c.id), kind); });
       row.appendChild(b);
     });
     var grid = $(kind === "vault" ? "vaultGrid" : "shopGrid");
     grid.innerHTML = "";
+    var shown = 0;
     for (var si = 0; si <= 4; si++) {
       (function (skinIdx) {
         var sk = skinDef(selectedIdx, skinIdx);
         var owned = ownsSkin(ch.id, skinIdx);
+        /* COFRE: skin que não é sua nem aparece */
+        if (kind === "vault" && !owned) return;
+        shown++;
         var equipped = equippedSkinIdx(ch.id) === skinIdx;
+        var afford = !owned && profile.gold >= sk.price;
         var card = document.createElement("div");
         card.className = "skinCard r" + skinIdx + "c" +
-          (previewSkinIdx === skinIdx ? " preview" : "");
-        var actionHtml;
-        if (equipped) actionHtml = '<button class="skinAction done" type="button">✓ Equipada</button>';
-        else if (owned) actionHtml = '<button class="skinAction equip" type="button">Equipar</button>';
-        else if (kind === "vault") actionHtml = '<button class="skinAction" type="button">Comprar na loja ›</button>';
-        else if (profile.gold >= sk.price)
-          actionHtml = '<button class="skinAction" type="button"><span class="coin"></span>' + fmtGold(sk.price) + " · Comprar</button>";
-        else actionHtml = '<button class="skinAction poor" type="button"><span class="coin"></span>' +
-          fmtGold(sk.price) + " · faltam " + fmtGold(sk.price - profile.gold) + "</button>";
+          (previewSkinIdx === skinIdx ? " preview" : "") +
+          (equipped ? " isEquipped" : "") +
+          (kind === "shop" ? (owned ? " ownedCard" : afford ? " missingCard affordCard" : " missingCard") : "");
+        var badgeHtml = "", actionHtml, priceHtml = "";
+        if (kind === "vault") {
+          badgeHtml = equipped ? '<span class="cardBadge eq">Equipada</span>'
+            : skinIdx ? '<span class="cardBadge own">Sua</span>' : "";
+          actionHtml = equipped
+            ? '<button class="skinAction done" type="button">✓ Equipada</button>'
+            : '<button class="skinAction equip" type="button">Equipar</button>';
+        } else if (owned) {
+          badgeHtml = '<span class="cardBadge own">✓ Já é sua</span>';
+          actionHtml = '<button class="skinAction done" type="button">Ver no Cofre ›</button>';
+        } else {
+          badgeHtml = afford ? '<span class="cardBadge afford">Dá pra comprar</span>' : "";
+          priceHtml = '<span class="priceTag"><span class="coin"></span>' +
+            fmtGold(sk.price) + "<small>ouro</small></span>";
+          actionHtml = afford
+            ? '<button class="skinAction" type="button">Comprar e equipar</button>'
+            : '<button class="skinAction poor" type="button">Faltam ' +
+              fmtGold(sk.price - profile.gold) + " de ouro</button>";
+        }
         card.style.setProperty("--skin", hexCss(sk.color));
         card.innerHTML =
           '<span class="miniSkinWrap"><img class="miniSkin" alt="" data-thumb="' +
           selectedIdx + "|" + skinIdx + '" src="' + THUMB_PLACEHOLDER + '"></span>' +
-          '<span class="skinInfo"><span class="rarityTag r' + skinIdx + '">' +
-          RARITIES[skinIdx].name + "</span>" +
+          '<span class="skinInfo"><span><span class="rarityTag r' + skinIdx + '">' +
+          RARITIES[skinIdx].name + "</span>" + badgeHtml + "</span>" +
           '<span class="skName">' + ch.name + " " + (skinIdx ? sk.name : "Padrão") + "</span>" +
-          '<span class="skFx">' + RARITIES[skinIdx].fx + "</span>" + actionHtml + "</span>";
+          '<span class="skFx">' + RARITIES[skinIdx].fx + "</span>" +
+          priceHtml + actionHtml + "</span>";
         card.addEventListener("click", function () { previewSkin(skinIdx, kind); });
         var btn = card.querySelector(".skinAction");
         btn.addEventListener("click", function (e) {
           e.stopPropagation();
           var msg = $(kind === "vault" ? "vaultMsg" : "shopMsg");
-          if (equipped) return;
-          if (owned) {
+          if (kind === "vault") {
+            if (equipped) return;
             profile.equipped[ch.id] = skinIdx; saveProfile();
             previewSkinIdx = skinIdx; setLobbySkin(selectedIdx, skinIdx);
             updateMenuHero(); updateCharSkinLine(); refreshGoldUI();
             msg.textContent = ch.name + " equipou " + sk.name + "!";
             sndPickup(); refreshCharCardThumb(selectedIdx); renderSkinScreen(kind);
-          } else if (kind === "vault") {
-            showScreen("shop"); previewSkin(skinIdx, "shop");
+          } else if (owned) {
+            showScreen("vault"); previewSkin(skinIdx, "vault");
           } else if (profile.gold >= sk.price) {
             profile.gold -= sk.price;
             if (!profile.owned[ch.id]) profile.owned[ch.id] = [];
             profile.owned[ch.id].push(skinIdx);
+            unlockFighter(ch); /* comprou skin dele: lutador vem junto */
+            renderCharGrid(); refreshUnlockBar();
             profile.equipped[ch.id] = skinIdx; saveProfile();
             previewSkinIdx = skinIdx; setLobbySkin(selectedIdx, skinIdx);
             lobbyModels[selectedIdx].abiT = 0;
@@ -7600,6 +8302,13 @@
         });
         grid.appendChild(card);
       })(si);
+    }
+    if (kind === "vault" && shown <= 1) {
+      var empty = document.createElement("div");
+      empty.className = "vaultEmpty";
+      empty.innerHTML = "Você ainda não tem skins de <b>" + ch.name + "</b> — só o visual padrão.<br>" +
+        "As que comprar na Loja aparecem aqui na sua coleção.";
+      grid.appendChild(empty);
     }
     fillThumbs(row); fillThumbs(grid);
     refreshGoldUI();
@@ -7730,30 +8439,97 @@
   }
 
   /* ================= ESCOLHA DE TIMES 3V3 (DRAFT) =================
-     A escolha é em turnos — você, inimigo,
-     aliado, inimigo, aliado, inimigo — e personagem escolhido
-     TRAVA pros dois times. Ninguém repete: nem dentro do seu time,
-     nem do outro lado. Os bots montam composição pensando nas
-     funções que faltam no time deles e já entram com builds. */
-  var draft = null; /* {picks:[{team,charIdx,builds,isPlayer}], turn, hover, done, timer} */
-  var DRAFT_ORDER = [
-    { team: 0, isPlayer: true }, { team: 1 }, { team: 0 },
-    { team: 1 }, { team: 0 }, { team: 1 }
-  ];
+     A escolha é em turnos e personagem escolhido TRAVA pros dois
+     times — ninguém repete. A ORDEM é sorteada a cada partida
+     (qual time começa e em que posição você cai), com peso justo:
+     quem vem GANHANDO muito no 3v3 passa a escolher mais pra trás
+     (e o time dele começa menos), quem vem perdendo escolhe mais
+     cedo. Antes de começar, dá pra PROPOR TROCA DE VEZ com um
+     aliado — ele aceita ou recusa pensando no que ele quer pegar.
+     Os bots montam composição pensando nas funções que faltam. */
+  var draft = null; /* {picks, order, turn, hover, done, phase, timer} */
+  var ALLY_NAMES = ["Sentinela", "Vigia"];
+  var ENEMY_NAMES = ["Sombra", "Fera", "Juiz"];
+  /* forma recente no 3v3: -1 (só perdendo) .. +1 (só ganhando),
+     últimas 10 partidas + sequência atual pesando um pouco mais */
+  function teamFormScore() {
+    var form = profile.teamForm || [];
+    if (!form.length) return 0;
+    var sum = 0;
+    form.forEach(function (v) { sum += v - 0.5; });
+    var score = sum / Math.max(4, form.length) * 2;
+    var streak = 0;
+    for (var i = form.length - 1; i >= 0; i--) {
+      if (form[i] === 1 && streak >= 0) streak++;
+      else if (form[i] === 0 && streak <= 0) streak--;
+      else break;
+    }
+    score += clamp(streak, -4, 4) * 0.09;
+    return clamp(score, -1, 1);
+  }
+  function makeDraftOrder() {
+    var f = teamFormScore();
+    /* quem ganha muito: time começa menos e você cai mais pra trás */
+    var startTeam = Math.random() < 0.5 - f * 0.12 ? 0 : 1;
+    var weights = [Math.max(0.18, 1.15 - f), 1, Math.max(0.18, 1.15 + f)];
+    var total = weights[0] + weights[1] + weights[2];
+    var roll = Math.random() * total, playerSlot = 0;
+    while (roll > weights[playerSlot]) { roll -= weights[playerSlot]; playerSlot++; }
+    var allyNames = ALLY_NAMES.slice();
+    var enemyNames = ENEMY_NAMES.slice();
+    var order = [], teamCount = [0, 0];
+    for (var pos = 0; pos < 6; pos++) {
+      var team = (pos % 2 === 0) ? startTeam : 1 - startTeam;
+      var slotInTeam = teamCount[team]++;
+      if (team === 0 && slotInTeam === playerSlot) {
+        order.push({ team: 0, isPlayer: true, name: "Você" });
+      } else if (team === 0) {
+        order.push({ team: 0, name: allyNames.shift(),
+          pers: Math.random() < 0.5 ? "parceiro" : "teimoso",
+          prefRole: ["tanque", "lutador", "atirador", "mago", "assassino"]
+            [Math.floor(Math.random() * 5)] });
+      } else {
+        order.push({ team: 1, name: enemyNames.shift() });
+      }
+    }
+    return order;
+  }
   function draftTaken() {
     var taken = {};
     if (draft) draft.picks.forEach(function (p) { taken[p.charIdx] = p; });
     return taken;
   }
+  function isPlayerTurn() {
+    return !!(draft && !draft.done && draft.phase === "pick" &&
+      draft.order[draft.turn] && draft.order[draft.turn].isPlayer);
+  }
+  function playerPickPos() {
+    if (!draft) return -1;
+    for (var i = 0; i < draft.order.length; i++)
+      if (draft.order[i].isPlayer) return i;
+    return -1;
+  }
   function openDraft() {
     cancelDraft();
-    draft = { picks: [], turn: 0, hover: selectedIdx, done: false, timer: 0 };
+    var hover = isFighterUnlocked(CHARS[selectedIdx]) ? selectedIdx
+      : CHARS.findIndex(isFighterUnlocked);
+    draft = { picks: [], turn: 0, hover: hover, done: false, timer: 0,
+      order: makeDraftOrder(), phase: "swap", asked: {}, swapped: false,
+      unlockArm: -1 };
     showScreen("draft");
     renderDraftGrid();
     renderDraftSlots();
+    renderDraftOrder();
     renderBuildEditors();
-    draftStatus("Sua vez de escolher! Toque num lutador e confirme. " +
-      "No 3v3 <b>ninguém repete personagem</b> — escolhido trava pros dois times.");
+    var pos = playerPickPos() + 1, f = teamFormScore();
+    var why = f > 0.3
+      ? "Você vem <b>ganhando bastante</b> no 3v3, então por justiça sua escolha caiu mais pra trás desta vez."
+      : f < -0.3
+        ? "Você vem de resultados difíceis no 3v3, então o sorteio te colocou escolhendo mais cedo pra equilibrar."
+        : "A ordem foi <b>sorteada</b> — cada partida muda.";
+    draftStatus("Ordem de escolha sorteada: você é o <b>" + pos + "º a escolher</b>. " +
+      why + " Quer trocar de vez com um aliado? Proponha abaixo — ele aceita ou recusa. " +
+      "Depois toque em <b>COMEÇAR AS ESCOLHAS</b>.");
     updateDraftButton();
   }
   function cancelDraft() {
@@ -7765,6 +8541,79 @@
     el.innerHTML = html;
     el.classList.toggle("warn", !!warn);
   }
+  function renderDraftOrder() {
+    var box = $("draftOrder"), swapBox = $("draftSwap");
+    if (!draft) { box.innerHTML = ""; swapBox.innerHTML = ""; return; }
+    box.innerHTML = draft.order.map(function (slot, i) {
+      var cls = "ordChip " + (slot.team === 0 ? "blue" : "red") +
+        (slot.isPlayer ? " me" : "") +
+        (draft.phase === "pick" && !draft.done && i === draft.turn ? " now" : "") +
+        (i < draft.turn || draft.done ? " done" : "");
+      var label = slot.isPlayer ? "★ Você"
+        : slot.team === 0 ? "Aliado " + slot.name : "Inimigo " + slot.name;
+      return '<span class="' + cls + '">' + (i + 1) + "º<small>" + label +
+        "</small></span>";
+    }).join("");
+    /* botões de troca: só na fase de troca, um pedido por aliado */
+    swapBox.innerHTML = "";
+    if (draft.phase !== "swap" || draft.done) return;
+    var myPos = playerPickPos();
+    draft.order.forEach(function (slot, i) {
+      if (slot.team !== 0 || slot.isPlayer) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swapBtn";
+      btn.disabled = draft.swapped || !!draft.asked[slot.name];
+      btn.textContent = draft.asked[slot.name]
+        ? "Você já pediu pro " + slot.name
+        : "⇄ Trocar minha vez (" + (myPos + 1) + "º) com " + slot.name +
+          " (" + (i + 1) + "º)";
+      btn.addEventListener("click", function () { proposeSwap(i); });
+      swapBox.appendChild(btn);
+    });
+  }
+  /* propor troca de vez: o aliado decide pensando nele — se ele
+     sai ganhando (escolhe mais cedo), quase sempre aceita; se ele
+     vai pra trás, pesa a personalidade e o risco de perderem o
+     lutador da função que ele quer pros inimigos no caminho. */
+  function proposeSwap(allyPos) {
+    if (!draft || draft.phase !== "swap" || draft.swapped) return;
+    var ally = draft.order[allyPos];
+    var myPos = playerPickPos();
+    draft.asked[ally.name] = true;
+    var chance, reason;
+    if (allyPos > myPos) {
+      chance = 0.88 - (ally.pers === "teimoso" ? 0.15 : 0);
+      reason = "ele escolhe mais cedo";
+    } else {
+      var enemyBetween = 0;
+      for (var i = allyPos + 1; i < myPos; i++)
+        if (draft.order[i].team === 1) enemyBetween++;
+      chance = 0.5 + (ally.pers === "parceiro" ? 0.25 : -0.25) -
+        enemyBetween * 0.13;
+      reason = "ele quer garantir um " + ally.prefRole + " antes do inimigo";
+    }
+    if (Math.random() < chance) {
+      var tmp = draft.order[myPos];
+      draft.order[myPos] = ally;
+      draft.order[allyPos] = tmp;
+      draft.swapped = true;
+      beep(784, 0.14, "triangle", 0.06, 1175);
+      draftStatus("<b>" + ally.name + " aceitou!</b> " +
+        (allyPos < myPos
+          ? "Você agora escolhe em <b>" + (allyPos + 1) + "º</b> e ele fica com a sua vez."
+          : "Ele agora escolhe em <b>" + (myPos + 1) + "º</b> e você fica com a vez dele (" +
+            (allyPos + 1) + "º) — jogada de equipe.") +
+        " Toque em <b>COMEÇAR AS ESCOLHAS</b> quando estiver pronto.");
+    } else {
+      beep(330, 0.13, "square", 0.04, 247);
+      draftStatus("<b>" + ally.name + " recusou</b> a troca — " + reason +
+        ". Você continua sendo o <b>" + (myPos + 1) + "º a escolher</b>. " +
+        "Pode pedir pro outro aliado ou começar as escolhas.", true);
+    }
+    renderDraftOrder();
+    updateDraftButton();
+  }
   function renderDraftGrid() {
     var grid = $("draftGrid");
     grid.innerHTML = "";
@@ -7772,18 +8621,22 @@
     CHARS.forEach(function (ch, i) {
       var btn = document.createElement("button");
       var pick = taken[i];
-      btn.className = "charCard" +
+      var locked = !isFighterUnlocked(ch);
+      btn.className = "charCard" + (locked && !pick ? " locked" : "") +
         (pick ? (pick.team === 0 ? " takenBlue" : " takenRed")
-              : (draft && !draft.done && draft.turn === 0 && draft.hover === i ? " sel" : ""));
+              : (isPlayerTurn() && draft.hover === i ? " sel" : ""));
       btn.setAttribute("role", "option");
       btn.setAttribute("aria-label", ch.name + ", " + roleOf(ch).label +
         (pick ? (pick.isPlayer ? " — seu personagem" :
           pick.team === 0 ? " — já escolhido pelo seu time" :
-          " — já escolhido pelo time inimigo") : ""));
+          " — já escolhido pelo time inimigo")
+        : locked ? " — bloqueado, desbloqueia por " + fighterPrice(ch) + " de ouro" : ""));
       btn.style.setProperty("--char", hexCss(ch.color));
       btn.innerHTML = '<span class="miniWrap"><img class="mini" alt="" data-thumb="' + i + "|" +
         equippedSkinIdx(ch.id) + '" src="' + THUMB_PLACEHOLDER + '"><span class="elemBadge">' +
-        charBadge(ch) + '</span></span><span class="nm">' + ch.name + '</span><span class="tp">' +
+        charBadge(ch) + '</span></span>' +
+        (locked && !pick ? '<span class="lockTag">🔒 ' + fmtGold(fighterPrice(ch)) + "</span>" : "") +
+        '<span class="nm">' + ch.name + '</span><span class="tp">' +
         roleOf(ch).label + (ch.element ? " · " + ch.element : "") + "</span>" +
         (pick ? '<span class="pickTag">' +
           (pick.isPlayer ? "★ Você" : pick.team === 0 ? "Seu time" : "Inimigo") + "</span>" : "");
@@ -7797,8 +8650,8 @@
     [0, 1].forEach(function (team) {
       var box = $("draftSlots" + team);
       var teamPicks = draft.picks.filter(function (p) { return p.team === team; });
-      var nextTurn = !draft.done && DRAFT_ORDER[draft.turn] &&
-        DRAFT_ORDER[draft.turn].team === team;
+      var cur = draft.order[draft.turn];
+      var nextTurn = draft.phase === "pick" && !draft.done && cur && cur.team === team;
       var html = "";
       for (var s = 0; s < 3; s++) {
         var p = teamPicks[s];
@@ -7819,7 +8672,7 @@
           html += '<div class="draftSlot' + (isNext ? " next" : "") + '">' +
             '<span class="dsThumb">?</span><span class="dsInfo">' +
             '<span class="dsName" style="color:#7d8fb8">' +
-            (isNext ? (DRAFT_ORDER[draft.turn].isPlayer ? "Sua escolha…" : "Escolhendo…")
+            (isNext ? (cur.isPlayer ? "Sua escolha…" : cur.name + " escolhendo…")
                     : "Aguardando") + "</span>" +
             '<span class="dsSub">sem repetidos</span></span></div>';
         }
@@ -7834,17 +8687,21 @@
     if (draft.done) {
       btn.disabled = false;
       btn.textContent = "ENTRAR NA ARENA ⚔";
-    } else if (draft.turn === 0) {
+    } else if (draft.phase === "swap") {
+      btn.disabled = false;
+      btn.textContent = "COMEÇAR AS ESCOLHAS →";
+    } else if (isPlayerTurn()) {
       btn.disabled = false;
       btn.textContent = "CONFIRMAR: " + CHARS[draft.hover].name.toUpperCase();
     } else {
       btn.disabled = true;
       btn.textContent = "ESCOLHENDO OS TIMES…";
     }
-    $("btnDraftSkip").hidden = !(draft && !draft.done && draft.turn > 0);
+    $("btnDraftSkip").hidden = !(draft && draft.phase === "pick" &&
+      !draft.done && !isPlayerTurn());
   }
   function draftCardTap(i, btn) {
-    if (!draft || draft.done) return;
+    if (!draft || draft.done || draft.phase !== "pick") return;
     var taken = draftTaken();
     if (taken[i]) {
       /* a regra em ação: escolhido não pode ser escolhido de novo */
@@ -7858,17 +8715,49 @@
         " — no 3v3 ninguém repete personagem. Escolha outro!", true);
       return;
     }
-    if (draft.turn !== 0) return; /* vez dos bots: só assistir */
+    if (!isPlayerTurn()) return; /* vez dos bots: só assistir */
+    var ch = CHARS[i], justUnlocked = false;
+    if (!isFighterUnlocked(ch)) {
+      var price = fighterPrice(ch);
+      if (profile.gold < price) {
+        btn.classList.remove("shake"); void btn.offsetWidth;
+        btn.classList.add("shake");
+        beep(220, 0.12, "square", 0.04, 165);
+        draftStatus("🔒 <b>" + ch.name + "</b> está bloqueado (" + fmtGold(price) +
+          " de ouro) e você tem " + fmtGold(profile.gold) + " — faltam <b>" +
+          fmtGold(price - profile.gold) + "</b>. Escolha um lutador seu desta vez.", true);
+        return;
+      }
+      if (draft.unlockArm !== i) {
+        draft.unlockArm = i;
+        draftStatus("🔒 <b>" + ch.name + "</b> está bloqueado. Toque nele <b>de novo</b> pra " +
+          "desbloquear por <b>" + fmtGold(price) + " de ouro</b> (você tem " +
+          fmtGold(profile.gold) + ") e já mirar nele.", true);
+        beep(520, 0.1, "triangle", 0.045, 700);
+        return;
+      }
+      profile.gold -= price;
+      unlockFighter(ch);
+      saveProfile();
+      refreshGoldUI();
+      renderCharGrid();
+      draft.unlockArm = -1;
+      justUnlocked = true;
+      sndKO();
+      draftStatus("🔓 <b>" + ch.name + " desbloqueado</b> por " + fmtGold(price) +
+        " de ouro! Confirme pra travar ele no seu time.");
+    }
     draft.hover = i;
     selectChar(i, false); /* vitrine mostra quem você está mirando */
     beep(620 + i * 35, 0.09, "triangle", 0.045, 900 + i * 35);
-    draftStatus("<b>" + CHARS[i].name + "</b> · " + roleOf(CHARS[i]).label +
-      " — confirme pra travar ele no seu time (o inimigo não vai poder pegar).");
+    if (!justUnlocked)
+      draftStatus("<b>" + ch.name + "</b> · " + roleOf(ch).label +
+        " — confirme pra travar ele no seu time (o inimigo não vai poder pegar).");
     renderDraftGrid();
     updateDraftButton();
   }
   function draftLockPick(charIdx) {
-    var slot = DRAFT_ORDER[draft.turn];
+    var slot = draft.order[draft.turn];
     var ch = CHARS[charIdx];
     draft.picks.push({ team: slot.team, charIdx: charIdx, isPlayer: !!slot.isPlayer,
       builds: slot.isPlayer ? profile.builds.slice() : autoBuildsFor(ch) });
@@ -7884,8 +8773,9 @@
     }
     renderDraftGrid();
     renderDraftSlots();
+    renderDraftOrder();
     updateDraftButton();
-    if (draft.turn >= DRAFT_ORDER.length) finishDraft();
+    if (draft.turn >= draft.order.length) finishDraft();
   }
   /* bot escolhe pensando na composição: função que falta no time
      dele vale mais; repetir função vale menos; um tempero de sorte */
@@ -7907,19 +8797,34 @@
     });
     return best;
   }
+  /* avança o draft: se a vez é de bot, agenda; se é sua, espera */
+  function advanceDraft() {
+    if (!draft || draft.done || draft.phase !== "pick") return;
+    if (isPlayerTurn()) {
+      draftStatus("<b>Sua vez de escolher!</b> Toque num lutador e confirme. " +
+        "Escolhido trava pros dois times — ninguém repete.");
+      renderDraftSlots();
+      updateDraftButton();
+      return;
+    }
+    draft.timer = setTimeout(draftBotTurn, 900);
+  }
   function draftBotTurn() {
-    if (!draft || draft.done || draft.turn === 0) return;
-    var slot = DRAFT_ORDER[draft.turn];
+    if (!draft || draft.done || draft.phase !== "pick" || isPlayerTurn()) return;
+    var slot = draft.order[draft.turn];
     var choice = botDraftChoice(slot.team);
     var ch = CHARS[choice];
     draftLockPick(choice);
     if (!draft || draft.done) return;
-    var next = DRAFT_ORDER[draft.turn];
-    draftStatus((slot.team === 0 ? "Seu aliado escolheu" : "O inimigo escolheu") +
+    var next = draft.order[draft.turn];
+    draftStatus((slot.team === 0 ? "Seu aliado " + slot.name + " escolheu"
+        : "O inimigo " + slot.name + " escolheu") +
       " <b>" + ch.name + "</b> (" + roleOf(ch).label + ") com " +
       buildIcons(draft.picks[draft.picks.length - 1].builds) + ". " +
-      (next.team === 0 ? "Agora seu outro aliado escolhe…" : "Agora o inimigo escolhe…"));
-    draft.timer = setTimeout(draftBotTurn, 900);
+      (next.isPlayer ? "<b>Agora é você!</b>"
+        : next.team === 0 ? "Agora seu aliado " + next.name + " escolhe…"
+        : "Agora o inimigo " + next.name + " escolhe…"));
+    advanceDraft();
   }
   function finishDraft() {
     draft.done = true;
@@ -7934,6 +8839,7 @@
     beep(523, 0.14, "triangle", 0.06);
     setTimeout(function () { beep(784, 0.18, "triangle", 0.06); }, 140);
     renderDraftSlots();
+    renderDraftOrder();
     updateDraftButton();
     /* rola até o editor de builds pra fechar a preparação */
     var sc = $("lobbyScroll"), ed = $("buildEditorDraft");
@@ -7942,18 +8848,35 @@
   $("btnDraft").addEventListener("click", function () {
     if (!draft) return;
     if (draft.done) { startMatch(); return; }
-    if (draft.turn !== 0) return;
+    if (draft.phase === "swap") {
+      draft.phase = "pick";
+      renderDraftOrder();
+      renderDraftSlots();
+      updateDraftButton();
+      var first = draft.order[0];
+      draftStatus(first.isPlayer
+        ? "<b>Você começa!</b> Toque num lutador e confirme — escolhido trava pros dois times."
+        : "Começou! <b>" + (first.team === 0 ? "Seu aliado " : "O inimigo ") +
+          first.name + "</b> escolhe primeiro. Você é o " + (playerPickPos() + 1) + "º.");
+      advanceDraft();
+      return;
+    }
+    if (!isPlayerTurn()) return;
     draftLockPick(draft.hover);
-    draftStatus("Você travou <b>" + CHARS[draft.picks[0].charIdx].name +
-      "</b>! Agora os times se completam em turnos — ninguém pode repetir.");
-    draft.timer = setTimeout(draftBotTurn, 800);
+    if (draft && !draft.done) {
+      draftStatus("Você travou <b>" + CHARS[draft.hover].name +
+        "</b>! Agora os times se completam em turnos — ninguém pode repetir.");
+      advanceDraft();
+    }
   });
   $("btnDraftSkip").addEventListener("click", function () {
-    if (!draft || draft.done || draft.turn === 0) return;
+    if (!draft || draft.done || draft.phase !== "pick" || isPlayerTurn()) return;
     if (draft.timer) clearTimeout(draft.timer);
-    while (draft && !draft.done && draft.turn < DRAFT_ORDER.length) {
-      draftLockPick(botDraftChoice(DRAFT_ORDER[draft.turn].team));
+    while (draft && !draft.done && draft.turn < draft.order.length &&
+           !isPlayerTurn()) {
+      draftLockPick(botDraftChoice(draft.order[draft.turn].team));
     }
+    advanceDraft();
   });
   renderBuildEditors();
 
@@ -9252,6 +10175,15 @@
       player = createFighter(CHARS[selectedIdx], true, 0);
       fighters.push(player);
       for (var b = 0; b < 5; b++) fighters.push(createFighter(pool[b], false, b + 1));
+    } else if (matchMode === "duel") {
+      /* 1V1: você x um bot, frente a frente nas bases opostas.
+         Primeiro a DUEL_KILLS_TO_WIN eliminações. */
+      player = createFighter(CHARS[selectedIdx], true, 0,
+        { team: -1, spawn: TEAM_SPAWNS[0][1] });
+      fighters.push(player);
+      fighters.push(createFighter(pool[0], false, 1,
+        { team: -1, spawn: TEAM_SPAWNS[1][1], diff: DIFFS[difficulty],
+          builds: autoBuildsFor(pool[0]) }));
     } else if (matchMode === "ranked") {
       /* RANQUEADA: 10 lutadores, todos contra todos, respawnando.
          Sem times: cada bot luta pela própria classificação e a
@@ -9276,20 +10208,23 @@
       var picks = (draft && draft.done) ? draft.picks : null;
       draft = null;
       if (picks) {
-        /* ordem do draft: você, inimigo, aliado, inimigo, aliado, inimigo */
-        player = createFighter(CHARS[picks[0].charIdx], true, 0,
+        /* os times vêm do draft, na ordem sorteada que tiver sido */
+        var myPick = picks.filter(function (p) { return p.isPlayer; })[0];
+        player = createFighter(CHARS[myPick.charIdx], true, 0,
           { team: 0, spawn: TEAM_SPAWNS[0][1] });
         fighters.push(player);
-        [2, 4].forEach(function (pi, ai2) {
-          fighters.push(createFighter(CHARS[picks[pi].charIdx], false, ai2 + 1,
-            { team: 0, spawn: TEAM_SPAWNS[0][ai2 === 0 ? 0 : 2], diff: allyDiff,
-              builds: picks[pi].builds }));
-        });
-        [1, 3, 5].forEach(function (pi, ei) {
-          fighters.push(createFighter(CHARS[picks[pi].charIdx], false, ei + 3,
-            { team: 1, spawn: TEAM_SPAWNS[1][ei], diff: DIFFS[difficulty],
-              builds: picks[pi].builds }));
-        });
+        picks.filter(function (p) { return p.team === 0 && !p.isPlayer; })
+          .forEach(function (p, ai2) {
+            fighters.push(createFighter(CHARS[p.charIdx], false, ai2 + 1,
+              { team: 0, spawn: TEAM_SPAWNS[0][ai2 === 0 ? 0 : 2], diff: allyDiff,
+                builds: p.builds }));
+          });
+        picks.filter(function (p) { return p.team === 1; })
+          .forEach(function (p, ei) {
+            fighters.push(createFighter(CHARS[p.charIdx], false, ei + 3,
+              { team: 1, spawn: TEAM_SPAWNS[1][ei], diff: DIFFS[difficulty],
+                builds: p.builds }));
+          });
       } else {
         player = createFighter(CHARS[selectedIdx], true, 0,
           { team: 0, spawn: TEAM_SPAWNS[0][1] });
@@ -9314,6 +10249,7 @@
     buildTopIcons();
     setScoreOpen(false);
     $("scoreTitle").textContent = matchMode === "solo" ? "Placar" :
+      matchMode === "duel" ? "1v1 — placar" :
       matchMode === "ranked" ? "Andar " + matchFloor + " — classificação" : "3v3 — placar";
     $("scoreSub").textContent = matchMode === "ranked"
       ? "10 lutadores · respawn · só o TOP 3 sobe" : "";
@@ -9329,6 +10265,10 @@
     } else if (matchMode === "team") {
       setCombatStatus(mapName + " · Seu time é o azul · drops verdes fixos curam 25% da vida", "good", 3.4);
       toast("3V3!", "teal");
+    } else if (matchMode === "duel") {
+      setCombatStatus(mapName + " · Duelo 1v1 contra " + fighters[1].ch.name +
+        " · primeiro a " + DUEL_KILLS_TO_WIN + " eliminações", "gold", 3.4);
+      toast("DUELO 1V1!", "teal");
     } else {
       setCombatStatus(mapName + " · Drops verdes fixos curam 25% da vida e voltam no mesmo lugar", "", 3.4);
       toast("DEFENDA E ESQUIVE!", "");
@@ -9544,6 +10484,8 @@
       Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
     hudSet("score", function (v) { $("hudScore").textContent = v; },
       matchMode === "team" ? teamKills[0] + " × " + teamKills[1]
+      : matchMode === "duel" ? player.kills + " × " +
+          (fighters[1] ? fighters[1].kills : 0)
       : matchMode === "ranked" ? rankedPosition(player) + "º de 10"
       : player.kills + " / " + KILLS_TO_WIN);
     updateTopIcons();
@@ -10157,6 +11099,7 @@
             posNow <= RANKED_PROMOTE ? "good" : "gold", 2.2);
         } else {
           var matchPoint = matchMode === "solo" ? attacker.kills >= KILLS_TO_WIN
+            : matchMode === "duel" ? attacker.kills >= DUEL_KILLS_TO_WIN
             : teamKills[0] >= TEAM_KILLS_TO_WIN;
           toast(matchPoint ? "ÚLTIMA ELIMINAÇÃO!" :
             ["ELIMINOU!", "BOA!", "DERRUBOU!", "MANDOU BEM!"][Math.floor(Math.random() * 4)], "teal");
@@ -10187,6 +11130,8 @@
     updateHUD();
     if (matchMode === "solo") {
       if (attacker && attacker.kills >= KILLS_TO_WIN) endMatch(attacker);
+    } else if (matchMode === "duel") {
+      if (attacker && attacker.kills >= DUEL_KILLS_TO_WIN) endMatch(attacker);
     } else if (matchMode === "team" && attacker && attacker.team >= 0 &&
                teamKills[attacker.team] >= TEAM_KILLS_TO_WIN) {
       endMatch(attacker);
@@ -10290,13 +11235,14 @@
      projétil desconta o quanto a ponta da arma já nasceu pra frente,
      então o alcance escrito no personagem é o alcance de verdade
      (antes o tiro voava ~2 a mais que o alcance anunciado). */
-  function spawnProjectile(owner, angle, speed, dmg, color, size, maxDist, pierce, fx, crit, side) {
+  function spawnProjectile(owner, angle, speed, dmg, color, size, maxDist, pierce, fx, crit, side, kindOverride, flashScale) {
     /* o projétil tem a cara do elemento: chama em camadas, gota com
        bolhas, cristal de gelo, raio, flecha de moeda, adaga...
        E nasce na PONTA DA ARMA, onde o elemento está localizado:
        orbe/chama/cristal/gota do cajado, boca do cano, ponta da
        adaga — nunca da mão nem do meio do corpo. */
-    var mesh = makeElementMesh(elementKindOf(owner.ch), color, size);
+    var kind = kindOverride || elementKindOf(owner.ch);
+    var mesh = makeElementMesh(kind, color, size);
     var ox = owner.x + Math.sin(angle) * 1.1, oy = 1.85 + owner.y,
         oz = owner.z + Math.cos(angle) * 1.1;
     if (owner.model && owner.model.tip) {
@@ -10308,23 +11254,45 @@
     mesh.position.set(ox, oy, oz);
     mesh.rotation.y = angle;
     arenaScene.add(mesh);
-    if (owner.ch.weapon === "blaster" || owner.ch.weapon === "blaster2") {
-      /* clarão na BOCA DO CANO que atirou: dá pra ver de qual
-         pistola o tiro saiu (direita, esquerda ou as duas) */
-      arenaFx.burst(ox, oy, oz, 0xfde047, 6, 3.4, 0.2, 1.2);
-      arenaFx.burst(ox, oy, oz, color, 4, 2.2, 0.3, 1.6);
+    /* CLARÃO no instante do disparo, na ponta da arma e apontado
+       pra onde o tiro vai — é a assinatura visual de "saiu daqui".
+       flashScale 0 = chumbo extra da escopeta (um clarão só). */
+    var fs = flashScale == null ? 1 : flashScale;
+    if (fs > 0) {
+      if (owner.ch.weapon === "blaster") { /* escopeta: clarão grande + fumaça */
+        arenaFx.flash(ox, oy, oz, angle, 0xfbbf24, 1.9 * fs, 0.14);
+        arenaFx.burst(ox, oy, oz, 0xfde047, 8, 4.2, 0.42, 1.6);
+        arenaFx.burst(ox + Math.sin(angle) * 0.7, oy + 0.25, oz + Math.cos(angle) * 0.7,
+          0x9ca3af, 7, 1.7, 0.85, 2.2); /* fumaça subindo do cano */
+      } else if (owner.ch.weapon === "blaster2") { /* pistola que atirou */
+        arenaFx.flash(ox, oy, oz, angle, color, 1.25 * fs, 0.09);
+        arenaFx.burst(ox, oy, oz, 0xfde047, 5, 3.4, 0.34, 1.4);
+      } else if (isMagicWeapon(owner.ch)) {
+        arenaFx.flash(ox, oy, oz, angle, elementColorOf(owner.ch), 1.5 * fs, 0.12);
+        arenaFx.burst(ox, oy, oz, elementColorOf(owner.ch), 10, 3.4, 0.5, 1.8);
+      } else if (owner.ch.weapon === "bow") { /* corda soltando: sopro dourado */
+        arenaFx.flash(ox, oy, oz, angle, 0xfacc15, 0.95 * fs, 0.1);
+        arenaFx.burst(ox, oy, oz, 0xfde047, 6, 2.6, 0.4, 1.6);
+      } else { /* adaga/foice/shuriken saindo da mão: arco de vento na cor */
+        arenaFx.flash(ox, oy, oz, angle, color, 0.9 * fs, 0.1);
+        arenaFx.burst(ox, oy, oz, color, 6, 2.8, 0.42, 1.6);
+      }
     }
-    if (isMagicWeapon(owner.ch)) {
-      /* faísca do elemento estourando na ponta do cajado ao lançar */
-      arenaFx.burst(ox, oy, oz, elementColorOf(owner.ch), 10, 3.4, 0.4, 1.6);
+    /* foice e shuriken são ÚNICOS: a arma some da mão enquanto voa
+       e reaparece quando o projétil morre (updateProjectiles) */
+    var hideWeapon = null;
+    if ((kind === "sickle" || kind === "shuriken") && owner.model && owner.model.weapon) {
+      hideWeapon = owner.model.weapon;
+      hideWeapon.visible = false;
     }
     var fwd = (ox - owner.x) * Math.sin(angle) + (oz - owner.z) * Math.cos(angle);
     var travel = Math.max(0.8, (maxDist || owner.ch.range) - fwd);
     projectiles.push({
-      mesh: mesh, owner: owner, x: ox, z: oz, y: oy,
+      mesh: mesh, owner: owner, x: ox, z: oz, y: oy, kind: kind,
       vx: Math.sin(angle) * speed, vz: Math.cos(angle) * speed,
       dmg: dmg, life: travel / speed, r: size + 0.55, pierce: !!pierce,
-      hit: [], color: color, trailT: 0, fx: fx || {}, crit: !!crit
+      hit: [], color: color, trailT: 0, fx: fx || {}, crit: !!crit,
+      hideWeapon: hideWeapon
     });
   }
 
@@ -10370,7 +11338,6 @@
       hit: [], color: 0xfbbf24, trailT: 0, fx: { knock: 7 * fx.knock, step: 2 },
       crit: !!crit, maxDist: maxDist, traveled: 1.2, bladePhase: "fly", groundT: 0
     });
-    beep(900, 0.16, "sawtooth", 0.035, 240);
   }
   function returnBlade(p) {
     var f = p.owner;
@@ -10435,14 +11402,12 @@
       /* arremesso da lâmina: sai da mão no auge do gesto */
       pendingStrikes.push({ owner: f, kind: "bladeThrow", crit: crit,
         angle: f.angle, fx: fx, t: f.atkDur * 0.42 });
-      beep(500, 0.1, "triangle", 0.03, 900);
     } else if (ch.atkKind === "melee" || ch.atkKind === "cone" || ch.atkKind === "lance") {
       /* o golpe só acerta no meio da animação: dá tempo de defender,
          esquivar pra fora do arco ou interromper com atordoamento */
       pendingStrikes.push({ owner: f, kind: ch.atkKind, crit: crit, step: step,
         fx: fx, angle: f.angle, t: f.atkDur * 0.45 });
-      if (ch.atkKind === "melee") beep(240 + Math.random() * 120, 0.08, "triangle", 0.025, 140);
-      else beep(320, 0.16, "sawtooth", 0.03, 160);
+      /* sem som aqui: o som sai no executeStrike, junto com o golpe */
       /* investida do golpe 3: o corpo acompanha o alcance maior */
       if (step === 2 && (ch.id === "trovao" || ch.id === "rafa" || ch.id === "theo")) {
         f.vx += Math.sin(f.angle) * 7; f.vz += Math.cos(f.angle) * 7;
@@ -10504,6 +11469,13 @@
   function executeStrike(st) {
     var f = st.owner, ch = f.ch;
     if (f.dead || f.stunT > 0 || state !== "playing") return;
+    /* SOM DO GOLPE no instante em que ele sai da arma — timbre do
+       lutador, variação por golpe do combo, volume pela distância
+       até o jogador (bot longe não estoura no ouvido) */
+    var sndStep = st.kind === "bladeThrow" ? 2 : (st.step || 0);
+    var sndVol = f.isPlayer ? 1
+      : clamp(1.05 - dist2(f.x, f.z, player.x, player.z) / 34, 0.22, 0.9);
+    sndAtk(ch, sndStep, sndVol, !!st.second);
     var fx = st.fx || comboFx(ch, st.step || 0);
     var power = [0.6, 0.85, 1.5][st.step || 0];
     var effRange = ch.range * fx.range;
@@ -10513,22 +11485,21 @@
       /* nasce na ponta do cajado (spawnProjectile lê o marcador) */
       spawnProjectile(f, st.angle, 34, ch.dmg * fx.dmg, st.color,
         st.size, effRange + 0.3, false, st.projFx, st.crit);
-      sndShoot();
     } else if (st.kind === "arrow") {
       spawnProjectile(f, st.angle, 36, ch.dmg * fx.dmg, 0xfacc15,
         st.step === 2 ? 0.34 : 0.24, effRange + 0.3, st.step === 2,
         { knock: 3.5 * fx.knock, step: st.step }, st.crit);
-      sndShoot();
     } else if (st.kind === "spread") {
       var pellets = st.step === 2 ? 7 : 5;
       var spreadStep = [0.1, 0.14, 0.16][st.step];
       var pelletDmg = ch.dmg * fx.dmg * (st.step === 2 ? 0.72 : 1);
       for (var i = 0; i < pellets; i++) {
         var off = (i - (pellets - 1) / 2) * spreadStep;
+        /* um clarão só pro tiro inteiro (no chumbo do meio) */
         spawnProjectile(f, st.angle + off, 30, pelletDmg, 0xa3e635, 0.2,
-          effRange + 0.3, false, { knock: 2.2, step: st.step }, st.crit);
+          effRange + 0.3, false, { knock: 2.2, step: st.step }, st.crit,
+          "R", null, i === (pellets - 1) / 2 ? 1 : 0);
       }
-      beep(150, 0.14, "sawtooth", 0.045, 60);
       if (f.isPlayer) shake = Math.min(0.5, shake + 0.13);
       envFx(ch, f.x + Math.sin(st.angle) * 2.2, f.z + Math.cos(st.angle) * 2.2, power * 0.7);
     } else if (st.kind === "shot") {
@@ -10541,11 +11512,17 @@
          sua boca de cano; Víbora idem com as facas */
       var shots = [{ ang: st.angle, mult: 1, pierce: false,
                      side: (ch.id === "nina" && st.step === 1) ? "L" : "R" }];
-      if (ch.id === "bia" && st.step === 1)
-        shots = [{ ang: st.angle - 0.07, mult: 0.5, pierce: false, side: "R" },
-                 { ang: st.angle + 0.07, mult: 0.5, pierce: false, side: "L" }];
+      if (ch.id === "bia" && st.step === 1 && !st.second) {
+        /* duas facas INTERCALADAS: direita agora, esquerda um
+           instante depois, acompanhando o gesto de cada braço */
+        shots = [{ ang: st.angle - 0.07, mult: 0.5, pierce: false, side: "R" }];
+        pendingStrikes.push({ owner: f, kind: "shot", crit: st.crit, step: 1,
+          fx: fx, angle: st.angle, color: st.color, projFx: st.projFx,
+          second: true, t: 0.075 });
+      } else if (ch.id === "bia" && st.step === 1 && st.second)
+        shots = [{ ang: st.angle + 0.07, mult: 0.5, pierce: false, side: "L" }];
       else if (ch.id === "bia" && st.step === 2)
-        shots = [{ ang: st.angle, mult: 1, pierce: true, side: "R" }];
+        shots = [{ ang: st.angle, mult: 1, pierce: true, side: "R", kind: "shuriken" }];
       else if (ch.id === "nina" && st.step === 2)
         shots = [{ ang: st.angle - 0.05, mult: 0.55, pierce: false, side: "R" },
                  { ang: st.angle + 0.05, mult: 0.55, pierce: false, side: "L" }];
@@ -10554,9 +11531,9 @@
       shots.forEach(function (sh) {
         spawnProjectile(f, sh.ang, 34, ch.dmg * fx.dmg * sh.mult, st.color,
           st.step === 2 ? 0.32 : 0.24, effRange + 0.3, sh.pierce, st.projFx, st.crit,
-          sh.side);
+          sh.side, sh.kind || null);
       });
-      sndShoot();
+      /* som já tocou no topo do executeStrike (sndAtk) */
     } else if (st.kind === "melee") {
       arenaFx.ring(f.x + Math.sin(st.angle) * 1.6, 1.15 + f.y, f.z + Math.cos(st.angle) * 1.6, ch.color, effRange * 0.85, 0.28);
       envFx(ch, f.x + Math.sin(st.angle) * effRange * 0.72,
@@ -11440,16 +12417,22 @@
         p.mesh.position.set(p.x, p.y, p.z);
         animateElementMesh(p.mesh, dt, elapsed);
       }
-      p.trailT -= dt;
-      if (p.trailT <= 0) {
-        p.trailT = 0.035;
-        arenaFx.burst(p.x, p.y, p.z, p.color, 1, 0.4, 0.5, 0.5);
+      /* rastro de partículas só pra magia (fogo/gelo/raio...): bala,
+         chumbo, flecha e lâmina já têm o tracer luminoso colado no
+         projétil — partícula caindo atrás deles só sujava a leitura */
+      if (["fire", "water", "ice", "bolt", "seed", "light", "shadow", "orb"].indexOf(p.kind) >= 0) {
+        p.trailT -= dt;
+        if (p.trailT <= 0) {
+          p.trailT = 0.03;
+          arenaFx.burst(p.x, p.y, p.z, p.color, 1, 0.35, 0.62, 0.4);
+        }
       }
       var dead = p.kind !== "blade" && (p.life <= 0 || arenaQ(p.x, p.z) > 1.12);
       if (!dead && p.bladePhase !== "fall") {
         for (var oi = 0; oi < obstacles.length; oi++) {
           if (dist2(p.x, p.z, obstacles[oi].x, obstacles[oi].z) < obstacles[oi].r * 0.9) {
-            if (p.kind === "blade") { p.bladePhase = "fall"; p.vy = 1; } else dead = true;
+            if (p.kind === "blade") { p.bladePhase = "fall"; p.vy = 1; }
+            else { dead = true; p.deadCause = "wall"; }
             break;
           }
         }
@@ -11458,7 +12441,8 @@
         for (var wi2 = 0; wi2 < walls.length; wi2++) {
           var wall = walls[wi2];
           if (pointSeg(p.x, p.z, wall.x1, wall.z1, wall.x2, wall.z2).d < wall.r) {
-            if (p.kind === "blade") { p.bladePhase = "fall"; p.vy = 1; } else dead = true;
+            if (p.kind === "blade") { p.bladePhase = "fall"; p.vy = 1; }
+            else { dead = true; p.deadCause = "wall"; }
             break;
           }
         }
@@ -11473,8 +12457,16 @@
             var res = dealDamage(o, p.dmg, p.owner, { crit: p.crit, knock: fx.knock || 3.5,
               burn: fx.burn, burnDps: fx.burnDps, slow: fx.slow, stun: fx.stun, blind: fx.blind,
               fromX: p.x - p.vx * 0.1, fromZ: p.z - p.vz * 0.1 });
-            if (res !== "dodged" && res !== false)
+            if (res !== "dodged" && res !== false) {
               envFx(p.owner.ch, o.x, o.z, [0.55, 0.8, 1.4][fx.step || 0]);
+              /* IMPACTO legível: clarão no ponto que acertou +
+                 faíscas na cor do tiro — dá pra ver ONDE pegou */
+              var impScale = p.kind === "pellet" ? 0.85 : p.kind === "bullet" ? 1.05
+                : (p.kind === "sickle" || p.kind === "shuriken") ? 1.35 : 1.25;
+              arenaFx.flash(o.x, p.y, o.z, Math.atan2(p.vx, p.vz), p.color, impScale, 0.12);
+              arenaFx.burst(o.x, p.y, o.z, 0xfff7d6, 5, 4.6, 0.42, 3.2);
+              arenaFx.burst(o.x, p.y, o.z, p.color, 6, 3.6, 0.5, 2.6);
+            }
             p.hit.push(o);
             /* respingo da Fênix: quem está colado no alvo pega fogo
                também (só queimadura, sem dano direto — alvo único
@@ -11501,10 +12493,18 @@
         }
       }
       if (dead) {
-        arenaFx.burst(p.x, p.y, p.z, p.color, 6, 3.5, 0.45, 3);
+        if (p.deadCause === "wall") {
+          /* bateu em pilar/parede: faísca amarela de ricochete */
+          arenaFx.flash(p.x, p.y, p.z, Math.atan2(p.vx, p.vz), 0xfbbf24, 0.9, 0.1);
+          arenaFx.burst(p.x, p.y, p.z, 0xfde047, 7, 4.4, 0.4, 3.4);
+          arenaFx.burst(p.x, p.y, p.z, 0x9ca3af, 4, 2, 0.6, 2.2);
+        } else {
+          arenaFx.burst(p.x, p.y, p.z, p.color, 6, 3.5, 0.5, 3);
+        }
         /* magia/tiro que morre no chão deixa a marca do elemento */
         if (p.owner && (isMagicWeapon(p.owner.ch) || p.owner.ch.element))
           envFx(p.owner.ch, p.x, p.z, [0.5, 0.75, 1.3][(p.fx && p.fx.step) || 0]);
+        if (p.hideWeapon) p.hideWeapon.visible = true; /* foice/shuriken volta pra mão */
         arenaScene.remove(p.mesh);
         projectiles.splice(i, 1);
       }
@@ -11628,6 +12628,32 @@
           : "O time inimigo venceu por " + scoreTxt + ". Você fez <b>" + player.kills +
             " eliminações</b>. Defenda mais, esquive no instante certo e foquem no mesmo alvo.";
       $("btnRematch").textContent = "REVANCHE 3V3";
+      /* forma recente alimenta a ordem justa do próximo draft:
+         ganhando muito, escolhe mais pra trás */
+      if (!profile.teamForm) profile.teamForm = [];
+      profile.teamForm.push(playerWon ? 1 : draw ? 0.5 : 0);
+      profile.teamForm = profile.teamForm.slice(-10);
+      saveProfile();
+    } else if (matchMode === "duel") {
+      var foe = fighters[1];
+      if (!winner) {
+        draw = foe && player.kills === foe.kills;
+        winner = player.kills >= (foe ? foe.kills : 0) ? player : foe;
+      }
+      playerWon = !draw && winner === player;
+      title.textContent = draw ? "EMPATE NO DUELO!" :
+        playerWon ? "VITÓRIA NO DUELO!" : "DERROTA NO DUELO";
+      $("endText").innerHTML = draw
+        ? "Empate em <b>" + player.kills + " × " + foe.kills + "</b> contra <b>" +
+          foe.ch.name + "</b>. Ninguém cedeu — bora desempatar?"
+        : playerWon
+          ? "Você venceu o duelo contra <b>" + foe.ch.name + "</b> por <b>" +
+            player.kills + " × " + foe.kills + "</b> jogando de " + player.ch.name +
+            ". Leitura e fôlego de campeão!"
+          : "<b>" + foe.ch.name + "</b> levou o duelo por <b>" + foe.kills +
+            " × " + player.kills + "</b>. Defenda no instante certo, esquive o golpe " +
+            "forte e puna o erro dele.";
+      $("btnRematch").textContent = "REVANCHE 1V1";
     } else {
       /* ---------- ranqueada: top 3 sobem, resto fica ---------- */
       var floorBefore = matchFloor;
@@ -11925,6 +12951,23 @@
   $("btnResume").addEventListener("click", function () { setPaused(false); });
   $("btnQuitMatch").addEventListener("click", backToLobby);
   function playFromButton() {
+    /* lutador bloqueado não entra em partida (no 3v3 a escolha é
+       no draft, então a trava é lá) */
+    if (gameMode !== "team" && !isFighterUnlocked(CHARS[selectedIdx])) {
+      $("endOverlay").hidden = true;
+      document.body.classList.add("inLobby");
+      $("lobby").hidden = false;
+      state = "lobby";
+      updateMusic();
+      showScreen("char");
+      refreshUnlockBar();
+      var bar = $("unlockBar");
+      bar.classList.remove("flash"); void bar.offsetWidth;
+      bar.classList.add("flash");
+      bar.scrollIntoView({ block: "center", behavior: "smooth" });
+      beep(220, 0.14, "square", 0.045, 165);
+      return;
+    }
     /* 3v3 sempre passa pela escolha de times em turnos (sem
        repetidos), inclusive na revanche: composição nova a cada vez */
     if (gameMode === "team") {
@@ -11966,7 +13009,8 @@
       if (menuScreen === "menu") showScreen("mode");
       else if (menuScreen === "mode") showScreen("char");
       else if (menuScreen === "char") playFromButton();
-      else if (menuScreen === "draft" && draft && (draft.done || draft.turn === 0))
+      else if (menuScreen === "draft" && draft &&
+               (draft.done || draft.phase === "swap" || isPlayerTurn()))
         $("btnDraft").click();
     }
   });
@@ -12233,7 +13277,21 @@
         if (preview.kind === "atk") {
           pvAtkT = Math.min(1, pt / preview.dur);
           pvLm.model.atkStep = preview.step || 0;
-          if (!preview.fired && pt >= preview.dur * (isMagicWeapon(pvCh) ? 0.6 : 0.45)) {
+          /* o tiro da prévia sai no MESMO instante da arena: flecha
+             ao soltar a corda (0.72), escopeta no tranco (0.30),
+             magia no auge do gesto (0.60), pistola/faca/foice no
+             gesto (0.42) — antes tudo saía em 0.45, flecha voando
+             com a corda ainda puxada */
+          var fireAt = pvCh.weapon === "bow" ? 0.72
+            : pvCh.atkKind === "spread" ? 0.3
+            : isMagicWeapon(pvCh) ? 0.6
+            : (pvCh.atkKind === "melee" || pvCh.atkKind === "cone" || pvCh.atkKind === "lance") ? 0.45
+            : 0.42;
+          if (preview.secondAt && pt >= preview.secondAt) {
+            preview.secondAt = 0;
+            spawnLobbyShot(pvCh, "L", 0.07, null, 1, 1, true); /* 2ª faca da Víbora, intercalada */
+          }
+          if (!preview.fired && pt >= preview.dur * fireAt) {
             preview.fired = 1;
             if (pvCh.id === "zara" && preview.step === 2) {
               /* arremesso na vitrine: lâmina sai da mão e volta depois */
@@ -12244,19 +13302,39 @@
               else bladeMesh.position.set(lobbyGroup.position.x + 0.7, 2.5 + lobbyGroup.position.y, 2.6);
               lobbyScene.add(bladeMesh);
               lobbyShots.push({ mesh: bladeMesh, t: 0, life: 0.85, color: 0xfbbf24, blade: true });
-              beep(900, 0.16, "sawtooth", 0.035, 240);
+              sndAtk(pvCh, 2, 1);
             } else if (pvCh.atkKind === "melee" || pvCh.atkKind === "cone" || pvCh.atkKind === "lance") {
-              lobbyFx.ring(lobbyGroup.position.x, 0.75 + lobbyGroup.position.y, 2.6, pvCh.color, 3.2, 0.4);
-              lobbyFx.burst(lobbyGroup.position.x, 2.3 + lobbyGroup.position.y, 2.8, pvCh.color, 24, 5.5, 0.6, 4);
-              beep(200, 0.12, "triangle", 0.05, 90);
+              /* cone/lâmina nasce na ponta da arma (megafone do Eco,
+                 tridente do Hydra, lâminas do Abismo), não no ar */
+              var tipP = weaponTipWorld(pvLm.model);
+              var fxX = tipP ? tipP.x : lobbyGroup.position.x;
+              var fxY = tipP ? tipP.y : 2.3 + lobbyGroup.position.y;
+              var fxZ = tipP ? tipP.z : 2.8;
+              lobbyFx.flash(fxX, fxY, fxZ, pvLm.model.root.rotation.y, pvCh.color, 1.35, 0.13);
+              lobbyFx.ring(fxX, 0.75 + lobbyGroup.position.y, fxZ + 0.6, pvCh.color, 3.2, 0.4);
+              lobbyFx.burst(fxX, fxY, fxZ, pvCh.color, 24, 5.5, 0.6, 4);
+              sndAtk(pvCh, preview.step, 1);
+            } else if (pvCh.id === "igor") {
+              /* escopeta na prévia: leque de chumbo igual ao da arena */
+              var pelletsP = preview.step === 2 ? 7 : 5;
+              var spreadP = [0.1, 0.14, 0.16][preview.step];
+              for (var pi2 = 0; pi2 < pelletsP; pi2++) {
+                spawnLobbyShot(pvCh, "R", (pi2 - (pelletsP - 1) / 2) * spreadP,
+                  null, pi2 === (pelletsP - 1) / 2 ? 1 : 0, preview.step, false,
+                  pi2 !== (pelletsP - 1) / 2);
+              }
             } else if (pvCh.id === "nina" && preview.step === 2) {
               /* golpe 3 da Rajada: um tiro de cada pistola */
-              spawnLobbyShot(pvCh, "R"); spawnLobbyShot(pvCh, "L");
+              spawnLobbyShot(pvCh, "R", -0.05, null, 1, 2);
+              spawnLobbyShot(pvCh, "L", 0.05, null, 1, 2, false, true);
             } else if (pvCh.id === "bia" && preview.step === 1) {
-              spawnLobbyShot(pvCh, "R"); spawnLobbyShot(pvCh, "L");
+              spawnLobbyShot(pvCh, "R", -0.07, null, 1, 1);
+              preview.secondAt = pt + 0.09; /* esquerda logo depois */
+            } else if (pvCh.id === "bia" && preview.step === 2) {
+              spawnLobbyShot(pvCh, "R", 0, "shuriken", 1, 2);
             } else {
               /* golpe 1 sai da arma direita, golpe 2 da esquerda */
-              spawnLobbyShot(pvCh, preview.step === 1 ? "L" : "R");
+              spawnLobbyShot(pvCh, preview.step === 1 ? "L" : "R", 0, null, 1, preview.step);
             }
           }
           if (pvCh.id === "zara" && preview.step === 2 && preview.fired &&
