@@ -657,7 +657,8 @@
   .coin::after { content:""; position:absolute; inset:6px; border-radius:50%;
     border:2px solid rgba(146,64,14,.65); }
   #goldChipMenu { position:absolute; top:calc(14px + env(safe-area-inset-top,0px));
-    right:calc(16px + env(safe-area-inset-right,0px)); }
+    /* espaço pra engrenagem de configurações no canto direito */
+    right:calc(74px + env(safe-area-inset-right,0px)); }
   #menuHero {
     position:absolute; left:calc(20px + env(safe-area-inset-left,0px));
     bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -794,7 +795,7 @@
     #menuHero { bottom:14px; left:14px; }
     #menuCharName { font-size:30px; }
         #menuBtns { top:52%; }
-    #goldChipMenu { top:10px; right:12px; font-size:15px; padding:5px 13px 5px 7px; }
+    #goldChipMenu { top:10px; right:62px; font-size:15px; padding:5px 13px 5px 7px; }
     .panelHead { margin-bottom:8px; }
     .panelHead h2 { font-size:23px; }
     .backBtn { width:37px; height:37px; }
@@ -853,31 +854,13 @@
   .tIcon { overflow: hidden; padding: 0; }
   .tIcon img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%;
     display: block; pointer-events: none; }
-  /* botão de emoji + aba que cobre só o lado esquerdo da vitrine */
-  #emoteBtn {
-    position: absolute; z-index: 12; pointer-events: auto; cursor: pointer;
-    left: calc(14px + env(safe-area-inset-left, 0px));
-    bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    display: flex; align-items: center; gap: 8px;
-    min-height: 52px; padding: 6px 16px 6px 10px; border-radius: 999px;
-    background: linear-gradient(180deg, rgba(30,41,82,.94), rgba(13,20,48,.96));
-    border: 1.5px solid rgba(255,210,63,.65); color: #fff; font-family: inherit;
-    font-size: 27px; line-height: 1;
-    box-shadow: 0 12px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25);
-    transition: transform .1s, border-color .1s, background .1s;
-  }
-  #emoteBtn small { font-size: 12.5px; font-weight: 800; letter-spacing: .02em; }
-  #emoteBtn:active { transform: scale(.95); }
-  #emoteBtn.open { background: linear-gradient(180deg, #fde68a, #f59e0b); color: #451a03;
-    border-color: #fff7cc; }
-  body.screen-menu #emoteBtn {
-    bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-  }
-  body:not(.inLobby) #emoteBtn, body:not(.inLobby) #emotePanel { display: none !important; }
+  /* aba de animações: abre tocando no boneco, sem botão nenhum,
+     e cobre só o lado esquerdo da vitrine */
+  body:not(.inLobby) #emotePanel { display: none !important; }
   #emotePanel {
     position: absolute; z-index: 12; pointer-events: auto;
     left: calc(12px + env(safe-area-inset-left, 0px));
-    bottom: calc(80px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     width: min(228px, 40cqw);
     background: linear-gradient(180deg, rgba(24,34,72,.96), rgba(10,15,34,.98));
     border: 1.5px solid rgba(255,255,255,.24); border-radius: 20px;
@@ -887,7 +870,8 @@
     animation: emoteIn .18s ease-out;
   }
   body.screen-menu #emotePanel {
-    bottom: calc(176px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    /* acima do nome do personagem no canto inferior esquerdo */
+    bottom: calc(118px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   }
   #emotePanel[hidden] { display: none; }
   @keyframes emoteIn { from { opacity: 0; transform: translateY(14px) scale(.94); }
@@ -937,14 +921,11 @@
     .skinCharChip img { height: 48px; }
     .skinCard .miniSkinWrap { width: 58px; }
     .skinCard .miniSkin { height: 80px; }
-    #emoteBtn { min-height: 46px; font-size: 23px; padding: 5px 13px 5px 9px; }
-    #emoteBtn small { font-size: 11.5px; }
-    body.screen-menu #emoteBtn { bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     /* aba em 2 colunas pra caber na altura do celular deitado */
     #emotePanel { width: min(274px, 41cqw); padding: 10px;
       display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
-      bottom: calc(68px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    body.screen-menu #emotePanel { bottom: calc(150px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    body.screen-menu #emotePanel { bottom: calc(102px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     .emoteHead { grid-column: 1 / -1; margin-bottom: 0; }
     .emoteAct { min-height: 46px; padding: 5px 9px; margin-top: 0; gap: 8px; }
     .emoteAct .eIco { font-size: 20px; }
@@ -953,9 +934,71 @@
     .emoteHint { display: none; }
   }
 
+  .emoteAct.stop { border-color: rgba(248,113,113,.6);
+    background: linear-gradient(180deg, rgba(248,113,113,.22), rgba(248,113,113,.08)); }
+  .emoteAct.stop[hidden] { display: none; }
+
+  /* ---------- Engrenagem + painel de configurações ---------- */
+  #btnSettings {
+    position: absolute; z-index: 13; pointer-events: auto; cursor: pointer;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(180deg, rgba(30,41,82,.94), rgba(13,20,48,.96));
+    border: 1.5px solid rgba(255,255,255,.35); color: #e2e8f0; font-family: inherit;
+    box-shadow: 0 12px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .25s, border-color .15s, color .15s;
+  }
+  #btnSettings svg { width: 25px; height: 25px; }
+  #btnSettings:hover { color: #ffd23f; border-color: rgba(255,210,63,.7); transform: rotate(40deg); }
+  #btnSettings:active { transform: rotate(40deg) scale(.93); }
+  /* a engrenagem mora na tela inicial; na partida ela fica na pausa */
+  body:not(.inLobby) #btnSettings, body:not(.screen-menu) #btnSettings { display: none; }
+  #settingsOverlay { z-index: 14; }
+  #settingsCard { width: min(480px, 100%); text-align: left;
+    max-height: calc(100% - 8px); overflow-y: auto; }
+  #settingsCard h2.panelTitle { text-align: center; font-size: clamp(28px,6cqw,40px); }
+  .setGroup { margin-top: 18px; }
+  .setGroup > h3 { margin: 0 0 4px; font-size: 12px; font-weight: 800;
+    letter-spacing: .14em; text-transform: uppercase; color: #5eead4; }
+  .setRow { display: flex; align-items: center; gap: 12px; padding: 9px 2px;
+    border-bottom: 1px solid rgba(255,255,255,.07); }
+  .setRow:last-child { border-bottom: 0; }
+  .setRow label { flex: 1; min-width: 0; font-weight: 700; font-size: 14.5px; }
+  .setRow label small { display: block; color: #93a4c8; font-size: 11.5px;
+    font-weight: 600; margin-top: 1px; line-height: 1.35; }
+  .setVal { flex: none; min-width: 46px; text-align: right; font-weight: 800;
+    font-size: 13.5px; color: #ffd23f; font-variant-numeric: tabular-nums; }
+  .setRow input[type="range"] { flex: none; width: min(170px, 38cqw);
+    accent-color: #f59e0b; height: 28px; cursor: pointer; }
+  .setSeg { display: flex; gap: 6px; flex: none; }
+  .setSeg button { min-height: 40px; padding: 0 13px; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.18);
+    color: #cbd5e1; font-family: inherit; font-weight: 800; font-size: 13px; }
+  .setSeg button.sel { border-color: #ffd23f; color: #451a03;
+    background: linear-gradient(180deg, #fde68a, #f59e0b); }
+  .setSeg button:active { transform: scale(.96); }
+  .setToggle { flex: none; width: 56px; height: 32px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.25);
+    position: relative; transition: background .15s, border-color .15s; }
+  .setToggle::after { content: ""; position: absolute; top: 3px; left: 3px;
+    width: 23px; height: 23px; border-radius: 50%; background: #e2e8f0;
+    transition: left .15s, background .15s; }
+  .setToggle.on { background: linear-gradient(180deg, #5eead4, #0d9488); border-color: #5eead4; }
+  .setToggle.on::after { left: 27px; background: #042f2e; }
+  .setNote { color: #93a4c8; font-size: 11.5px; font-weight: 600; line-height: 1.45;
+    margin: 6px 2px 0; }
+  @container (min-aspect-ratio: 1/1) and (max-height: 620px) and (max-width: 1100px) {
+    #btnSettings { width: 40px; height: 40px; top: 10px; right: 12px; }
+    #btnSettings svg { width: 22px; height: 22px; }
+    .setRow { padding: 6px 2px; }
+    .setGroup { margin-top: 12px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #btnAbility.ready { animation: none; }
     .feedItem { animation: none; }
+    #btnSettings { transition: none; }
   }
 </style>
 </head>
@@ -1159,9 +1202,8 @@
     </div>
   </div>
 
-  <!-- Aba de animações: abre no emoji (ou tocando no personagem) e
-       cobre só o lado esquerdo da vitrine -->
-  <button id="emoteBtn" type="button" aria-label="Abrir animações do personagem" aria-expanded="false">😀<small>Animações</small></button>
+  <!-- Aba de animações: sem botão — abre tocando no boneco e some
+       assim que uma animação é escolhida, pro boneco reproduzir -->
   <div id="emotePanel" hidden role="dialog" aria-label="Animações do personagem">
     <div class="emoteHead"><b id="emoteName">Voltaje</b><button id="emoteClose" type="button" aria-label="Fechar animações">✕</button></div>
     <button class="emoteAct" type="button" data-act="atk"><span class="eIco">⚔️</span><span>Ataque<small id="emoteAtkName"></small></span></button>
@@ -1169,7 +1211,77 @@
     <button class="emoteAct" type="button" data-act="dash"><span class="eIco">💨</span><span>Esquiva<small>Dash com invencibilidade</small></span></button>
     <button class="emoteAct dance" type="button" data-act="passinho"><span class="eIco">🕺</span><span>Passinho<small>Dança do funk, com giro</small></span></button>
     <button class="emoteAct dance" type="button" data-act="floss"><span class="eIco">💃</span><span>Floss<small>Braços de um lado pro outro</small></span></button>
-    <p class="emoteHint">Toque no 😀 pra fechar a aba.</p>
+    <button class="emoteAct stop" id="emoteStop" type="button" hidden><span class="eIco">⏹️</span><span>Parar<small>Encerra a dança</small></span></button>
+    <p class="emoteHint">Toque no boneco pra abrir as animações.</p>
+  </div>
+
+  <!-- Engrenagem de configurações (canto direito da tela inicial) -->
+  <button id="btnSettings" type="button" aria-label="Abrir configurações" title="Configurações">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+      <circle cx="12" cy="12" r="3.1"/>
+      <circle cx="12" cy="12" r="6.6"/>
+      <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>
+    </svg>
+  </button>
+
+  <!-- Configurações -->
+  <div class="overlay" id="settingsOverlay" hidden>
+    <div class="card" id="settingsCard" role="dialog" aria-label="Configurações">
+      <h2 class="panelTitle" style="color:#fff;text-shadow:0 3px 0 #334155">CONFIGURAÇÕES</h2>
+
+      <div class="setGroup">
+        <h3>Controles</h3>
+        <div class="setRow">
+          <label for="setCamSens">Sensibilidade da câmera<small>Arrastar o dedo ou o mouse pra girar a câmera</small></label>
+          <input type="range" id="setCamSens" min="40" max="200" step="5">
+          <span class="setVal" id="setCamSensVal"></span>
+        </div>
+        <div class="setRow">
+          <label for="setJoySens">Sensibilidade do joystick<small>Quão rápido o boneco responde ao analógico</small></label>
+          <input type="range" id="setJoySens" min="50" max="160" step="5">
+          <span class="setVal" id="setJoySensVal"></span>
+        </div>
+        <div class="setRow">
+          <label>Vibração<small>Treme ao tomar dano e ao eliminar</small></label>
+          <button class="setToggle" id="setVibrate" type="button" role="switch" aria-label="Vibração"></button>
+        </div>
+      </div>
+
+      <div class="setGroup">
+        <h3>Gráficos</h3>
+        <div class="setRow">
+          <label>Qualidade<small>Baixo ajuda celular fraco a rodar liso</small></label>
+          <div class="setSeg" id="setQuality" role="group" aria-label="Qualidade gráfica">
+            <button type="button" data-q="0">Baixo</button>
+            <button type="button" data-q="1">Médio</button>
+            <button type="button" data-q="2">Alto</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setGroup">
+        <h3>Áudio</h3>
+        <div class="setRow">
+          <label for="setMaster">Volume geral</label>
+          <input type="range" id="setMaster" min="0" max="100" step="1">
+          <span class="setVal" id="setMasterVal"></span>
+        </div>
+        <div class="setRow">
+          <label for="setMusic">Música<small>Toca no lobby, em loop</small></label>
+          <input type="range" id="setMusic" min="0" max="100" step="1">
+          <span class="setVal" id="setMusicVal"></span>
+        </div>
+        <div class="setRow">
+          <label for="setSfx">Efeitos sonoros<small>Golpes, habilidades, cliques</small></label>
+          <input type="range" id="setSfx" min="0" max="100" step="1">
+          <span class="setVal" id="setSfxVal"></span>
+        </div>
+        <p class="setNote">A música do lobby é original do Arena do Fôlego, feita pra este jogo — sem direitos autorais de terceiros. Pode jogar, gravar e postar de boa.</p>
+      </div>
+
+      <button class="bigBtn" id="btnSettingsClose" type="button">PRONTO</button>
+      <button class="ghostBtn" id="btnSettingsReset" type="button">Restaurar padrões</button>
+    </div>
   </div>
 
   <!-- Fim de partida -->
@@ -1192,6 +1304,7 @@
       <div id="pauseStats"></div>
       <p class="tagline">Os bots estão esperando…<br>WASD move · segure <b>F/K</b> ou o botão <b>Defesa</b> pra bloquear 50% do dano (gasta stamina; sem stamina a defesa quebra e você fica exausto) · <b>Shift</b> esquiva com invencibilidade (esquiva perfeita recupera stamina e mana) · atacar gasta stamina · <b>Q/Espaço</b> habilidade gasta mana · arraste com o botão direito ou o dedo na tela pra girar a câmera · rodinha ou pinça dá zoom · <b>C</b> reseta a câmera.</p>
       <button class="bigBtn" id="btnResume">CONTINUAR</button>
+      <button class="ghostBtn" id="btnPauseSettings" type="button">⚙️ Configurações</button>
       <button class="ghostBtn" id="btnQuitMatch">Sair pro lobby</button>
     </div>
   </div>
@@ -1651,8 +1764,28 @@
       color:th[1], accent:th[2], pants:th[3], hair:th[4] };
   }
   var PROFILE_KEY = "arena-do-folego-perfil-v1";
+  /* Configurações (engrenagem): sensibilidade, gráficos e volumes.
+     Ficam salvas junto do perfil, neste aparelho. */
+  var SETTINGS_DEFAULTS = { camSens:1, joySens:1, vibrate:true,
+    quality:2, master:0.9, music:0.55, sfx:0.9 };
+  function sanitizeSettings(d) {
+    var s = {}, src = (d && typeof d === "object") ? d : {};
+    function num(v, def, lo, hi) {
+      v = parseFloat(v);
+      return isFinite(v) ? clamp(v, lo, hi) : def;
+    }
+    s.camSens = num(src.camSens, SETTINGS_DEFAULTS.camSens, 0.4, 2);
+    s.joySens = num(src.joySens, SETTINGS_DEFAULTS.joySens, 0.5, 1.6);
+    s.vibrate = src.vibrate == null ? SETTINGS_DEFAULTS.vibrate : !!src.vibrate;
+    s.quality = clamp(Math.round(num(src.quality, SETTINGS_DEFAULTS.quality, 0, 2)), 0, 2);
+    s.master = num(src.master, SETTINGS_DEFAULTS.master, 0, 1);
+    s.music = num(src.music, SETTINGS_DEFAULTS.music, 0, 1);
+    s.sfx = num(src.sfx, SETTINGS_DEFAULTS.sfx, 0, 1);
+    return s;
+  }
   function loadProfile() {
-    var base = { gold:150, owned:{}, equipped:{}, selected:0, mode:"solo", diff:1 };
+    var base = { gold:150, owned:{}, equipped:{}, selected:0, mode:"solo", diff:1,
+      settings: sanitizeSettings(null) };
     try {
       var raw = window.localStorage.getItem(PROFILE_KEY);
       if (!raw) return base;
@@ -1663,10 +1796,12 @@
       base.selected = clamp(Math.round(d.selected) || 0, 0, CHARS.length - 1);
       if (["solo","team","ranked"].indexOf(d.mode) >= 0) base.mode = d.mode;
       base.diff = clamp(Math.round(d.diff == null ? 1 : d.diff), 0, 2);
+      base.settings = sanitizeSettings(d.settings);
     } catch (e) { /* sem armazenamento: joga sem salvar */ }
     return base;
   }
   var profile = loadProfile();
+  var settings = profile.settings;
   gameMode = profile.mode;
   function saveProfile() {
     try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
@@ -1716,33 +1851,297 @@
   }
 
 
-  /* ================= ÁUDIO ================= */
+  /* ================= ÁUDIO =================
+     Tudo sintetizado na hora (nenhum arquivo de som): efeitos em
+     camadas (tom + ruído + filtro) e a música do lobby, uma
+     composição original deste jogo em loop — sem direitos
+     autorais de terceiros, pode gravar e postar jogando.
+     Volumes (geral/música/efeitos) vêm das Configurações. */
   var audioCtx = null, muted = false;
-  function beep(freq, dur, type, vol, slideTo) {
-    if (muted) return;
+  var masterGain = null, sfxGain = null, musicGain = null, noiseBuf = null;
+  function ensureAudio() {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        var comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -18; comp.knee.value = 24;
+        comp.ratio.value = 8; comp.attack.value = 0.004; comp.release.value = 0.18;
+        comp.connect(audioCtx.destination);
+        masterGain = audioCtx.createGain();
+        masterGain.connect(comp);
+        sfxGain = audioCtx.createGain(); sfxGain.connect(masterGain);
+        musicGain = audioCtx.createGain(); musicGain.connect(masterGain);
+        /* ruído branco reutilizável (impactos, chimbau, explosões) */
+        var len = audioCtx.sampleRate;
+        noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var data = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        applyAudioVolumes(true);
+      }
       if (audioCtx.state === "suspended") audioCtx.resume();
+      return true;
+    } catch (e) { return false; }
+  }
+  function applyAudioVolumes(instant) {
+    if (!audioCtx || !masterGain) return;
+    var t = audioCtx.currentTime;
+    var m = muted ? 0 : settings.master;
+    if (instant) {
+      masterGain.gain.value = m;
+      sfxGain.gain.value = settings.sfx;
+    } else {
+      masterGain.gain.setTargetAtTime(m, t, 0.05);
+      sfxGain.gain.setTargetAtTime(settings.sfx, t, 0.05);
+    }
+    /* a música tem fade próprio (entra/sai do lobby), ver updateMusic */
+    if (music.playing)
+      musicGain.gain.setTargetAtTime(settings.music * MUSIC_LEVEL, t, 0.08);
+  }
+  function vibrate(ms) {
+    if (settings.vibrate && navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch (e) { /* sem vibração */ }
+    }
+  }
+  /* tom com envelope suave e filtro (o "beep" antigo, bem menos áspero) */
+  function tone(freq, dur, type, vol, slideTo, when, dest, cutoff) {
+    if (!ensureAudio()) return;
+    try {
+      var t0 = when || audioCtx.currentTime;
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type || "square"; o.frequency.value = freq;
-      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), audioCtx.currentTime + dur);
-      g.gain.setValueAtTime(vol || 0.04, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(Math.max(24, freq), t0);
+      if (slideTo)
+        o.frequency.exponentialRampToValueAtTime(Math.max(24, slideTo), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.04), t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var out = g;
+      if (cutoff) {
+        var f = audioCtx.createBiquadFilter();
+        f.type = "lowpass"; f.frequency.value = cutoff; f.Q.value = 0.6;
+        g.connect(f); out = f;
+      }
+      o.connect(g); out.connect(dest || sfxGain);
+      o.start(t0); o.stop(t0 + dur + 0.05);
     } catch (e) { /* sem áudio */ }
   }
-  var sndHit = function () { beep(180 + Math.random() * 80, 0.09, "square", 0.035, 90); };
-  var sndShoot = function () { beep(880 + Math.random() * 300, 0.07, "square", 0.02, 420); };
-  var sndAbi = function () { beep(520, 0.18, "triangle", 0.06, 1040); };
-  var sndKO = function () { beep(392, 0.16, "triangle", 0.07); setTimeout(function(){ beep(784, 0.24, "triangle", 0.07); }, 110); };
-  var sndHurt = function () { beep(140, 0.16, "sawtooth", 0.06, 70); };
-  var sndPickup = function () { beep(990, 0.12, "triangle", 0.06, 1320); };
-  var sndBlock = function () { beep(1250, 0.09, "square", 0.03, 720); };
-  var sndBreak = function () { beep(320, 0.34, "sawtooth", 0.08, 55); };
-  var sndPerfect = function () { beep(1046, 0.14, "sine", 0.06); setTimeout(function(){ beep(1568, 0.22, "sine", 0.06); }, 80); };
-  var sndWin = function () { [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ beep(f,0.24,"triangle",0.07); }, i*120); }); };
-  var sndLose = function () { [392,330,262,196].forEach(function(f,i){ setTimeout(function(){ beep(f,0.3,"triangle",0.07); }, i*170); }); };
+  /* ruído filtrado: impacto, vento do tiro, prato, explosão */
+  function noiseHit(dur, vol, filterType, freq, freqEnd, when, dest, q) {
+    if (!ensureAudio()) return;
+    try {
+      var t0 = when || audioCtx.currentTime;
+      var src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf; src.loop = true;
+      src.playbackRate.value = 0.85 + Math.random() * 0.3;
+      var f = audioCtx.createBiquadFilter();
+      f.type = filterType || "bandpass";
+      f.frequency.setValueAtTime(freq || 1000, t0);
+      if (freqEnd)
+        f.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + dur);
+      f.Q.value = q == null ? 0.9 : q;
+      var g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(dest || sfxGain);
+      src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.05);
+    } catch (e) { /* sem áudio */ }
+  }
+  function beep(freq, dur, type, vol, slideTo) {
+    if (muted) return;
+    /* quadrada/serra passam por filtro pra não furar o ouvido */
+    var cutoff = (type === "square" || type === "sawtooth") ? 3400 : 0;
+    tone(freq, dur, type || "square", vol || 0.04, slideTo, 0, null, cutoff);
+  }
+  var sndHit = function () {
+    noiseHit(0.1, 0.11, "bandpass", 950 + Math.random() * 500, 320);
+    tone(190 + Math.random() * 70, 0.11, "triangle", 0.075, 72, 0, null, 900);
+  };
+  var sndShoot = function () {
+    noiseHit(0.16, 0.05, "bandpass", 2600, 700);
+    tone(920 + Math.random() * 260, 0.1, "square", 0.018, 430, 0, null, 3200);
+  };
+  var sndAbi = function () {
+    if (!ensureAudio()) return;
+    var t = audioCtx.currentTime;
+    [659, 880, 1318].forEach(function (f, i) {
+      tone(f, 0.22, "triangle", 0.05, f * 1.01, t + i * 0.055);
+    });
+    noiseHit(0.3, 0.028, "highpass", 5200, 9000, t);
+  };
+  var sndKO = function () {
+    if (!ensureAudio()) return;
+    var t = audioCtx.currentTime;
+    tone(150, 0.34, "sine", 0.16, 46, t, null, 700);
+    noiseHit(0.26, 0.09, "lowpass", 1600, 240, t);
+    [784, 1046].forEach(function (f, i) {
+      tone(f, 0.3, "triangle", 0.055, 0, t + 0.09 + i * 0.09);
+    });
+    vibrate(45);
+  };
+  var sndHurt = function () {
+    tone(168, 0.17, "sawtooth", 0.055, 68, 0, null, 1100);
+    noiseHit(0.12, 0.06, "bandpass", 620, 220);
+    vibrate(55);
+  };
+  var sndPickup = function () {
+    if (!ensureAudio()) return;
+    var t = audioCtx.currentTime;
+    tone(988, 0.14, "sine", 0.055, 0, t);
+    tone(1318, 0.22, "sine", 0.055, 0, t + 0.07);
+    tone(1975, 0.18, "sine", 0.02, 0, t + 0.07);
+  };
+  var sndBlock = function () {
+    /* clang metálico: fundamental + harmônicos desafinados */
+    tone(1244, 0.14, "square", 0.026, 0, 0, null, 5200);
+    tone(1866, 0.1, "square", 0.016, 0, 0, null, 6200);
+    tone(2637, 0.07, "sine", 0.014);
+    noiseHit(0.05, 0.035, "highpass", 6000, 9000);
+  };
+  var sndBreak = function () {
+    noiseHit(0.42, 0.13, "bandpass", 2400, 180, 0, null, 0.7);
+    tone(330, 0.4, "sawtooth", 0.07, 52, 0, null, 1400);
+    vibrate(80);
+  };
+  var sndPerfect = function () {
+    if (!ensureAudio()) return;
+    var t = audioCtx.currentTime;
+    noiseHit(0.22, 0.04, "bandpass", 900, 4200, t);
+    tone(1046, 0.18, "sine", 0.055, 0, t + 0.03);
+    tone(1568, 0.3, "sine", 0.055, 0, t + 0.11);
+  };
+  var sndWin = function () {
+    if (!ensureAudio()) return;
+    var t = audioCtx.currentTime;
+    [523, 659, 784, 1046].forEach(function (f, i) {
+      tone(f, 0.34, "triangle", 0.07, 0, t + i * 0.13);
+      tone(f / 2, 0.34, "sine", 0.045, 0, t + i * 0.13);
+    });
+    tone(1318, 0.55, "triangle", 0.06, 0, t + 0.55);
+    noiseHit(0.5, 0.03, "highpass", 7000, 10000, t + 0.5);
+  };
+  var sndLose = function () {
+    if (!ensureAudio()) return;
+    var t = audioCtx.currentTime;
+    [392, 330, 262, 196].forEach(function (f, i) {
+      tone(f, 0.42, "triangle", 0.065, f * 0.985, t + i * 0.19);
+      tone(f / 2, 0.42, "sine", 0.04, 0, t + i * 0.19);
+    });
+  };
+
+  /* ---------- Música do lobby (original, em loop) ----------
+     8 compassos em Lá menor (Am–F–C–G ×2), 116 BPM: baixo
+     sincopado, arpejo, pad, bateria leve e melodia assobiável.
+     Agendada com antecedência (lookahead) pra não engasgar. */
+  var MUSIC_LEVEL = 0.5;
+  var music = { playing: false, step: 0, nextTime: 0, timer: 0 };
+  var MUSIC_BPM = 116, MUSIC_STEPS = 128; /* 8 compassos × 16 semicolcheias */
+  var MUSIC_CHORDS = [ /* [raiz do baixo, notas do acorde] em MIDI */
+    [45, [57, 60, 64]], [41, [53, 57, 60]], [48, [55, 60, 64]], [43, [55, 59, 62]],
+    [45, [57, 60, 64]], [41, [53, 57, 60]], [48, [55, 60, 64]], [43, [55, 59, 62]]
+  ];
+  /* melodia original: [passo inicial, nota MIDI, duração em passos] */
+  var MUSIC_MELODY = [
+    [0,76,2],[3,72,1],[4,69,2],[7,72,1],[8,74,2],[11,76,1],[12,79,3],
+    [16,81,3],[20,79,1],[22,77,2],[25,76,1],[26,77,2],[29,74,2],
+    [32,76,2],[35,79,1],[36,84,3],[40,83,1],[42,79,2],[45,76,2],
+    [48,74,2],[51,71,1],[52,74,2],[55,79,2],[58,81,1],[60,79,3],
+    [64,81,2],[67,79,1],[68,76,2],[71,72,1],[72,74,1],[74,76,2],[77,81,2],
+    [80,77,3],[84,81,2],[87,79,1],[88,77,2],[91,76,1],[92,74,2],
+    [96,72,1],[98,76,1],[100,79,2],[103,84,2],[106,83,1],[108,81,2],
+    [112,71,2],[115,74,1],[116,79,3],[120,76,2],[123,74,1],[124,71,3]
+  ];
+  function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function musicNote(midi, t, durSteps, type, vol, cutoff) {
+    var stepDur = 60 / MUSIC_BPM / 4;
+    tone(midiHz(midi), durSteps * stepDur * 0.96, type, vol, 0, t, musicGain, cutoff);
+  }
+  function scheduleMusicStep(step, t) {
+    var bar = Math.floor(step / 16), s16 = step % 16;
+    var chord = MUSIC_CHORDS[bar], root = chord[0], notes = chord[1];
+    var stepDur = 60 / MUSIC_BPM / 4;
+    /* bateria: bumbo, caixa e chimbau */
+    if (s16 === 0 || s16 === 8 || s16 === 10)
+      tone(128, 0.16, "sine", 0.17, 44, t, musicGain, 500);
+    if (s16 === 4 || s16 === 12) {
+      noiseHit(0.13, 0.075, "bandpass", 1900, 1200, t, musicGain, 0.8);
+      tone(196, 0.08, "triangle", 0.035, 150, t, musicGain, 1200);
+    }
+    if (s16 % 2 === 0)
+      noiseHit(0.045, s16 % 4 === 2 ? 0.032 : 0.016, "highpass", 8200, 11000, t, musicGain);
+    else if (bar >= 4)
+      noiseHit(0.03, 0.009, "highpass", 9000, 12000, t, musicGain);
+    /* baixo sincopado (raiz e oitava) */
+    if ([0, 3, 6, 8, 11, 14].indexOf(s16) >= 0)
+      musicNote(root + (s16 === 6 || s16 === 14 ? 12 : 0), t, 2.4, "triangle", 0.115, 700);
+    /* pad do acorde no início do compasso */
+    if (s16 === 0) notes.forEach(function (n) {
+      musicNote(n, t, 16, "sine", 0.02, 1600);
+      musicNote(n + 12, t, 16, "sine", 0.008, 2200);
+    });
+    /* arpejo brilhante por cima */
+    var arpIdx = [0, 1, 2, 1][Math.floor(s16 / 2) % 4];
+    if (s16 % 2 === 0)
+      musicNote(notes[arpIdx] + 12, t, 1.8, "triangle", 0.026, 3800);
+    /* melodia principal (duas vozes levemente desafinadas) */
+    for (var i = 0; i < MUSIC_MELODY.length; i++) {
+      var m = MUSIC_MELODY[i];
+      if (m[0] === step) {
+        musicNote(m[1], t, m[2] + 0.6, "triangle", 0.062, 3400);
+        tone(midiHz(m[1]) * 1.003, (m[2] + 0.6) * stepDur * 0.96,
+          "square", 0.012, 0, t, musicGain, 2600);
+        break;
+      }
+    }
+  }
+  function musicScheduler() {
+    if (!music.playing || !audioCtx) return;
+    /* aba escondida atrasa o relógio: realinha em vez de disparar
+       todas as notas atrasadas de uma vez ao voltar */
+    if (music.nextTime < audioCtx.currentTime - 0.12)
+      music.nextTime = audioCtx.currentTime + 0.06;
+    var stepDur = 60 / MUSIC_BPM / 4;
+    while (music.nextTime < audioCtx.currentTime + 0.28) {
+      scheduleMusicStep(music.step, music.nextTime);
+      music.step = (music.step + 1) % MUSIC_STEPS;
+      music.nextTime += stepDur;
+    }
+  }
+  /* liga/desliga conforme a tela: só no lobby, com fade suave.
+     Navegador só libera áudio depois do primeiro toque — por isso
+     também é chamada no primeiro gesto do jogador. */
+  function updateMusic() {
+    var want = typeof state !== "undefined" && state === "lobby" &&
+      !muted && settings.music > 0 && settings.master > 0;
+    if (want && ensureAudio()) {
+      if (!music.playing) {
+        music.playing = true;
+        music.step = 0;
+        music.nextTime = audioCtx.currentTime + 0.06;
+        musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        musicGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        musicGain.gain.exponentialRampToValueAtTime(
+          Math.max(0.0002, settings.music * MUSIC_LEVEL), audioCtx.currentTime + 1.1);
+        musicScheduler();
+        music.timer = setInterval(musicScheduler, 90);
+      } else {
+        applyAudioVolumes(false);
+      }
+    } else if (music.playing) {
+      music.playing = false;
+      clearInterval(music.timer);
+      if (audioCtx && musicGain) {
+        musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        musicGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.22);
+      }
+    }
+  }
+  /* primeiro toque/clique/tecla destrava o áudio e entra a música */
+  ["pointerdown", "keydown"].forEach(function (ev) {
+    window.addEventListener(ev, function () {
+      if (ensureAudio()) updateMusic();
+    }, { passive: true });
+  });
   /* ================= THREE: base ================= */
   var canvas = $("scene");
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true,
@@ -1811,7 +2210,9 @@
     var v = viewportSize();
     var rv = rawViewport();
     lastViewW = v.w; lastViewH = v.h; lastRawW = rv.w; lastRawH = rv.h;
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    /* teto de resolução conforme a qualidade nas Configurações */
+    var prCap = [1, 1.5, 2][settings.quality];
+    renderer.setPixelRatio(Math.min(prCap, window.devicePixelRatio || 1));
     renderer.setSize(v.w, v.h, false);
     canvas.style.width = v.w + "px";
     canvas.style.height = v.h + "px";
@@ -1878,6 +2279,8 @@
     var particles = [], rings = [];
     return {
       burst: function (x, y, z, color, n, speed, size, up) {
+        /* menos partículas nos gráficos baixos (celular fraco agradece) */
+        n = Math.max(1, Math.round(n * [0.4, 0.7, 1][settings.quality]));
         for (var i = 0; i < n; i++) {
           var sp = new THREE.Sprite(new THREE.SpriteMaterial({
             map: softTex, color: color, transparent: true, opacity: 0.95, depthWrite: false
@@ -2592,7 +2995,8 @@
     /* ---------- braços: ombro + cotovelo + mão (longe do tronco) ---------- */
     function arm(side) {
       var shoulder = new THREE.Group();
-      shoulder.position.set((tw / 2 + 0.2) * side, 2.04, 0);
+      /* ombro bem fora do tronco: mão, manga e arma livres do abdômen */
+      shoulder.position.set((tw / 2 + 0.27) * side, 2.04, 0);
       var upper = DEC(armR, armR * 0.8, 0.5, matCloth, 0, -0.25, 0);
       shoulder.add(upper);
       shoulder.add(SPH(armR * 0.95, matCloth, 0, -0.03, 0, 1, 0.85, 1));
@@ -3481,8 +3885,9 @@
     var legAmp = 0.25 + move * 0.75, armAmp = 0.2 + move * 0.7;
     var legL = Math.sin(p) * legAmp, legR = Math.sin(p + Math.PI) * legAmp;
     var armL = Math.sin(p + Math.PI) * armAmp, armR = Math.sin(p) * armAmp;
-    /* braços afastados do tronco: mão e arma nunca entram no corpo */
-    var armLz = 0.3, armRz = -0.3, headTilt = 0, hover = 0;
+    /* braços afastados do tronco: mão e arma nunca entram no corpo
+       (o sinal é invertido ao aplicar, ver o fim desta função) */
+    var armLz = 0.36, armRz = -0.36, headTilt = 0, hover = 0;
     var elbowL = -0.42, elbowR = -0.42; /* cotovelo dobrado pra frente */
     var flip = 0, spinY = 0, scalePulse = 1;
 
@@ -3945,7 +4350,15 @@
       }
     });
     m.armL.rotation.x = armL; m.armR.rotation.x = armR;
-    m.armL.rotation.z = armLz; m.armR.rotation.z = armRz;
+    /* SINAL DO EIXO Z: nas poses acima, armLz positivo / armRz
+       negativo quer dizer "braço afastado do tronco". No Three.js,
+       girar o ombro esquerdo em +z joga a mão PRA DENTRO (cruzando
+       o abdômen) e o direito em -z também — era isso que fazia as
+       mãos atravessarem a barriga. Aplicando o sinal trocado, o
+       afastamento vira pra fora de verdade, e as poses pensadas
+       pra cruzar (defesa, juntar as mãos) cruzam na frente do
+       peito, sem entrar no corpo. */
+    m.armL.rotation.z = -armLz; m.armR.rotation.z = -armRz;
     m.head.rotation.z = headTilt;
     m.head.rotation.x = lean * -0.35;
     m.head.rotation.y = Math.sin(t * 0.65 + m.phase) * 0.13 * (1 - Math.min(1, move)) - yaw * 0.3;
@@ -4392,11 +4805,11 @@
       fillThumbs(charGrid.children[i]);
     }
   }
-  /* ---------- Aba de animações (emoji): ataque, defesa, esquiva e danças ----------
-     Tocar no personagem da vitrine (ou no botão 😀) abre a abinha só do
-     lado esquerdo. Cada botão reproduz a ação no boneco em destaque;
-     as danças ficam em loop até trocar de ação/personagem/tela, e a
-     aba some ao tocar no emoji de novo. */
+  /* ---------- Aba de animações: ataque, defesa, esquiva e danças ----------
+     Sem botão de animações: tocar no boneco da vitrine abre a abinha
+     só do lado esquerdo; tocar numa animação fecha a aba na hora e o
+     boneco reproduz. As danças ficam em loop até parar (tocar no
+     boneco e escolher Parar), trocar de personagem ou de tela. */
   var preview = null; /* {kind, t, dur, fired, beat} */
   var lobbyShots = [];
   function stopPreview() {
@@ -4422,22 +4835,26 @@
   }
   function setEmoteOpen(open) {
     $("emotePanel").hidden = !open;
-    $("emoteBtn").classList.toggle("open", open);
-    $("emoteBtn").setAttribute("aria-expanded", open ? "true" : "false");
     if (open) {
       var ch = CHARS[selectedIdx];
       $("emoteName").textContent = ch.name;
       $("emoteName").style.color = hexCss(ch.color);
       $("emoteAtkName").textContent = ch.atkName + (ch.element ? " · " + ch.element : "");
+      /* Parar só aparece com uma dança em loop rolando */
+      $("emoteStop").hidden = !(preview && preview.dur > 9000);
       beep(760, 0.08, "triangle", 0.04, 1080);
     }
   }
-  $("emoteBtn").addEventListener("click", function () {
-    setEmoteOpen($("emotePanel").hidden);
-  });
   $("emoteClose").addEventListener("click", function () { setEmoteOpen(false); });
-  Array.prototype.forEach.call(document.querySelectorAll(".emoteAct"), function (btn) {
+  $("emoteStop").addEventListener("click", function () {
+    stopPreview();
+    setEmoteOpen(false);
+    beep(520, 0.09, "triangle", 0.04, 340);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".emoteAct[data-act]"), function (btn) {
     btn.addEventListener("click", function () {
+      /* escolheu, a aba some na hora e o boneco reproduz */
+      setEmoteOpen(false);
       playPreview(btn.getAttribute("data-act"));
     });
   });
@@ -5194,6 +5611,7 @@
     matchTime = matchMode === "ranked" ? RANKED_TIME : MATCH_TIME;
     pickupTimer = 6;
     state = "playing";
+    updateMusic(); /* a música é do lobby: some na partida */
     document.body.classList.remove("inLobby");
     $("lobby").hidden = true;
     $("endOverlay").hidden = true;
@@ -5230,6 +5648,7 @@
     setScoreOpen(false);
     clearMatch();
     state = "lobby";
+    updateMusic(); /* de volta ao lobby, a música volta */
     document.body.classList.add("inLobby");
     $("lobby").hidden = false;
     $("endOverlay").hidden = true;
@@ -6874,7 +7293,117 @@
   $("btnMute").addEventListener("click", function () {
     muted = !muted;
     $("btnMute").innerHTML = muted ? ICON_OFF : ICON_ON;
+    applyAudioVolumes(false);
+    updateMusic();
     if (!muted) beep(880, 0.09, "triangle", 0.05);
+  });
+
+  /* ================= CONFIGURAÇÕES (engrenagem) =================
+     Sensibilidade da câmera e do joystick, qualidade gráfica,
+     volumes e vibração — tudo aplicado na hora e salvo no perfil. */
+  var settingsOpen = false;
+  function applyGraphics() {
+    var q = settings.quality;
+    var shadows = q > 0;
+    lobbySun.castShadow = shadows;
+    arenaSun.castShadow = shadows;
+    var lobbyMap = [512, 1024, 1024][q], arenaMap = [512, 1024, 1536][q];
+    [[lobbySun, lobbyMap], [arenaSun, arenaMap]].forEach(function (pair) {
+      var sun = pair[0];
+      if (sun.shadow.mapSize.x !== pair[1]) {
+        sun.shadow.mapSize.set(pair[1], pair[1]);
+        if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      }
+    });
+    resize(); /* reaplica o teto de resolução da qualidade */
+  }
+  function syncSettingsUI() {
+    $("setCamSens").value = Math.round(settings.camSens * 100);
+    $("setCamSensVal").textContent = Math.round(settings.camSens * 100) + "%";
+    $("setJoySens").value = Math.round(settings.joySens * 100);
+    $("setJoySensVal").textContent = Math.round(settings.joySens * 100) + "%";
+    $("setMaster").value = Math.round(settings.master * 100);
+    $("setMasterVal").textContent = Math.round(settings.master * 100) + "%";
+    $("setMusic").value = Math.round(settings.music * 100);
+    $("setMusicVal").textContent = Math.round(settings.music * 100) + "%";
+    $("setSfx").value = Math.round(settings.sfx * 100);
+    $("setSfxVal").textContent = Math.round(settings.sfx * 100) + "%";
+    $("setVibrate").classList.toggle("on", !!settings.vibrate);
+    $("setVibrate").setAttribute("aria-checked", settings.vibrate ? "true" : "false");
+    Array.prototype.forEach.call($("setQuality").children, function (b) {
+      b.classList.toggle("sel", parseInt(b.getAttribute("data-q"), 10) === settings.quality);
+    });
+  }
+  function openSettings() {
+    settingsOpen = true;
+    syncSettingsUI();
+    $("settingsOverlay").hidden = false;
+    if (typeof setEmoteOpen === "function") setEmoteOpen(false);
+    beep(700, 0.08, "triangle", 0.04, 980);
+  }
+  function closeSettings() {
+    settingsOpen = false;
+    $("settingsOverlay").hidden = true;
+    saveProfile();
+    beep(620, 0.08, "triangle", 0.04, 440);
+  }
+  $("btnSettings").addEventListener("click", openSettings);
+  $("btnPauseSettings").addEventListener("click", openSettings);
+  $("btnSettingsClose").addEventListener("click", closeSettings);
+  /* tocar fora do cartão também fecha */
+  $("settingsOverlay").addEventListener("pointerdown", function (e) {
+    if (e.target === $("settingsOverlay")) closeSettings();
+  });
+  function bindSettingSlider(id, key, after) {
+    $(id).addEventListener("input", function () {
+      settings[key] = parseInt($(id).value, 10) / 100;
+      syncSettingsUI();
+      saveProfile();
+      if (after) after();
+    });
+  }
+  bindSettingSlider("setCamSens", "camSens");
+  bindSettingSlider("setJoySens", "joySens");
+  bindSettingSlider("setMaster", "master", function () {
+    applyAudioVolumes(false); updateMusic();
+  });
+  bindSettingSlider("setMusic", "music", function () {
+    applyAudioVolumes(false); updateMusic();
+  });
+  var sfxPreviewAt = 0;
+  bindSettingSlider("setSfx", "sfx", function () {
+    applyAudioVolumes(false);
+    var now = Date.now();
+    if (now - sfxPreviewAt > 160) { /* ouve o nível na hora, sem metralhar */
+      sfxPreviewAt = now;
+      beep(880, 0.09, "triangle", 0.05);
+    }
+  });
+  $("setVibrate").addEventListener("click", function () {
+    settings.vibrate = !settings.vibrate;
+    syncSettingsUI();
+    saveProfile();
+    if (settings.vibrate) vibrate(40);
+    beep(760, 0.07, "triangle", 0.04);
+  });
+  Array.prototype.forEach.call($("setQuality").children, function (b) {
+    b.addEventListener("click", function () {
+      settings.quality = parseInt(b.getAttribute("data-q"), 10);
+      syncSettingsUI();
+      saveProfile();
+      applyGraphics();
+      beep(760, 0.08, "triangle", 0.04, 1020);
+    });
+  });
+  $("btnSettingsReset").addEventListener("click", function () {
+    settings = sanitizeSettings(null);
+    profile.settings = settings;
+    syncSettingsUI();
+    saveProfile();
+    applyGraphics();
+    applyAudioVolumes(false);
+    updateMusic();
+    beep(520, 0.1, "triangle", 0.045, 780);
   });
   function setPaused(p) {
     if (p && state === "playing") {
@@ -6913,6 +7442,10 @@
 
   window.addEventListener("keydown", function (e) {
     var k = e.key.toLowerCase();
+    if (settingsOpen) {
+      if (k === "escape" || k === "p" || k === "enter") closeSettings();
+      return; /* nada de atalho vazando com as configurações abertas */
+    }
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
     if (k === "w" || k === "arrowup") keys.up = true;
     if (k === "s" || k === "arrowdown") keys.down = true;
@@ -6978,8 +7511,9 @@
       if (pinchDist > 0) camDistTarget = clamp(camDistTarget * pinchDist / Math.max(20, nd), 15, 38);
       pinchDist = nd;
     } else {
-      camYawTarget -= dx * 0.0052;
-      camDistTarget = clamp(camDistTarget + dy * 0.045, 15, 38);
+      /* sensibilidade da câmera vem das Configurações */
+      camYawTarget -= dx * 0.0052 * settings.camSens;
+      camDistTarget = clamp(camDistTarget + dy * 0.045 * settings.camSens, 15, 38);
     }
   });
   function camPointerEnd(e) {
@@ -7047,7 +7581,11 @@
     var dx = gd.x, dy = gd.y;
     var d = Math.sqrt(dx * dx + dy * dy), max = joyBase.offsetWidth / 2 - 8;
     if (d > max) { dx *= max / d; dy *= max / d; }
-    joy.dx = dx / max; joy.dy = dy / max;
+    /* o botão segue o dedo; a resposta usa a sensibilidade configurada */
+    var jx = dx / max * settings.joySens, jy = dy / max * settings.joySens;
+    var jd = Math.sqrt(jx * jx + jy * jy);
+    if (jd > 1) { jx /= jd; jy /= jd; }
+    joy.dx = jx; joy.dy = jy;
     joyKnob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
   }
   joyBase.addEventListener("pointerdown", function (e) {
@@ -7313,6 +7851,8 @@
   layoutLobby();
   resize();
   updateOrientation();
+  applyGraphics(); /* qualidade salva (resolução + sombras) desde o início */
+  syncSettingsUI();
   animate();
 })();
 </script>
