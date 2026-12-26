@@ -4759,6 +4759,15 @@
     var weaponTip = new THREE.Object3D();
     weaponTip.position.set(tipLocal[0], tipLocal[1], tipLocal[2]);
     (ch.weapon === "bow" ? weaponL : weapon).add(weaponTip);
+    /* arma dupla (pistolas da Rajada, facas, espadas): a mão esquerda
+       também tem marcador de boca/ponta — o tiro do golpe da esquerda
+       nasce da arma ESQUERDA, não da direita abaixada */
+    var weaponTipL = null;
+    if (["blaster2", "knives", "swords", "chainblades"].indexOf(ch.weapon) >= 0) {
+      weaponTipL = new THREE.Object3D();
+      weaponTipL.position.set(tipLocal[0], tipLocal[1], tipLocal[2]);
+      weaponL.add(weaponTipL);
+    }
     /* sombra de contato: ancora os pés no chão */
     var blob = new THREE.Mesh(new THREE.CircleGeometry(0.92, segN(28)),
       new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.42, depthWrite: false }));
@@ -4820,7 +4829,7 @@
              armL: armL, armR: armRr, elbowL: armLObj.elbow, elbowR: armRObj.elbow,
              legL: legL, legR: legRr, kneeL: legLObj.knee, kneeR: legRObj.knee,
              weapon: weapon, weaponL: weaponL, weaponBaseZ: -0.1,
-             tip: weaponTip, abilityShield: false,
+             tip: weaponTip, tipL: weaponTipL, abilityShield: false,
              weaponKind: ch.weapon, bowArrow: bowArrow,
              bowStrA: bowStrA, bowStrB: bowStrB,
              weaponBasePos: weapon.position.clone(),
@@ -4844,11 +4853,12 @@
       "icewand", "trident"].indexOf(ch.weapon) >= 0;
   }
   /* posição mundial da ponta da arma (onde o elemento está) */
-  function weaponTipWorld(model) {
+  function weaponTipWorld(model, side) {
     if (!model || !model.tip) return null;
+    var tipObj = (side === "L" && model.tipL) ? model.tipL : model.tip;
     model.root.updateMatrixWorld(true);
     var v = new THREE.Vector3();
-    model.tip.getWorldPosition(v);
+    tipObj.getWorldPosition(v);
     return v;
   }
   function setModelOpacity(model, op) {
@@ -5725,6 +5735,11 @@
         trident: 0.48, lance: 0.48, spear: 0.3, hammer: 0.5, axe: 0.42,
         lightwand: 0.68, icewand: 0.68, sickle: 0.34, mic: 0.55 }[ch.weapon] || 0;
       weaponYaw = 0; weaponPitchL = 0; weaponYawL = 0;
+      if (ch.weapon === "blaster2") {
+        /* pistolas da Rajada na dança: cano pra frente/cima nas DUAS
+           mãos, nunca de lado apontando pro nada */
+        weaponPitch = 1.45; weaponPitchL = 1.45;
+      }
       elbowAddL = 0; elbowAddR = 0; weaponKick = 0; weaponKickL = 0;
       bowDraw = -1;
     }
@@ -5902,20 +5917,50 @@
           headTilt = 0.22 * recS; crouch += (0.12 + hipK * 0.14) * aimS;
           break;
         }
-        case "rapidfire": { /* Rajada: direita · esquerda · duas pistolas */
-          var kickR = Math.max(0, Math.sin(at * 44)) * k;
-          var kickL = Math.max(0, Math.sin(at * 44 + Math.PI)) * k;
+        case "rapidfire": { /* Rajada: tiro da DIREITA · tiro da ESQUERDA ·
+             duas pistolas juntas. Um braço estica mirando pra frente
+             (cano reto no alvo) e o outro recolhe em guarda ao lado do
+             ombro; o tronco gira um tiquinho pro lado que atira e o
+             recuo é um pulso único no instante do tiro — nada de corpo
+             vibrando/triplicando nem pistola apontada de lado. */
           var useR = step !== 1, useL = step !== 0;
-          armR = useR ? -1.52 + 0.16 * kickR : -0.35 * k;
-          armL = useL ? -1.52 + 0.16 * kickL : -0.35 * k;
-          armLz = useL ? 0.42 : 0.75; armRz = useR ? -0.42 : -0.75;
-          elbowAddL = elbowAddR = 0.18;
-          weaponPitch = useR ? 1.5 + 0.3 * kickR : 1.1;
-          weaponPitchL = useL ? 1.5 + 0.3 * kickL : 1.1;
-          weaponKick = useR ? kickR : 0; weaponKickL = useL ? kickL : 0;
-          lean += 0.3 * k; bob += Math.abs(Math.sin(at * 26)) * 0.13 * k;
-          roll += Math.sin(at * 40) * 0.07 * k; headTilt = Math.sin(at * 48) * 0.12 * k;
-          legL = Math.sin(at * 30) * 0.4 * k; legR = -legL;
+          var aim = seg(0.04, 0.34, at) * (1 - seg(0.78, 1, at));
+          var rec = seg(0.4, 0.47, at) * (1 - seg(0.52, 0.82, at)); /* recuo do tiro */
+          var spread = step === 2 ? 0.22 : 0.16; /* golpe 3: pistolas paralelas */
+          if (useR) {
+            armR = mix(-1.02, -1.48, aim) + 0.22 * rec;
+            armRz = mix(-0.5, -spread, aim);
+            elbowAddR = mix(-0.32, 0.32, aim) - 0.25 * rec;
+            weaponPitch = mix(1.5, 1.6, aim) + 0.38 * rec; /* cano reto, sobe no recuo */
+            weaponYaw = 0.18 * aim; /* compensa o giro do tronco: cano no alvo */
+            weaponKick = rec;
+          } else { /* guarda: pistola recolhida ao lado do ombro, cano pra cima */
+            armR = mix(-1.02, -0.78, aim);
+            armRz = mix(-0.5, -0.62, aim);
+            elbowAddR = mix(-0.32, -0.62, aim);
+            weaponPitch = mix(1.5, 1.35, aim);
+          }
+          if (useL) {
+            armL = mix(-1.02, -1.48, aim) + 0.22 * rec;
+            armLz = mix(0.5, spread, aim);
+            elbowAddL = mix(-0.32, 0.32, aim) - 0.25 * rec;
+            weaponPitchL = mix(1.5, 1.6, aim) + 0.38 * rec;
+            weaponYawL = 0.18 * aim;
+            weaponKickL = rec;
+          } else {
+            armL = mix(-1.02, -0.78, aim);
+            armLz = mix(0.5, 0.62, aim);
+            elbowAddL = mix(-0.32, -0.62, aim);
+            weaponPitchL = mix(1.5, 1.35, aim);
+          }
+          yaw = (step === 0 ? -0.18 : step === 1 ? 0.18 : 0) * aim;
+          roll += (step === 0 ? 0.08 : step === 1 ? -0.08 : 0) * aim;
+          lean += 0.16 * aim - 0.06 * rec;
+          crouch += 0.2 * aim; bob += 0.05 * rec;
+          headTilt = (step === 0 ? 0.07 : step === 1 ? -0.07 : 0) * aim;
+          /* base firme: perna do lado que atira fica atrás */
+          legL = (step === 1 ? 0.5 : -0.55) * aim;
+          legR = (step === 0 ? 0.5 : step === 1 ? -0.55 : 0.45) * aim;
           break;
         }
         case "bagspin": /* Colosso: giro · mochilada lateral · esmagamento */
@@ -7080,16 +7125,23 @@
   canvas.addEventListener("pointerup", function (e) { heroTouchEnd(e, false); });
   canvas.addEventListener("pointercancel", function (e) { heroTouchEnd(e, true); });
   /* tiro elemental da vitrine: o ataque voa pra câmera com a cara do elemento */
-  function spawnLobbyShot(ch) {
+  function spawnLobbyShot(ch, side) {
     var kind = elementKindOf(ch);
     var colors = { bia: 0xc4b5fd, luna: 0xfde047, maya: 0xfacc15, nina: 0xf472b6,
       pri: 0x4ade80, leo: 0xfef08a, pyra: 0xf97316, nevia: 0xbae6fd, mare: 0x22d3ee };
     var mesh = makeElementMesh(kind, colors[ch.id] || ch.color,
       ch.id === "pyra" ? 0.42 : 0.34);
-    /* nasce na ponta da arma do boneco, onde o elemento está */
-    var tipW = weaponTipWorld(lobbyModels[selectedIdx].model);
+    /* nasce na boca da arma que está atirando (direita ou esquerda) */
+    var tipW = weaponTipWorld(lobbyModels[selectedIdx].model, side);
     if (tipW) mesh.position.copy(tipW);
     else mesh.position.set(lobbyGroup.position.x + 0.7, 2.5 + lobbyGroup.position.y, 2.6);
+    if (ch.weapon === "blaster" || ch.weapon === "blaster2") {
+      /* clarão na boca do cano: mostra de qual pistola saiu */
+      lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z,
+        0xfde047, 7, 3.2, 0.22, 1.2);
+      lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z,
+        colors[ch.id] || ch.color, 5, 2.0, 0.32, 1.6);
+    }
     if (isMagicWeapon(ch)) {
       lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z,
         elementColorOf(ch), 12, 3.2, 0.45, 1.8);
@@ -9992,7 +10044,7 @@
      projétil desconta o quanto a ponta da arma já nasceu pra frente,
      então o alcance escrito no personagem é o alcance de verdade
      (antes o tiro voava ~2 a mais que o alcance anunciado). */
-  function spawnProjectile(owner, angle, speed, dmg, color, size, maxDist, pierce, fx, crit) {
+  function spawnProjectile(owner, angle, speed, dmg, color, size, maxDist, pierce, fx, crit, side) {
     /* o projétil tem a cara do elemento: chama em camadas, gota com
        bolhas, cristal de gelo, raio, flecha de moeda, adaga...
        E nasce na PONTA DA ARMA, onde o elemento está localizado:
@@ -10004,12 +10056,18 @@
     if (owner.model && owner.model.tip) {
       owner.model.root.position.set(owner.x, owner.y, owner.z);
       owner.model.root.rotation.y = owner.angle;
-      var tipW = weaponTipWorld(owner.model);
+      var tipW = weaponTipWorld(owner.model, side);
       if (tipW) { ox = tipW.x; oy = tipW.y; oz = tipW.z; }
     }
     mesh.position.set(ox, oy, oz);
     mesh.rotation.y = angle;
     arenaScene.add(mesh);
+    if (owner.ch.weapon === "blaster" || owner.ch.weapon === "blaster2") {
+      /* clarão na BOCA DO CANO que atirou: dá pra ver de qual
+         pistola o tiro saiu (direita, esquerda ou as duas) */
+      arenaFx.burst(ox, oy, oz, 0xfde047, 6, 3.4, 0.2, 1.2);
+      arenaFx.burst(ox, oy, oz, color, 4, 2.2, 0.3, 1.6);
+    }
     if (isMagicWeapon(owner.ch)) {
       /* faísca do elemento estourando na ponta do cajado ao lançar */
       arenaFx.burst(ox, oy, oz, elementColorOf(owner.ch), 10, 3.4, 0.4, 1.6);
@@ -10119,7 +10177,9 @@
     var target = aimTarget(f, aimRange); /* trava de alvo ganha do mais perto */
     if (target) f.angle = Math.atan2(target.x - f.x, target.z - f.z);
     var aimErr = f.isPlayer ? 0 : rand(-1, 1) * (f.diff || DIFFS[difficulty]).aimErr * (f.blindT > 0 ? 5 : 1);
-    if (!isMagicWeapon(ch)) {
+    if (!isMagicWeapon(ch) && ch.weapon !== "blaster" && ch.weapon !== "blaster2") {
+      /* armas de tiro não estouram fumaça no tronco: o clarão sai
+         da boca do cano no instante do disparo (spawnProjectile) */
       arenaFx.burst(f.x + Math.sin(f.angle) * 1.5, 1.9 + f.y, f.z + Math.cos(f.angle) * 1.5,
         ch.color, ch.atkKind === "melee" ? 7 : 5, 3.2, 0.45, 2);
     }
@@ -10229,20 +10289,26 @@
       /* variantes do combo: Víbora golpe 2 = duas facas, golpe 3 =
          shuriken que atravessa; Rajada golpe 3 = duas pistolas;
          Corrente golpe 3 = foice que atravessa */
-      var shots = [{ ang: st.angle, mult: 1, pierce: false }];
+      /* cada tiro nasce da arma que a animação está usando:
+         Rajada intercala pistola direita (golpe 1) e esquerda
+         (golpe 2) e no golpe 3 atira com as duas, cada tiro da
+         sua boca de cano; Víbora idem com as facas */
+      var shots = [{ ang: st.angle, mult: 1, pierce: false,
+                     side: (ch.id === "nina" && st.step === 1) ? "L" : "R" }];
       if (ch.id === "bia" && st.step === 1)
-        shots = [{ ang: st.angle - 0.07, mult: 0.5, pierce: false },
-                 { ang: st.angle + 0.07, mult: 0.5, pierce: false }];
+        shots = [{ ang: st.angle - 0.07, mult: 0.5, pierce: false, side: "R" },
+                 { ang: st.angle + 0.07, mult: 0.5, pierce: false, side: "L" }];
       else if (ch.id === "bia" && st.step === 2)
-        shots = [{ ang: st.angle, mult: 1, pierce: true }];
+        shots = [{ ang: st.angle, mult: 1, pierce: true, side: "R" }];
       else if (ch.id === "nina" && st.step === 2)
-        shots = [{ ang: st.angle - 0.05, mult: 0.55, pierce: false },
-                 { ang: st.angle + 0.05, mult: 0.55, pierce: false }];
+        shots = [{ ang: st.angle - 0.05, mult: 0.55, pierce: false, side: "R" },
+                 { ang: st.angle + 0.05, mult: 0.55, pierce: false, side: "L" }];
       else if (ch.id === "corrente" && st.step === 2)
-        shots = [{ ang: st.angle, mult: 1, pierce: true }];
+        shots = [{ ang: st.angle, mult: 1, pierce: true, side: "R" }];
       shots.forEach(function (sh) {
         spawnProjectile(f, sh.ang, 34, ch.dmg * fx.dmg * sh.mult, st.color,
-          st.step === 2 ? 0.32 : 0.24, effRange + 0.3, sh.pierce, st.projFx, st.crit);
+          st.step === 2 ? 0.32 : 0.24, effRange + 0.3, sh.pierce, st.projFx, st.crit,
+          sh.side);
       });
       sndShoot();
     } else if (st.kind === "melee") {
@@ -11936,7 +12002,15 @@
               lobbyFx.ring(lobbyGroup.position.x, 0.75 + lobbyGroup.position.y, 2.6, pvCh.color, 3.2, 0.4);
               lobbyFx.burst(lobbyGroup.position.x, 2.3 + lobbyGroup.position.y, 2.8, pvCh.color, 24, 5.5, 0.6, 4);
               beep(200, 0.12, "triangle", 0.05, 90);
-            } else spawnLobbyShot(pvCh);
+            } else if (pvCh.id === "nina" && preview.step === 2) {
+              /* golpe 3 da Rajada: um tiro de cada pistola */
+              spawnLobbyShot(pvCh, "R"); spawnLobbyShot(pvCh, "L");
+            } else if (pvCh.id === "bia" && preview.step === 1) {
+              spawnLobbyShot(pvCh, "R"); spawnLobbyShot(pvCh, "L");
+            } else {
+              /* golpe 1 sai da arma direita, golpe 2 da esquerda */
+              spawnLobbyShot(pvCh, preview.step === 1 ? "L" : "R");
+            }
           }
           if (pvCh.id === "zara" && preview.step === 2 && preview.fired &&
               pt >= preview.dur * 0.45 + 0.85 && pvLm.model.weapon &&
