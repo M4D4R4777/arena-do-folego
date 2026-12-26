@@ -238,6 +238,14 @@
   .tBtn small { font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; max-width: 62px; overflow: hidden; }
   .tBtn:active, .tBtn.held { transform: scale(.93); filter: brightness(1.18); }
   #btnAttack { width: 96px; height: 96px; right: 0; bottom: 0; background: radial-gradient(circle at 35% 30%, #fb7185, #be123c 78%); }
+  #comboPips { display: flex; gap: 4px; margin-top: 1px; }
+  #comboPips i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); border: 1px solid rgba(255,255,255,.55); }
+  #comboPips i.on { background: #fde047; box-shadow: 0 0 7px #fde047; }
+  #comboPips i.next { background: #fff; box-shadow: 0 0 9px #fff; }
+  #fpsCounter { position: absolute; z-index: 80; left: 10px; top: 10px;
+    background: rgba(2,6,23,.72); color: #a7f3d0; border: 1px solid rgba(167,243,208,.4);
+    border-radius: 9px; padding: 3px 9px; font: 800 13px "Sora", sans-serif;
+    pointer-events: none; }
   #btnAbility { width: 74px; height: 74px; right: 8px; bottom: 108px; background: radial-gradient(circle at 35% 30%, #a78bfa, #6d28d9 78%); }
   #btnAbility.cooling, #btnAbility.noMana { filter: grayscale(.85) brightness(.65); }
   #btnAbility.noMana { border-color: rgba(56,189,248,.85); }
@@ -1213,6 +1221,7 @@
   <div id="scoreboard"><h4 id="scoreTitle">Placar</h4><div id="scoreSub"></div><div id="scoreRows"></div></div>
   <div id="killfeed"></div>
   <div id="toast"></div>
+  <div id="fpsCounter" hidden>— FPS</div>
   <div id="respawnMsg" hidden>ELIMINADO!<small id="respawnTxt">Voltando em 3…</small></div>
   <div id="dmgLayer"></div>
 
@@ -1234,6 +1243,7 @@
     <button class="tBtn" id="btnAttack" aria-label="Atacar (segure) — gasta stamina">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 14.5 9.5M14 4l6 6-8.5 2.5L9 10l5-6z"/><path d="m13 13 3 3M3 21l2.5-.5L5 18 3 21z"/></svg>
       <small>Atacar</small>
+      <span id="comboPips" aria-hidden="true"><i></i><i></i><i></i></span>
     </button>
   </div>
 
@@ -1437,6 +1447,22 @@
             <button type="button" data-q="1">Médio</button>
             <button type="button" data-q="2">Alto</button>
           </div>
+        </div>
+        <div class="setRow">
+          <label>Modo 60 FPS<small>Ajusta resolução, partículas e sombras sozinho pra manter 60 FPS</small></label>
+          <button class="setToggle" id="setMode60" type="button" role="switch" aria-label="Modo 60 FPS"></button>
+        </div>
+        <div class="setRow">
+          <label>Efeitos visuais<small>Partículas e marcas dos ataques no ambiente</small></label>
+          <div class="setSeg" id="setFxLevel" role="group" aria-label="Nível de efeitos visuais">
+            <button type="button" data-q="0">Mínimo</button>
+            <button type="button" data-q="1">Reduzido</button>
+            <button type="button" data-q="2">Completo</button>
+          </div>
+        </div>
+        <div class="setRow">
+          <label>Contador de FPS<small>Mostra o FPS no canto da tela pra você medir</small></label>
+          <button class="setToggle" id="setFps" type="button" role="switch" aria-label="Contador de FPS"></button>
         </div>
       </div>
 
@@ -1691,7 +1717,7 @@
       color:0x7c3aed, accent:0xfbbf24, skin:0xb97a4e, pants:0x2e1065, hair:0x111827,
       accessory:"glasses", weapon:"swords", anim:"spin", animLabel:"Girando o corpo a cada passo",
       hp:100, speed:11.0, dmg:17, range:3.0, atkRate:0.44, atkKind:"melee", atkAnim:"swordslash",
-      atkName:"Espadas gêmeas", atkDesc:"cortes cruzados com duas espadas douradas.",
+      atkName:"Espadas gêmeas", atkDesc:"estocada de uma mão, estocada dupla e arremesso de uma lâmina com o dobro do alcance — ela cai no chão e reaparece na mão 0,3s depois.",
       abiName:"Troca de Identidade", abiCd:11, abiAnim:"vanish",
       abiDesc:"teleporta pra trás do inimigo mais próximo com ataque fortalecido.",
       desc:"Já foi todo mundo na arena. Hoje ela é o seu pior pesadelo." },
@@ -1777,6 +1803,60 @@
       abiDesc:"lança a corrente no inimigo mais próximo e puxa ele pra perto dela, deixando lento.",
       desc:"A corrente dela tem vontade própria. E a vontade dela é trazer você pra perto." }
   ];
+  /* ================= COMBO DE 3 GOLPES =================
+     Todo lutador tem 3 animações de ataque próprias, na lógica da
+     arma dele: golpe 1 rápido, golpe 2 no ritmo normal e golpe 3
+     mais forte, com um pouco mais de alcance/área e recarga um
+     pouco maior — o DPS médio fica o mesmo de antes, o que muda é
+     o ritmo e a leitura. Parou de atacar por 1,6s, o combo volta
+     pro golpe 1. A Miragem é o caso especial: estocada de uma mão,
+     estocada dupla e arremesso de uma lâmina com o DOBRO do
+     alcance (a lâmina cai no chão e reaparece na mão 0,3s depois). */
+  var COMBO_NAMES = {
+    rafa: ["Jab relâmpago", "Direto cruzado", "Uppercut do trovão"],
+    bia: ["Faca da direita", "Duas facas", "Shuriken girando"],
+    caio: ["Martelada vertical", "Varredura lateral", "Martelada sísmica"],
+    luna: ["Empurrão do cajado", "Círculo de raios", "Orbe celeste"],
+    theo: ["Estocada de lança", "Giro de lança", "Chute + estocada"],
+    maya: ["Flecha rápida", "Tiro de lado", "Flecha carregada"],
+    igor: ["Tiro do ombro", "Tiro da cintura", "Explosão de chumbo"],
+    nina: ["Pistola direita", "Pistola esquerda", "Duas pistolas"],
+    otto: ["Giro da mochila", "Mochilada lateral", "Esmagamento"],
+    zara: ["Estocada de uma mão", "Estocada dupla", "Lâmina arremessada"],
+    enzo: ["Onda sonora", "Varredura sônica", "Grito muralha"],
+    pri: ["Pedra da terra", "Semente girando", "Rocha viva"],
+    leo: ["Carta de luz", "Leque cortante", "Sol reverente"],
+    pyra: ["Bola de fogo", "Varredura de chamas", "Chama maior"],
+    nevia: ["Círculo de gelo", "Estilhaço direto", "Cristal maior"],
+    mare: ["Onda do tridente", "Varredura da maré", "Onda que empurra"],
+    nox: ["Giro das correntes", "Corte em X", "Giro sombrio"],
+    trovao: ["Estocada", "Estocada baixa", "Investida longa"],
+    machado: ["Machadada vertical", "Varredura cega", "Giro do carrasco"],
+    corrente: ["Foice lançada", "Giro da corrente", "Foice que atravessa"]
+  };
+  var COMBO_DMG = [0.9, 1, 1.25], COMBO_RANGE = [0.95, 1, 1.15],
+      COMBO_CD = [0.95, 1, 1.15], COMBO_ARC = [0.92, 1, 1.3],
+      COMBO_KNOCK = [0.85, 1, 1.5];
+  function comboFx(ch, step) {
+    var fx = { dmg: COMBO_DMG[step], range: COMBO_RANGE[step],
+      cd: COMBO_CD[step], arc: COMBO_ARC[step], knock: COMBO_KNOCK[step] };
+    if (step === 2) {
+      if (ch.id === "zara") { fx.range = 2; fx.dmg = 1.7; fx.cd = 2; } /* dobro do alcance; recarga espera a lâmina voltar */
+      if (ch.id === "maya") { fx.dmg = 1.35; fx.cd = 1.3; }  /* flecha carregada */
+      if (ch.id === "trovao") fx.range = 1.4;                /* investida longa */
+      if (["theo", "caio", "otto", "machado", "nox", "enzo"].indexOf(ch.id) >= 0) fx.arc = 1.5;
+      if (ch.id === "mare") fx.knock = 2.1;
+    }
+    if (ch.id === "zara" && step < 2) { /* estocada: estreita e um pouco mais longa */
+      fx.arc = step ? 0.78 : 0.58;
+      fx.range = step ? 1.12 : 1.06;
+    }
+    return fx;
+  }
+  /* passo atual do combo (volta ao 1 se parou de atacar) */
+  function comboStepOf(f) {
+    return (elapsed - (f.lastAtkAt == null ? -9 : f.lastAtkAt) > 1.6) ? 0 : (f.comboStep || 0);
+  }
   var DIFFS = [
     { name:"Fácil",   dmg:0.65, speed:0.92, react:0.55, aimErr:0.16, abiChance:0.4,  block:0.28, dodge:0.2 },
     { name:"Normal",  dmg:1.0,  speed:1.0,  react:0.3,  aimErr:0.08, abiChance:0.75, block:0.5,  dodge:0.4 },
@@ -2101,10 +2181,10 @@
      salvos neste navegador/aparelho (localStorage). */
   var RARITIES = [
     { name:"Padrão",   price:0,    fx:"O visual clássico do lutador." },
-    { name:"Comum",    price:150,  fx:"Roupa nova, cores chamativas." },
-    { name:"Rara",     price:450,  fx:"Brilho nas gemas + anel duplo no chão." },
-    { name:"Épica",    price:1000, fx:"Capa, cristais flutuantes e aura pulsante." },
-    { name:"Lendária", price:2200, fx:"Aura dourada, auréola e cristais orbitando." }
+    { name:"Comum",    price:150,  fx:"Roupa nova de verdade: colete, lenço e estampa própria." },
+    { name:"Rara",     price:450,  fx:"Acessórios, ombreiras maiores, faixa na testa e anel duplo." },
+    { name:"Épica",    price:1000, fx:"Capa longa, cristais do elemento, aura e presença maior." },
+    { name:"Lendária", price:2200, fx:"Visual completo: asas de cristal, auréola, arma maior e aura dourada." }
   ];
   /* temas de roupa: [nome, cor, destaque, calça, cabelo] */
   var SKIN_THEMES = [
@@ -2137,7 +2217,8 @@
   /* Configurações (engrenagem): sensibilidade, gráficos e volumes.
      Ficam salvas junto do perfil, neste aparelho. */
   var SETTINGS_DEFAULTS = { camSens:1, joySens:1, vibrate:true,
-    quality:2, master:0.9, music:0.55, sfx:0.9 };
+    quality:2, master:0.9, music:0.55, sfx:0.9,
+    fps:false, mode60:false, fxLevel:2 };
   function sanitizeSettings(d) {
     var s = {}, src = (d && typeof d === "object") ? d : {};
     function num(v, def, lo, hi) {
@@ -2151,6 +2232,9 @@
     s.master = num(src.master, SETTINGS_DEFAULTS.master, 0, 1);
     s.music = num(src.music, SETTINGS_DEFAULTS.music, 0, 1);
     s.sfx = num(src.sfx, SETTINGS_DEFAULTS.sfx, 0, 1);
+    s.fps = src.fps == null ? SETTINGS_DEFAULTS.fps : !!src.fps;
+    s.mode60 = src.mode60 == null ? SETTINGS_DEFAULTS.mode60 : !!src.mode60;
+    s.fxLevel = clamp(Math.round(num(src.fxLevel, SETTINGS_DEFAULTS.fxLevel, 0, 2)), 0, 2);
     return s;
   }
   function loadProfile() {
@@ -2178,6 +2262,18 @@
   }
   var profile = loadProfile();
   var settings = profile.settings;
+  /* MODO 60 FPS: mede o FPS real e, se cair abaixo de 57, sobe um
+     degrau de alívio (menos partículas → resolução menor → sem
+     mancha/cristal no chão → sem sombras). Se voltar a 60 com folga
+     por alguns segundos, desce o degrau. Tudo sozinho, sem travar. */
+  var perfTier = 0, perfGoodWindows = 0;
+  function perfParticleScale() {
+    return settings.mode60 ? [1, 0.7, 0.5, 0.35, 0.25][perfTier] : 1;
+  }
+  function perfResScale() {
+    return settings.mode60 ? [1, 1, 0.85, 0.7, 0.6][perfTier] : 1;
+  }
+  function fxLevelMult() { return [0.35, 0.7, 1][settings.fxLevel]; }
   gameMode = profile.mode;
   function saveProfile() {
     try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
@@ -2587,8 +2683,8 @@
     var rv = rawViewport();
     lastViewW = v.w; lastViewH = v.h; lastRawW = rv.w; lastRawH = rv.h;
     /* teto de resolução conforme a qualidade nas Configurações */
-    var prCap = [1, 1.5, 2][settings.quality];
-    renderer.setPixelRatio(Math.min(prCap, window.devicePixelRatio || 1));
+    var prCap = [1, 1.5, 2][settings.quality] * perfResScale();
+    renderer.setPixelRatio(Math.max(0.5, Math.min(prCap, window.devicePixelRatio || 1)));
     renderer.setSize(v.w, v.h, false);
     canvas.style.width = v.w + "px";
     canvas.style.height = v.h + "px";
@@ -2650,17 +2746,45 @@
   }
   var softTex = circleTexture();
 
-  /* Sistema de efeitos (partículas + anéis) reutilizável por cena */
+  /* Sistema de efeitos (partículas + anéis + chão) reutilizável por cena.
+     Tudo com REAPROVEITAMENTO (pool) e teto por qualidade gráfica:
+     Baixo = poucas partículas e nada de mancha/cristal no chão;
+     Médio = manchas no chão; Alto = manchas + cristais/pedrinhas.
+     Nenhum efeito novo aloca objeto por frame depois que o pool aquece. */
   function makeFx(scene) {
-    var particles = [], rings = [];
+    var particles = [], rings = [], grounds = [], shards = [];
+    var spritePool = [], ringPool = [], groundPool = [], shardPool = [];
+    var ringGeo = null, groundGeo = null, shardGeo = null;
+    function cap(kind) {
+      var q = settings.quality;
+      var ground = [0, 10, 18][q], shard = [0, 0, 42][q];
+      if (settings.fxLevel === 0) { ground = 0; shard = 0; }
+      else if (settings.fxLevel === 1) { ground = Math.ceil(ground / 2); shard = 0; }
+      if (settings.mode60 && perfTier >= 3) ground = 0;
+      if (settings.mode60 && perfTier >= 2) shard = 0;
+      return { particle: [90, 180, 300][q], ring: [10, 18, 28][q],
+        ground: ground, shard: shard }[kind];
+    }
+    function getSprite() {
+      var sp = spritePool.pop();
+      if (!sp) sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: softTex, transparent: true, opacity: 0.95, depthWrite: false }));
+      sp.visible = true;
+      return sp;
+    }
     return {
       burst: function (x, y, z, color, n, speed, size, up) {
         /* menos partículas nos gráficos baixos (celular fraco agradece) */
-        n = Math.max(1, Math.round(n * [0.4, 0.7, 1][settings.quality]));
+        n = Math.max(1, Math.round(n * [0.4, 0.7, 1][settings.quality] *
+          fxLevelMult() * perfParticleScale()));
         for (var i = 0; i < n; i++) {
-          var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: softTex, color: color, transparent: true, opacity: 0.95, depthWrite: false
-          }));
+          if (particles.length >= cap("particle")) {
+            var old = particles.shift(); /* reaproveita a mais velha */
+            scene.remove(old.sp); spritePool.push(old.sp);
+          }
+          var sp = getSprite();
+          sp.material.color.set(color);
+          sp.material.opacity = 0.95;
           var a = Math.random() * Math.PI * 2, v = (speed || 6) * (0.35 + Math.random() * 0.85);
           sp.position.set(x, y, z);
           var s = (size || 0.55) * (0.6 + Math.random() * 0.9);
@@ -2671,18 +2795,68 @@
         }
       },
       ring: function (x, y, z, color, maxR, dur) {
-        var geo = new THREE.RingGeometry(0.82, 1, 42);
-        var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-          color: color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+        if (rings.length >= cap("ring")) {
+          var oldR = rings.shift(); scene.remove(oldR.m); ringPool.push(oldR.m);
+        }
+        if (!ringGeo) ringGeo = new THREE.RingGeometry(0.82, 1, 42);
+        var m = ringPool.pop();
+        if (!m) m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+          transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+        m.material.color.set(color);
+        m.material.opacity = 0.9;
         m.rotation.x = -Math.PI / 2;
         m.position.set(x, y, z);
+        m.visible = true;
         scene.add(m);
         rings.push({ m: m, t: 0, dur: dur || 0.5, maxR: maxR || 6 });
+      },
+      /* mancha no chão: gelo congelando, queimado, poça, luz, sombra */
+      ground: function (x, z, color, r, dur, opacity) {
+        if (cap("ground") <= 0) return;
+        if (grounds.length >= cap("ground")) {
+          var oldG = grounds.shift(); scene.remove(oldG.m); groundPool.push(oldG.m);
+        }
+        if (!groundGeo) groundGeo = new THREE.CircleGeometry(1, 26);
+        var m = groundPool.pop();
+        if (!m) m = new THREE.Mesh(groundGeo, new THREE.MeshBasicMaterial({
+          transparent: true, depthWrite: false }));
+        m.material.color.set(color);
+        m.rotation.x = -Math.PI / 2;
+        m.rotation.z = Math.random() * Math.PI * 2;
+        m.position.set(x, 0.07 + Math.random() * 0.03, z);
+        m.scale.set(r * 0.3, r * 0.3, 1);
+        m.visible = true;
+        scene.add(m);
+        grounds.push({ m: m, t: 0, dur: dur || 1.6, r: r || 2, op: opacity == null ? 0.5 : opacity });
+      },
+      /* cristais/pedrinhas surgindo do chão (gelo, terra, martelada) */
+      shards: function (x, z, color, n, scale) {
+        if (cap("shard") <= 0) return;
+        n = Math.round(n * [0, 0, 1][settings.quality]);
+        for (var i = 0; i < n; i++) {
+          if (shards.length >= cap("shard")) {
+            var oldS = shards.shift(); scene.remove(oldS.m); shardPool.push(oldS.m);
+          }
+          if (!shardGeo) shardGeo = new THREE.ConeGeometry(0.16, 1, 5);
+          var m = shardPool.pop();
+          if (!m) m = new THREE.Mesh(shardGeo, new THREE.MeshStandardMaterial({
+            roughness: 0.45, metalness: 0.1, flatShading: true, transparent: true }));
+          m.material.color.set(color);
+          m.material.opacity = 1;
+          var a = Math.random() * Math.PI * 2, d = Math.random() * 1.5 * (scale || 1);
+          var h = (0.5 + Math.random() * 0.9) * (scale || 1);
+          m.position.set(x + Math.cos(a) * d, 0, z + Math.sin(a) * d);
+          m.rotation.set((Math.random() - 0.5) * 0.55, Math.random() * 3, (Math.random() - 0.5) * 0.55);
+          m.scale.set(1, 0.01, 1);
+          m.visible = true;
+          scene.add(m);
+          shards.push({ m: m, t: 0, dur: 1.1 + Math.random() * 0.7, h: h });
+        }
       },
       update: function (dt) {
         for (var i = particles.length - 1; i >= 0; i--) {
           var p = particles[i]; p.t += dt;
-          if (p.t >= p.life) { scene.remove(p.sp); p.sp.material.dispose(); particles.splice(i, 1); continue; }
+          if (p.t >= p.life) { scene.remove(p.sp); p.sp.visible = false; spritePool.push(p.sp); particles.splice(i, 1); continue; }
           p.vy -= 13 * dt;
           p.sp.position.x += p.vx * dt;
           p.sp.position.y += p.vy * dt;
@@ -2693,16 +2867,35 @@
         for (var j = rings.length - 1; j >= 0; j--) {
           var r = rings[j]; r.t += dt;
           var k = r.t / r.dur;
-          if (k >= 1) { scene.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); rings.splice(j, 1); continue; }
+          if (k >= 1) { scene.remove(r.m); r.m.visible = false; ringPool.push(r.m); rings.splice(j, 1); continue; }
           var s = 0.4 + (r.maxR - 0.4) * (1 - Math.pow(1 - k, 2));
           r.m.scale.set(s, s, 1);
           r.m.material.opacity = 0.9 * (1 - k);
         }
+        for (var g = grounds.length - 1; g >= 0; g--) {
+          var gd = grounds[g]; gd.t += dt;
+          var gk = gd.t / gd.dur;
+          if (gk >= 1) { scene.remove(gd.m); gd.m.visible = false; groundPool.push(gd.m); grounds.splice(g, 1); continue; }
+          var gs = gd.r * Math.min(1, gd.t * 5);
+          gd.m.scale.set(gs, gs, 1);
+          gd.m.material.opacity = gd.op * (gk < 0.55 ? Math.min(1, gd.t * 6) : 1 - (gk - 0.55) / 0.45);
+        }
+        for (var h2 = shards.length - 1; h2 >= 0; h2--) {
+          var sh = shards[h2]; sh.t += dt;
+          var hk = sh.t / sh.dur;
+          if (hk >= 1) { scene.remove(sh.m); sh.m.visible = false; shardPool.push(sh.m); shards.splice(h2, 1); continue; }
+          var grow = hk < 0.22 ? hk / 0.22 : hk > 0.75 ? 1 - (hk - 0.75) / 0.25 : 1;
+          sh.m.scale.y = Math.max(0.01, sh.h * grow);
+          sh.m.position.y = sh.m.scale.y * 0.42;
+          sh.m.material.opacity = hk > 0.8 ? 1 - (hk - 0.8) / 0.2 : 1;
+        }
       },
       clear: function () {
-        particles.forEach(function (p) { scene.remove(p.sp); });
-        rings.forEach(function (r) { scene.remove(r.m); });
-        particles = []; rings = [];
+        particles.forEach(function (p) { scene.remove(p.sp); spritePool.push(p.sp); });
+        rings.forEach(function (r) { scene.remove(r.m); ringPool.push(r.m); });
+        grounds.forEach(function (g) { scene.remove(g.m); groundPool.push(g.m); });
+        shards.forEach(function (s) { scene.remove(s.m); shardPool.push(s.m); });
+        particles = []; rings = []; grounds = []; shards = [];
       }
     };
   }
@@ -3214,6 +3407,10 @@
       return m;
     }
     var pattern = CHAR_PATTERNS[ch.id] || "chevron";
+    if (skinIdx === 1) pattern = "diamonds";
+    else if (skinIdx === 2) pattern = "stars";
+    else if (skinIdx === 3) pattern = "runes";
+    else if (skinIdx >= 4) pattern = "plates";
     var clothTex = clothTexture(ch.color, ch.accent, pattern);
     var pantsTex = clothTexture(ch.pants, ch.accent, "chevron");
     var accentTex = clothTexture(ch.accent, ch.color, pattern);
@@ -3239,6 +3436,16 @@
     var legX = bulky ? 0.34 : slim ? 0.2 : 0.25;
     var armR = bulky ? 0.26 : slim ? 0.15 : 0.19;
     var headR = bulky ? 0.5 : slim ? 0.45 : 0.475;
+    /* SKIN = roupa e proporcao novas, nao so cor: quanto mais rara,
+       mais presenca (tronco/ombros maiores, cabeca proporcionalmente
+       menor, membros mais grossos) */
+    if (skinIdx) {
+      var grow = [1, 1.02, 1.07, 1.13, 1.2][skinIdx];
+      tw *= grow; td *= 1 + (grow - 1) * 0.7;
+      armR *= 1 + (grow - 1) * 0.8; legR *= 1 + (grow - 1) * 0.6;
+      legX *= 1 + (grow - 1) * 0.5;
+      headR *= [1, 1, 0.99, 0.97, 0.95][skinIdx];
+    }
 
     /* ---------- tecido com física: segmentos que balançam com atraso ---------- */
     function clothChain(parent, x, y, z, w, len, material, segs, amp, trimColor) {
@@ -3887,6 +4094,118 @@
         pouch(0.38, 0x134e4a);
         break;
     }
+    /* ---------- FIGURINO DA SKIN: cada raridade veste outra roupa ----------
+       Comum: colete aberto + lenço + faixa diagonal + cano de bota alto.
+       Rara: + bolsos, faixa na testa, ombreira com cristal do elemento,
+             braçadeiras e estandarte nas costas.
+       Épica: + cauda longa de casaco (ou manto), cristal grande no peito,
+              chifres/cristais nos ombros, circlet com gema, caneleiras.
+       Lendária: + asas de cristal do elemento nas costas, orbes nos
+              ombros, filetes dourados brilhantes nos membros. */
+    if (skinIdx) {
+      var elCol = elementColorOf(ch);
+      var matEl = ME(elCol, 0.65);
+      var matTrim = skinIdx >= 4 ? ME(0xfacc15, 0.55) : matGold;
+      /* colete aberto por cima da roupa (casca frontal) */
+      var vest = DEC(tw * 0.54, tw * 0.44, 0.8, matAccentCloth, 0, 1.78, 0, 10, true, -1.35, 2.7);
+      vest.scale.z = td / tw + 0.09; vest.material.side = THREE.DoubleSide;
+      body.add(vest);
+      var vestTrim = TOR(tw * 0.5, 0.035, matTrim, 0, 2.16, 0, Math.PI * 1.1);
+      vestTrim.rotation.x = Math.PI / 2; vestTrim.rotation.z = Math.PI * 0.95;
+      vestTrim.scale.set(1, td / tw + 0.1, 1); body.add(vestTrim);
+      /* lenco no pescoco com ponta balancando */
+      var scarf = TOR(tw * 0.34, 0.11, matAccentCloth, 0, 2.2, 0);
+      scarf.rotation.x = Math.PI / 2; scarf.scale.set(1, 0.85, 1); body.add(scarf);
+      clothChain(body, tw * 0.3, 2.14, td / 2 + 0.06, 0.3, 0.85, matAccentCloth, 3, 0.14, elCol);
+      /* faixa diagonal no tronco */
+      var sash = BOX(tw * 0.24, 1.05, 0.06, M(elCol, 0.55, 0.2), 0, 1.74, td / 2 + 0.1);
+      sash.rotation.z = 0.62; body.add(sash);
+      body.add(GEM(0.09, elCol, -tw * 0.3, 2.02, td / 2 + 0.14));
+      /* cano alto da bota + filete */
+      [legLObj, legRObj].forEach(function (lo) {
+        var cuff2 = DEC(legR * 0.95, legR * 0.82, 0.3, matAccent, 0, -0.38, 0, 10, true);
+        lo.knee.add(cuff2);
+        var cuffTrim = TOR(legR * 0.95, 0.035, matTrim, 0, -0.24, 0);
+        cuffTrim.rotation.x = Math.PI / 2; lo.knee.add(cuffTrim);
+      });
+      if (skinIdx >= 2) {
+        pouch(-tw * 0.42, ch.accent); pouch(tw * 0.42, ch.accent);
+        /* faixa na testa com gema do elemento */
+        var band2 = TOR(headR * 1.0, 0.07, matAccent, 0, 0.22, 0);
+        band2.rotation.x = Math.PI / 2 - 0.18; band2.scale.set(1, 0.95, 1);
+        head.add(band2);
+        head.add(GEM(0.085, elCol, 0, 0.26, headR * 0.98));
+        /* ombreira maior com cristal/chifre do elemento */
+        [-1, 1].forEach(function (side) {
+          var bigPad = SPH(padR * 1.3, matColor, (tw / 2 + 0.14) * side, 2.18, 0, 1.1, 0.62, 1.18);
+          bigPad.rotation.z = -0.2 * side; body.add(bigPad);
+          var crys = CONE(0.11, 0.55, matEl, (tw / 2 + 0.3) * side, 2.48, -0.05, 6);
+          crys.rotation.z = -0.5 * side; body.add(crys);
+          registerFx(crys, "pulse", side);
+        });
+        /* bracadeiras grossas */
+        [armLObj, armRObj].forEach(function (ao) {
+          var br = DEC(armR * 1.05, armR * 0.95, 0.34, matAccent, 0, -0.26, 0, 10, true);
+          ao.elbow.add(br);
+          var brTrim = TOR(armR * 1.02, 0.035, matTrim, 0, -0.12, 0);
+          brTrim.rotation.x = Math.PI / 2; ao.elbow.add(brTrim);
+        });
+        /* estandarte nas costas */
+        clothChain(body, 0, 2.06, -td / 2 - 0.16, 0.55, 1.15, matAccentCloth, 3, 0.15, elCol);
+      }
+      if (skinIdx >= 3) {
+        /* cauda longa de casaco dos dois lados (mago ganha manto) */
+        if (mage) robe(matAccentCloth, elCol, 1.14, 0.95);
+        else [-1, 1].forEach(function (side) {
+          clothChain(body, tw * 0.3 * side, 1.34, -td / 2 - 0.08, 0.42, 1.3,
+            matAccentCloth, 3, 0.16, elCol);
+        });
+        /* cristal grande no peito */
+        body.add(GEM(0.2, elCol, 0, 1.86, td / 2 + 0.16));
+        var chestHalo = TOR(0.27, 0.04, matTrim, 0, 1.86, td / 2 + 0.13);
+        body.add(chestHalo);
+        /* circlet com chifres de cristal */
+        var circlet = TOR(headR * 0.92, 0.045, matGold, 0, 0.34, 0);
+        circlet.rotation.x = Math.PI / 2 - 0.25; head.add(circlet);
+        [-1, 1].forEach(function (side) {
+          var horn = CONE(0.09, 0.62, matEl, headR * 0.78 * side, 0.52, -0.08, 6);
+          horn.rotation.z = -0.55 * side; horn.rotation.x = -0.2; head.add(horn);
+          registerFx(horn, "pulse", side * 2);
+        });
+        /* caneleiras de armadura */
+        [legLObj, legRObj].forEach(function (lo) {
+          var shinPlate = DEC(legR * 0.95, legR * 0.8, 0.42, M(ch.accent, 0.35, 0.6),
+            0, -0.26, 0.03, 10, true, -1.1, 2.2);
+          shinPlate.material.side = THREE.DoubleSide; lo.knee.add(shinPlate);
+        });
+      }
+      if (skinIdx >= 4) {
+        /* asas de cristal do elemento nas costas */
+        [-1, 1].forEach(function (side) {
+          for (var wi = 0; wi < 3; wi++) {
+            var wing = CONE(0.16 - wi * 0.03, 1.5 - wi * 0.32, matEl,
+              (0.55 + wi * 0.34) * side, 2.35 + wi * 0.3, -td / 2 - 0.22, 6);
+            wing.rotation.z = (-0.95 + wi * 0.34) * side;
+            wing.rotation.x = -0.25;
+            wing.scale.z = 0.45;
+            body.add(wing);
+          }
+          /* orbe flutuante sobre o ombro */
+          var orb = GEM(0.14, elCol, (tw / 2 + 0.42) * side, 2.62, 0);
+          body.add(orb);
+          registerFx(orb, "shard", side * 1.7);
+        });
+        /* filetes dourados brilhantes nos bracos e pernas */
+        [armLObj, armRObj].forEach(function (ao) {
+          var ringA = TOR(armR * 1.12, 0.04, matTrim, 0, -0.44, 0);
+          ringA.rotation.x = Math.PI / 2; ao.elbow.add(ringA);
+        });
+        [legLObj, legRObj].forEach(function (lo) {
+          var ringL = TOR(legR * 1.05, 0.04, matTrim, 0, -0.06, 0);
+          ringL.rotation.x = Math.PI / 2; lo.knee.add(ringL);
+        });
+      }
+    }
     /* partículas elementais orbitando (chama, gota, cristal, folha...) */
     var orbitKind = { pyra: "ember", mare: "bubble", nevia: "shard", luna: "spark",
       pri: "leaf", nox: "wisp", rafa: "spark", maya: "coin" }[ch.id];
@@ -3924,6 +4243,11 @@
     weaponL.position.set(-0.03, -0.1, 0.05);
     weaponL.rotation.z = 0.1;
     armLObj.hand.add(weaponL);
+    if (skinIdx >= 3) { /* arma imponente na epica/lendaria */
+      var wScale = skinIdx >= 4 ? 1.16 : 1.08;
+      weapon.scale.setScalar(wScale);
+      weaponL.scale.setScalar(wScale);
+    }
     function gripWrap(parent, y, r, color) {
       for (var gi = 0; gi < 3; gi++) {
         var ring = TOR(r, 0.028, M(color, 0.85), 0, y + gi * 0.11, 0);
@@ -4150,6 +4474,14 @@
         var micRing = TOR(0.32, 0.04, ME(0x06b6d4, 1), 0, 0.62, 0);
         micRing.rotation.x = Math.PI / 2; weapon.add(micRing);
         registerFx(micRing, "pulse", 0);
+        /* boca do megafone: cone aberto na ponta — é daqui que o
+           cone de som sai, com a arma apontada pra frente */
+        var bell = CONE(0.44, 0.58, M(0xfacc15, 0.45, 0.35), 0, 1.12, 0, 14);
+        bell.rotation.x = Math.PI; /* boca aberta pra ponta da arma */
+        bell.material.side = THREE.DoubleSide;
+        weapon.add(bell);
+        var bellRim = TOR(0.44, 0.045, ME(0x06b6d4, 0.9), 0, 1.4, 0);
+        bellRim.rotation.x = Math.PI / 2; weapon.add(bellRim);
         weapon.add(GEM(0.07, 0xfacc15, 0, -0.12, 0));
         break;
       }
@@ -4346,7 +4678,7 @@
       staff: [0, 2.25, 0], earthstaff: [0, 2.04, 0.12],
       firestaff: [0, 2.15, 0], lightwand: [0, 1.47, 0],
       icewand: [0, 1.74, 0], trident: [0, 1.42, 0.14],
-      mic: [0, 0.86, 0], knives: [0, 1.09, 0],
+      mic: [0, 1.42, 0], knives: [0, 1.09, 0],
       blaster: [0, 0.16, 1.55], blaster2: [0, 0.14, 1.05],
       bow: [0, 0.25, 0.55], swords: [0, 1.63, 0],
       chainblades: [0.14, 1.53, 0], spear: [0, 3.0, 0],
@@ -4676,7 +5008,7 @@
           P.headTilt = swing * 0.16; P.yaw = swing * 0.2;
         } else {
           var so = Math.sin(bp * 0.85);
-          P.armR = -2.35; P.armRz = -0.85; P.elbowR = -1.5;  /* mochila no ombro */
+          P.armR = -2.35; P.armRz = -1.2; P.elbowR = -1.5;  /* mochila erguida fora do corpo */
           P.armLz = 1.0 + so * 0.42; P.armL = -0.55 - Math.abs(so) * 0.3; P.elbowL = -1.0;
           P.roll = so * 0.28; P.yaw = so * 0.3; P.headTilt = -so * 0.2;
           P.legL = -0.48; P.legR = 0.48; P.crouch = 0.32; P.bob = bounce * 0.1;
@@ -5046,11 +5378,11 @@
         armLz = 0.44; armRz = -0.44;
         elbowAddL = -0.6; elbowAddR = -0.6; weaponPitch = weaponPitchL = 0.35;
         break;
-      case "knives": /* adagas pra baixo e pra fora, prontas pra lançar */
+      case "knives": /* adagas em guarda, lâmina pra cima e pra frente */
         armL = -0.3 - wSwing; armR = -0.3 + wSwing;
         armLz = 0.64; armRz = -0.64;
         elbowAddL = -0.3; elbowAddR = -0.3;
-        weaponPitch = weaponPitchL = 2.5 - move * 0.25;
+        weaponPitch = weaponPitchL = 1.85 - move * 0.2;
         break;
       case "hammer": /* martelo descansando no ombro, cabeça atrás */
         armR = -0.5 + Math.sin(p * 0.72) * 0.05; armRz = -0.58;
@@ -5066,7 +5398,7 @@
            antes (o tronco já inclina pra frente na corrida). */
         armR = -0.3 + Math.sin(t * 2.1 + m.phase) * 0.06 + move * 0.12;
         armRz = -0.54; elbowAddR = 0.22;
-        weaponPitch = 0.68 - move * 0.2;
+        weaponPitch = 0.74 - move * 0.4;
         armLz = clamp(armLz, 0.4, 1.2);
         break;
       case "lightwand": case "icewand": /* varinha erguida, regendo:
@@ -5074,15 +5406,15 @@
            varinha fica de pé, ponta pra cima e pra frente, em vez
            de apontar pra trás por cima do ombro */
         armR = -0.78 + Math.sin(t * 2.3 + m.phase) * 0.15;
-        armRz = -0.64; elbowAddR = -0.4; weaponPitch = 2.0;
+        armRz = -0.58; elbowAddR = -0.4; weaponPitch = 2.3 - move * 0.3;
         if (ch.weapon === "lightwand") { /* leque de cartas na outra mão */
           armL = -0.6 + Math.sin(t * 1.9) * 0.1; armLz = 0.72;
           elbowAddL = -0.55; weaponPitchL = 0.25;
         }
         break;
-      case "spear": /* lança deitada pra trás, ponta pra cima atrás */
-        armR = -0.55 + wSwing * 0.4; armRz = -0.52;
-        elbowAddR = -0.75; weaponPitch = -0.62 + move * 0.2; weaponYaw = 0.18;
+      case "spear": /* lança de pé ao lado do corpo, ponta pra cima e pra frente */
+        armR = -0.35 + wSwing * 0.25; armRz = -0.54;
+        elbowAddR = 0.1; weaponPitch = 0.85 - move * 0.25; weaponYaw = 0.1;
         armL = 0.55 - wSwing; armLz = 0.5;
         break;
       case "bow": /* arco vertical na esquerda; direita livre pra flecha */
@@ -5109,17 +5441,17 @@
         elbowAddR = 0.1; weaponPitch = 0.18;
         armL = -wSwing; armLz = 0.5;
         break;
-      case "swords": case "chainblades": /* lâminas pra baixo e pra fora */
+      case "swords": case "chainblades": /* lâminas em guarda, ponta pra cima e pra frente */
         armL = -0.32 - wSwing; armR = -0.32 + wSwing;
         armLz = 0.8; armRz = -0.8;
         elbowAddL = -0.22; elbowAddR = -0.22;
-        weaponPitch = weaponPitchL = 2.32 - move * 0.2;
+        weaponPitch = weaponPitchL = 1.6 - move * 0.15;
         break;
       case "lance": /* lança de pé ao lado do corpo, eixo pra frente
            que nem o cajado (pitch compensa braço+cotovelo) */
         armR = -0.32 + Math.sin(t * 2 + m.phase) * 0.05 + move * 0.12;
         armRz = -0.56; elbowAddR = 0.22;
-        weaponPitch = 0.68 - move * 0.2;
+        weaponPitch = 0.52 - move * 0.2; /* compensa a inclinacao de investida */
         armLz = clamp(armLz, 0.45, 1.1);
         break;
       case "axe": /* machado descansando no ombro, lâminas atrás */
@@ -5132,9 +5464,9 @@
         elbowAddR = -0.35; weaponPitch = 1.45;
         armLz = clamp(armLz, 0.5, 1.15);
         break;
-      case "mic": /* microfone perto da boca, outra mão dança */
-        armR = -1.12 + Math.sin(p * 1.25) * 0.12; armRz = -0.58;
-        elbowAddR = -0.9; weaponPitch = -0.38;
+      case "mic": /* megafone perto da boca, boca pra cima e pra frente */
+        armR = -0.95 + Math.sin(p * 1.25) * 0.1; armRz = -0.62;
+        elbowAddR = -0.55; weaponPitch = 2.62;
         break;
     }
 
@@ -5198,11 +5530,11 @@
          cruzando fora do peito, cano recolhido, arco vertical ao lado */
       /* pitch da guarda: somado ao braço+cotovelo, a haste fica de
          pé na frente do corpo e a lâmina sobe na diagonal do X */
-      var guardPitch = { staff: 1.78, earthstaff: 1.78, firestaff: 1.78,
-        trident: 1.78, hammer: 0.85, spear: 0.7, lightwand: 1.78,
-        icewand: 1.78, mic: 0.4, bag: 0.9, blaster: 1.85, blaster2: 1.8,
-        knives: 2.25, swords: 2.25, chainblades: 2.25, lance: 1.78,
-        axe: 1.55, sickle: 1.9, gloves: 0.3 }[ch.weapon];
+      var guardPitch = { staff: 1.55, earthstaff: 1.55, firestaff: 1.55,
+        trident: 1.55, hammer: 2.05, spear: 1.95, lightwand: 1.55,
+        icewand: 1.55, mic: 2.3, bag: 0.9, blaster: 1.85, blaster2: 1.8,
+        knives: 2.25, swords: 2.25, chainblades: 2.25, lance: 1.55,
+        axe: 1.55, sickle: 2.5, gloves: 0.3 }[ch.weapon];
       if (guardPitch != null) {
         weaponPitch = weaponPitch + (guardPitch - weaponPitch) * bk;
         weaponPitchL = weaponPitchL + (guardPitch - weaponPitchL) * bk;
@@ -5239,7 +5571,7 @@
         armL = armL + (-1.1 - armL) * bk;
         armLz = armLz + (-0.78 - armLz) * bk;  /* mão esquerda alcança a haste */
         blockElbowR = -0.55; blockElbowL = -0.4;
-        weaponSpin = -0.3 * bk;  /* compensa a abertura: haste reta */
+        weaponSpin = 0;  /* eixo simulado: haste reta, de pe, ponta pra cima e um tiquinho pra frente */
         if (ch.weapon === "lightwand") {
           /* Solaris: o leque de cartas abre atrás da varinha */
           weaponPitchL = weaponPitchL + (0.55 - weaponPitchL) * bk;
@@ -5300,7 +5632,13 @@
       armL = dp.armL; armR = dp.armR; armLz = dp.armLz; armRz = dp.armRz;
       elbowL = dp.elbowL; elbowR = dp.elbowR; headTilt = dp.headTilt;
       spinY = dp.spinY; hover = dp.hover; weaponSpin = dp.weaponSpin;
-      weaponPitch = 0; weaponYaw = 0; weaponPitchL = 0; weaponYawL = 0;
+      /* pitch base da danca: compensa braco+cotovelo pra haste ficar
+         de pe ao lado do corpo, ponta pra cima e um tiquinho pra
+         frente — zerado, o cajado inclinava pra tras na danca */
+      weaponPitch = { staff: 0.48, earthstaff: 0.48, firestaff: 0.48,
+        trident: 0.48, lance: 0.48, spear: 0.3, hammer: 0.5, axe: 0.42,
+        lightwand: 0.68, icewand: 0.68, sickle: 0.34, mic: 0.55 }[ch.weapon] || 0;
+      weaponYaw = 0; weaponPitchL = 0; weaponYawL = 0;
       elbowAddL = 0; elbowAddR = 0; weaponKick = 0; weaponKickL = 0;
       bowDraw = -1;
     }
@@ -5316,244 +5654,469 @@
       elbowAddL *= 1 - k * 0.85; elbowAddR *= 1 - k * 0.85;
       var seg = function (a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
       var mix = function (a, b, x) { return a + (b - a) * x; };
+      /* COMBO DE 3 GOLPES: step 0/1/2 = golpe 1/2/3, cada um com
+         animação própria na lógica da arma. hit = auge do golpe no
+         instante em que o dano sai (meio da animação); cast = auge
+         do lançamento mágico; wind = antecipação. */
+      var step = m.atkStep || 0;
+      var hit = seg(0.26, 0.48, at) * (1 - seg(0.8, 1, at));
+      var cast = seg(0.3, 0.6, at) * (1 - seg(0.85, 1, at));
+      var wind = seg(0, 0.3, at) * (1 - seg(0.3, 0.52, at));
       switch (ch.atkAnim) {
-        case "jabcombo": /* Voltaje: jab de esquerda + direto de direita, quicando */
-          armL = -1.7 * Math.sin(Math.min(1, at * 2) * Math.PI);
-          armR = at > 0.42 ? -1.85 * Math.sin((at - 0.42) / 0.58 * Math.PI) : 0.55 * w;
-          yaw = -0.55 * k; lean += 0.34 * strike; bob += Math.abs(Math.sin(at * Math.PI * 2)) * 0.16;
-          legL = -0.55 * k; legR = 0.45 * k; headTilt = 0.18 * k;
-          elbowAddL = -0.6 + 0.55 * Math.sin(Math.min(1, at * 2) * Math.PI);
-          elbowAddR = -0.6 + (at > 0.42 ? 0.55 * Math.sin((at - 0.42) / 0.58 * Math.PI) : 0);
+        case "jabcombo": /* Voltaje: jab · direto · uppercut */
+          if (step === 0) {
+            armL = mix(0.5, -1.75, hit); armR = -0.7 * k;
+            elbowAddL = mix(-0.7, 0.35, hit); elbowAddR = -0.7;
+            yaw = 0.45 * hit; lean += 0.3 * hit; legL = -0.6 * k; legR = 0.45 * k;
+          } else if (step === 1) {
+            armR = mix(0.65, -1.9, hit); armL = -0.7 * k;
+            elbowAddR = mix(-0.7, 0.35, hit); elbowAddL = -0.7;
+            yaw = -0.6 * hit; lean += 0.38 * hit; legL = -0.5 * k; legR = 0.55 * k;
+          } else {
+            crouch += 0.42 * wind; bob += 0.34 * hit;
+            armR = mix(0.9, -2.05, hit); armL = -0.85 * k;
+            elbowAddR = mix(-0.9, -0.55, hit); elbowAddL = -0.7;
+            lean += -0.15 * wind + 0.22 * hit; yaw = -0.35 * hit;
+            legL = -0.7 * k; legR = 0.6 * k; headTilt = -0.25 * hit;
+          }
+          bob += Math.abs(Math.sin(at * Math.PI * 2)) * 0.1;
           break;
-        case "shuriken": /* Víbora: agacha, gira o tronco e lança de lado */
-          crouch += 0.3 * k; yaw = 0.95 * w - 1.25 * strike;
-          armR = 1.5 * w - 2.1 * strike; armRz = -1.35 * k;
-          armL = -0.9 * k; armLz = 0.9 * k; lean += 0.3 * strike;
-          legL = -0.8 * k; legR = 0.65 * k;
-          weaponPitch = weaponPitchL = 2.5 - 1.5 * strike; /* lâmina varre pra frente, fora do corpo */
+        case "knives": /* Víbora: faca direita · duas facas · shuriken girando */
+          crouch += 0.3 * k; lean += 0.32 * hit;
+          legL = -0.75 * k; legR = 0.6 * k;
+          if (step === 0) {
+            armR = mix(1.55, -1.55, hit); armL = -0.75 * k;
+            armRz = -0.95 * k; armLz = 0.8 * k; yaw = 0.75 * wind - 0.95 * hit;
+            elbowAddR = mix(-0.6, 0.32, hit);
+            weaponPitch = mix(1.85, 2.9, hit); weaponPitchL = 1.85;
+          } else if (step === 1) {
+            var hitL = seg(0.38, 0.58, at) * (1 - seg(0.84, 1, at));
+            armR = mix(1.55, -1.55, hit); armL = mix(1.45, -1.5, hitL);
+            armRz = -0.9 * k; armLz = 0.9 * k; yaw = 0.8 * wind - 1.05 * hit;
+            elbowAddR = mix(-0.6, 0.32, hit); elbowAddL = mix(-0.6, 0.32, hitL);
+            weaponPitch = mix(1.85, 2.9, hit); weaponPitchL = mix(1.85, 2.9, hitL);
+          } else {
+            spinY = -at * Math.PI * 2 * 0.9;
+            armR = -0.9 * k; armL = -0.9 * k; armRz = -1.85 * k; armLz = 1.85 * k;
+            weaponPitch = weaponPitchL = 1.85 + 0.5 * k; weaponSpin = 0.8 * k;
+            bob += 0.22 * k;
+          }
           break;
-        case "overhead": /* Berserk: tira do ombro, ergue por cima e desce pesado */
-          var slam = seg(0.3, 0.52, at) * (1 - seg(0.82, 1, at));
-          armR = mix(mix(-0.5, 2.45, w), -1.25, slam);
-          armL = mix(mix(0.2, 2.2, w), -1.05, slam);
-          armLz = 0.55 * k; armRz = -0.85 * k;
-          elbowAddR = mix(-1.2, -0.2, Math.max(w, slam));
-          elbowAddL = mix(0, -0.25, Math.max(w, slam));
-          weaponPitch = mix(mix(-0.92, -1.55, w), 1.12, slam); /* arco por cima, longe da cabeça */
-          weaponYaw = 0.3 * (1 - k);
-          lean += -0.32 * w + 0.58 * slam; crouch += 0.34 * slam;
-          bob += 0.22 * w - 0.05 * slam; legL = -0.6 * k; legR = 0.55 * k;
-          headTilt = -0.3 * w + 0.35 * slam;
+        case "overhead": /* Berserk: vertical · varredura lateral · sísmica */
+          if (step === 1) {
+            yaw = mix(-1.15, 1.25, seg(0.25, 0.55, at)) * (1 - seg(0.85, 1, at) * 0.4);
+            armR = -1.35 * k; armL = -1.1 * k; armRz = -1.15 * k; armLz = 0.4 * k;
+            elbowAddR = -0.25; elbowAddL = -0.3;
+            weaponPitch = mix(-0.92, 1.25, hit); weaponYaw = 0.3 * (1 - k);
+            lean += 0.3 * k; crouch += 0.18 * k; legL = -0.65 * k; legR = 0.6 * k;
+          } else {
+            var slam = seg(0.3, 0.52, at) * (1 - seg(0.82, 1, at));
+            armR = mix(mix(-0.5, 2.45, wind), -1.3, slam);
+            armL = mix(mix(0.2, 2.2, wind), -1.1, slam);
+            armLz = 0.55 * k; armRz = -0.85 * k;
+            elbowAddR = mix(-1.2, -0.15, Math.max(wind, slam));
+            elbowAddL = mix(0, -0.2, Math.max(wind, slam));
+            weaponPitch = mix(mix(-0.92, -1.55, wind), 1.2, slam);
+            weaponYaw = 0.3 * (1 - k);
+            lean += -0.32 * wind + 0.6 * slam; crouch += 0.36 * slam;
+            bob += (step === 2 ? 0.62 : 0.22) * wind - 0.05 * slam;
+            legL = -0.6 * k; legR = 0.55 * k;
+            headTilt = -0.3 * wind + 0.35 * slam;
+          }
           break;
-        case "orbcast": /* Astra: flutua e empurra o CAJADO com as duas
-             mãos — a magia sai do orbe na ponta, apontado pra frente */
-          hover += 0.34 * k;
-          armR = -0.35 * w - 1.4 * strike; armRz = -0.5 * w + 0.08 * strike;
-          armL = -0.3 * w - 1.25 * strike; armLz = 0.6 * w - 0.62 * strike;
-          elbowAddR = 0.45 * strike; elbowAddL = 0.3 * strike;
-          weaponPitch = 0.68 * (1 - Math.max(w, strike)) - 0.45 * w + 2.9 * strike; /* sai do eixo de repouso, ponta varre por cima e aponta */
-          lean += 0.28 * strike; headTilt = -0.22 * k;
-          legL = 0.55 * k; legR = -0.35 * k;
+        case "orbcast": /* Astra: empurrão 2 mãos · círculo · orbe celeste */
+          hover += (step === 2 ? 0.55 : 0.34) * k;
+          if (step === 0) {
+            armR = mix(-0.35, -1.45, cast); armRz = mix(-0.5, 0.08, cast);
+            armL = mix(-0.3, -1.3, cast); armLz = mix(0.6, -0.62, cast);
+            elbowAddR = 0.45 * cast; elbowAddL = 0.3 * cast;
+            weaponPitch = mix(mix(0.74, 0.35, wind), 2.68, cast);
+          } else if (step === 1) {
+            armR = mix(-0.5, -1.5, cast); armRz = mix(-0.95, 0.08, cast);
+            armLz = 1.15 * k; armL = -0.6 * k;
+            elbowAddR = 0.45 * cast;
+            weaponPitch = mix(mix(0.74, 0.2, wind), 2.68, cast);
+            weaponSpin = Math.sin(at * Math.PI * 2) * 0.5 * wind;
+          } else {
+            armR = mix(2.3, -1.5, cast); armRz = mix(-0.85, 0.08, cast);
+            armL = mix(2.0, -1.25, cast); armLz = mix(0.85, -0.55, cast);
+            elbowAddR = 0.45 * cast; elbowAddL = 0.3 * cast;
+            weaponPitch = mix(mix(0.74, -0.75, wind), 2.72, cast);
+            headTilt = -0.4 * wind + 0.15 * cast;
+          }
+          lean += 0.28 * cast; legL = 0.55 * k; legR = -0.35 * k;
           break;
-        case "roundkick": /* Falcão: giro completo com chute alto */
-          yaw = -at * Math.PI * 2 * 0.92;
-          legR = -2.0 * k; legL = 0.25 * k; lean -= 0.34 * k;
-          armLz = 1.5 * k; armRz = -1.5 * k; bob += 0.3 * k; crouch += 0.1 * w;
-          armR = -0.4 * k; weaponPitch = -0.75 * k; /* lança arrasta atrás no giro */
+        case "spear": /* Falcão: estocada · giro de lança · chute + estocada */
+          if (step === 0) {
+            armR = mix(0.65, -1.65, hit); armL = -1.15 * hit;
+            armRz = -0.42; armLz = 0.55 * k;
+            elbowAddR = mix(-0.75, 0.32, hit);
+            weaponPitch = mix(-0.95, 1.55, hit); weaponYaw = 0.18 * (1 - hit);
+            yaw = -0.6 * hit; lean += 0.5 * hit; bob += 0.2 * k;
+            legL = -1.0 * hit; legR = 0.8 * hit;
+          } else if (step === 1) {
+            yaw = at * Math.PI * 2;
+            armR = -0.85 * k; armL = -0.6 * k; armRz = -1.7 * k; armLz = 1.3 * k;
+            elbowAddR = -0.3;
+            weaponPitch = mix(-0.62, 1.35, k); weaponYaw = 0.18 * (1 - k);
+            lean += 0.3 * k; crouch += 0.15 * k; bob += 0.18 * k;
+            legL = -0.7 * k; legR = 0.7 * k;
+          } else {
+            var kick = seg(0.2, 0.42, at) * (1 - seg(0.55, 0.75, at));
+            legR = -2.0 * kick; legL = 0.3 * k;
+            armR = mix(0.5, -1.7, hit); armL = -1.0 * hit;
+            armRz = -0.45; armLz = 0.6 * k;
+            elbowAddR = mix(-0.7, 0.32, hit);
+            weaponPitch = mix(-0.8, 1.6, hit);
+            crouch += 0.3 * hit; lean += 0.55 * hit; bob += 0.3 * kick;
+            yaw = -0.5 * hit;
+          }
           break;
-        case "coinflip": /* joga a moeda pra cima e rebate com a outra mão */
-          armR = 2.5 * w - 1.4 * strike; armL = -1.8 * strike;
-          armLz = 0.8 * k; armRz = -0.5 * k; yaw = 0.5 * w - 0.7 * strike;
-          roll += 0.24 * k; bob += 0.14 * k; headTilt = -0.35 * w + 0.2 * strike;
-          break;
-        case "shotgun": { /* Ceifador: escopeta no ombro mirando, coice forte */
-          var recS = Math.pow(Math.max(0, 1 - at * 2.6), 1.6); /* recuo no disparo */
-          var aimS = seg(0, 0.14, at) * (1 - seg(0.72, 1, at) * 0.55);
-          armR = mix(-0.66, -1.52, aimS) + 0.34 * recS;
-          armL = mix(-0.98, -1.44, aimS) + 0.26 * recS;
-          armRz = mix(-0.4, -0.3, aimS); armLz = mix(-0.16, -0.2, aimS);
-          elbowAddR = mix(-0.1, 0.3, aimS) - 0.35 * recS;
-          elbowAddL = mix(-0.5, 0.05, aimS) - 0.3 * recS;
-          weaponPitch = 1.48 + 0.42 * recS;  /* cano sobe com o coice */
-          weaponYaw = mix(-0.2, 0, aimS);
-          weaponKick = recS;
-          lean += 0.18 * aimS - 0.42 * recS; yaw = 0.16 * recS;
-          bob += 0.08 * recS; legL = -0.55 * aimS; legR = 0.65 * aimS;
-          headTilt = 0.22 * recS; crouch += 0.12 * aimS;
+        case "bow": { /* Medusa: flecha rápida · tiro de lado · flecha carregada
+             (pega na aljava, encaixa, puxa e solta em todos) */
+          var aimB = seg(0.02, 0.3, at) * (1 - seg(0.86, 1, at));
+          armL = mix(-0.34, -1.54, aimB);
+          armLz = mix(0.52, step === 1 ? 0.42 : 0.2, aimB);
+          elbowAddL = 0.34;
+          var reach = seg(0, 0.26, at) * (1 - seg(0.26, 0.46, at));
+          var nock = seg(0.26, 0.46, at) * (1 - seg(0.46, 0.6, at));
+          var drawP = seg(0.46, 0.72, at) * (1 - seg(0.72, 0.8, at));
+          var rel = seg(0.72, 0.82, at) * (1 - seg(0.9, 1, at));
+          var drawAmp = step === 1 ? 0.7 : step === 2 ? 1.3 : 1;
+          armR = -0.25 + 2.6 * reach - 1.15 * nock - 0.35 * drawP * drawAmp + 0.05 * rel;
+          armRz = -0.52 - 0.5 * reach + 0.34 * nock - 0.28 * drawP * drawAmp - 0.55 * rel;
+          elbowAddR = -0.25 - 1.3 * reach - 0.15 * nock - 1.15 * drawP * drawAmp - 0.3 * rel;
+          if (at < 0.4) bowDraw = -1;
+          else if (at < 0.72) bowDraw = seg(0.46, 0.72, at) * drawAmp;
+          else if (at < 0.76) bowDraw = -1;
+          else bowDraw = -2 - Math.sin((at - 0.76) * 46) * 0.07 * Math.exp(-(at - 0.76) * 10);
+          yaw = (step === 1 ? 0.85 : 0.52) * aimB;
+          lean += (step === 2 ? -0.08 : 0.12) * aimB + 0.16 * rel;
+          roll += 0.08 * aimB; headTilt = 0.1 * aimB;
+          legL = -0.52 * aimB; legR = 0.58 * aimB; crouch += 0.1 * aimB;
+          bob += 0.1 * rel;
           break;
         }
-        case "rapidfire": { /* Rajada Louca: duas pistolas mirando, recuo alternado */
+        case "shotgun": { /* Ceifador: ombro · cintura · explosão de chumbo */
+          var recS = Math.pow(Math.max(0, 1 - at * 2.6), 1.6) * (step === 2 ? 1.5 : 1);
+          var aimS = seg(0, 0.14, at) * (1 - seg(0.72, 1, at) * 0.55);
+          var hipK = step === 1 ? 1 : 0;
+          armR = mix(mix(-0.66, -1.52 + hipK * 0.55, aimS), -0.66, 0) + 0.34 * recS;
+          armL = mix(-0.98, -1.44 + hipK * 0.5, aimS) + 0.26 * recS +
+            (step === 2 ? Math.sin(at * Math.PI * 3) * 0.22 * aimS : 0); /* bombeia */
+          armRz = mix(-0.4, -0.3 - hipK * 0.25, aimS); armLz = mix(-0.16, -0.2, aimS);
+          elbowAddR = mix(-0.1, 0.3, aimS) - 0.35 * recS;
+          elbowAddL = mix(-0.5, 0.05, aimS) - 0.3 * recS;
+          weaponPitch = 1.48 + hipK * 0.28 + 0.42 * recS;
+          weaponYaw = mix(-0.2, 0, aimS);
+          weaponKick = recS;
+          lean += (0.18 + hipK * 0.22) * aimS - 0.42 * recS; yaw = 0.16 * recS;
+          bob += 0.08 * recS; legL = -0.55 * aimS; legR = 0.65 * aimS;
+          headTilt = 0.22 * recS; crouch += (0.12 + hipK * 0.14) * aimS;
+          break;
+        }
+        case "rapidfire": { /* Rajada: direita · esquerda · duas pistolas */
           var kickR = Math.max(0, Math.sin(at * 44)) * k;
           var kickL = Math.max(0, Math.sin(at * 44 + Math.PI)) * k;
-          armR = -1.52 + 0.16 * kickR;
-          armL = -1.52 + 0.16 * kickL;
-          armLz = 0.42; armRz = -0.42;
+          var useR = step !== 1, useL = step !== 0;
+          armR = useR ? -1.52 + 0.16 * kickR : -0.35 * k;
+          armL = useL ? -1.52 + 0.16 * kickL : -0.35 * k;
+          armLz = useL ? 0.42 : 0.75; armRz = useR ? -0.42 : -0.75;
           elbowAddL = elbowAddR = 0.18;
-          weaponPitch = 1.5 + 0.3 * kickR;
-          weaponPitchL = 1.5 + 0.3 * kickL;
-          weaponKick = kickR; weaponKickL = kickL;
+          weaponPitch = useR ? 1.5 + 0.3 * kickR : 1.1;
+          weaponPitchL = useL ? 1.5 + 0.3 * kickL : 1.1;
+          weaponKick = useR ? kickR : 0; weaponKickL = useL ? kickL : 0;
           lean += 0.3 * k; bob += Math.abs(Math.sin(at * 26)) * 0.13 * k;
           roll += Math.sin(at * 40) * 0.07 * k; headTilt = Math.sin(at * 48) * 0.12 * k;
           legL = Math.sin(at * 30) * 0.4 * k; legR = -legL;
           break;
         }
-        case "bagspin": /* Colosso: gira 360° com a mochila como clava */
-          yaw = at * Math.PI * 2;
-          armRz = -1.85 * k; armR = -0.5 * k; armLz = 1.2 * k;
-          lean += 0.22 * k; roll += 0.18 * k; crouch += 0.16 * k;
-          legL = -0.65 * k; legR = 0.65 * k;
-          weaponPitch = 0.55 * k; /* mochila voa por fora no giro */
+        case "bagspin": /* Colosso: giro · mochilada lateral · esmagamento */
+          if (step === 0) {
+            yaw = at * Math.PI * 2;
+            armRz = -1.85 * k; armR = -0.5 * k; armLz = 1.2 * k;
+            lean += 0.22 * k; roll += 0.18 * k; crouch += 0.16 * k;
+            legL = -0.65 * k; legR = 0.65 * k;
+            weaponPitch = 0.55 * k;
+          } else if (step === 1) {
+            yaw = mix(-1.2, 1.3, seg(0.25, 0.55, at)) * (1 - seg(0.85, 1, at) * 0.4);
+            armR = -0.85 * k; armRz = -1.75 * k; armLz = 0.9 * k; armL = -0.4 * k;
+            lean += 0.3 * k; roll += 0.22 * k; crouch += 0.2 * k;
+            legL = -0.7 * k; legR = 0.65 * k;
+            weaponPitch = mix(0.18, 1.42, hit);
+          } else {
+            var slamB = seg(0.32, 0.54, at) * (1 - seg(0.84, 1, at));
+            bob += 0.55 * wind - 0.04 * slamB; crouch += 0.4 * slamB;
+            armR = mix(2.35, -1.35, slamB); armL = mix(1.9, -1.0, slamB);
+            armRz = -0.8 * k; armLz = 0.7 * k;
+            elbowAddR = mix(-0.6, 0.1, slamB);
+            weaponPitch = mix(-0.9, 1.5, slamB);
+            lean += -0.25 * wind + 0.55 * slamB;
+            legL = -0.65 * k; legR = 0.6 * k; headTilt = -0.3 * wind + 0.3 * slamB;
+          }
           break;
-        case "lunge": /* Miragem: recua sumindo e avança num corte baixo */
-          crouch += 0.42 * w + 0.22 * strike;
-          lean += -0.25 * w + 0.72 * strike; yaw = -0.7 * w + 0.85 * strike;
-          armR = 1.35 * w - 2.15 * strike; armL = 0.95 * k; armLz = 0.85 * k;
-          legL = -1.05 * strike; legR = 0.85 * strike; bob += 0.06 * strike;
-          weaponPitch = weaponPitchL = 2.35 - 1.15 * strike;
+        case "swordslash": /* Miragem: estocada de uma mão · estocada dupla ·
+             arremesso de uma lâmina (ela some da mão e volta depois) */
+          crouch += 0.26 * k; legL = -1.0 * hit; legR = 0.8 * hit;
+          if (step === 0) {
+            armR = mix(0.55, -1.6, hit); armL = mix(-0.3, 0.75, hit);
+            armRz = mix(-0.8, -0.28, hit); armLz = 0.85 * k;
+            elbowAddR = mix(-0.85, 0.42, hit); elbowAddL = -0.5;
+            weaponPitch = mix(0.75, 2.85, hit); weaponPitchL = mix(2.32, 1.5, hit);
+            yaw = -0.55 * hit; lean += -0.12 * wind + 0.52 * hit;
+          } else if (step === 1) {
+            armR = mix(0.55, -1.6, hit); armL = mix(0.55, -1.6, hit);
+            armRz = mix(-0.8, -0.22, hit); armLz = mix(0.8, 0.22, hit);
+            elbowAddR = elbowAddL = mix(-0.85, 0.42, hit);
+            weaponPitch = weaponPitchL = mix(0.75, 2.85, hit);
+            yaw = -0.2 * hit; lean += -0.15 * wind + 0.58 * hit;
+            bob += 0.08 * hit;
+          } else {
+            var throwK = seg(0.3, 0.5, at) * (1 - seg(0.82, 1, at));
+            armR = mix(2.15, -1.75, throwK); armL = mix(-0.3, 0.85, throwK);
+            armRz = mix(-1.0, -0.35, throwK); armLz = 0.9 * k;
+            elbowAddR = mix(-0.7, 0.3, throwK); elbowAddL = -0.5;
+            weaponPitch = mix(-0.6, 2.7, throwK); weaponPitchL = mix(2.32, 1.5, throwK);
+            yaw = 0.65 * wind - 0.75 * throwK;
+            lean += -0.2 * wind + 0.5 * throwK; bob += 0.16 * throwK;
+            headTilt = -0.2 * wind + 0.18 * throwK;
+          }
           break;
-        case "sonic": /* Eco Mortal: enche o peito e grita com a cabeça pra trás */
-          lean += -0.34 * w - 0.18 * strike; headTilt = -0.62 * k;
-          armLz = 2.15 * k; armRz = -2.15 * k; armL = -0.5 * k; armR = -0.5 * k;
-          crouch += 0.2 * w; bob += 0.24 * strike; legL = -0.55 * k; legR = 0.55 * k;
-          armR = -1.3 * k; armRz = -0.75 * k; elbowAddR = -0.95 * k;
-          weaponPitch = -0.45 * k; /* microfone na boca no grito */
+        case "sonic": /* Eco Mortal: o cone sai do MEGAFONE apontado
+             pra frente nos 3 golpes (uma mão · varredura · duas mãos) */
+          if (step === 1) {
+            yaw = Math.sin(at * Math.PI * 1.6) * 0.8 * k;
+            armR = mix(0.3, -1.42, hit); armRz = -0.35 * k;
+            armLz = 1.45 * k; armL = -0.6 * k;
+            elbowAddR = mix(-0.8, 0.35, hit);
+            weaponPitch = mix(0.6, 2.85, hit);
+            lean += 0.32 * hit; crouch += 0.18 * k; headTilt = -0.12 * k;
+            legL = -0.6 * k; legR = 0.6 * k; bob += 0.14 * k;
+          } else if (step === 2) {
+            armR = mix(0.3, -1.42, hit); armRz = mix(-0.7, -0.3, hit);
+            armL = mix(0.3, -1.28, hit); armLz = mix(0.8, -0.38, hit);
+            elbowAddR = mix(-0.8, 0.35, hit); elbowAddL = mix(-0.8, 0.25, hit);
+            weaponPitch = mix(0.6, 2.88, hit);
+            lean += -0.12 * wind + 0.42 * hit; crouch += 0.3 * hit;
+            headTilt = -0.18 * hit; bob += 0.2 * hit;
+            legL = -0.7 * k; legR = 0.65 * k;
+          } else {
+            armR = mix(0.3, -1.42, hit); armRz = mix(-0.7, -0.35, hit);
+            armLz = 1.4 * k; armL = -0.6 * k;
+            elbowAddR = mix(-0.8, 0.35, hit);
+            weaponPitch = mix(0.6, 2.85, hit);
+            lean += -0.1 * wind + 0.34 * hit; crouch += 0.2 * wind;
+            headTilt = -0.15 * hit; bob += 0.16 * hit;
+            legL = -0.6 * k; legR = 0.6 * k;
+          }
           break;
-        case "seedlob": /* Gaia: agacha fincando o cajado na terra e
-             empurra com as duas mãos — a pedra sai da ponta dele */
-          crouch += 0.5 * w + 0.22 * strike; headTilt = 0.45 * w - 0.3 * strike;
-          armR = -0.55 * w - 1.35 * strike; armRz = -0.45 * w + 0.08 * strike;
-          armL = -0.5 * w - 1.2 * strike; armLz = 0.7 * w - 0.6 * strike;
-          elbowAddR = 0.42 * strike; elbowAddL = 0.28 * strike;
-          lean += 0.3 * w + 0.24 * strike;
-          roll += Math.sin(at * Math.PI * 2) * 0.13 * k;
-          weaponPitch = 0.68 * (1 - Math.max(w, strike)) - 0.35 * w + 2.85 * strike; /* sai do eixo de repouso, ponta da pedra pra frente */
+        case "seedlob": /* Gaia: pedra da terra · semente girando · rocha viva */
+          if (step === 0) {
+            crouch += 0.5 * wind + 0.22 * cast; headTilt = 0.45 * wind - 0.3 * cast;
+            armR = mix(-0.55, -1.4, cast); armRz = mix(-0.45, 0.08, cast);
+            armL = mix(-0.5, -1.25, cast); armLz = mix(0.7, -0.6, cast);
+            elbowAddR = 0.42 * cast; elbowAddL = 0.28 * cast;
+            lean += 0.3 * wind + 0.24 * cast;
+            weaponPitch = mix(mix(0.74, 0.3, wind), 2.65, cast);
+          } else if (step === 1) {
+            yaw = 0.9 * wind - 1.0 * cast;
+            armR = mix(1.4, -1.55, cast); armRz = mix(-1.1, 0.08, cast);
+            armLz = 1.2 * k; armL = -0.6 * k;
+            elbowAddR = 0.42 * cast;
+            lean += 0.3 * cast; crouch += 0.25 * k; bob += 0.14 * k;
+            weaponPitch = mix(mix(0.74, -0.4, wind), 2.68, cast);
+            weaponSpin = Math.sin(at * Math.PI * 2) * 0.4 * wind;
+          } else {
+            armR = mix(2.25, -1.45, cast); armRz = mix(-0.8, 0.08, cast);
+            armL = mix(1.95, -1.25, cast); armLz = mix(0.8, -0.55, cast);
+            elbowAddR = 0.42 * cast; elbowAddL = 0.28 * cast;
+            lean += -0.2 * wind + 0.34 * cast; crouch += 0.3 * cast;
+            bob += 0.2 * wind; headTilt = -0.35 * wind + 0.2 * cast;
+            weaponPitch = mix(mix(0.74, -0.8, wind), 2.7, cast);
+            legL = -0.65 * k; legR = 0.6 * k;
+          }
+          roll += Math.sin(at * Math.PI * 2) * 0.1 * k;
           break;
-        case "cardfan": /* Solaris: reverência de showman e a varinha
-             aponta o sol pra frente — as cartas saem da ponta dela */
-          armR = 1.9 * w - 1.4 * strike;
-          armRz = -0.85 * w + 0.08 * strike;
-          armLz = 0.72 + 1.05 * k; armL = -0.6 + 1.15 * k; /* leque aberto */
-          elbowAddR = 0.45 * strike;
-          yaw = 0.7 * w - 0.55 * strike;
-          lean += 0.34 * strike; bob += 0.2 * k; headTilt = 0.28 * k;
-          legL = -0.45 * k; legR = 0.95 * k;
-          weaponPitch = 2.0 * (1 - Math.max(w, strike)) - 0.55 * w + 2.85 * strike; /* sai do eixo de repouso, sol da varinha pra frente */
-          weaponPitchL = 0.25 + 0.5 * strike;
+        case "cardfan": /* Solaris: carta · leque cortante · sol reverente */
+          if (step === 1) {
+            yaw = 0.85 * wind - 1.05 * cast;
+            armL = mix(1.3, -1.7, cast); armLz = mix(1.3, 0.25, cast);
+            elbowAddL = mix(-0.8, 0.3, cast);
+            armR = -0.9 * k; armRz = -0.85 * k; elbowAddR = -0.4 * k;
+            weaponPitchL = mix(0.25, 2.2, cast);
+            weaponPitch = mix(2.3, 1.2, cast);
+            lean += 0.32 * cast; bob += 0.16 * k;
+            legL = -0.55 * k; legR = 0.7 * k;
+          } else {
+            armR = mix(1.9, -1.45, cast);
+            armRz = mix(-0.85, 0.08, cast);
+            armLz = 0.72 + 1.05 * k; armL = -0.6 + 1.15 * k;
+            elbowAddR = 0.45 * cast;
+            yaw = 0.7 * wind - 0.55 * cast;
+            lean += (step === 2 ? 0.55 : 0.34) * cast;
+            bob += 0.2 * k; headTilt = 0.28 * k;
+            legL = -0.45 * k; legR = 0.95 * k;
+            weaponPitch = mix(mix(2.3, -0.55, wind), 2.68, cast);
+            weaponPitchL = 0.25 + 0.5 * cast;
+          }
           break;
-        case "knives": /* Víbora: arremessa faca de cada mão */
-          armR = 1.6 * w - 2.2 * strike; armL = at > 0.45 ? 1.5 * w - 2.0 * strike : -0.7 * k;
-          yaw = 0.8 * w - 1.1 * strike; crouch += 0.28 * k; lean += 0.32 * strike;
-          legL = -0.75 * k; legR = 0.6 * k;
-          weaponPitch = weaponPitchL = 2.5 - 1.6 * strike;
+        case "firecast": /* Fênix: bola de fogo · varredura · chama maior */
+          if (step === 1) {
+            yaw = 1.0 * wind - 1.15 * cast;
+            armR = mix(1.5, -1.55, cast); armRz = mix(-1.25, 0.08, cast);
+            armLz = 1.15 * k; armL = -0.7 * k;
+            elbowAddR = 0.45 * cast;
+            lean += 0.34 * cast; crouch += 0.2 * k; bob += 0.16 * k;
+            weaponPitch = mix(mix(0.74, -0.5, wind), 2.7, cast);
+            legL = -0.65 * k; legR = 0.6 * k;
+          } else {
+            armR = mix(2.2, -1.5, cast);
+            armRz = mix(-0.9, 0.08, cast);
+            if (step === 2) {
+              armL = mix(1.95, -1.3, cast); armLz = mix(0.85, -0.55, cast);
+              elbowAddL = 0.3 * cast;
+            } else { armLz = 1.25 * k; armL = -0.8 * k; }
+            elbowAddR = 0.45 * cast;
+            yaw = 0.65 * wind - 0.5 * cast; lean += 0.34 * cast;
+            bob += 0.22 * k; headTilt = -0.3 * wind + 0.15 * cast;
+            weaponPitch = mix(mix(0.74, -0.7, wind), 2.7, cast);
+            legL = -0.6 * k; legR = 0.55 * k;
+          }
           break;
-        case "spear": /* Falcão: estocada longa, lança horizontal pra frente */
-          armR = -1.6 * strike + 0.65 * w; armL = -1.15 * strike;
-          armRz = -0.42; armLz = 0.55 * k;
-          elbowAddR = mix(-0.75, 0.3, strike);
-          weaponPitch = -0.95 * w + 1.5 * strike; /* ponta alinhada com o braço */
-          weaponYaw = 0.18 * (1 - strike);
-          yaw = -0.6 * strike; lean += 0.48 * strike; bob += 0.22 * k;
-          legL = -1.0 * strike; legR = 0.8 * strike;
+        case "icecast": /* Nevasca: círculo · estilhaço direto · cristal maior */
+          hover += (step === 2 ? 0.45 : 0.22) * k;
+          if (step === 0) {
+            armR = mix(-0.5, -1.45, cast);
+            armRz = mix(-0.85 - 0.35 * Math.sin(at * Math.PI * 2), 0.08, cast);
+            armLz = 1.05 * k; armL = -0.5 * k;
+            elbowAddR = 0.45 * cast; lean += 0.22 * cast;
+            headTilt = Math.sin(at * Math.PI * 2) * 0.18;
+            weaponPitch = mix(mix(2.3, 0.45, wind), 2.68, cast);
+            weaponSpin = Math.sin(at * Math.PI * 2) * 0.35 * wind;
+          } else if (step === 1) {
+            armR = mix(0.55, -1.65, cast); armRz = mix(-0.6, 0.05, cast);
+            armL = mix(-0.3, 0.7, cast); armLz = 0.85 * k;
+            elbowAddR = mix(-0.8, 0.45, cast);
+            yaw = -0.5 * cast; lean += 0.4 * cast; crouch += 0.15 * k;
+            weaponPitch = mix(mix(2.3, 0.8, wind), 2.72, cast);
+            legL = -0.7 * k; legR = 0.6 * k;
+          } else {
+            armR = mix(2.25, -1.5, cast); armRz = mix(-0.85, 0.08, cast);
+            armL = mix(1.95, -1.25, cast); armLz = mix(0.85, -0.55, cast);
+            elbowAddR = 0.45 * cast; elbowAddL = 0.3 * cast;
+            lean += -0.15 * wind + 0.3 * cast; headTilt = -0.35 * wind;
+            weaponPitch = mix(mix(2.3, -0.6, wind), 2.72, cast);
+            legL = 0.5 * k; legR = -0.3 * k;
+          }
           break;
-        case "bow": { /* Medusa: pega a flecha nas costas, encaixa,
-             puxa a corda até a bochecha e solta — ciclo rápido no
-             ritmo da velocidade de ataque dela (atkDur) */
-          var aimB = seg(0.02, 0.3, at) * (1 - seg(0.86, 1, at));
-          armL = mix(-0.34, -1.54, aimB);       /* braço do arco esticado mirando */
-          armLz = mix(0.52, 0.2, aimB);
-          elbowAddL = 0.34;
-          /* mão direita: aljava → encaixe → puxada → solta → volta */
-          var reach = seg(0, 0.26, at) * (1 - seg(0.26, 0.46, at));
-          var nock = seg(0.26, 0.46, at) * (1 - seg(0.46, 0.6, at));
-          var drawP = seg(0.46, 0.72, at) * (1 - seg(0.72, 0.8, at));
-          var rel = seg(0.72, 0.82, at) * (1 - seg(0.9, 1, at));
-          armR = -0.25 + 2.6 * reach - 1.15 * nock - 0.35 * drawP + 0.05 * rel;
-          armRz = -0.52 - 0.5 * reach + 0.34 * nock - 0.28 * drawP - 0.55 * rel;
-          elbowAddR = -0.25 - 1.3 * reach - 0.15 * nock - 1.15 * drawP - 0.3 * rel;
-          /* flecha aparece no encaixe, corda dobra na puxada e vibra ao soltar */
-          if (at < 0.4) bowDraw = -1;
-          else if (at < 0.72) bowDraw = seg(0.46, 0.72, at);
-          else if (at < 0.76) bowDraw = -1;
-          else bowDraw = -2 - Math.sin((at - 0.76) * 46) * 0.07 * Math.exp(-(at - 0.76) * 10);
-          yaw = 0.52 * aimB;                    /* corpo de lado, como arqueira */
-          lean += 0.12 * aimB; roll += 0.08 * aimB;
-          headTilt = 0.1 * aimB;
-          legL = -0.52 * aimB; legR = 0.58 * aimB; crouch += 0.1 * aimB;
-          bob += 0.1 * rel;
+        case "watercast": /* Hydra: onda · varredura da maré · onda que empurra */
+          if (step === 1) {
+            yaw = 1.05 * wind - 1.2 * hit;
+            armR = mix(1.2, -1.55, hit); armRz = mix(-1.15, 0.1, hit);
+            armL = -0.8 * k; armLz = 1.1 * k;
+            elbowAddR = 0.42 * hit;
+            lean += 0.36 * hit; crouch += 0.22 * k; bob += 0.14 * k;
+            weaponPitch = mix(mix(0.74, -0.35, wind), 2.65, hit);
+            legL = -0.65 * k; legR = 0.65 * k;
+          } else {
+            armR = mix(step === 2 ? 2.1 : 0.55, -1.5, hit);
+            armRz = mix(-0.5, 0.1, hit);
+            armL = mix(step === 2 ? 1.8 : -0.3, -1.3, hit);
+            armLz = mix(0.55, -0.6, hit);
+            elbowAddR = 0.42 * hit; elbowAddL = 0.28 * hit;
+            yaw = Math.sin(at * Math.PI * 2) * 0.25 * k;
+            roll += Math.sin(at * Math.PI * 2) * 0.14 * k;
+            lean += 0.42 * hit; bob += 0.18 * k;
+            crouch += (step === 2 ? 0.38 : 0.15) * hit;
+            legL = -0.7 * k; legR = 0.7 * k;
+            weaponPitch = mix(mix(0.74, step === 2 ? -0.7 : -0.12, wind), 2.65, hit);
+          }
           break;
-        }
-        case "swordslash": /* Miragem: cortes cruzados com as duas espadas */
-          armR = 2.3 * w - 3.0 * strike; armL = at > 0.4 ? 2.1 * w - 2.8 * strike : -0.8 * k;
-          armLz = 0.95 * k; armRz = -0.95 * k; yaw = -1.15 * strike + 0.5 * w;
-          lean += 0.42 * strike; crouch += 0.2 * k; legL = -0.85 * k; legR = 0.7 * k;
-          weaponPitch = weaponPitchL = 2.3 - 1.35 * strike; /* lâmina acompanha o corte */
+        case "chainblades": /* Abismo: giro · corte em X · giro sombrio */
+          if (step === 1) {
+            armR = mix(1.6, -1.75, hit); armL = mix(1.6, -1.75, hit);
+            armRz = mix(-1.5, 0.55, hit); armLz = mix(1.5, -0.55, hit);
+            elbowAddR = elbowAddL = mix(-0.7, 0.25, hit);
+            weaponPitch = weaponPitchL = mix(1.4, 2.6, hit);
+            weaponSpin = 0.85 * hit;
+            yaw = -0.35 * hit; lean += 0.48 * hit; crouch += 0.3 * k;
+            legL = -0.85 * k; legR = 0.7 * k;
+          } else {
+            yaw = at * Math.PI * 2 * (step === 2 ? 1.25 : 1);
+            armRz = -2.0 * k; armLz = 2.0 * k; armR = -0.65 * k; armL = -0.65 * k;
+            crouch += 0.24 * k; lean += 0.3 * k; roll += 0.14 * k;
+            bob += (step === 2 ? 0.42 : 0.1) * k;
+            legL = -0.7 * k; legR = 0.7 * k;
+            weaponPitch = weaponPitchL = 2.55 - 0.5 * k;
+          }
           break;
-        case "firecast": /* Fênix: ergue o cajado por cima da cabeça e
-             lança — a bola de fogo sai da chama na ponta dele */
-          armR = 2.2 * w - 1.45 * strike;
-          armRz = -0.9 * w + 0.08 * strike;
-          armLz = 1.25 * k; armL = -0.8 * k;
-          elbowAddR = 0.45 * strike;
-          yaw = 0.65 * w - 0.5 * strike; lean += 0.32 * strike; bob += 0.2 * k;
-          headTilt = -0.25 * k;
-          weaponPitch = 0.68 * (1 - Math.max(w, strike)) - 0.7 * w + 2.95 * strike; /* sai do eixo de repouso, chama da ponta pra frente */
+        case "lancethrust": /* Trovão: estocada · estocada baixa · investida longa */
+          if (step === 1) {
+            crouch += 0.45 * k;
+            yaw = Math.sin(at * Math.PI * 1.5) * 0.8 * k;
+            armR = mix(0.4, -1.35, hit); armRz = mix(-0.7, 0.05, hit);
+            armL = -0.9 * hit; armLz = 0.7 * k;
+            elbowAddR = 0.35 * hit; elbowAddL = 0.2 * hit;
+            lean += 0.45 * hit; legL = -0.9 * hit; legR = 0.7 * hit;
+            weaponPitch = mix(mix(0.52, -0.2, wind), 2.55, hit);
+          } else {
+            var deep = step === 2 ? 1.3 : 1;
+            armR = mix(0.55, -1.55 * deep, hit); armRz = mix(-0.55, 0.08, hit);
+            armL = mix(-0.4, -1.0, hit); armLz = mix(0.6, -0.55, hit);
+            elbowAddR = 0.42 * hit; elbowAddL = 0.25 * hit;
+            lean += -0.15 * wind + 0.48 * deep * hit;
+            yaw = 0.35 * wind - 0.2 * hit;
+            legL = -0.95 * hit; legR = 0.75 * hit; bob += 0.12 * hit;
+            crouch += 0.18 * hit;
+            weaponPitch = mix(mix(0.52, -0.5, wind), 2.62, hit);
+          }
           break;
-        case "icecast": /* Nevasca: varinha desenha um círculo de gelo
-             e aponta — o estilhaço sai do cristal na ponta dela */
-          armR = -0.5 * w - 1.4 * strike;
-          armRz = (-0.85 - 0.35 * Math.sin(at * Math.PI * 2)) * w + 0.08 * strike;
-          armLz = 1.05 * k; armL = -0.5 * k; hover += 0.22 * k;
-          lean += 0.22 * strike;
-          headTilt = Math.sin(at * Math.PI * 2) * 0.18;
-          elbowAddR = 0.45 * strike;
-          weaponPitch = 2.0 * (1 - Math.max(w, strike)) - 0.4 * w + 2.9 * strike; /* sai do eixo de repouso, cristal da ponta pra frente */
-          weaponSpin = Math.sin(at * Math.PI * 2) * 0.35 * w; /* o círculo do desenho */
+        case "axechop": /* Machado Cego: vertical · varredura · giro do carrasco */
+          if (step === 1) {
+            yaw = mix(-1.25, 1.35, seg(0.25, 0.55, at)) * (1 - seg(0.85, 1, at) * 0.4);
+            armR = -1.3 * k; armL = -1.05 * k; armRz = -1.1 * k; armLz = 0.35 * k;
+            elbowAddR = -0.2; elbowAddL = -0.25;
+            weaponPitch = mix(-0.85, 1.3, hit); weaponYaw = 0.25 * (1 - k);
+            lean += 0.32 * k; crouch += 0.2 * k; legL = -0.7 * k; legR = 0.65 * k;
+          } else if (step === 2) {
+            yaw = at * Math.PI * 2;
+            armR = -0.85 * k; armL = -0.7 * k; armRz = -1.85 * k; armLz = 1.25 * k;
+            elbowAddR = -0.25;
+            weaponPitch = mix(-0.85, 1.45, k); weaponYaw = 0.25 * (1 - k);
+            lean += 0.3 * k; crouch += 0.22 * k; bob += 0.16 * k;
+            legL = -0.7 * k; legR = 0.7 * k;
+          } else {
+            armR = mix(2.3, -1.65, hit); armL = mix(1.9, -1.35, hit);
+            armRz = mix(-0.7, 0.1, hit); armLz = mix(0.7, -0.5, hit);
+            elbowAddR = 0.3 * hit; elbowAddL = 0.2 * hit;
+            lean += -0.3 * wind + 0.58 * hit; crouch += 0.32 * hit;
+            legL = -0.68 * hit; legR = 0.58 * hit;
+            headTilt = -0.25 * wind + 0.3 * hit;
+            weaponPitch = mix(mix(-0.85, -1.45, wind), 2.25, hit);
+            weaponYaw = 0.25 * (1 - k);
+          }
           break;
-        case "watercast": /* Hydra Louco: empurra o tridente com as
-             duas mãos — o jato sai da gota entre as pontas dele */
-          armR = 0.55 * w - 1.45 * strike; armRz = -0.5 * w + 0.1 * strike;
-          armL = -0.3 * w - 1.25 * strike; armLz = 0.55 * w - 0.6 * strike;
-          elbowAddR = 0.42 * strike; elbowAddL = 0.28 * strike;
-          yaw = Math.sin(at * Math.PI * 2) * 0.3 * k;
-          roll += Math.sin(at * Math.PI * 2) * 0.16 * k;
-          lean += 0.38 * strike; bob += 0.16 * k; legL = -0.65 * k; legR = 0.65 * k;
-          weaponPitch = 0.68 * (1 - Math.max(w, strike)) - 0.5 * w + 2.8 * strike; /* sai do eixo de repouso, gota do tridente pra frente */
-          break;
-        case "chainblades": /* Abismo: correntes giram em arco */
-          yaw = at * Math.PI * 2;
-          armRz = -2.0 * k; armLz = 2.0 * k; armR = -0.65 * k; armL = -0.65 * k;
-          crouch += 0.24 * k; lean += 0.3 * k; roll += 0.14 * k;
-          legL = -0.7 * k; legR = 0.7 * k;
-          weaponPitch = weaponPitchL = 2.55 - 0.5 * k; /* lâminas orbitam por fora */
-          break;
-        case "lancethrust": /* Trovão de Aço: recua a lança e estoca
-             em linha, ponta atravessando na frente do corpo */
-          armR = 0.55 * w - 1.5 * strike; armRz = -0.55 * w + 0.08 * strike;
-          armL = -0.4 * w - 0.95 * strike; armLz = 0.6 * w - 0.55 * strike;
-          elbowAddR = 0.4 * strike; elbowAddL = 0.25 * strike;
-          lean += -0.15 * w + 0.42 * strike; yaw = 0.35 * w - 0.2 * strike;
-          legL = -0.8 * strike; legR = 0.6 * strike; bob += 0.1 * strike;
-          weaponPitch = 0.68 * (1 - Math.max(w, strike)) - 0.5 * w + 2.9 * strike;
-          break;
-        case "axechop": /* Machado Cego: ergue o machado com as duas
-             mãos por cima da cabeça e desce pesado */
-          armR = 2.3 * w - 1.6 * strike; armL = 1.9 * w - 1.3 * strike;
-          armRz = -0.7 * w + 0.1 * strike; armLz = 0.7 * w - 0.5 * strike;
-          elbowAddR = 0.3 * strike; elbowAddL = 0.2 * strike;
-          lean += -0.3 * w + 0.55 * strike; crouch += 0.3 * strike;
-          legL = -0.65 * strike; legR = 0.55 * strike; headTilt = -0.25 * w + 0.3 * strike;
-          weaponPitch = -0.85 * (1 - Math.max(w, strike)) - 0.6 * w + 2.2 * strike;
-          weaponYaw = 0.25 * (1 - k);
-          break;
-        case "chainthrow": /* Corrente Viva: gira a foice na corrente
-             e arremessa, corpo acompanhando o lançamento */
-          armR = 1.8 * w - 2.0 * strike; armRz = -0.9 * w - 0.3 * strike;
-          armL = -0.8 * k; armLz = 0.9 * k;
-          elbowAddR = 0.35 * strike;
-          yaw = 0.7 * w - 0.6 * strike; lean += 0.3 * strike;
-          legL = -0.6 * strike; legR = 0.5 * strike; bob += 0.14 * strike;
-          weaponPitch = 1.45 * (1 - Math.max(w, strike)) - 0.4 * w + 2.6 * strike;
-          weaponSpin = Math.sin(at * Math.PI * 2) * 0.3 * w;
+        case "chainthrow": /* Corrente Viva: foice · giro da corrente · foice que atravessa */
+          if (step === 1) {
+            yaw = 1.0 * wind - 1.1 * hit;
+            armR = mix(1.2, -1.7, hit); armRz = mix(-1.3, -0.2, hit);
+            armL = -0.8 * k; armLz = 1.05 * k;
+            elbowAddR = 0.35 * hit;
+            lean += 0.34 * hit; crouch += 0.28 * k; bob += 0.14 * k;
+            weaponPitch = mix(mix(1.45, 0.2, wind), 2.6, hit);
+            weaponSpin = Math.sin(at * Math.PI * 2) * 0.55 * wind;
+            legL = -0.65 * k; legR = 0.55 * k;
+          } else {
+            armR = mix(1.85, step === 2 ? -2.0 : -1.75, hit);
+            armRz = mix(-0.9, -0.3, hit);
+            armL = -0.8 * k; armLz = 0.9 * k;
+            elbowAddR = 0.35 * hit;
+            yaw = 0.7 * wind - 0.65 * hit; lean += 0.34 * hit;
+            legL = -0.65 * hit; legR = 0.55 * hit; bob += 0.16 * hit;
+            crouch += 0.2 * k;
+            weaponPitch = mix(mix(1.45, -0.4, wind), 2.65, hit);
+            weaponSpin = Math.sin(at * Math.PI * 2) * 0.3 * wind;
+          }
           break;
         default:
           armR = -1.6 * k; yaw = -0.4 * k; lean += 0.25 * k;
@@ -5579,12 +6142,18 @@
       function jumpPose() { bob += Math.sin(q * Math.PI) * 0.5; }
       /* a arma participa da habilidade longe do corpo: haste ergue,
          cano recolhe, lâmina abre — nada atravessa tronco/cabeça */
-      var abiPitch = { staff: -0.55, earthstaff: -0.55, firestaff: -0.55,
-        trident: -0.55, hammer: -0.8, spear: -0.7, lightwand: -0.5,
-        icewand: -0.5, mic: -0.4, bag: 0.6, blaster: 1.85, blaster2: 1.8,
-        lance: -0.55, axe: -0.8, sickle: -0.5,
+      var abiPitch = { staff: 0.35, earthstaff: 0.35, firestaff: 0.35,
+        trident: 0.35, hammer: -0.8, spear: 0.2, lightwand: 0.35,
+        icewand: 0.35, mic: 2.85, bag: 0.6, blaster: 1.85, blaster2: 1.8,
+        lance: 0.35, axe: -0.8, sickle: 0.4,
         knives: 1.9, swords: 1.85, chainblades: 1.9, gloves: 0.3 }[ch.weapon];
-      if (ch.abiAnim === "armsup" && abiPitch != null && abiPitch < 0) abiPitch = -0.12;
+      if (ch.abiAnim === "armsup") abiPitch = 0.55; /* cajado pro céu, ponta pra cima */
+      if (ch.id === "mare") abiPitch = 2.65;  /* tridente empurrando a onda */
+      if (ch.id === "pri") abiPitch = 2.35;   /* cajado fincado pra frente nas raízes */
+      if (ch.id === "enzo") { /* grito sônico: megafone apontado pra frente */
+        armR = -1.42 * s + armR * (1 - s); armRz = -0.35 * s + armRz * (1 - s);
+        elbowAddR = 0.35 * s;
+      }
       if (abiPitch != null) {
         weaponPitch = weaponPitch + (abiPitch - weaponPitch) * s;
         weaponPitchL = weaponPitchL + (abiPitch - weaponPitchL) * s;
@@ -6176,7 +6745,9 @@
     $("detailDesc").textContent = ch.desc;
     $("detailAtk").innerHTML = "<b>" + ch.atkName + "</b> — " + ch.atkDesc +
       ' <span style="color:#93a4c8">(alcance ' + String(ch.range).replace(".", ",") +
-      " · velocidade " + String(ch.speed).replace(".", ",") + ")</span>";
+      " · velocidade " + String(ch.speed).replace(".", ",") + ")</span>" +
+      "<br><b>Combo de 3 golpes:</b> " + (COMBO_NAMES[ch.id] || []).join(" → ") +
+      ' <span style="color:#93a4c8">(o 3º é mais forte e alcança mais; parou 1,6s, volta ao 1º)</span>';
     /* valores já com as suas builds equipadas */
     var pbs = buildStats(profile.builds), pf = { bs: pbs };
     var effHp = Math.round(ch.hp * pbs.hp);
@@ -6247,11 +6818,15 @@
      só do lado esquerdo; tocar numa animação fecha a aba na hora e o
      boneco reproduz. As danças ficam em loop até parar (tocar no
      boneco e escolher Parar), trocar de personagem ou de tela. */
-  var preview = null; /* {kind, t, dur, fired, beat} */
+  var preview = null; /* {kind, t, dur, fired, beat, step} */
+  var previewAtkCycle = 0; /* cada toque em Ataque mostra o próximo golpe do combo */
   var lobbyShots = [];
   function stopPreview() {
     preview = null;
-    lobbyModels.forEach(function (lm) { lm.model.blockK = 0; lm.model.dashPoseT = 0; });
+    lobbyModels.forEach(function (lm) {
+      lm.model.blockK = 0; lm.model.dashPoseT = 0;
+      if (lm.model.weapon) lm.model.weapon.visible = true;
+    });
     Array.prototype.forEach.call(document.querySelectorAll(".emoteAct"), function (b) {
       b.classList.remove("playing");
     });
@@ -6261,7 +6836,12 @@
     lm.abiT = -1;
     var dur = kind === "atk" ? clamp(ch.atkRate * 1.7, 0.6, 1.0)
       : kind === "block" ? 1.7 : kind === "dash" ? 0.85 : 9999;
-    preview = { kind: kind, t: 0, dur: dur, fired: 0, beat: 0 };
+    var step = kind === "atk" ? (previewAtkCycle++ % 3) : 0;
+    if (kind === "atk") {
+      lm.model.atkStep = step;
+      if (lm.model.weapon) lm.model.weapon.visible = true;
+    }
+    preview = { kind: kind, t: 0, dur: dur, fired: 0, beat: 0, step: step };
     Array.prototype.forEach.call(document.querySelectorAll(".emoteAct"), function (b) {
       b.classList.toggle("playing", b.getAttribute("data-act") === kind);
     });
@@ -6411,7 +6991,11 @@
       var s = lobbyShots[i];
       s.t += dt;
       s.mesh.position.z += dt * 9.5;
-      s.mesh.position.y += dt * 1.1;
+      if (s.blade) { /* lâmina girando, caindo no chão da vitrine */
+        if (s.mesh.userData.spin) s.mesh.userData.spin.rotation.x += dt * 20;
+        s.mesh.position.y += (s.t < 0.3 ? dt * 1.2 : -dt * 7);
+        if (s.mesh.position.y < 0.75) s.mesh.position.y = 0.75;
+      } else s.mesh.position.y += dt * 1.1;
       animateElementMesh(s.mesh, dt, elapsed);
       if (Math.random() < dt * 40)
         lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 1, 0.5, 0.5, 0.4);
@@ -7422,6 +8006,7 @@
       stamina: maxStam, maxStamina: maxStam, stamDelayT: 0,
       mana: maxMana, maxMana: maxMana,
       atkCd: 0, abiCd: 0, atkT: -1, abiT: -1, atkDur: 0.3,
+      comboStep: 0, lastAtkAt: -9, atkStep: 0, bladeOut: false,
       stunT: 0, slowT: 0, rootT: 0, invisT: 0, shieldT: 0, turboT: 0,
       blindT: 0, critNext: false, invulnT: 1.2, dead: false, respawnT: 0,
       burnT: 0, burnDps: 0, burnBy: null, burnTick: 0,
@@ -7733,8 +8318,21 @@
     el.classList.add("flash");
     setTimeout(function () { el.classList.remove("flash"); }, 260);
   }
+  var comboPipState = "";
+  function updateComboPips() {
+    if (!player) return;
+    var next = comboStepOf(player);
+    var state2 = next + "|" + (elapsed - player.lastAtkAt > 1.6 ? "idle" : "live");
+    if (state2 === comboPipState) return;
+    comboPipState = state2;
+    var pips = $("comboPips").children;
+    for (var i = 0; i < 3; i++) {
+      pips[i].className = i < next ? "on" : i === next ? "next" : "";
+    }
+  }
   function updateHUD() {
     if (!player) return;
+    updateComboPips();
     var t = Math.max(0, Math.ceil(matchTime));
     $("hudTimer").textContent = Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
     $("hudScore").textContent = matchMode === "team"
@@ -8059,7 +8657,11 @@
   function dealDamage(target, amount, attacker, opts) {
     opts = opts || {};
     if (target.dead || state !== "playing") return false;
+    if (attacker && attacker === target) return false; /* sem auto-dano */
     if (isAlly(attacker, target)) return false; /* sem fogo amigo */
+    /* invencibilidade de respawn/habilidade vem antes: não dá pra
+       farmar esquiva perfeita enquanto está invencível */
+    if (target.invulnT > 0 && target.dashIFrameT <= 0) return false;
     if (target.dashIFrameT > 0 && attacker && attacker !== target) {
       if (!target.perfectUsed && target.dashAge <= PERFECT_WINDOW) {
         target.perfectUsed = true;
@@ -8087,12 +8689,12 @@
       }
       return "dodged";
     }
-    if (target.invulnT > 0) return false;
     var dmg = amount;
     if (attacker && !attacker.isPlayer) dmg *= (attacker.diff || DIFFS[difficulty]).dmg;
     if (attacker && attacker.bs) dmg *= attacker.bs.dmg;   /* build de ofensa */
     if (opts.crit) dmg *= 2;
     var blocked = target.blocking && target.exhaustedT <= 0;
+    var dmgPreBlock = dmg; /* dreno da defesa usa o dano cheio do golpe */
     if (blocked) dmg *= 0.5;              /* defesa corta metade do dano */
     if (target.shieldT > 0) dmg *= 0.3;
     if (target.bs) {
@@ -8128,7 +8730,7 @@
     var broke = false;
     if (blocked) {
       target.model.blockHitT = 0.18;
-      target.stamina -= (BLOCK_HIT_BASE + amount * BLOCK_HIT_PER_DMG) *
+      target.stamina -= (BLOCK_HIT_BASE + dmgPreBlock * BLOCK_HIT_PER_DMG) *
         roleOf(target.ch).blockHitMult * (target.bs ? target.bs.blockDrain : 1);
       target.stamDelayT = Math.max(target.stamDelayT, 0.5);
       arenaFx.burst(target.x, 1.9 + target.y, target.z, 0x7dd3fc, 12, 5, 0.5, 4);
@@ -8283,6 +8885,8 @@
     f.burnT = 0; f.burnDps = 0; f.burnBy = null;
     f.inBush = false; f.bush = null; f.bushSeenBy = []; f.bushSeenTeams = [false, false]; f.bushRevealed = false;
     f.model.root.visible = true;
+    if (f.model.weapon) f.model.weapon.visible = true; /* lâmina de volta na mão */
+    f.bladeOut = false; f.comboStep = 0; f.lastAtkAt = -9;
     f.blocking = false; f.wantBlock = false; f.blockLock = false;
     f.exhaustedT = 0; f.dashIFrameT = 0; f.hpBarState = "";
     f.model.blockK = 0; f.model.exhaustK = 0;
@@ -8297,7 +8901,70 @@
     updateHUD();
   }
 
-  function spawnProjectile(owner, angle, speed, dmg, color, size, life, pierce, fx) {
+  /* Efeito do ataque NO AMBIENTE, na lógica do elemento/arma:
+     fogo queima o chão, gelo congela e levanta cristais, água
+     respinga e deixa poça, terra levanta pedrinhas, raio faísca,
+     trevas solta fumaça, luz deixa brilho, martelo/machado/mochila
+     espalham pedrinhas e faíscas, lâmina corta com faísca, flecha
+     e tiro impactam. Leve: pool com teto no makeFx e a qualidade
+     gráfica manda (Baixo desliga chão/cristal). power: 0.6 golpe 1,
+     0.85 golpe 2, 1.5 golpe 3 do combo. */
+  function envFx(ch, x, z, power) {
+    var p = power || 1;
+    var el = ch.element;
+    if (el === "Fogo") {
+      arenaFx.ground(x, z, 0x431407, 1.9 * p, 1.8, 0.55);
+      arenaFx.burst(x, 0.5, z, 0xf97316, Math.round(12 * p), 3.2, 0.55, 5.5);
+      arenaFx.burst(x, 0.8, z, 0xfde047, Math.round(6 * p), 4.5, 0.35, 6.5);
+    } else if (el === "Gelo") {
+      arenaFx.ground(x, z, 0xbae6fd, 2.2 * p, 2.2, 0.5);
+      arenaFx.shards(x, z, 0xe0f2fe, Math.round(6 * p), 1.05 * p);
+      arenaFx.burst(x, 0.6, z, 0xe0f2fe, Math.round(8 * p), 3, 0.4, 3.5);
+    } else if (el === "Água") {
+      arenaFx.ground(x, z, 0x0284c7, 2.1 * p, 1.7, 0.45);
+      arenaFx.burst(x, 0.5, z, 0x38bdf8, Math.round(13 * p), 4.2, 0.42, 6);
+      arenaFx.burst(x, 0.9, z, 0xe0f2fe, Math.round(5 * p), 2.6, 0.32, 4);
+    } else if (el === "Terra") {
+      arenaFx.ground(x, z, 0x365314, 1.9 * p, 1.8, 0.5);
+      arenaFx.shards(x, z, 0x78716c, Math.round(6 * p), 0.95 * p);
+      arenaFx.burst(x, 0.5, z, 0xa8a29e, Math.round(9 * p), 3.6, 0.5, 4.5);
+    } else if (el === "Raio" || ch.weapon === "gloves") {
+      arenaFx.burst(x, 0.7, z, 0xfde047, Math.round(13 * p), 6, 0.34, 5);
+      arenaFx.ring(x, 0.22, z, 0xfde047, 2.4 * p, 0.32);
+    } else if (el === "Escuridão") {
+      arenaFx.ground(x, z, 0x1e1b4b, 2.2 * p, 2.0, 0.6);
+      arenaFx.burst(x, 0.6, z, 0x4c1d95, Math.round(11 * p), 2.4, 0.8, 2.2);
+      arenaFx.burst(x, 1.0, z, 0xa78bfa, Math.round(5 * p), 3.4, 0.36, 3.5);
+    } else if (el === "Luz") {
+      arenaFx.ground(x, z, 0xf59e0b, 2.0 * p, 1.6, 0.42);
+      arenaFx.burst(x, 0.7, z, 0xfde68a, Math.round(11 * p), 3.6, 0.42, 5.5);
+    } else if (ch.weapon === "hammer" || ch.weapon === "axe" || ch.weapon === "bag") {
+      /* pancada pesada no chão: pedrinhas voando + faíscas + poeira */
+      arenaFx.ground(x, z, 0x292524, 2.0 * p, 1.7, 0.55);
+      arenaFx.shards(x, z, 0x9ca3af, Math.round(7 * p), 0.8 * p);
+      arenaFx.burst(x, 0.45, z, 0xd6d3d1, Math.round(10 * p), 5, 0.42, 5);
+      arenaFx.burst(x, 0.6, z, 0xfbbf24, Math.round(6 * p), 6.5, 0.3, 6);
+      arenaFx.ring(x, 0.2, z, 0xa8a29e, 3.2 * p, 0.4);
+    } else if (ch.weapon === "mic") {
+      arenaFx.ring(x, 0.25, z, 0x06b6d4, 3.4 * p, 0.45);
+      arenaFx.burst(x, 0.8, z, 0x67e8f9, Math.round(7 * p), 4, 0.36, 3.5);
+    } else if (ch.weapon === "bow") {
+      arenaFx.burst(x, 1.2, z, 0xfacc15, Math.round(7 * p), 4.2, 0.34, 3.5);
+    } else if (ch.weapon === "blaster" || ch.weapon === "blaster2") {
+      arenaFx.burst(x, 1.1, z, 0xfbbf24, Math.round(6 * p), 5.5, 0.3, 4);
+      arenaFx.burst(x, 1.3, z, 0x9ca3af, Math.round(5 * p), 1.8, 0.6, 2.4); /* fumaça */
+    } else { /* lâminas, lança, foice: corte luminoso + faísca no chão */
+      arenaFx.burst(x, 1.0, z, ch.color, Math.round(8 * p), 5, 0.34, 4);
+      arenaFx.burst(x, 0.4, z, 0xe2e8f0, Math.round(5 * p), 6, 0.26, 5);
+      if (p > 1.1) arenaFx.ground(x, z, 0x334155, 1.5 * p, 1.2, 0.4);
+    }
+  }
+
+  /* maxDist = alcance TOTAL a partir do centro do lutador. A vida do
+     projétil desconta o quanto a ponta da arma já nasceu pra frente,
+     então o alcance escrito no personagem é o alcance de verdade
+     (antes o tiro voava ~2 a mais que o alcance anunciado). */
+  function spawnProjectile(owner, angle, speed, dmg, color, size, maxDist, pierce, fx, crit) {
     /* o projétil tem a cara do elemento: chama em camadas, gota com
        bolhas, cristal de gelo, raio, flecha de moeda, adaga...
        E nasce na PONTA DA ARMA, onde o elemento está localizado:
@@ -8319,11 +8986,69 @@
       /* faísca do elemento estourando na ponta do cajado ao lançar */
       arenaFx.burst(ox, oy, oz, elementColorOf(owner.ch), 10, 3.4, 0.4, 1.6);
     }
+    var fwd = (ox - owner.x) * Math.sin(angle) + (oz - owner.z) * Math.cos(angle);
+    var travel = Math.max(0.8, (maxDist || owner.ch.range) - fwd);
     projectiles.push({
       mesh: mesh, owner: owner, x: ox, z: oz, y: oy,
       vx: Math.sin(angle) * speed, vz: Math.cos(angle) * speed,
-      dmg: dmg, life: life || 1.15, r: size + 0.55, pierce: !!pierce, hit: [], color: color, trailT: 0, fx: fx || {}
+      dmg: dmg, life: travel / speed, r: size + 0.55, pierce: !!pierce,
+      hit: [], color: color, trailT: 0, fx: fx || {}, crit: !!crit
     });
+  }
+
+  /* lâmina arremessada da Miragem (golpe 3): voa girando até o dobro
+     do alcance, cai e fica fincada no chão, e 0,3s depois reaparece
+     na mão dela com um brilho. Enquanto isso a espada some da mão. */
+  function makeThrownBladeMesh() {
+    var grp = new THREE.Group();
+    var spin = new THREE.Group(); grp.add(spin);
+    grp.userData.spin = spin;
+    var blade = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.45, 4),
+      mat(0xfde68a, 0.28, 0.65));
+    blade.scale.z = 0.42; blade.rotation.y = Math.PI / 4;
+    blade.position.y = 0.95; blade.castShadow = true;
+    spin.add(blade);
+    var fuller = box(0.04, 1.1, 0.035, 0x7c3aed, 0, 0.9, 0.08);
+    spin.add(fuller);
+    var guard = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.05, 8, 18, Math.PI),
+      mat(0xfacc15, 0.32, 0.65));
+    guard.rotation.z = Math.PI; guard.position.y = 0.24;
+    spin.add(guard);
+    var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.42, 10),
+      mat(0x2e1065, 0.7));
+    grip.position.y = 0.02; spin.add(grip);
+    var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), glowMat(0x7c3aed, 1, 0.9));
+    gem.position.y = -0.24; spin.add(gem);
+    return grp;
+  }
+  function spawnThrownBlade(f, angle, crit, fx) {
+    var mesh = makeThrownBladeMesh();
+    var ox = f.x + Math.sin(angle) * 1.2, oy = 1.75 + f.y,
+        oz = f.z + Math.cos(angle) * 1.2;
+    mesh.position.set(ox, oy, oz);
+    mesh.rotation.y = angle;
+    arenaScene.add(mesh);
+    if (f.model && f.model.weapon) f.model.weapon.visible = false;
+    f.bladeOut = true;
+    var maxDist = f.ch.range * fx.range; /* dobro do alcance */
+    projectiles.push({
+      mesh: mesh, owner: f, x: ox, z: oz, y: oy, kind: "blade",
+      vx: Math.sin(angle) * 34, vz: Math.cos(angle) * 34, vy: 0,
+      dmg: f.ch.dmg * fx.dmg, life: 9, r: 0.85, pierce: false,
+      hit: [], color: 0xfbbf24, trailT: 0, fx: { knock: 7 * fx.knock, step: 2 },
+      crit: !!crit, maxDist: maxDist, traveled: 1.2, bladePhase: "fly", groundT: 0
+    });
+    beep(900, 0.16, "sawtooth", 0.035, 240);
+  }
+  function returnBlade(p) {
+    var f = p.owner;
+    arenaScene.remove(p.mesh);
+    if (f && f.model && f.model.weapon && !f.model.weapon.visible) {
+      f.model.weapon.visible = true;
+      arenaFx.burst(f.x + Math.sin(f.angle) * 0.9, 1.7 + f.y,
+        f.z + Math.cos(f.angle) * 0.9, 0xfbbf24, 12, 3, 0.4, 3);
+    }
+    if (f) f.bladeOut = false;
   }
 
   function doAttack(f) {
@@ -8343,40 +9068,56 @@
     }
     f.stamina -= atkCost;
     f.stamDelayT = Math.max(f.stamDelayT, 0.35);
-    var rate = ch.atkRate * (f.turboT > 0 ? 0.65 : 1) *
+    /* COMBO DE 3 GOLPES: cada ataque avança o passo; o 3º é mais
+       forte, alcança mais e demora um pouco mais pra recarregar */
+    var step = comboStepOf(f);
+    var fx = comboFx(ch, step);
+    f.comboStep = (step + 1) % 3;
+    f.lastAtkAt = elapsed;
+    f.atkStep = step;
+    if (f.model) f.model.atkStep = step;
+    var rate = ch.atkRate * fx.cd * (f.turboT > 0 ? 0.65 : 1) *
       (f.isPlayer ? 1 : ((f.diff && f.diff.cdMult) || 1));
     f.atkCd = rate;
-    f.atkDur = Math.min(0.42, rate * 0.95);
+    f.atkDur = Math.min(0.5, rate * 0.95 * [0.92, 1, 1.18][step]);
     f.atkT = 0;
     var crit = f.critNext;
     f.critNext = false;
     if (f.invisT > 0) f.invisT = 0;
     revealFromBush(f);
-    /* mira automática no inimigo mais próximo */
-    var aimRange = ch.atkKind === "melee" ? ch.range + 3.2 : ch.range + 5;
+    var effRange = ch.range * fx.range;
+    /* mira automática no inimigo mais próximo (dentro do alcance do golpe) */
+    var aimRange = ch.atkKind === "melee" ? effRange + 3.2 : effRange + 5;
     var target = aimTarget(f, aimRange); /* trava de alvo ganha do mais perto */
     if (target) f.angle = Math.atan2(target.x - f.x, target.z - f.z);
     var aimErr = f.isPlayer ? 0 : rand(-1, 1) * (f.diff || DIFFS[difficulty]).aimErr * (f.blindT > 0 ? 5 : 1);
-    /* faísca na arma na cor do personagem: cada ataque se lê de longe
-       (mago não: a faísca dele estoura na ponta do cajado ao lançar) */
     if (!isMagicWeapon(ch)) {
       arenaFx.burst(f.x + Math.sin(f.angle) * 1.5, 1.9 + f.y, f.z + Math.cos(f.angle) * 1.5,
         ch.color, ch.atkKind === "melee" ? 7 : 5, 3.2, 0.45, 2);
     }
+    var power = [0.6, 0.85, 1.5][step];
 
-    if (ch.atkKind === "melee" || ch.atkKind === "cone" || ch.atkKind === "lance") {
+    if (ch.id === "zara" && step === 2) {
+      /* arremesso da lâmina: sai da mão no auge do gesto */
+      pendingStrikes.push({ owner: f, kind: "bladeThrow", crit: crit,
+        angle: f.angle, fx: fx, t: f.atkDur * 0.42 });
+      beep(500, 0.1, "triangle", 0.03, 900);
+    } else if (ch.atkKind === "melee" || ch.atkKind === "cone" || ch.atkKind === "lance") {
       /* o golpe só acerta no meio da animação: dá tempo de defender,
          esquivar pra fora do arco ou interromper com atordoamento */
-      pendingStrikes.push({ owner: f, kind: ch.atkKind, crit: crit,
-        angle: f.angle, t: f.atkDur * 0.45 });
+      pendingStrikes.push({ owner: f, kind: ch.atkKind, crit: crit, step: step,
+        fx: fx, angle: f.angle, t: f.atkDur * 0.45 });
       if (ch.atkKind === "melee") beep(240 + Math.random() * 120, 0.08, "triangle", 0.025, 140);
       else beep(320, 0.16, "sawtooth", 0.03, 160);
-    } else if (ch.atkKind === "spread") {
-      for (var i = -2; i <= 2; i++) {
-        spawnProjectile(f, f.angle + i * 0.14 + aimErr, 30, ch.dmg * (crit ? 2 : 1), 0xa3e635, 0.2, 0.5, false);
+      /* investida do golpe 3: o corpo acompanha o alcance maior */
+      if (step === 2 && (ch.id === "trovao" || ch.id === "rafa" || ch.id === "theo")) {
+        f.vx += Math.sin(f.angle) * 7; f.vz += Math.cos(f.angle) * 7;
       }
-      beep(150, 0.14, "sawtooth", 0.045, 60);
-      if (f.isPlayer) shake = Math.min(0.5, shake + 0.13);
+    } else if (ch.atkKind === "spread") {
+      /* escopeta: golpe 1 fechado, golpe 2 normal, golpe 3 mais
+         chumbo e mais aberto (dano total igual se tudo acertar) */
+      pendingStrikes.push({ owner: f, kind: "spread", crit: crit, step: step,
+        fx: fx, angle: f.angle + aimErr, t: f.atkDur * 0.3 });
     } else {
       var lead = 0;
       if (target && !f.isPlayer) lead = clamp(dist2(f.x, f.z, target.x, target.z) / 34, 0, 0.45);
@@ -8395,67 +9136,138 @@
         leo: { blind: 0.7, knock: 3 },
         corrente: { slow: 0.8, knock: 4 }
       }[ch.id] || { knock: 3.5 };
+      projFx = JSON.parse(JSON.stringify(projFx));
+      projFx.step = step;
+      if (step === 2) { /* golpe 3: efeito colateral dura mais */
+        ["burn", "slow", "stun", "blind"].forEach(function (k2) {
+          if (projFx[k2]) projFx[k2] *= 1.35;
+        });
+        if (projFx.splashBurn) { projFx.splashBurn.r *= 1.3; projFx.splashBurn.burn *= 1.35; }
+      }
       if (ch.weapon === "bow") {
         /* a flecha só sai quando a corda é solta na animação */
-        pendingStrikes.push({ owner: f, kind: "arrow", crit: crit,
-          angle: ang, t: f.atkDur * 0.72 });
+        pendingStrikes.push({ owner: f, kind: "arrow", crit: crit, step: step,
+          fx: fx, angle: ang, t: f.atkDur * 0.72 });
       } else if (isMagicWeapon(ch)) {
         /* a magia só sai no auge do gesto, com a ponta do cajado
            apontada pra frente — é dela que o projétil nasce */
-        pendingStrikes.push({ owner: f, kind: "magic", crit: crit,
-          angle: ang, color: colors[ch.id] || ch.color,
-          size: ch.id === "pyra" ? 0.4 : ch.id === "luna" || ch.id === "mare" ? 0.34 : 0.24,
-          fx: projFx, t: f.atkDur * 0.6 });
+        pendingStrikes.push({ owner: f, kind: "magic", crit: crit, step: step,
+          fx: fx, angle: ang, color: colors[ch.id] || ch.color,
+          size: (ch.id === "pyra" ? 0.4 : ch.id === "luna" || ch.id === "mare" ? 0.34 : 0.24) *
+            [0.9, 1, 1.45][step],
+          projFx: projFx, t: f.atkDur * 0.6 });
       } else {
-        spawnProjectile(f, ang, 34, ch.dmg * (crit ? 2 : 1), colors[ch.id] || ch.color,
-          ch.id === "pyra" ? 0.4 : ch.id === "luna" || ch.id === "mare" ? 0.34 : 0.24,
-          ch.range / 34 + 0.03, false, projFx);
-        sndShoot();
+        /* tiro/faca/foice também esperam o gesto: nada sai da mão
+           antes da animação mostrar o arremesso */
+        pendingStrikes.push({ owner: f, kind: "shot", crit: crit, step: step,
+          fx: fx, angle: ang, color: colors[ch.id] || ch.color,
+          projFx: projFx, t: f.atkDur * 0.42 });
       }
     }
+    if (f.isPlayer) updateComboPips();
   }
 
   function executeStrike(st) {
     var f = st.owner, ch = f.ch;
     if (f.dead || f.stunT > 0 || state !== "playing") return;
-    if (st.kind === "magic") {
+    var fx = st.fx || comboFx(ch, st.step || 0);
+    var power = [0.6, 0.85, 1.5][st.step || 0];
+    var effRange = ch.range * fx.range;
+    if (st.kind === "bladeThrow") {
+      spawnThrownBlade(f, st.angle, st.crit, fx);
+    } else if (st.kind === "magic") {
       /* nasce na ponta do cajado (spawnProjectile lê o marcador) */
-      spawnProjectile(f, st.angle, 34, ch.dmg * (st.crit ? 2 : 1), st.color,
-        st.size, Math.max(0.2, ch.range / 34 - 0.04), false, st.fx);
+      spawnProjectile(f, st.angle, 34, ch.dmg * fx.dmg, st.color,
+        st.size, effRange + 0.3, false, st.projFx, st.crit);
       sndShoot();
     } else if (st.kind === "arrow") {
-      spawnProjectile(f, st.angle, 34, ch.dmg * (st.crit ? 2 : 1), 0xfacc15,
-        0.24, ch.range / 34 + 0.03, false, { knock: 3.5 });
+      spawnProjectile(f, st.angle, 36, ch.dmg * fx.dmg, 0xfacc15,
+        st.step === 2 ? 0.34 : 0.24, effRange + 0.3, st.step === 2,
+        { knock: 3.5 * fx.knock, step: st.step }, st.crit);
+      sndShoot();
+    } else if (st.kind === "spread") {
+      var pellets = st.step === 2 ? 7 : 5;
+      var spreadStep = [0.1, 0.14, 0.16][st.step];
+      var pelletDmg = ch.dmg * fx.dmg * (st.step === 2 ? 0.72 : 1);
+      for (var i = 0; i < pellets; i++) {
+        var off = (i - (pellets - 1) / 2) * spreadStep;
+        spawnProjectile(f, st.angle + off, 30, pelletDmg, 0xa3e635, 0.2,
+          effRange + 0.3, false, { knock: 2.2, step: st.step }, st.crit);
+      }
+      beep(150, 0.14, "sawtooth", 0.045, 60);
+      if (f.isPlayer) shake = Math.min(0.5, shake + 0.13);
+      envFx(ch, f.x + Math.sin(st.angle) * 2.2, f.z + Math.cos(st.angle) * 2.2, power * 0.7);
+    } else if (st.kind === "shot") {
+      /* variantes do combo: Víbora golpe 2 = duas facas, golpe 3 =
+         shuriken que atravessa; Rajada golpe 3 = duas pistolas;
+         Corrente golpe 3 = foice que atravessa */
+      var shots = [{ ang: st.angle, mult: 1, pierce: false }];
+      if (ch.id === "bia" && st.step === 1)
+        shots = [{ ang: st.angle - 0.07, mult: 0.5, pierce: false },
+                 { ang: st.angle + 0.07, mult: 0.5, pierce: false }];
+      else if (ch.id === "bia" && st.step === 2)
+        shots = [{ ang: st.angle, mult: 1, pierce: true }];
+      else if (ch.id === "nina" && st.step === 2)
+        shots = [{ ang: st.angle - 0.05, mult: 0.55, pierce: false },
+                 { ang: st.angle + 0.05, mult: 0.55, pierce: false }];
+      else if (ch.id === "corrente" && st.step === 2)
+        shots = [{ ang: st.angle, mult: 1, pierce: true }];
+      shots.forEach(function (sh) {
+        spawnProjectile(f, sh.ang, 34, ch.dmg * fx.dmg * sh.mult, st.color,
+          st.step === 2 ? 0.32 : 0.24, effRange + 0.3, sh.pierce, st.projFx, st.crit);
+      });
       sndShoot();
     } else if (st.kind === "melee") {
-      arenaFx.ring(f.x + Math.sin(st.angle) * 1.6, 1.15 + f.y, f.z + Math.cos(st.angle) * 1.6, ch.color, ch.range * 0.85, 0.28);
+      arenaFx.ring(f.x + Math.sin(st.angle) * 1.6, 1.15 + f.y, f.z + Math.cos(st.angle) * 1.6, ch.color, effRange * 0.85, 0.28);
+      envFx(ch, f.x + Math.sin(st.angle) * effRange * 0.72,
+        f.z + Math.cos(st.angle) * effRange * 0.72, power);
       enemiesOf(f).forEach(function (o) {
         var d = dist2(f.x, f.z, o.x, o.z);
         var a = Math.atan2(o.x - f.x, o.z - f.z);
-        if (d <= ch.range + 0.7 && angDiff(a, st.angle) < 1.25) {
-          dealDamage(o, ch.dmg, f, { crit: st.crit, knock: ch.id === "caio" ? 13 : 6.5, fromX: f.x, fromZ: f.z });
+        if (d <= effRange + 0.55 && angDiff(a, st.angle) < 1.25 * fx.arc) {
+          dealDamage(o, ch.dmg * fx.dmg, f, { crit: st.crit,
+            knock: (ch.id === "caio" ? 13 : 6.5) * fx.knock, fromX: f.x, fromZ: f.z });
         }
       });
     } else if (st.kind === "lance") {
       /* estocada longa em linha: atravessa TODOS na frente, arco estreito */
       arenaFx.ring(f.x + Math.sin(st.angle) * 3.2, 1.5 + f.y, f.z + Math.cos(st.angle) * 3.2, ch.color, 2.6, 0.3);
-      arenaFx.burst(f.x + Math.sin(st.angle) * 4.6, 1.7 + f.y, f.z + Math.cos(st.angle) * 4.6, 0xbae6fd, 14, 6, 0.5, 2.5);
+      arenaFx.burst(f.x + Math.sin(st.angle) * effRange * 0.85, 1.7 + f.y,
+        f.z + Math.cos(st.angle) * effRange * 0.85, 0xbae6fd, 14, 6, 0.5, 2.5);
+      envFx(ch, f.x + Math.sin(st.angle) * effRange * 0.8,
+        f.z + Math.cos(st.angle) * effRange * 0.8, power);
       enemiesOf(f).forEach(function (o) {
         var d = dist2(f.x, f.z, o.x, o.z);
         var a = Math.atan2(o.x - f.x, o.z - f.z);
-        if (d <= ch.range + 0.7 && angDiff(a, st.angle) < 0.34) {
-          dealDamage(o, ch.dmg, f, { crit: st.crit, knock: 7, fromX: f.x, fromZ: f.z });
+        if (d <= effRange + 0.55 && angDiff(a, st.angle) < 0.34 * fx.arc) {
+          dealDamage(o, ch.dmg * fx.dmg, f, { crit: st.crit, knock: 7 * fx.knock, fromX: f.x, fromZ: f.z });
         }
       });
     } else { /* cone */
+      if (ch.id === "enzo" && f.model && f.model.tip) {
+        /* anéis de som saindo da boca do megafone, pra frente */
+        f.model.root.position.set(f.x, f.y, f.z);
+        f.model.root.rotation.y = f.angle;
+        var tipE = weaponTipWorld(f.model);
+        if (tipE) {
+          arenaFx.burst(tipE.x, tipE.y, tipE.z, 0x67e8f9, 14, 4, 0.42, 2.5);
+          [1.6, 3.2, 4.8].forEach(function (dd, di) {
+            arenaFx.ring(tipE.x + Math.sin(st.angle) * dd, 0.35 + di * 0.5,
+              tipE.z + Math.cos(st.angle) * dd, 0x06b6d4, 1.6 + di * 1.3, 0.4);
+          });
+        }
+      }
       arenaFx.ring(f.x + Math.sin(st.angle) * 3.4, 1.3 + f.y, f.z + Math.cos(st.angle) * 3.4, ch.color, 5.2, 0.35);
       arenaFx.burst(f.x + Math.sin(st.angle) * 3, 1.8 + f.y, f.z + Math.cos(st.angle) * 3, ch.color, 12, 6, 0.55, 2.5);
-      var coneArc = ch.coneArc || 0.62; /* Eco estreito, Abismo/Hydra largos */
+      envFx(ch, f.x + Math.sin(st.angle) * effRange * 0.55,
+        f.z + Math.cos(st.angle) * effRange * 0.55, power);
+      var coneArc = (ch.coneArc || 0.62) * fx.arc; /* Eco estreito, Abismo/Hydra largos */
       enemiesOf(f).forEach(function (o) {
         var d = dist2(f.x, f.z, o.x, o.z);
         var a = Math.atan2(o.x - f.x, o.z - f.z);
-        if (d <= ch.range && angDiff(a, st.angle) < coneArc) {
-          dealDamage(o, ch.dmg, f, { crit: st.crit, knock: ch.coneKnock || 8,
+        if (d <= effRange + 0.55 && angDiff(a, st.angle) < coneArc) {
+          dealDamage(o, ch.dmg * fx.dmg, f, { crit: st.crit,
+            knock: (ch.coneKnock || 8) * fx.knock,
             fromX: f.x, fromZ: f.z,
             slow: ch.id === "nox" ? 1.1 : (ch.coneSlow || 0),
             blind: ch.id === "nox" ? 0.8 : 0 });
@@ -8587,19 +9399,28 @@
         });
         beep(440, 0.3, "sine", 0.05, 880);
         break;
-      case "igor": /* Fumaça cegante */
-        arenaFx.burst(f.x, 1.8, f.z, 0x9ca3af, 46, 8, 1.5, 3.5);
-        arenaFx.ring(f.x, 0.3, f.z, 0x84cc16, 12.5, 0.7);
-        enemiesOf(f).forEach(function (o) {
-          if (dist2(f.x, f.z, o.x, o.z) < 12.5) {
-            o.blindT = Math.max(o.blindT, 3.5);
-            dealDamage(o, 8, f, { slow: 3.5 });
-          }
-        });
-        f.invisT = Math.max(f.invisT, 1.4);
-        setModelOpacity(f.model, 0.35);
-        beep(200, 0.4, "sawtooth", 0.035, 90);
+      case "igor": { /* Bomba de fumaça arremessada com a mão */
+        var sx = near ? near.x : f.x + Math.sin(f.angle) * 9;
+        var sz = near ? near.z : f.z + Math.cos(f.angle) * 9;
+        var smesh = ball(0.42, 0x4b5563, f.x, 2.4, f.z, 0.5);
+        if (f.model && f.model.tip) {
+          f.model.root.position.set(f.x, f.y, f.z);
+          f.model.root.rotation.y = f.angle;
+          var tipS = weaponTipWorld(f.model);
+          if (tipS) smesh.position.set(tipS.x, tipS.y, tipS.z);
+        }
+        arenaScene.add(smesh);
+        var sring = new THREE.Mesh(new THREE.RingGeometry(6.4, 7, 40),
+          new THREE.MeshBasicMaterial({ color: 0x84cc16, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+        sring.rotation.x = -Math.PI / 2;
+        sring.position.set(sx, 0.14, sz);
+        arenaScene.add(sring);
+        bombs.push({ mesh: smesh, ringMesh: sring, owner: f, t: 0, dur: 0.66,
+          fromX: smesh.position.x, fromZ: smesh.position.z, fromY: smesh.position.y,
+          x: sx, z: sz, radius: 7, dmg: 8, color: 0x9ca3af, smoke: true });
+        beep(500, 0.18, "sawtooth", 0.03, 160);
         break;
+      }
       case "nina": /* Turbo */
         f.turboT = 5;
         arenaFx.burst(f.x, 1.5, f.z, 0xec4899, 28, 7, 0.6, 5);
@@ -8609,6 +9430,12 @@
         var bx = near ? near.x : f.x + Math.sin(f.angle) * 11;
         var bz = near ? near.z : f.z + Math.cos(f.angle) * 11;
         var bmesh = box(1.15, 1.35, 0.85, 0x65a30d, f.x, 2.6, f.z);
+        if (f.model && f.model.tip) {
+          f.model.root.position.set(f.x, f.y, f.z);
+          f.model.root.rotation.y = f.angle;
+          var tipB = weaponTipWorld(f.model);
+          if (tipB) bmesh.position.set(tipB.x, tipB.y, tipB.z);
+        }
         arenaScene.add(bmesh);
         var bring = new THREE.Mesh(new THREE.RingGeometry(5.4, 6, 40),
           new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }));
@@ -8616,7 +9443,8 @@
         bring.position.set(bx, 0.14, bz);
         arenaScene.add(bring);
         bombs.push({ mesh: bmesh, ringMesh: bring, owner: f, t: 0, dur: 0.78,
-          fromX: f.x, fromZ: f.z, x: bx, z: bz, radius: 6, dmg: 38, color: 0xa3e635 });
+          fromX: bmesh.position.x, fromZ: bmesh.position.z, fromY: bmesh.position.y,
+          x: bx, z: bz, radius: 6, dmg: 38, color: 0xa3e635 });
         break;
       case "zara": /* Teleporta atrás do alvo */
         arenaFx.burst(f.x, 1.8, f.z, 0xa78bfa, 26, 6, 0.65, 6);
@@ -8882,6 +9710,7 @@
     } else if (ai.target && !ai.target.dead) {
       tx = ai.target.x; tz = ai.target.z;
       wantRange = f.ch.atkKind === "melee" ? 2.1 : f.ch.range * 0.62;
+      if (f.ch.id === "zara" && comboStepOf(f) === 2) wantRange = 4.4; /* espaço pro arremesso */
     } else {
       tx = 0; tz = 0; wantRange = 6;
     }
@@ -8978,7 +9807,8 @@
         !ai.defending && f.exhaustedT <= 0 &&
         f.stamina >= atkStaminaCost(f.ch, f) + (f.hp < f.maxHp * 0.3 ? 0 : 10)) {
       var td = dist2(f.x, f.z, ai.target.x, ai.target.z);
-      var inRange = f.ch.atkKind === "melee" ? td <= f.ch.range + 0.5 : td <= f.ch.range * 0.98;
+      var effR = f.ch.range * comboFx(f.ch, comboStepOf(f)).range;
+      var inRange = f.ch.atkKind === "melee" ? td <= effR + 0.5 : td <= effR * 0.98;
       if (inRange && !losBlocked(f.x, f.z, ai.target.x, ai.target.z)) {
         doAttack(f);
         ai.reactT = diff.react * rand(0.6, 1.5);
@@ -9037,15 +9867,16 @@
       if (Math.random() < dt * 22) arenaFx.burst(f.x, 1.5, f.z, 0xf97316, 2, 1.4, 0.45, 3.2);
       if (f.burnTick <= 0) {
         f.burnTick = 0.5;
-        var burnDmg = f.burnDps * 0.5 *
-          (f.bs ? f.bs.taken * f.bs.takenMagic : 1); /* fogo é magia */
+        var burnDmg = Math.max(1, Math.round(f.burnDps * 0.5 *
+          (f.bs ? f.bs.taken * f.bs.takenMagic : 1) *
+          (f.shieldT > 0 ? 0.3 : 1))); /* fogo é magia; escudo protege */
         f.hp -= burnDmg;
         if (f.burnBy && f.burnBy !== f) {
           var bSeen = null;
           f.damagedBy.forEach(function (d) { if (d.f === f.burnBy) bSeen = d; });
           if (bSeen) bSeen.t = elapsed; else f.damagedBy.push({ f: f.burnBy, t: elapsed });
         }
-        floatText(f.x, 3.1, f.z, "QUEIMANDO −" + Math.round(burnDmg), "#fb923c");
+        floatText(f.x, 3.1, f.z, "QUEIMANDO −" + burnDmg, "#fb923c");
         drawHpBar(f);
         if (f.isPlayer) updateHUD();
         if (f.hp <= 0) killFighter(f, f.burnBy && !f.burnBy.dead ? f.burnBy : null);
@@ -9222,25 +10053,69 @@
   function updateProjectiles(dt) {
     for (var i = projectiles.length - 1; i >= 0; i--) {
       var p = projectiles[i];
-      p.life -= dt;
-      p.x += p.vx * dt; p.z += p.vz * dt;
-      p.mesh.position.set(p.x, p.y, p.z);
-      animateElementMesh(p.mesh, dt, elapsed);
+      if (p.kind === "blade") {
+        /* lâmina da Miragem: voa girando até o dobro do alcance,
+           cai, fica fincada no chão e 0,3s depois volta pra mão */
+        if (p.bladePhase === "fly") {
+          var spd = Math.sqrt(p.vx * p.vx + p.vz * p.vz);
+          p.traveled += spd * dt;
+          p.x += p.vx * dt; p.z += p.vz * dt;
+          if (p.mesh.userData.spin) p.mesh.userData.spin.rotation.x += dt * 22;
+          p.trailT -= dt;
+          if (p.trailT <= 0) { p.trailT = 0.03;
+            arenaFx.burst(p.x, p.y, p.z, 0xfbbf24, 1, 0.4, 0.42, 0.4); }
+          if (p.traveled >= p.maxDist || arenaQ(p.x, p.z) > 1.05) {
+            p.bladePhase = "fall"; p.vy = 0;
+          }
+        } else if (p.bladePhase === "fall") {
+          p.vy -= 55 * dt;
+          p.y += p.vy * dt;
+          p.x += p.vx * dt * 0.25; p.z += p.vz * dt * 0.25;
+          if (p.mesh.userData.spin) p.mesh.userData.spin.rotation.x += dt * 10;
+          if (p.y <= 0.55) {
+            p.y = 0.55; p.bladePhase = "ground"; p.groundT = 0.3;
+            if (p.mesh.userData.spin) p.mesh.userData.spin.rotation.x = 2.6; /* fincada */
+            arenaFx.burst(p.x, 0.4, p.z, 0xfbbf24, 10, 4.5, 0.36, 4.5);
+            arenaFx.ground(p.x, p.z, 0x334155, 1.3, 1.1, 0.45);
+            beep(320, 0.09, "triangle", 0.04, 140);
+          }
+        } else { /* ground: 0,3s fincada, depois reaparece na mão */
+          p.groundT -= dt;
+          if (p.groundT <= 0) {
+            returnBlade(p);
+            projectiles.splice(i, 1);
+            continue;
+          }
+        }
+        p.mesh.position.set(p.x, p.y, p.z);
+        if (p.bladePhase === "ground") continue; /* fincada não acerta ninguém */
+      } else {
+        p.life -= dt;
+        p.x += p.vx * dt; p.z += p.vz * dt;
+        p.mesh.position.set(p.x, p.y, p.z);
+        animateElementMesh(p.mesh, dt, elapsed);
+      }
       p.trailT -= dt;
       if (p.trailT <= 0) {
         p.trailT = 0.035;
         arenaFx.burst(p.x, p.y, p.z, p.color, 1, 0.4, 0.5, 0.5);
       }
-      var dead = p.life <= 0 || arenaQ(p.x, p.z) > 1.12;
-      if (!dead) {
+      var dead = p.kind !== "blade" && (p.life <= 0 || arenaQ(p.x, p.z) > 1.12);
+      if (!dead && p.bladePhase !== "fall") {
         for (var oi = 0; oi < obstacles.length; oi++) {
-          if (dist2(p.x, p.z, obstacles[oi].x, obstacles[oi].z) < obstacles[oi].r * 0.9) { dead = true; break; }
+          if (dist2(p.x, p.z, obstacles[oi].x, obstacles[oi].z) < obstacles[oi].r * 0.9) {
+            if (p.kind === "blade") { p.bladePhase = "fall"; p.vy = 1; } else dead = true;
+            break;
+          }
         }
       }
-      if (!dead) {
+      if (!dead && p.bladePhase !== "fall") {
         for (var wi2 = 0; wi2 < walls.length; wi2++) {
           var wall = walls[wi2];
-          if (pointSeg(p.x, p.z, wall.x1, wall.z1, wall.x2, wall.z2).d < wall.r) { dead = true; break; }
+          if (pointSeg(p.x, p.z, wall.x1, wall.z1, wall.x2, wall.z2).d < wall.r) {
+            if (p.kind === "blade") { p.bladePhase = "fall"; p.vy = 1; } else dead = true;
+            break;
+          }
         }
       }
       if (!dead) {
@@ -9250,9 +10125,11 @@
           if (p.hit.indexOf(o) >= 0) continue;
           if (dist2(p.x, p.z, o.x, o.z) < p.r + 0.55 && Math.abs(o.y + 1.7 - p.y) < 2.4) {
             var fx = p.fx || {};
-            var res = dealDamage(o, p.dmg, p.owner, { knock: fx.knock || 3.5,
+            var res = dealDamage(o, p.dmg, p.owner, { crit: p.crit, knock: fx.knock || 3.5,
               burn: fx.burn, burnDps: fx.burnDps, slow: fx.slow, stun: fx.stun, blind: fx.blind,
               fromX: p.x - p.vx * 0.1, fromZ: p.z - p.vz * 0.1 });
+            if (res !== "dodged" && res !== false)
+              envFx(p.owner.ch, o.x, o.z, [0.55, 0.8, 1.4][fx.step || 0]);
             p.hit.push(o);
             /* respingo da Fênix: quem está colado no alvo pega fogo
                também (só queimadura, sem dano direto — alvo único
@@ -9270,13 +10147,19 @@
               });
               arenaFx.ring(o.x, 0.3, o.z, 0xf97316, fx.splashBurn.r, 0.4);
             }
-            if (!p.pierce && res !== "dodged") { dead = true; }
+            if (!p.pierce && res !== "dodged") {
+              if (p.kind === "blade") { p.bladePhase = "fall"; p.vy = 1.5; }
+              else dead = true;
+            }
             break;
           }
         }
       }
       if (dead) {
         arenaFx.burst(p.x, p.y, p.z, p.color, 6, 3.5, 0.45, 3);
+        /* magia/tiro que morre no chão deixa a marca do elemento */
+        if (p.owner && (isMagicWeapon(p.owner.ch) || p.owner.ch.element))
+          envFx(p.owner.ch, p.x, p.z, [0.5, 0.75, 1.3][(p.fx && p.fx.step) || 0]);
         arenaScene.remove(p.mesh);
         projectiles.splice(i, 1);
       }
@@ -9285,19 +10168,39 @@
       var b = bombs[bi];
       b.t += dt;
       var k = Math.min(1, b.t / b.dur);
-      b.mesh.position.set(lerp(b.fromX, b.x, k), 2.6 + Math.sin(k * Math.PI) * 6.5 - k * 1.9, lerp(b.fromZ, b.z, k));
+      b.mesh.position.set(lerp(b.fromX, b.x, k),
+        (b.fromY || 2.6) + Math.sin(k * Math.PI) * 6.5 - k * ((b.fromY || 2.6) - 0.7),
+        lerp(b.fromZ, b.z, k));
       b.mesh.rotation.x += dt * 9; b.mesh.rotation.z += dt * 7;
       b.ringMesh.material.opacity = 0.45 + Math.sin(elapsed * 18) * 0.3;
       if (k >= 1) {
-        arenaFx.burst(b.x, 1.4, b.z, b.color, 48, 11, 0.85, 9);
-        arenaFx.burst(b.x, 1.8, b.z, 0xf97316, 30, 9, 0.9, 8);
-        arenaFx.ring(b.x, 0.3, b.z, 0xf97316, b.radius + 1.5, 0.55);
-        enemiesOf(b.owner).forEach(function (o) {
-          if (dist2(b.x, b.z, o.x, o.z) < b.radius) {
-            dealDamage(o, b.dmg, b.owner, { knock: 16, fromX: b.x, fromZ: b.z });
+        if (b.smoke) {
+          arenaFx.burst(b.x, 1.6, b.z, 0x9ca3af, 52, 8, 1.6, 3.5);
+          arenaFx.ring(b.x, 0.3, b.z, 0x84cc16, b.radius + 1.5, 0.7);
+          envFx(b.owner.ch, b.x, b.z, 1.2);
+          enemiesOf(b.owner).forEach(function (o) {
+            if (dist2(b.x, b.z, o.x, o.z) < b.radius) {
+              o.blindT = Math.max(o.blindT, 3.5);
+              dealDamage(o, b.dmg, b.owner, { slow: 3.5, fromX: b.x, fromZ: b.z });
+            }
+          });
+          if (!b.owner.dead) {
+            b.owner.invisT = Math.max(b.owner.invisT, 1.4);
+            setModelOpacity(b.owner.model, 0.35);
           }
-        });
-        beep(90, 0.4, "sawtooth", 0.09, 40);
+          beep(200, 0.4, "sawtooth", 0.035, 90);
+        } else {
+          arenaFx.burst(b.x, 1.4, b.z, b.color, 48, 11, 0.85, 9);
+          arenaFx.burst(b.x, 1.8, b.z, 0xf97316, 30, 9, 0.9, 8);
+          arenaFx.ring(b.x, 0.3, b.z, 0xf97316, b.radius + 1.5, 0.55);
+          envFx(b.owner.ch, b.x, b.z, 1.6);
+          enemiesOf(b.owner).forEach(function (o) {
+            if (dist2(b.x, b.z, o.x, o.z) < b.radius) {
+              dealDamage(o, b.dmg, b.owner, { knock: 16, fromX: b.x, fromZ: b.z });
+            }
+          });
+          beep(90, 0.4, "sawtooth", 0.09, 40);
+        }
         if (dist2(player.x, player.z, b.x, b.z) < 16) shake = Math.min(0.7, shake + 0.35);
         arenaScene.remove(b.mesh); arenaScene.remove(b.ringMesh);
         bombs.splice(bi, 1);
@@ -9498,7 +10401,7 @@
   var settingsOpen = false;
   function applyGraphics() {
     var q = settings.quality;
-    var shadows = q > 0;
+    var shadows = q > 0 && !(settings.mode60 && perfTier >= 4);
     lobbySun.castShadow = shadows;
     arenaSun.castShadow = shadows;
     var lobbyMap = [512, 1024, 1024][q], arenaMap = [512, 1024, 1536][q];
@@ -9526,6 +10429,14 @@
     $("setVibrate").setAttribute("aria-checked", settings.vibrate ? "true" : "false");
     Array.prototype.forEach.call($("setQuality").children, function (b) {
       b.classList.toggle("sel", parseInt(b.getAttribute("data-q"), 10) === settings.quality);
+    });
+    $("setMode60").classList.toggle("on", !!settings.mode60);
+    $("setMode60").setAttribute("aria-checked", settings.mode60 ? "true" : "false");
+    $("setFps").classList.toggle("on", !!settings.fps);
+    $("setFps").setAttribute("aria-checked", settings.fps ? "true" : "false");
+    $("fpsCounter").hidden = !settings.fps;
+    Array.prototype.forEach.call($("setFxLevel").children, function (b) {
+      b.classList.toggle("sel", parseInt(b.getAttribute("data-q"), 10) === settings.fxLevel);
     });
   }
   function openSettings() {
@@ -9589,9 +10500,32 @@
       beep(760, 0.08, "triangle", 0.04, 1020);
     });
   });
+  $("setMode60").addEventListener("click", function () {
+    settings.mode60 = !settings.mode60;
+    perfTier = 0; perfGoodWindows = 0;
+    syncSettingsUI();
+    saveProfile();
+    applyGraphics();
+    beep(760, 0.08, "triangle", 0.04, settings.mode60 ? 1180 : 520);
+  });
+  $("setFps").addEventListener("click", function () {
+    settings.fps = !settings.fps;
+    syncSettingsUI();
+    saveProfile();
+    beep(760, 0.07, "triangle", 0.04);
+  });
+  Array.prototype.forEach.call($("setFxLevel").children, function (b) {
+    b.addEventListener("click", function () {
+      settings.fxLevel = parseInt(b.getAttribute("data-q"), 10);
+      syncSettingsUI();
+      saveProfile();
+      beep(760, 0.08, "triangle", 0.04, 1020);
+    });
+  });
   $("btnSettingsReset").addEventListener("click", function () {
     settings = sanitizeSettings(null);
     profile.settings = settings;
+    perfTier = 0; perfGoodWindows = 0;
     syncSettingsUI();
     saveProfile();
     applyGraphics();
@@ -9851,8 +10785,35 @@
 
   /* ================= LOOP PRINCIPAL ================= */
   var clock = new THREE.Clock();
+  var fpsFrames = 0, fpsWindowT = 0, fpsLastNow = 0, fpsShown = 0;
   function animate() {
     requestAnimationFrame(animate);
+    /* medidor de FPS (tempo real, sem o teto do dt do jogo) +
+       Modo 60 FPS: degrau de alívio sobe se cair de 57, desce se
+       segurar 60 com folga por ~2s */
+    var nowMs = performance.now();
+    if (fpsLastNow) {
+      fpsFrames++;
+      fpsWindowT += (nowMs - fpsLastNow) / 1000;
+      if (fpsWindowT >= 0.75) {
+        fpsShown = Math.round(fpsFrames / fpsWindowT);
+        fpsFrames = 0; fpsWindowT = 0;
+        if (settings.fps) {
+          $("fpsCounter").textContent = fpsShown + " FPS" +
+            (settings.mode60 && perfTier > 0 ? " · auto " + perfTier : "");
+        }
+        if (settings.mode60 && !document.hidden) {
+          if (fpsShown < 57 && perfTier < 4) {
+            perfTier++; perfGoodWindows = 0; applyGraphics();
+          } else if (fpsShown >= 60 && perfTier > 0) {
+            if (++perfGoodWindows >= 3) {
+              perfTier--; perfGoodWindows = 0; applyGraphics();
+            }
+          } else perfGoodWindows = 0;
+        }
+      }
+    }
+    fpsLastNow = nowMs;
     /* autocura: se o tamanho mudou sem evento (rotação em webview),
        redimensiona antes de desenhar — nada de canvas preto/esticado */
     var rvNow = rawViewport();
@@ -9893,15 +10854,32 @@
         var pt = preview.t;
         if (preview.kind === "atk") {
           pvAtkT = Math.min(1, pt / preview.dur);
+          pvLm.model.atkStep = preview.step || 0;
           if (!preview.fired && pt >= preview.dur * (isMagicWeapon(pvCh) ? 0.6 : 0.45)) {
             preview.fired = 1;
-            if (pvCh.atkKind === "melee" || pvCh.atkKind === "cone" || pvCh.atkKind === "lance") {
+            if (pvCh.id === "zara" && preview.step === 2) {
+              /* arremesso na vitrine: lâmina sai da mão e volta depois */
+              if (pvLm.model.weapon) pvLm.model.weapon.visible = false;
+              var bladeMesh = makeThrownBladeMesh();
+              var tipW2 = weaponTipWorld(pvLm.model);
+              if (tipW2) bladeMesh.position.copy(tipW2);
+              else bladeMesh.position.set(lobbyGroup.position.x + 0.7, 2.5 + lobbyGroup.position.y, 2.6);
+              lobbyScene.add(bladeMesh);
+              lobbyShots.push({ mesh: bladeMesh, t: 0, life: 0.85, color: 0xfbbf24, blade: true });
+              beep(900, 0.16, "sawtooth", 0.035, 240);
+            } else if (pvCh.atkKind === "melee" || pvCh.atkKind === "cone" || pvCh.atkKind === "lance") {
               lobbyFx.ring(lobbyGroup.position.x, 0.75 + lobbyGroup.position.y, 2.6, pvCh.color, 3.2, 0.4);
               lobbyFx.burst(lobbyGroup.position.x, 2.3 + lobbyGroup.position.y, 2.8, pvCh.color, 24, 5.5, 0.6, 4);
               beep(200, 0.12, "triangle", 0.05, 90);
             } else spawnLobbyShot(pvCh);
           }
-          if (pt >= preview.dur) stopPreview();
+          if (pvCh.id === "zara" && preview.step === 2 && preview.fired &&
+              pt >= preview.dur * 0.45 + 0.85 && pvLm.model.weapon &&
+              !pvLm.model.weapon.visible) {
+            pvLm.model.weapon.visible = true; /* reaparece na mão */
+            lobbyFx.burst(lobbyGroup.position.x + 0.7, 2.5 + lobbyGroup.position.y, 2.6, 0xfbbf24, 12, 3, 0.4, 3);
+          }
+          if (pt >= preview.dur && !(pvCh.id === "zara" && preview.step === 2 && pt < preview.dur * 0.45 + 0.9)) stopPreview();
         } else if (preview.kind === "block") {
           var bkIn = clamp(pt / 0.2, 0, 1), bkOut = clamp((preview.dur - pt) / 0.35, 0, 1);
           pvLm.model.blockK = Math.min(bkIn, bkOut);
