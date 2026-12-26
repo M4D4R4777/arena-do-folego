@@ -1127,6 +1127,18 @@
   .setToggle.on::after { left: 27px; background: #042f2e; }
   .setNote { color: #93a4c8; font-size: 11.5px; font-weight: 600; line-height: 1.45;
     margin: 6px 2px 0; }
+  .keyBtn { flex: none; min-width: 104px; min-height: 42px; padding: 0 14px;
+    border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 800;
+    font-size: 13.5px; color: #fde68a; background: rgba(255,210,63,.08);
+    border: 1.5px solid rgba(255,210,63,.45); }
+  .keyBtn:active { transform: scale(.96); }
+  .keyBtn.listening { color: #451a03; border-color: #ffd23f;
+    background: linear-gradient(180deg, #fde68a, #f59e0b);
+    animation: keyPulse .8s ease-in-out infinite alternate; }
+  @keyframes keyPulse { from { box-shadow: 0 0 0 0 rgba(255,210,63,.0); }
+    to { box-shadow: 0 0 0 5px rgba(255,210,63,.28); } }
+  #keybindMsg { min-height: 16px; color: #fde68a; }
+  #btnKeysReset { width: 100%; margin-top: 10px; }
   @container (min-aspect-ratio: 1/1) and (max-height: 620px) and (max-width: 1100px) {
     /* girado no retrato, o canto superior direito do jogo cai no
        canto inferior da tela: afasta da barra do celular */
@@ -1398,7 +1410,7 @@
 
   <div id="joyBase"><div id="joyKnob"></div></div>
   <div id="touchBtns">
-    <button class="tBtn" id="btnBlock" aria-label="Defesa (segure F ou K) — bloqueia 50% do dano, gasta stamina">
+    <button class="tBtn" id="btnBlock" aria-label="Defesa (segure Q ou o botão) — bloqueia 50% do dano, gasta stamina">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.6L12 3z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg>
       <small>Defesa</small>
     </button>
@@ -1406,12 +1418,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9a3 3 0 1 0-3-3"/><path d="M2 12h14a3 3 0 1 1-3 3"/><path d="M4 16h6"/></svg>
       <small>Esquiva</small>
     </button>
-    <button class="tBtn" id="btnAbility" aria-label="Usar habilidade — gasta mana">
+    <button class="tBtn" id="btnAbility" aria-label="Usar habilidade (E ou o botão) — gasta mana">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
       <span id="abilityCdTxt"></span>
       <small id="abilityName">Habilidade</small>
     </button>
-    <button class="tBtn" id="btnAttack" aria-label="Atacar (segure) — gasta stamina">
+    <button class="tBtn" id="btnAttack" aria-label="Atacar (segure Espaço ou o botão) — gasta stamina">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 14.5 9.5M14 4l6 6-8.5 2.5L9 10l5-6z"/><path d="m13 13 3 3M3 21l2.5-.5L5 18 3 21z"/></svg>
       <small>Atacar</small>
       <span id="comboPips" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -1515,7 +1527,7 @@
           <div class="skillLine"><span class="tag abi">Habilidade</span><span id="detailAbi"><b>Dash Elétrico</b> — avança como um raio atravessando inimigos.</span></div>
           <div class="skillLine"><span class="tag anim">Animação</span><span id="detailAnim">Saltitante, quicando sem parar.</span></div>
           <div class="skillLine"><span class="tag role">Função</span><span id="detailRole"></span></div>
-          <div class="skillLine"><span class="tag dash">Defesa + Esquiva</span><span id="detailDash">Segure <b>F/K</b> ou o botão <b>Defesa</b> pra bloquear <b>50% do dano</b> (gasta stamina; sem stamina a defesa quebra e você fica exausto). <b>Shift</b> é a esquiva com invencibilidade — esquiva perfeita no último instante recupera stamina e mana. Atacar também gasta stamina.</span></div>
+          <div class="skillLine"><span class="tag dash">Defesa + Esquiva</span><span id="detailDash">No PC: <b>Espaço</b> ataca (segurar), segure <b>Q</b> pra defender e <b>E</b> usa a habilidade — ou use os botões na tela. Defesa bloqueia <b>50% do dano</b> (gasta stamina; sem stamina ela quebra e você fica exausto). <b>Shift</b> é a esquiva com invencibilidade — esquiva perfeita no último instante recupera stamina e mana. Atacar também gasta stamina.</span></div>
         </div>
         <div id="detailStats">
           <div class="statRow"><span>Vida</span><div class="statBar"><i id="stHp"></i></div></div>
@@ -1629,6 +1641,27 @@
           <label>Vibração<small>Treme ao tomar dano e ao eliminar</small></label>
           <button class="setToggle" id="setVibrate" type="button" role="switch" aria-label="Vibração"></button>
         </div>
+        <div class="setRow">
+          <label>Teclas do PC<small>Toque numa ação e aperte a tecla nova. Movimento continua no WASD/setas; no celular os botões não mudam.</small></label>
+        </div>
+        <div class="setRow">
+          <label>Atacar<small>Segurar pra atacar sem parar</small></label>
+          <button class="keyBtn" id="keyAttack" type="button" data-key-action="attack" aria-label="Trocar a tecla de atacar"></button>
+        </div>
+        <div class="setRow">
+          <label>Defesa<small>Segurar pra bloquear</small></label>
+          <button class="keyBtn" id="keyBlock" type="button" data-key-action="block" aria-label="Trocar a tecla de defesa"></button>
+        </div>
+        <div class="setRow">
+          <label>Especial<small>Habilidade do personagem</small></label>
+          <button class="keyBtn" id="keyAbility" type="button" data-key-action="ability" aria-label="Trocar a tecla do especial"></button>
+        </div>
+        <div class="setRow">
+          <label>Esquiva<small>Dash com invencibilidade</small></label>
+          <button class="keyBtn" id="keyDodge" type="button" data-key-action="dodge" aria-label="Trocar a tecla de esquiva"></button>
+        </div>
+        <p class="setNote" id="keybindMsg" role="status"></p>
+        <button class="ghostBtn" id="btnKeysReset" type="button">Restaurar teclas padrão (Espaço · Q · E · Shift)</button>
       </div>
 
       <div class="setGroup">
@@ -1702,10 +1735,21 @@
     <div class="card">
       <h2 class="panelTitle" style="color:#fff;text-shadow:0 3px 0 #334155">PAUSADO</h2>
       <div id="pauseStats"></div>
-      <p class="tagline">Os bots estão esperando…<br>WASD move · segure <b>F/K</b> ou o botão <b>Defesa</b> pra bloquear 50% do dano (gasta stamina; sem stamina a defesa quebra e você fica exausto) · <b>Shift</b> esquiva com invencibilidade (esquiva perfeita recupera stamina e mana) · atacar gasta stamina · <b>Q/Espaço</b> habilidade gasta mana · arraste com o botão direito ou o dedo na tela pra girar a câmera · rodinha ou pinça dá zoom · <b>C</b> reseta a câmera.</p>
+      <p class="tagline">Os bots estão esperando…<br>WASD move · <b id="pkAtk">Espaço</b> ataca (segurar, gasta stamina) · segure <b id="pkBlock">Q</b> ou o botão <b>Defesa</b> pra bloquear 50% do dano (gasta stamina; sem stamina a defesa quebra e você fica exausto) · <b id="pkDodge">Shift</b> esquiva com invencibilidade (esquiva perfeita recupera stamina e mana) · <b id="pkAbi">E</b> habilidade gasta mana · clique esquerdo trava o alvo · arraste com o botão direito ou o dedo na tela pra girar a câmera · rodinha ou pinça dá zoom · <b>C</b> reseta a câmera.</p>
       <button class="bigBtn" id="btnResume">CONTINUAR</button>
       <button class="ghostBtn" id="btnPauseSettings" type="button">⚙️ Configurações</button>
       <button class="ghostBtn" id="btnQuitMatch">Sair pro lobby</button>
+    </div>
+  </div>
+
+  <!-- Bônus de atualização: aparece uma única vez pra quem já tinha perfil -->
+  <div class="overlay" id="bonusOverlay" hidden>
+    <div class="card">
+      <h2 class="panelTitle" style="color:#ffd23f;text-shadow:0 3px 0 #b45309">BÔNUS DE ATUALIZAÇÃO!</h2>
+      <p class="tagline">Obrigado por continuar jogando o Arena do Fôlego.<br>
+      Você ganhou <b style="color:#ffd23f">+1.000 de ouro</b> — bônus único desta atualização, pra desbloquear lutador ou skin no Cofre/Loja.</p>
+      <p class="tagline">Controles novos no PC: <b>Espaço</b> ataca · <b>Q</b> defende · <b>E</b> especial · <b>Shift</b> esquiva. No celular, tudo igual.</p>
+      <button class="bigBtn" id="btnBonus" type="button">PEGAR +1.000 DE OURO</button>
     </div>
   </div>
 </div>
@@ -1750,15 +1794,17 @@
                       difíceis (floorDiff). Progresso salvo neste
                       navegador (localStorage).
    6. Combate ....... Ganha quem joga melhor, não quem aperta mais:
-                      DEFESA (segurar F/K ou botão Defesa) corta 50%
+                      DEFESA (segurar Q ou botão Defesa) corta 50%
                       do dano, mas drena stamina e cada golpe
                       bloqueado drena mais; sem stamina a defesa
                       QUEBRA e o lutador fica exausto/vulnerável.
                       ESQUIVA (Shift) é o dash com invencibilidade;
                       esquivar no último instante (esquiva perfeita)
                       devolve stamina+mana e desacelera o tempo.
-                      ATACAR também gasta stamina (custo por
-                      personagem) e a HABILIDADE gasta mana.
+                      ATACAR (segurar Espaço ou botão Atacar;
+                      clique esquerdo só trava o alvo) também gasta
+                      stamina (custo por personagem) e a HABILIDADE
+                      (tecla E ou botão) gasta mana.
                       BALANCEAMENTO POR FUNÇÃO (tabela ROLES):
                       quem luta de perto tem mais fôlego — Tanque
                       140 de stamina, Lutador 125, Assassino 115,
@@ -1898,14 +1944,14 @@
       abiName:"Modo Turbo", abiCd:11, abiAnim:"lean",
       abiDesc:"corre e atira muito mais rápido por 5 segundos.",
       desc:"Café da manhã da Rajada Louca é energético com energético." },
-    { id:"otto", name:"Colosso", title:"Mochila do Apocalipse", type:"Corpo a corpo", role:"tanque",
+    { id:"otto", name:"Colosso", title:"Mochila do Apocalipse", type:"Distância", role:"tanque",
       color:0x65a30d, accent:0x365314, skin:0xd9a066, pants:0x3f3f46, hair:0x78350f,
-      accessory:"bigbag", weapon:"bag", anim:"stomp", animLabel:"Marcha larga balançando a mochila gigante",
-      hp:150, speed:9.0, dmg:22, range:3.5, atkRate:0.72, atkKind:"melee", atkAnim:"bagspin",
-      atkName:"Mochilada", atkDesc:"gira a mochila cheia de troféus nos outros.",
+      accessory:"bigbag", weapon:"grenade", anim:"stomp", animLabel:"Marcha larga com a granada erguida na mão",
+      hp:150, speed:9.0, dmg:20, range:10, atkRate:0.78, atkKind:"grenade", atkAnim:"grenadethrow",
+      atkName:"Granadas do apocalipse", atkDesc:"granada curta em arco alto, saque rápido do cinto com arremesso reto e veloz, e duas granadas de uma vez — explodem onde caem, em área.",
       abiName:"Mochila Explosiva", abiCd:12, abiAnim:"throwbig",
       abiDesc:"arremessa uma mochila que explode causando dano alto em área.",
-      desc:"Carrega tudo que roubou na vida. E usa como arma." },
+      desc:"Carrega tudo que roubou na vida — e um cinto cheio de granadas." },
     { id:"zara", name:"Miragem", title:"A Última Ilusão", type:"Corpo a corpo", role:"assassino",
       color:0x7c3aed, accent:0xfbbf24, skin:0xb97a4e, pants:0x2e1065, hair:0x111827,
       accessory:"glasses", weapon:"swords", anim:"spin", animLabel:"Girando o corpo a cada passo",
@@ -2014,7 +2060,7 @@
     maya: ["Flecha rápida", "Tiro de lado", "Flecha carregada"],
     igor: ["Tiro do ombro", "Tiro da cintura", "Explosão de chumbo"],
     nina: ["Pistola direita", "Pistola esquerda", "Duas pistolas"],
-    otto: ["Giro da mochila", "Mochilada lateral", "Esmagamento"],
+    otto: ["Granada curta", "Saque rápido", "Duas granadas"],
     zara: ["Estocada de uma mão", "Estocada dupla", "Lâmina arremessada"],
     enzo: ["Onda sonora", "Varredura sônica", "Grito muralha"],
     pri: ["Pedra da terra", "Semente girando", "Rocha viva"],
@@ -2027,6 +2073,10 @@
     machado: ["Machadada vertical", "Varredura cega", "Giro do carrasco"],
     corrente: ["Foice lançada", "Giro da corrente", "Foice que atravessa"]
   };
+  /* instante (fração da animação) em que a granada SAI da mão do
+     Colosso em cada golpe — arena, prévia e visibilidade da mão
+     usam o mesmo número, pra granada nunca voar antes do gesto */
+  var GRENADE_RELEASE = [0.46, 0.52, 0.48];
   var COMBO_DMG = [0.9, 1, 1.25], COMBO_RANGE = [0.95, 1, 1.15],
       COMBO_CD = [0.95, 1, 1.15], COMBO_ARC = [0.92, 1, 1.3],
       COMBO_KNOCK = [0.85, 1, 1.5];
@@ -2037,8 +2087,12 @@
       if (ch.id === "zara") { fx.range = 2; fx.dmg = 1.7; fx.cd = 2; } /* dobro do alcance; recarga espera a lâmina voltar */
       if (ch.id === "maya") { fx.dmg = 1.35; fx.cd = 1.3; }  /* flecha carregada */
       if (ch.id === "trovao") fx.range = 1.4;                /* investida longa */
-      if (["theo", "caio", "otto", "machado", "nox", "enzo"].indexOf(ch.id) >= 0) fx.arc = 1.5;
+      if (["theo", "caio", "machado", "nox", "enzo"].indexOf(ch.id) >= 0) fx.arc = 1.5;
       if (ch.id === "mare") fx.knock = 2.1;
+    }
+    if (ch.id === "otto") { /* granada: saque rápido recarrega antes,
+         duas granadas demora mais pra preparar de novo */
+      fx.cd = [1.0, 0.78, 1.25][step];
     }
     if (ch.id === "zara" && step < 2) { /* estocada: estreita e um pouco mais longa */
       fx.arc = step ? 0.78 : 0.58;
@@ -2424,6 +2478,37 @@
   var SETTINGS_DEFAULTS = { camSens:1, joySens:1, vibrate:true,
     quality:2, master:0.9, music:0.55, sfx:0.9,
     fps:false, mode60:true, fxLevel:2 };
+  /* Teclas do PC remapeáveis (Configurações): padrão Espaço ataca,
+     Q defende, E especial, Shift esquiva. Salvas no perfil, neste
+     aparelho. WASD/setas (mover), C (câmera), P/Esc (pausa), Tab
+     (placar) e Enter são reservadas e não podem ser escolhidas. */
+  var KEY_DEFAULTS = { attack:" ", block:"q", ability:"e", dodge:"shift" };
+  var KEY_ACTIONS = { attack:"Atacar", block:"Defesa",
+    ability:"Especial", dodge:"Esquiva" };
+  var KEY_RESERVED = { w:1, a:1, s:1, d:1, arrowup:1, arrowdown:1,
+    arrowleft:1, arrowright:1, c:1, p:1, escape:1, tab:1, enter:1, meta:1 };
+  function keyLabel(k) {
+    if (k === " ") return "Espaço";
+    var names = { shift:"Shift", control:"Ctrl", alt:"Alt",
+      arrowup:"↑", arrowdown:"↓", arrowleft:"←", arrowright:"→" };
+    if (names[k]) return names[k];
+    return k.length === 1 ? k.toUpperCase()
+      : k.charAt(0).toUpperCase() + k.slice(1);
+  }
+  function sanitizeKeys(d) {
+    var out = {}, used = {}, src = (d && typeof d === "object") ? d : {};
+    ["attack", "block", "ability", "dodge"].forEach(function (a) {
+      var k = typeof src[a] === "string" ? src[a].toLowerCase() : "";
+      if (!k || k.length > 12 || KEY_RESERVED[k] || used[k]) k = KEY_DEFAULTS[a];
+      if (used[k]) { /* padrão ocupado por outra ação: pega uma livre */
+        var spare = ["f", "j", "k", "l", "r", "u", "i", "o"];
+        for (var i = 0; i < spare.length; i++)
+          if (!used[spare[i]]) { k = spare[i]; break; }
+      }
+      out[a] = k; used[k] = 1;
+    });
+    return out;
+  }
   function sanitizeSettings(d) {
     var s = {}, src = (d && typeof d === "object") ? d : {};
     function num(v, def, lo, hi) {
@@ -2440,10 +2525,13 @@
     s.fps = src.fps == null ? SETTINGS_DEFAULTS.fps : !!src.fps;
     s.mode60 = src.mode60 == null ? SETTINGS_DEFAULTS.mode60 : !!src.mode60;
     s.fxLevel = clamp(Math.round(num(src.fxLevel, SETTINGS_DEFAULTS.fxLevel, 0, 2)), 0, 2);
+    s.keys = sanitizeKeys(src.keys);
     return s;
   }
+  var updateBonusPending = false; /* bônus de atualização a pegar */
   function loadProfile() {
     var base = { gold:350, owned:{}, equipped:{}, selected:0, mode:"solo", diff:1, map:0,
+      bonusV280:true, /* perfil novo: sem bônus (já tem os 350 de boas-vindas) */
       unlocked: [], teamForm: [],
       builds: [], buildsCustom:false, settings: sanitizeSettings(null) };
     try {
@@ -2487,6 +2575,12 @@
           return v === 0 || v === 0.5 || v === 1;
         }).slice(-10);
       }
+      /* BÔNUS DE ATUALIZAÇÃO: +1.000 de ouro UMA única vez pra quem
+         já tinha perfil. O aviso aparece na abertura e o ouro só
+         entra ao pegar; pegar marca a flag no perfil e nunca
+         repete nas próximas aberturas. */
+      base.bonusV280 = d.bonusV280 === true;
+      updateBonusPending = !base.bonusV280;
     } catch (e) { /* sem armazenamento: joga sem salvar */ }
     return base;
   }
@@ -2776,12 +2870,16 @@
           T(step === 0 ? 1520 : 1240, 0.07, "square", 0.028, step === 0 ? 720 : 580, 0, 3400);
         }
         break;
-      case "otto": /* Colosso: mochila baque abafado + moedas tilintando */
-        N(0.16, 0.06, "bandpass", 800, 260);
-        T(step === 2 ? 88 : 125, 0.2, "sine", 0.12, 50, 0.03, 700);
-        T(2093, 0.09, "sine", 0.016, 0, 0.05);
-        T(2637, 0.08, "sine", 0.013, 0, 0.1);
-        if (step === 1) T(1760, 0.09, "sine", 0.015, 0, 0.16);
+      case "otto": /* Colosso: clique do pino + assobio da granada
+           voando (a explosão toca onde ela cai) */
+        N(0.05, 0.05, "bandpass", 2600, 1400, 0, 5);
+        T(2093, 0.07, "sine", 0.014, 0, 0.03);
+        N(step === 1 ? 0.16 : 0.26, 0.045, "bandpass",
+          step === 1 ? 1600 : 900, 3200, 0.04, 3);
+        if (step === 2) {
+          N(0.05, 0.04, "bandpass", 2200, 1200, 0.06, 5);
+          T(1760, 0.07, "sine", 0.012, 0, 0.09);
+        }
         break;
       case "zara": /* Miragem: espada cortando; 2 = duas; 3 = lâmina arremessada girando */
         if (step === 2) {
@@ -4611,6 +4709,15 @@
           body.add(BOX(0.17, 0.88, 0.08, M(0x365314, 0.85), x, 1.68, td / 2 + 0.06));
           body.add(GEM(0.06, 0xfacc15, x, 1.42, td / 2 + 0.12));
         });
+        /* bandoleira diagonal + cinto de granadas: é daqui que ele
+           PEGA a próxima no saque rápido e no fim de cada arremesso */
+        var bandolier = BOX(0.2, 1.35, 0.07, M(0x451a03, 0.85), 0, 1.74, td / 2 + 0.05);
+        bandolier.rotation.z = 0.72; body.add(bandolier);
+        grenadePart(body, -0.4, 1.98, td / 2 + 0.14, 0.62);
+        grenadePart(body, -0.04, 1.74, td / 2 + 0.18, 0.62);
+        grenadePart(body, 0.32, 1.5, td / 2 + 0.14, 0.62);
+        grenadePart(body, -0.44, 1.2, 0.36, 0.68);
+        grenadePart(body, 0.44, 1.2, 0.36, 0.68);
         break;
       }
       case "zara":
@@ -4983,6 +5090,26 @@
       var wrap = TOR(0.115, 0.045, matDark, 0, y + 0.17, 0);
       wrap.rotation.x = Math.PI / 2; parent.add(wrap);
     }
+    /* granada de mão: corpo verde-oliva segmentado, faixa vermelha,
+       tampa, alavanca e argola dourada do pino — grande o bastante
+       pra ler de longe que é UMA GRANADA na mão dele */
+    function grenadePart(parent, x, y, z, s) {
+      var g = new THREE.Group();
+      g.position.set(x, y, z); g.scale.setScalar(s || 1);
+      g.add(SPH(0.27, M(0x3f6212, 0.55, 0.25), 0, 0, 0, 0.95, 1.12, 0.95));
+      [-0.13, 0.02, 0.16].forEach(function (gy) {
+        var bandG = TOR(0.255, 0.032, M(0x1a2e05, 0.6, 0.3), 0, gy, 0);
+        bandG.rotation.x = Math.PI / 2; g.add(bandG);
+      });
+      var stripeG = TOR(0.262, 0.04, ME(0xef4444, 0.65), 0, -0.05, 0);
+      stripeG.rotation.x = Math.PI / 2; g.add(stripeG);
+      g.add(DEC(0.11, 0.13, 0.16, matSteel, 0, 0.34, 0));
+      var leverG = BOX(0.07, 0.34, 0.05, matSteel, 0.16, 0.22, 0);
+      leverG.rotation.z = -0.35; g.add(leverG);
+      g.add(TOR(0.11, 0.028, matGold, -0.17, 0.4, 0));
+      parent.add(g);
+      return g;
+    }
     function gripWrap(parent, y, r, color) {
       for (var gi = 0; gi < 3; gi++) {
         var ring = TOR(r, 0.028, M(color, 0.85), 0, y + gi * 0.11, 0);
@@ -5189,15 +5316,11 @@
           w.add(GEM(0.06, 0xfacc15, 0, 0.1, -0.08));
         });
         break;
-      case "bag": { /* mochila-clava do Colosso */
-        var bagW = SPH(0.52, matAccentCloth, 0, -0.42, 0.12, 0.95, 1.1, 0.72);
-        weapon.add(bagW);
-        weapon.add(BOX(0.36, 0.36, 0.08, M(0xf59e0b, 0.85), 0, -0.46, 0.5));
-        weapon.add(TOR(0.2, 0.05, matWood, -0.2, 0.16, 0.12));
-        weapon.add(TOR(0.2, 0.05, matWood, 0.2, 0.16, 0.12));
-        weapon.add(GEM(0.09, 0x38bdf8, 0.3, -0.2, 0.42));
+      case "grenade": /* Colosso: granada na mão direita (a da
+           esquerda só aparece no golpe 3, das duas granadas) */
+        grenadePart(weapon, 0, 0.18, 0.1, 1.2);
+        grenadePart(weaponL, 0, 0.18, 0.1, 1.2);
         break;
-      }
       case "swords": /* espadas gêmeas douradas com guarda curva */
         [weapon, weaponL].forEach(function (w, hi) {
           w.add(DEC(0.06, 0.07, 0.4, M(0x2e1065, 0.7), 0, 0.04, 0));
@@ -5437,7 +5560,7 @@
       bow: [0, 0, 0.62], swords: [0, 1.63, 0],
       chainblades: [0.14, 1.53, 0], spear: [0, 3.0, 0],
       lance: [0, 3.45, 0], axe: [0.85, 1.8, 0], sickle: [0.8, 0.75, 0],
-      hammer: [0, 1.92, 0], gloves: [0, 0.2, 0.35], bag: [0, -0.4, 0.3]
+      hammer: [0, 1.92, 0], gloves: [0, 0.2, 0.35], grenade: [0, 0.2, 0.1]
     }[ch.weapon] || [0, 1, 0];
     var weaponTip = new THREE.Object3D();
     weaponTip.position.set(tipLocal[0], tipLocal[1], tipLocal[2]);
@@ -5446,7 +5569,7 @@
        também tem marcador de boca/ponta — o tiro do golpe da esquerda
        nasce da arma ESQUERDA, não da direita abaixada */
     var weaponTipL = null;
-    if (["blaster2", "knives", "swords", "chainblades"].indexOf(ch.weapon) >= 0) {
+    if (["blaster2", "knives", "swords", "chainblades", "grenade"].indexOf(ch.weapon) >= 0) {
       weaponTipL = new THREE.Object3D();
       weaponTipL.position.set(tipLocal[0], tipLocal[1], tipLocal[2]);
       weaponL.add(weaponTipL);
@@ -5585,7 +5708,7 @@
     maya:  ["Rebolado de Ouro", "Quadril de ouro, arco erguido", "Floss Dourado", "Floss com o arco pro alto"],
     igor:  ["Robô da Fumaça", "Travado em degraus, escopeta pra cima", "Floss Travado", "Floss de robô, sem sair do lugar"],
     nina:  ["Turbo Maluco", "Pistolas pro céu sem parar", "Floss Turbo", "O floss mais rápido da arena"],
-    otto:  ["Balanço da Mochila", "Mochila pendulando do lado", "Floss Pesadão", "Mochila no ombro, quadril solto"],
+    otto:  ["Balanço da Mochila", "Granada erguida, pisada larga", "Floss Pesadão", "Granada no alto, quadril solto"],
     zara:  ["Dança das Lâminas", "Espadas como asas, girando", "Floss da Miragem", "Floss com as espadas abertas"],
     enzo:  ["Show do Eco", "Microfone no alto, mão pra plateia", "Floss do Palco", "Floss de estrela do show"],
     pri:   ["Dança da Floresta", "Braços de galho, cajado plantado", "Floss da Raiz", "Pé firme na terra, quadril de onda"],
@@ -6229,10 +6352,12 @@
         elbowAddL = -0.32; elbowAddR = -0.32;
         weaponPitch = weaponPitchL = 1.5;
         break;
-      case "bag": /* mochila pendurada ao lado, balançando fora da perna */
-        armR = -0.18 + wSwing * 0.7; armRz = -0.58;
-        elbowAddR = 0.1; weaponPitch = 0.18;
-        armL = -wSwing; armLz = 0.5;
+      case "grenade": /* granada erguida ao lado da cabeça, fora da
+           silhueta do tronco, pronta pra arremessar; esquerda livre
+           balançando na marcha */
+        armR = -0.95 + wSwing * 0.25; armRz = -0.88;
+        elbowAddR = -0.85; weaponPitch = 0.12;
+        armL = -wSwing; armLz = 0.52;
         break;
       case "swords": case "chainblades": /* lâminas em guarda, ponta pra cima e pra frente */
         armL = -0.32 - wSwing; armR = -0.32 + wSwing;
@@ -6288,7 +6413,7 @@
          haste inclinada pra trás, cano pra baixo, lâmina deitada */
       var dashPitch = { staff: -1.0, earthstaff: -1.0, firestaff: -1.0,
         trident: -1.0, hammer: -1.25, spear: -0.7, lightwand: -1.15,
-        icewand: -0.8, mic: -0.6, bag: 0.75, blaster: 1.95,
+        icewand: -0.8, mic: -0.6, grenade: 0.45, blaster: 1.95,
         blaster2: 1.95, knives: 2.95, swords: 2.85, chainblades: 2.9,
         lance: -1.0, axe: -1.2, sickle: -0.8,
         gloves: 0.5 }[ch.weapon];
@@ -6329,7 +6454,7 @@
          pé na frente do corpo e a lâmina sobe na diagonal do X */
       var guardPitch = { staff: 1.55, earthstaff: 1.55, firestaff: 1.55,
         trident: 1.55, hammer: 1.55, spear: 1.95, lightwand: 1.55,
-        icewand: 1.55, mic: 2.3, bag: 0.9, blaster: 1.85, blaster2: 1.8,
+        icewand: 1.55, mic: 2.3, grenade: 0.25, blaster: 1.85, blaster2: 1.8,
         knives: 2.25, swords: 2.25, chainblades: 2.25, lance: 1.55,
         axe: 1.55, sickle: 2.5, gloves: 0.3 }[ch.weapon];
       if (guardPitch != null) {
@@ -6682,30 +6807,59 @@
           legR = (step === 0 ? 0.5 : step === 1 ? -0.55 : 0.45) * aim;
           break;
         }
-        case "bagspin": /* Colosso: giro · mochilada lateral · esmagamento */
+        case "grenadethrow": { /* Colosso: 1 granada CURTA em arco
+             alto · 2 PEGA outra do cinto e joga RÁPIDO e reto ·
+             3 DUAS granadas, uma de cada mão. A granada some da mão
+             no instante do soltar (GRENADE_RELEASE) e ele pega outra
+             do cinto no fim do gesto. */
+          var grabBack = seg(0.8, 0.93, at);
           if (step === 0) {
-            yaw = at * Math.PI * 2;
-            armRz = -1.85 * k; armR = -0.5 * k; armLz = 1.2 * k;
-            lean += 0.22 * k; roll += 0.18 * k; crouch += 0.16 * k;
-            legL = -0.65 * k; legR = 0.65 * k;
-            weaponPitch = 0.55 * k;
+            var th0 = seg(0.3, 0.5, at) * (1 - seg(0.78, 0.92, at));
+            armR = mix(mix(-0.62, 2.3, wind), -1.55, th0);
+            armRz = mix(-0.66, -0.3, th0);
+            elbowAddR = mix(-0.7, 0.3, th0);
+            armL = -1.25 * k; armLz = 0.55 * k; elbowAddL = -0.2 * k;
+            yaw = 0.55 * wind - 0.5 * th0;
+            lean += -0.22 * wind + 0.42 * th0;
+            crouch += 0.18 * wind + 0.24 * th0; bob += 0.16 * th0;
+            legL = -0.65 * k; legR = 0.6 * k;
+            headTilt = -0.25 * wind + 0.2 * th0;
           } else if (step === 1) {
-            yaw = mix(-1.2, 1.3, seg(0.25, 0.55, at)) * (1 - seg(0.85, 1, at) * 0.4);
-            armR = -0.85 * k; armRz = -1.75 * k; armLz = 0.9 * k; armL = -0.4 * k;
-            lean += 0.3 * k; roll += 0.22 * k; crouch += 0.2 * k;
+            /* saque: a mão desce ao cinto, pega a granada (ela
+               aparece em at=0.26) e já emenda o arremesso rápido */
+            var grab1 = seg(0, 0.26, at) * (1 - seg(0.3, 0.42, at));
+            var back1 = seg(0.3, 0.42, at);
+            var th1 = seg(0.42, 0.56, at) * (1 - seg(0.78, 0.92, at));
+            armR = mix(mix(-0.62, -0.3, grab1), 1.85, back1 * (1 - th1));
+            armR = mix(armR, -1.7, th1);
+            armRz = mix(mix(-0.66, -0.12, grab1), -0.3, Math.max(back1, th1));
+            elbowAddR = mix(mix(-0.62, -1.05, grab1), 0.35, th1);
+            armL = mix(0.3, -1.3, th1); armLz = 0.6 * k;
+            yaw = 0.7 * back1 - 0.65 * th1;
+            lean += 0.18 * grab1 - 0.15 * back1 + 0.5 * th1;
+            crouch += 0.22 * grab1 + 0.2 * th1; bob += 0.12 * th1;
             legL = -0.7 * k; legR = 0.65 * k;
-            weaponPitch = mix(0.18, 1.42, hit);
+            headTilt = 0.3 * grab1 - 0.1 * th1;
           } else {
-            var slamB = seg(0.32, 0.54, at) * (1 - seg(0.84, 1, at));
-            bob += 0.55 * wind - 0.04 * slamB; crouch += 0.4 * slamB;
-            armR = mix(2.35, -1.35, slamB); armL = mix(1.9, -1.0, slamB);
-            armRz = -0.8 * k; armLz = 0.7 * k;
-            elbowAddR = mix(-0.6, 0.1, slamB);
-            weaponPitch = mix(-0.9, 1.5, slamB);
-            lean += -0.25 * wind + 0.55 * slamB;
-            legL = -0.65 * k; legR = 0.6 * k; headTilt = -0.3 * wind + 0.3 * slamB;
+            var th2 = seg(0.32, 0.52, at) * (1 - seg(0.8, 0.93, at));
+            armR = mix(mix(-0.62, 2.25, wind), -1.6, th2);
+            armL = mix(mix(-0.62, 2.25, wind), -1.6, th2);
+            armRz = mix(-0.95, -0.35, th2); armLz = mix(0.95, 0.35, th2);
+            elbowAddR = elbowAddL = mix(-0.7, 0.3, th2);
+            lean += -0.25 * wind + 0.55 * th2;
+            crouch += 0.2 * wind + 0.3 * th2; bob += 0.3 * wind + 0.1 * th2;
+            legL = -0.7 * k; legR = 0.65 * k;
+            headTilt = -0.3 * wind + 0.25 * th2;
           }
+          /* fim do gesto: a direita desce ao cinto e volta com
+             outra granada (reaparece na mão em at=0.9) */
+          armR = mix(armR, -0.32, grabBack);
+          armRz = mix(armRz, -0.14, grabBack);
+          elbowAddR = mix(elbowAddR, -1.0, grabBack);
+          lean += 0.15 * grabBack; crouch += 0.12 * grabBack;
+          weaponPitch = 0.12; weaponPitchL = 0.12;
           break;
+        }
         case "swordslash": /* Miragem: estocada de uma mão · estocada dupla ·
              arremesso de uma lâmina (ela some da mão e volta depois) */
           crouch += 0.26 * k; legL = -1.0 * hit; legR = 0.8 * hit;
@@ -6995,7 +7149,7 @@
          cano recolhe, lâmina abre — nada atravessa tronco/cabeça */
       var abiPitch = { staff: 0.35, earthstaff: 0.35, firestaff: 0.35,
         trident: 0.35, hammer: 1.55, spear: 0.2, lightwand: 0.35,
-        icewand: 0.35, mic: 2.85, bag: 0.6, blaster: 1.85, blaster2: 1.8,
+        icewand: 0.35, mic: 2.85, grenade: 0.3, blaster: 1.85, blaster2: 1.8,
         lance: 0.35, axe: -0.8, sickle: 0.4,
         knives: 1.9, swords: 1.85, chainblades: 1.9, gloves: 0.3 }[ch.weapon];
       if (ch.abiAnim === "armsup") abiPitch = 0.55; /* cajado pro céu, ponta pra cima */
@@ -7075,6 +7229,23 @@
         sObj.position.set(0, pr[1] / 2, (0.19 + drawZ) / 2);
         sObj.rotation.x = Math.atan2(-dz, -dy);
       });
+    }
+    /* granada na mão: some no instante do arremesso e reaparece
+       quando ele pega outra do cinto; no golpe 2 ela só aparece
+       depois do saque; a da esquerda só existe no golpe 3; na
+       habilidade a mão fica livre pra mochila explosiva */
+    if (ch.weapon === "grenade" && m.weapon) {
+      var gStep = m.atkStep || 0, gRel = GRENADE_RELEASE[gStep];
+      if (atkT >= 0 && !dance) {
+        var gAt = Math.min(1, atkT);
+        m.weapon.visible = gStep === 1
+          ? (gAt >= 0.26 && gAt < gRel) || gAt >= 0.9
+          : gAt < gRel || gAt >= 0.9;
+        if (m.weaponL) m.weaponL.visible = gStep === 2 && gAt < gRel;
+      } else {
+        m.weapon.visible = !(abiT >= 0.45);
+        if (m.weaponL) m.weaponL.visible = false;
+      }
     }
     m.legL.rotation.x = legL; m.legR.rotation.x = legR;
     /* joelhos dobram quando a perna avança, agacha ou pousa */
@@ -7693,7 +7864,7 @@
           " " + buildNames(profile.builds) +
           (profile.buildsCustom ? "" : " (padrão recomendada pra função dele)") +
           ".</span>" : "");
-    $("detailDash").innerHTML = "Segure <b>F/K</b> ou o botão <b>Defesa</b> pra bloquear <b>50% do dano</b> " +
+    $("detailDash").innerHTML = "No PC: <b>" + keyLabel(settings.keys.attack) + "</b> ataca (segurar), segure <b>" + keyLabel(settings.keys.block) + "</b> pra defender e <b>" + keyLabel(settings.keys.ability) + "</b> usa a habilidade — ou use os botões na tela (dá pra trocar as teclas nas Configurações). Defesa bloqueia <b>50% do dano</b> " +
       "(drena " + String(Math.round(roleOf(ch).blockDrain * pbs.blockDrain * 10) / 10).replace(".", ",") + " de stamina por segundo, e cada golpe bloqueado drena mais; " +
       "sem stamina a defesa quebra e você fica exausto). <b>Shift</b> é a esquiva com invencibilidade (" +
       dashCostOf(ch, pf) + " de stamina, dash de " +
@@ -7944,11 +8115,64 @@
        no instante em que o projétil sai da arma */
     if (!quiet) sndAtk(ch, step || 0, 1, !!second);
   }
+  /* granada da prévia: sai da mão que jogou, voa em arco com o
+     anel vermelho marcando a queda e explode onde cai — a mesma
+     história da arena, na vitrine do Cofre/lobby */
+  function spawnLobbyGrenade(step) {
+    var lm = lobbyModels[selectedIdx], model = lm.model;
+    var yaw = model.root.rotation.y;
+    var fwdX = Math.sin(yaw), fwdZ = Math.cos(yaw);
+    var perpX = Math.cos(yaw), perpZ = -Math.sin(yaw);
+    var rootW = model.root.getWorldPosition(new THREE.Vector3());
+    var spec = [
+      { dist: 4.4, dur: 0.72, arcH: 3.4 },
+      { dist: 6.8, dur: 0.5, arcH: 1.5 },
+      { dist: 5.8, dur: 0.75, arcH: 2.8 }
+    ][step];
+    var throws = step === 2
+      ? [{ side: "R", off: 1.7 }, { side: "L", off: -1.7 }]
+      : [{ side: "R", off: 0 }];
+    throws.forEach(function (th) {
+      var mesh = makeGrenadeMesh(1.05);
+      var tipW = weaponTipWorld(model, th.side);
+      if (tipW) mesh.position.copy(tipW);
+      else mesh.position.set(rootW.x + 0.7, rootW.y + 2.4, rootW.z + 0.6);
+      var toX = rootW.x + fwdX * spec.dist + perpX * th.off;
+      var toZ = rootW.z + fwdZ * spec.dist + perpZ * th.off;
+      var toY = lobbyGroup.position.y + 0.38;
+      var ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.85, 36),
+        new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true,
+          opacity: 0.65, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(toX, toY - 0.2, toZ);
+      lobbyScene.add(ring);
+      lobbyScene.add(mesh);
+      lobbyShots.push({ mesh: mesh, ringMesh: ring, grenade: true, t: 0,
+        life: spec.dur, fromX: mesh.position.x, fromY: mesh.position.y,
+        fromZ: mesh.position.z, toX: toX, toY: toY, toZ: toZ,
+        arcH: spec.arcH, trailT: 0, color: 0xf97316 });
+    });
+    sndAtk(lm.ch, step, 1);
+  }
   function updateLobbyShots(dt) {
     for (var i = lobbyShots.length - 1; i >= 0; i--) {
       var s = lobbyShots[i];
       s.t += dt;
-      if (s.blade) { /* lâmina girando, caindo no chão da vitrine */
+      if (s.grenade) { /* arco, giro e fio de fumaça até cair */
+        var gk = Math.min(1, s.t / s.life);
+        s.mesh.position.set(lerp(s.fromX, s.toX, gk),
+          s.fromY + Math.sin(gk * Math.PI) * s.arcH - gk * (s.fromY - s.toY),
+          lerp(s.fromZ, s.toZ, gk));
+        s.mesh.rotation.x += dt * 9; s.mesh.rotation.z += dt * 7;
+        if (s.ringMesh)
+          s.ringMesh.material.opacity = 0.45 + Math.sin(elapsed * 18) * 0.3;
+        s.trailT -= dt;
+        if (s.trailT <= 0) {
+          s.trailT = 0.035;
+          lobbyFx.burst(s.mesh.position.x, s.mesh.position.y,
+            s.mesh.position.z, 0xd6d3d1, 1, 0.3, 0.5, 0.6);
+        }
+      } else if (s.blade) { /* lâmina girando, caindo no chão da vitrine */
         s.mesh.position.z += dt * 9.5;
         if (s.mesh.userData.spin) s.mesh.userData.spin.rotation.x += dt * 20;
         s.mesh.position.y += (s.t < 0.3 ? dt * 1.2 : -dt * 7);
@@ -7963,11 +8187,21 @@
           Math.random() < dt * 45)
         lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 1, 0.35, 0.62, 0.4);
       if (s.t >= s.life) {
-        /* impacto no fim do voo da prévia */
-        lobbyFx.flash(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z,
-          s.mesh.rotation.y, s.color, 1.25, 0.12);
-        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 16, 4.5, 0.6, 3);
-        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, 0xfff7d6, 6, 4.6, 0.42, 3.2);
+        if (s.grenade) {
+          /* explosão onde a granada da prévia caiu */
+          lobbyFx.flash(s.toX, s.toY + 0.5, s.toZ, 0, 0xfde047, 2.2, 0.14);
+          lobbyFx.burst(s.toX, s.toY + 0.5, s.toZ, 0xf97316, 30, 8, 0.7, 7);
+          lobbyFx.burst(s.toX, s.toY + 0.8, s.toZ, 0x78716c, 12, 3, 1.0, 3);
+          lobbyFx.ring(s.toX, s.toY - 0.1, s.toZ, 0xf97316, 3.4, 0.45);
+          beep(68, 0.34, "sawtooth", 0.085, 34);
+          if (s.ringMesh) lobbyScene.remove(s.ringMesh);
+        } else {
+          /* impacto no fim do voo da prévia */
+          lobbyFx.flash(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z,
+            s.mesh.rotation.y, s.color, 1.25, 0.12);
+          lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 16, 4.5, 0.6, 3);
+          lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, 0xfff7d6, 6, 4.6, 0.42, 3.2);
+        }
         if (s.hideWeapon) s.hideWeapon.visible = true;
         lobbyScene.remove(s.mesh);
         lobbyShots.splice(i, 1);
@@ -11192,7 +11426,7 @@
   /* Efeito do ataque NO AMBIENTE, na lógica do elemento/arma:
      fogo queima o chão, gelo congela e levanta cristais, água
      respinga e deixa poça, terra levanta pedrinhas, raio faísca,
-     trevas solta fumaça, luz deixa brilho, martelo/machado/mochila
+     trevas solta fumaça, luz deixa brilho, martelo/machado/granada
      espalham pedrinhas e faíscas, lâmina corta com faísca, flecha
      e tiro impactam. Leve: pool com teto no makeFx e a qualidade
      gráfica manda (Baixo desliga chão/cristal). power: 0.6 golpe 1,
@@ -11226,7 +11460,7 @@
     } else if (el === "Luz") {
       arenaFx.ground(x, z, 0xf59e0b, 2.0 * p, 1.6, 0.42);
       arenaFx.burst(x, 0.7, z, 0xfde68a, Math.round(11 * p), 3.6, 0.42, 5.5);
-    } else if (ch.weapon === "hammer" || ch.weapon === "axe" || ch.weapon === "bag") {
+    } else if (ch.weapon === "hammer" || ch.weapon === "axe" || ch.weapon === "grenade") {
       /* pancada pesada no chão: pedrinhas voando + faíscas + poeira */
       arenaFx.ground(x, z, 0x292524, 2.0 * p, 1.7, 0.55);
       arenaFx.shards(x, z, 0x9ca3af, Math.round(7 * p), 0.8 * p);
@@ -11338,6 +11572,79 @@
     gem.position.y = -0.24; spin.add(gem);
     return grp;
   }
+  /* granada voando (arena e prévia): a MESMA cara da que ele
+     segura na mão — corpo segmentado, faixa vermelha, pino dourado */
+  function makeGrenadeMesh(scale) {
+    var grp = new THREE.Group();
+    var bodyG = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 12),
+      mat(0x3f6212, 0.55, 0.25));
+    bodyG.scale.set(0.95, 1.12, 0.95); bodyG.castShadow = true; grp.add(bodyG);
+    [-0.13, 0.02, 0.16].forEach(function (gy) {
+      var bandG = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.032, 8, 20),
+        mat(0x1a2e05, 0.6, 0.3));
+      bandG.rotation.x = Math.PI / 2; bandG.position.y = gy; grp.add(bandG);
+    });
+    var stripeG = new THREE.Mesh(new THREE.TorusGeometry(0.262, 0.028, 8, 20),
+      glowMat(0xef4444, 1, 0.65));
+    stripeG.rotation.x = Math.PI / 2; stripeG.position.y = -0.05; grp.add(stripeG);
+    var capG = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.16, 10),
+      mat(0xd7dee9, 0.3, 0.72));
+    capG.position.y = 0.34; grp.add(capG);
+    var leverG = box(0.07, 0.34, 0.05, 0xd7dee9, 0.16, 0.22, 0, 0.3);
+    leverG.rotation.z = -0.35; grp.add(leverG);
+    var pinG = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 8, 18),
+      mat(0xfacc15, 0.32, 0.65));
+    pinG.position.set(-0.17, 0.4, 0); grp.add(pinG);
+    grp.scale.setScalar(scale || 1);
+    return grp;
+  }
+
+  /* arremesso de granada do Colosso: sai DA MÃO que jogou (direita
+     nos golpes 1/2, as duas no golpe 3), voa em arco com fio de
+     fumaça, o anel vermelho marca onde vai cair e ela EXPLODE
+     onde cai, em área. Golpe 1 curto e alto, golpe 2 reto e
+     rápido, golpe 3 duas espalhadas no ponto. */
+  function spawnGrenade(f, tx, tz, step, crit, fx) {
+    var spec = [
+      { durK: 9, durMin: 0.45, durMax: 0.8, arcH: 4.4, radius: 2.7, knock: 9 },
+      { durK: 17, durMin: 0.3, durMax: 0.62, arcH: 1.7, radius: 2.4, knock: 8 },
+      { durK: 11, durMin: 0.45, durMax: 0.85, arcH: 3.6, radius: 2.5, knock: 11 }
+    ][step];
+    var perpX = Math.cos(f.angle), perpZ = -Math.sin(f.angle);
+    var throws = step === 2
+      ? [{ x: tx + perpX * 1.9, z: tz + perpZ * 1.9, side: "R", mult: 0.62 },
+         { x: tx - perpX * 1.9, z: tz - perpZ * 1.9, side: "L", mult: 0.62 }]
+      : [{ x: tx, z: tz, side: "R", mult: 1 }];
+    throws.forEach(function (th) {
+      var mesh = makeGrenadeMesh(step === 2 ? 0.95 : 1.05);
+      var ox = f.x + Math.sin(f.angle) * 1.1, oy = 2.1 + f.y,
+          oz = f.z + Math.cos(f.angle) * 1.1;
+      if (f.model && f.model.tip) {
+        f.model.root.position.set(f.x, f.y, f.z);
+        f.model.root.rotation.y = f.angle;
+        var tipG = weaponTipWorld(f.model, th.side);
+        if (tipG) { ox = tipG.x; oy = tipG.y; oz = tipG.z; }
+      }
+      mesh.position.set(ox, oy, oz);
+      arenaScene.add(mesh);
+      var gx = th.x, gz = th.z;
+      var gq = Math.pow(gx / (ARENA_RX - 1), 2) + Math.pow(gz / (ARENA_RZ - 1), 2);
+      if (gq > 1) { var gsc = 1 / Math.sqrt(gq); gx *= gsc; gz *= gsc; }
+      var ring = new THREE.Mesh(
+        new THREE.RingGeometry(spec.radius - 0.32, spec.radius, 36),
+        new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true,
+          opacity: 0.65, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(gx, 0.14, gz);
+      arenaScene.add(ring);
+      bombs.push({ mesh: mesh, ringMesh: ring, owner: f, t: 0,
+        dur: clamp(dist2(ox, oz, gx, gz) / spec.durK, spec.durMin, spec.durMax),
+        fromX: ox, fromZ: oz, fromY: oy, x: gx, z: gz,
+        radius: spec.radius, dmg: f.ch.dmg * fx.dmg * th.mult,
+        color: 0xa3e635, grenade: true, arcH: spec.arcH, endY: 0.35,
+        knock: spec.knock * fx.knock, crit: crit, trailT: 0 });
+    });
+  }
+
   function spawnThrownBlade(f, angle, crit, fx) {
     var mesh = makeThrownBladeMesh();
     var ox = f.x + Math.sin(angle) * 1.2, oy = 1.75 + f.y,
@@ -11407,7 +11714,8 @@
     var target = aimTarget(f, aimRange); /* trava de alvo ganha do mais perto */
     if (target) f.angle = Math.atan2(target.x - f.x, target.z - f.z);
     var aimErr = f.isPlayer ? 0 : rand(-1, 1) * (f.diff || DIFFS[difficulty]).aimErr * (f.blindT > 0 ? 5 : 1);
-    if (!isMagicWeapon(ch) && ch.weapon !== "blaster" && ch.weapon !== "blaster2") {
+    if (!isMagicWeapon(ch) && ch.weapon !== "blaster" && ch.weapon !== "blaster2" &&
+        ch.atkKind !== "grenade") {
       /* armas de tiro não estouram fumaça no tronco: o clarão sai
          da boca do cano no instante do disparo (spawnProjectile) */
       arenaFx.burst(f.x + Math.sin(f.angle) * 1.5, 1.9 + f.y, f.z + Math.cos(f.angle) * 1.5,
@@ -11419,6 +11727,33 @@
       /* arremesso da lâmina: sai da mão no auge do gesto */
       pendingStrikes.push({ owner: f, kind: "bladeThrow", crit: crit,
         angle: f.angle, fx: fx, t: f.atkDur * 0.42 });
+    } else if (ch.atkKind === "grenade") {
+      /* a granada cai no ponto do alvo (com um tiquinho de previsão
+         do movimento): golpe 1 cai PERTO (teto curto), golpe 2 vai
+         longe, golpe 3 espalha duas no ponto */
+      var capG = [6.2, 10.5, 9.5][step] * fx.range;
+      var txG, tzG;
+      if (target) {
+        var flightG = [0.65, 0.45, 0.7][step];
+        txG = target.x + target.vx * flightG * 0.55;
+        tzG = target.z + target.vz * flightG * 0.55;
+        if (!f.isPlayer) { /* bot erra um pouco o ponto da queda */
+          txG += rand(-1, 1) * aimErr * 14;
+          tzG += rand(-1, 1) * aimErr * 14;
+        }
+        var dG = dist2(f.x, f.z, txG, tzG);
+        if (dG > capG) {
+          txG = f.x + (txG - f.x) / dG * capG;
+          tzG = f.z + (tzG - f.z) / dG * capG;
+        }
+      } else {
+        txG = f.x + Math.sin(f.angle) * capG * 0.92;
+        tzG = f.z + Math.cos(f.angle) * capG * 0.92;
+      }
+      /* ela só sai da mão no auge do gesto de arremesso */
+      pendingStrikes.push({ owner: f, kind: "grenade", crit: crit, step: step,
+        fx: fx, angle: f.angle, tx: txG, tz: tzG,
+        t: f.atkDur * GRENADE_RELEASE[step] });
     } else if (ch.atkKind === "melee" || ch.atkKind === "cone" || ch.atkKind === "lance") {
       /* o golpe só acerta no meio da animação: dá tempo de defender,
          esquivar pra fora do arco ou interromper com atordoamento */
@@ -11496,7 +11831,9 @@
     var fx = st.fx || comboFx(ch, st.step || 0);
     var power = [0.6, 0.85, 1.5][st.step || 0];
     var effRange = ch.range * fx.range;
-    if (st.kind === "bladeThrow") {
+    if (st.kind === "grenade") {
+      spawnGrenade(f, st.tx, st.tz, st.step, st.crit, fx);
+    } else if (st.kind === "bladeThrow") {
       spawnThrownBlade(f, st.angle, st.crit, fx);
     } else if (st.kind === "magic") {
       /* nasce na ponta do cajado (spawnProjectile lê o marcador) */
@@ -12108,6 +12445,16 @@
         if (incoming && td < threatD) { threat = o; threatD = td; }
       });
       if (!threat) {
+        for (var bi2 = 0; bi2 < bombs.length; bi2++) {
+          var bm = bombs[bi2];
+          if (!bm.grenade || bm.owner === f || bm.owner.dead) continue;
+          if (dist2(f.x, f.z, bm.x, bm.z) < bm.radius + 0.7) {
+            threat = bm.owner; threatD = dist2(f.x, f.z, bm.x, bm.z);
+            break;
+          }
+        }
+      }
+      if (!threat) {
         for (var pi = 0; pi < projectiles.length; pi++) {
           var pr = projectiles[pi];
           if (pr.owner === f || pr.owner.dead) continue;
@@ -12531,9 +12878,18 @@
       b.t += dt;
       var k = Math.min(1, b.t / b.dur);
       b.mesh.position.set(lerp(b.fromX, b.x, k),
-        (b.fromY || 2.6) + Math.sin(k * Math.PI) * 6.5 - k * ((b.fromY || 2.6) - 0.7),
+        (b.fromY || 2.6) + Math.sin(k * Math.PI) * (b.arcH || 6.5) -
+          k * ((b.fromY || 2.6) - (b.endY == null ? 0.7 : b.endY)),
         lerp(b.fromZ, b.z, k));
       b.mesh.rotation.x += dt * 9; b.mesh.rotation.z += dt * 7;
+      if (b.grenade) { /* fio de fumaça marcando o arco da granada */
+        b.trailT -= dt;
+        if (b.trailT <= 0) {
+          b.trailT = 0.035;
+          arenaFx.burst(b.mesh.position.x, b.mesh.position.y,
+            b.mesh.position.z, 0xd6d3d1, 1, 0.3, 0.5, 0.6);
+        }
+      }
       b.ringMesh.material.opacity = 0.45 + Math.sin(elapsed * 18) * 0.3;
       if (k >= 1) {
         if (b.smoke) {
@@ -12551,6 +12907,25 @@
             setModelOpacity(b.owner.model, 0.35);
           }
           beep(200, 0.4, "sawtooth", 0.035, 90);
+        } else if (b.grenade) {
+          /* EXPLOSÃO onde a granada caiu: clarão, fogo, fumaça,
+             marca queimada no chão e dano em área (borda pega menos) */
+          arenaFx.flash(b.x, 0.9, b.z, 0, 0xfde047, 2.2, 0.14);
+          arenaFx.burst(b.x, 0.9, b.z, 0xf97316, 30, 9, 0.7, 8);
+          arenaFx.burst(b.x, 1.2, b.z, 0xfde047, 16, 7, 0.55, 7);
+          arenaFx.burst(b.x, 1.5, b.z, 0x78716c, 12, 3.2, 1.0, 3);
+          arenaFx.ring(b.x, 0.3, b.z, 0xf97316, b.radius + 0.9, 0.45);
+          envFx(b.owner.ch, b.x, b.z, 1.15);
+          enemiesOf(b.owner).forEach(function (o) {
+            var dBoom = dist2(b.x, b.z, o.x, o.z);
+            if (dBoom < b.radius + 0.4) {
+              dealDamage(o, b.dmg * (dBoom < b.radius * 0.55 ? 1 : 0.65),
+                b.owner, { crit: b.crit, knock: b.knock || 9,
+                  fromX: b.x, fromZ: b.z });
+            }
+          });
+          if (dist2(player.x, player.z, b.x, b.z) < 24)
+            beep(68, 0.34, "sawtooth", 0.085, 34);
         } else {
           arenaFx.burst(b.x, 1.4, b.z, b.color, 48, 11, 0.85, 9);
           arenaFx.burst(b.x, 1.8, b.z, 0xf97316, 30, 9, 0.9, 8);
@@ -12563,7 +12938,8 @@
           });
           beep(90, 0.4, "sawtooth", 0.09, 40);
         }
-        if (dist2(player.x, player.z, b.x, b.z) < 16) shake = Math.min(0.7, shake + 0.35);
+        if (dist2(player.x, player.z, b.x, b.z) < 16)
+          shake = Math.min(0.7, shake + (b.grenade ? 0.16 : 0.35));
         arenaScene.remove(b.mesh); arenaScene.remove(b.ringMesh);
         bombs.splice(bi, 1);
       }
@@ -12790,6 +13166,8 @@
      Sensibilidade da câmera e do joystick, qualidade gráfica,
      volumes e vibração — tudo aplicado na hora e salvo no perfil. */
   var settingsOpen = false;
+  var keyCapture = null;      /* ação aguardando a tecla nova */
+  var keybindMsgText = "";    /* aviso do remapeamento (conflito etc.) */
   function applyGraphics() {
     var q = settings.quality;
     /* Sombra real só cai no último degrau do Modo 60 — e mesmo aí
@@ -12842,6 +13220,29 @@
     Array.prototype.forEach.call($("setFxLevel").children, function (b) {
       b.classList.toggle("sel", parseInt(b.getAttribute("data-q"), 10) === settings.fxLevel);
     });
+    /* teclas do PC: botão mostra a tecla atual (ou o convite pra
+       apertar a nova) e as dicas da pausa/botões acompanham */
+    ["attack", "block", "ability", "dodge"].forEach(function (a) {
+      var btn = document.querySelector('[data-key-action="' + a + '"]');
+      if (!btn) return;
+      var listening = keyCapture === a;
+      btn.classList.toggle("listening", listening);
+      btn.textContent = listening ? "Aperte uma tecla…"
+        : keyLabel(settings.keys[a]);
+    });
+    $("keybindMsg").textContent = keybindMsgText;
+    $("pkAtk").textContent = keyLabel(settings.keys.attack);
+    $("pkBlock").textContent = keyLabel(settings.keys.block);
+    $("pkAbi").textContent = keyLabel(settings.keys.ability);
+    $("pkDodge").textContent = keyLabel(settings.keys.dodge);
+    $("btnAttack").setAttribute("aria-label",
+      "Atacar (segure " + keyLabel(settings.keys.attack) + " ou o botão) — gasta stamina");
+    $("btnBlock").setAttribute("aria-label",
+      "Defesa (segure " + keyLabel(settings.keys.block) + " ou o botão) — bloqueia 50% do dano, gasta stamina");
+    $("btnAbility").setAttribute("aria-label",
+      "Usar habilidade (" + keyLabel(settings.keys.ability) + " ou o botão) — gasta mana");
+    $("btnDash").setAttribute("aria-label",
+      "Esquiva (" + keyLabel(settings.keys.dodge) + " ou o botão) — dash com invencibilidade, gasta stamina");
   }
   function openSettings() {
     settingsOpen = true;
@@ -12852,6 +13253,7 @@
   }
   function closeSettings() {
     settingsOpen = false;
+    keyCapture = null;
     $("settingsOverlay").hidden = true;
     saveProfile();
     beep(620, 0.08, "triangle", 0.04, 440);
@@ -12927,9 +13329,32 @@
       beep(760, 0.08, "triangle", 0.04, 1020);
     });
   });
+  /* remapear: tocar na ação e apertar a tecla nova (a captura em
+     si fica no keydown global, que roda antes de qualquer atalho) */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-key-action]"),
+    function (btn) {
+      btn.addEventListener("click", function () {
+        var a = btn.getAttribute("data-key-action");
+        keyCapture = keyCapture === a ? null : a;
+        keybindMsgText = keyCapture
+          ? "Aperte a tecla nova pra " + KEY_ACTIONS[a] + " — Esc cancela."
+          : "";
+        syncSettingsUI();
+        beep(760, 0.07, "triangle", 0.04);
+      });
+    });
+  $("btnKeysReset").addEventListener("click", function () {
+    settings.keys = sanitizeKeys(null);
+    keyCapture = null;
+    keybindMsgText = "Teclas restauradas: Espaço ataca, Q defende, E especial, Shift esquiva.";
+    syncSettingsUI();
+    saveProfile();
+    beep(520, 0.1, "triangle", 0.045, 780);
+  });
   $("btnSettingsReset").addEventListener("click", function () {
     settings = sanitizeSettings(null);
     profile.settings = settings;
+    keyCapture = null; keybindMsgText = "";
     perfTier = settings.mode60 ? perfStartTier() : 0;
     perfGoodWindows = 0; perfCooldown = 0;
     syncSettingsUI();
@@ -13005,20 +13430,61 @@
   window.addEventListener("keydown", function (e) {
     var k = e.key.toLowerCase();
     if (settingsOpen) {
+      if (keyCapture) {
+        /* remapeando: esta tecla vira a nova tecla da ação */
+        e.preventDefault();
+        if (k === "escape") {
+          keyCapture = null;
+          keybindMsgText = "Troca cancelada — as teclas continuam como estavam.";
+          syncSettingsUI();
+          return;
+        }
+        if (KEY_RESERVED[k] || k.length > 12) {
+          keybindMsgText = "⚠️ " + keyLabel(k) + " já é usada pra mover, pausar ou outra função fixa — aperte outra tecla pra " +
+            KEY_ACTIONS[keyCapture] + " (Esc cancela).";
+          syncSettingsUI();
+          beep(220, 0.1, "square", 0.035);
+          return; /* continua aguardando uma tecla válida */
+        }
+        var action = keyCapture, oldKey = settings.keys[action];
+        var clash = null;
+        ["attack", "block", "ability", "dodge"].forEach(function (a) {
+          if (a !== action && settings.keys[a] === k) clash = a;
+        });
+        settings.keys[action] = k;
+        keyCapture = null;
+        if (clash) {
+          /* sem duplicidade silenciosa: troca as duas e avisa */
+          settings.keys[clash] = oldKey;
+          keybindMsgText = "⚠️ " + keyLabel(k) + " era de " + KEY_ACTIONS[clash] +
+            " — troquei as duas: " + KEY_ACTIONS[action] + " agora é " + keyLabel(k) +
+            " e " + KEY_ACTIONS[clash] + " ficou com " + keyLabel(oldKey) + ".";
+        } else {
+          keybindMsgText = KEY_ACTIONS[action] + " agora é a tecla " + keyLabel(k) + ". Salvo neste aparelho.";
+        }
+        syncSettingsUI();
+        saveProfile();
+        beep(880, 0.09, "triangle", 0.045, 1320);
+        return;
+      }
       if (k === "escape" || k === "p" || k === "enter") closeSettings();
       return; /* nada de atalho vazando com as configurações abertas */
     }
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0 ||
+        k === settings.keys.attack || k === settings.keys.block ||
+        k === settings.keys.ability || k === settings.keys.dodge)
+      e.preventDefault();
     if (k === "w" || k === "arrowup") keys.up = true;
     if (k === "s" || k === "arrowdown") keys.down = true;
     if (k === "a" || k === "arrowleft") keys.left = true;
     if (k === "d" || k === "arrowright") keys.right = true;
-    if (k === "j") attackHeld = true;
-    if (k === "f" || k === "k") blockHeld = true;
-    if (k === "shift" && !e.repeat && state === "playing" && player) {
+    if (k === settings.keys.attack) attackHeld = true;
+    if (k === settings.keys.block) blockHeld = true;
+    if (k === settings.keys.dodge && !e.repeat && state === "playing" && player) {
       doDash(player, player.lastMoveX, player.lastMoveZ);
     }
-    if ((k === "q" || k === " ") && state === "playing" && player) doAbility(player);
+    if (k === settings.keys.ability && !e.repeat && state === "playing" && player)
+      doAbility(player);
     if (k === "c" && state === "playing") resetCamera();
     if (k === "p" || k === "escape") setPaused(state === "playing");
     if (k === "tab" && state === "playing") { e.preventDefault(); setScoreOpen(!scoreOpen); }
@@ -13037,8 +13503,8 @@
     if (k === "s" || k === "arrowdown") keys.down = false;
     if (k === "a" || k === "arrowleft") keys.left = false;
     if (k === "d" || k === "arrowright") keys.right = false;
-    if (k === "j") attackHeld = false;
-    if (k === "f" || k === "k") blockHeld = false;
+    if (k === settings.keys.attack) attackHeld = false;
+    if (k === settings.keys.block) blockHeld = false;
   });
   window.addEventListener("blur", function () {
     keys = {}; attackHeld = false; blockHeld = false;
@@ -13046,7 +13512,9 @@
 
   /* ----- câmera movimentável -----
      PC: segure o botão direito (ou do meio) e arraste pra girar,
-         rodinha do mouse dá zoom. Clique esquerdo ataca.
+         rodinha do mouse dá zoom. Clique esquerdo só TRAVA o alvo
+         (não ataca mais — ataque é no Espaço, defesa no Q, especial
+         no E, esquiva no Shift, movimento no WASD/setas).
      Celular: arraste o dedo na tela (fora do joystick/botões) pra
          girar; pinça com dois dedos dá zoom. */
   var camPointers = {};   /* pointerId -> {x,y} arrastando a câmera */
@@ -13057,7 +13525,7 @@
   canvas.addEventListener("pointerdown", function (e) {
     if (state !== "playing" && state !== "ended") return;
     if (e.pointerType === "mouse" && e.button === 0) {
-      attackHeld = true;
+      /* botão esquerdo não ataca: clique curto trava o alvo */
       mouseTap = { x: e.clientX, y: e.clientY, t: performance.now() };
       return;
     }
@@ -13089,7 +13557,6 @@
   });
   function camPointerEnd(e) {
     if (e.pointerType === "mouse" && e.button === 0) {
-      attackHeld = false;
       if (mouseTap && performance.now() - mouseTap.t < 400 &&
           dist2(e.clientX, e.clientY, mouseTap.x, mouseTap.y) < 14)
         pickLockAt(e.clientX, e.clientY);
@@ -13105,9 +13572,6 @@
   }
   canvas.addEventListener("pointerup", camPointerEnd);
   canvas.addEventListener("pointercancel", camPointerEnd);
-  window.addEventListener("pointerup", function (e) {
-    if (e.pointerType === "mouse" && e.button === 0) attackHeld = false;
-  });
   canvas.addEventListener("wheel", function (e) {
     if (state !== "playing") return;
     e.preventDefault();
@@ -13299,7 +13763,8 @@
              magia no auge do gesto (0.60), pistola/faca/foice no
              gesto (0.42) — antes tudo saía em 0.45, flecha voando
              com a corda ainda puxada */
-          var fireAt = pvCh.weapon === "bow" ? 0.72
+          var fireAt = pvCh.atkKind === "grenade" ? GRENADE_RELEASE[preview.step || 0]
+            : pvCh.weapon === "bow" ? 0.72
             : pvCh.atkKind === "spread" ? 0.3
             : isMagicWeapon(pvCh) ? 0.6
             : (pvCh.atkKind === "melee" || pvCh.atkKind === "cone" || pvCh.atkKind === "lance") ? 0.45
@@ -13310,7 +13775,9 @@
           }
           if (!preview.fired && pt >= preview.dur * fireAt) {
             preview.fired = 1;
-            if (pvCh.id === "zara" && preview.step === 2) {
+            if (pvCh.atkKind === "grenade") {
+              spawnLobbyGrenade(preview.step);
+            } else if (pvCh.id === "zara" && preview.step === 2) {
               /* arremesso na vitrine: lâmina sai da mão e volta depois */
               if (pvLm.model.weapon) pvLm.model.weapon.visible = false;
               var bladeMesh = makeThrownBladeMesh();
@@ -13548,6 +14015,19 @@
   updateOrientation();
   applyGraphics(); /* qualidade salva (resolução + sombras) desde o início */
   syncSettingsUI();
+  /* aviso do bônus de atualização (uma vez por perfil) */
+  if (updateBonusPending) $("bonusOverlay").hidden = false;
+  $("btnBonus").addEventListener("click", function () {
+    if (!updateBonusPending) return;
+    updateBonusPending = false;
+    profile.gold += 1000;
+    profile.bonusV280 = true;
+    saveProfile();
+    refreshGoldUI();
+    $("bonusOverlay").hidden = true;
+    beep(1318, 0.16, "triangle", 0.06, 1760);
+    beep(1760, 0.24, "triangle", 0.05, 2349);
+  });
   animate();
 })();
 </script>
