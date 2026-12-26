@@ -1,0 +1,1 @@
+{"description":"Base futura do online da Arena do Fôlego: salas por código, lobby 3v3, relay de inputs/estado, reconexão e fila ranqueada. Node puro, sem dependências.","engines":{"node":">=18"},"main":"server.js","name":"arena-do-folego-online","private":true,"scripts":{"start":"node server.js","test":"node client-test.js"},"version":"0.1.0"}
