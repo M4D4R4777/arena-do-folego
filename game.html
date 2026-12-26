@@ -807,6 +807,152 @@
     .screenHint { font-size:11.5px; margin-bottom:8px; }
   }
 
+
+  /* ---------- Miniaturas 3D + aba de animações (emotes) ---------- */
+  .charCard {
+    position: relative; overflow: hidden; padding: 7px 3px 7px;
+    background:
+      radial-gradient(ellipse at 50% 32%, color-mix(in srgb, var(--char) 42%, transparent), transparent 68%),
+      linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.03));
+  }
+  .charCard .miniWrap { position: relative; display: block; height: 62px; }
+  .charCard .mini {
+    height: 62px; width: auto; max-width: 100%; object-fit: contain;
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,.5));
+    pointer-events: none;
+  }
+  .charCard .elemBadge {
+    position: absolute; right: 1px; bottom: 0; font-size: 14px; line-height: 1;
+    background: rgba(9,13,26,.72); border: 1px solid rgba(255,255,255,.3);
+    border-radius: 999px; padding: 2.5px 4px;
+  }
+  .charCard .nm { margin-top: 3px; }
+  .skinCharRow { gap: 7px; }
+  .skinCharChip {
+    width: 52px; height: 62px; border-radius: 13px; overflow: hidden; padding: 2px 0 0;
+    background:
+      radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--char, #38bdf8) 45%, transparent), transparent 70%),
+      linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+    border: 2px solid rgba(255,255,255,.22);
+  }
+  .skinCharChip img { height: 56px; width: auto; max-width: 100%; object-fit: contain;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); pointer-events: none; }
+  .skinCharChip.sel { transform: translateY(-2px) scale(1.05); }
+  .skinCard { display: flex; gap: 11px; align-items: stretch; padding: 10px 12px 10px 8px; }
+  .skinCard .miniSkinWrap {
+    flex: none; width: 76px; display: grid; place-items: end center; border-radius: 12px;
+    background:
+      radial-gradient(ellipse at 50% 34%, color-mix(in srgb, var(--skin, #38bdf8) 46%, transparent), transparent 72%),
+      linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,255,255,.14); overflow: hidden;
+  }
+  .skinCard .miniSkin { height: 104px; width: auto; max-width: 100%; object-fit: contain;
+    filter: drop-shadow(0 7px 9px rgba(0,0,0,.55)); pointer-events: none; }
+  .skinCard .skinInfo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .skinCard .skinInfo .skinAction { margin-top: auto; }
+  .tIcon { overflow: hidden; padding: 0; }
+  .tIcon img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%;
+    display: block; pointer-events: none; }
+  /* botão de emoji + aba que cobre só o lado esquerdo da vitrine */
+  #emoteBtn {
+    position: absolute; z-index: 12; pointer-events: auto; cursor: pointer;
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: flex; align-items: center; gap: 8px;
+    min-height: 52px; padding: 6px 16px 6px 10px; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(30,41,82,.94), rgba(13,20,48,.96));
+    border: 1.5px solid rgba(255,210,63,.65); color: #fff; font-family: inherit;
+    font-size: 27px; line-height: 1;
+    box-shadow: 0 12px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .1s, border-color .1s, background .1s;
+  }
+  #emoteBtn small { font-size: 12.5px; font-weight: 800; letter-spacing: .02em; }
+  #emoteBtn:active { transform: scale(.95); }
+  #emoteBtn.open { background: linear-gradient(180deg, #fde68a, #f59e0b); color: #451a03;
+    border-color: #fff7cc; }
+  body.screen-menu #emoteBtn {
+    bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  body:not(.inLobby) #emoteBtn, body:not(.inLobby) #emotePanel { display: none !important; }
+  #emotePanel {
+    position: absolute; z-index: 12; pointer-events: auto;
+    left: calc(12px + env(safe-area-inset-left, 0px));
+    bottom: calc(80px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: min(228px, 40cqw);
+    background: linear-gradient(180deg, rgba(24,34,72,.96), rgba(10,15,34,.98));
+    border: 1.5px solid rgba(255,255,255,.24); border-radius: 20px;
+    box-shadow: 0 24px 55px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16);
+    backdrop-filter: blur(12px); padding: 12px;
+    transform-origin: 12% 100%;
+    animation: emoteIn .18s ease-out;
+  }
+  body.screen-menu #emotePanel {
+    bottom: calc(176px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #emotePanel[hidden] { display: none; }
+  @keyframes emoteIn { from { opacity: 0; transform: translateY(14px) scale(.94); }
+    to { opacity: 1; transform: none; } }
+  .emoteHead { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .emoteHead b { font-family: "Luckiest Guy", cursive; font-weight: 400; font-size: 19px;
+    letter-spacing: .03em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; }
+  #emoteClose {
+    width: 34px; height: 34px; flex: none; border-radius: 11px; cursor: pointer;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.28);
+    color: #fff; font-family: inherit; font-size: 15px; font-weight: 800;
+  }
+  .emoteAct {
+    display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+    min-height: 50px; padding: 7px 12px; margin-top: 7px; cursor: pointer;
+    border-radius: 15px; color: #fff; font-family: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.04));
+    border: 1.5px solid rgba(255,255,255,.18);
+    transition: transform .09s, border-color .09s, background .09s;
+  }
+  .emoteAct .eIco { font-size: 24px; line-height: 1; flex: none; }
+  .emoteAct span { font-weight: 800; font-size: 14.5px; display: block; line-height: 1.15; }
+  .emoteAct small { display: block; color: #aebadd; font-size: 11px; font-weight: 700;
+    margin-top: 1px; line-height: 1.25; }
+  .emoteAct:active { transform: scale(.97); }
+  .emoteAct.playing { border-color: #ffd23f;
+    background: linear-gradient(180deg, rgba(255,210,63,.32), rgba(255,210,63,.1));
+    box-shadow: 0 0 16px rgba(255,210,63,.35); }
+  .emoteAct.dance { border-color: rgba(236,72,153,.55);
+    background: linear-gradient(180deg, rgba(236,72,153,.2), rgba(124,58,237,.14)); }
+  .emoteHint { color: #93a4c8; font-size: 11px; font-weight: 700; line-height: 1.45;
+    margin: 10px 2px 0; text-align: center; }
+  @container (max-width: 640px) {
+    .charCard .miniWrap, .charCard .mini { height: 46px; }
+    .charCard .elemBadge { font-size: 11px; padding: 1.5px 3px; }
+    .skinCharChip { width: 44px; height: 54px; }
+    .skinCharChip img { height: 48px; }
+    .skinCard .miniSkinWrap { width: 60px; }
+    .skinCard .miniSkin { height: 84px; }
+  }
+  @container (min-aspect-ratio: 1/1) and (max-height: 620px) and (max-width: 1100px) {
+    .charCard { padding: 5px 2px 5px; }
+    .charCard .miniWrap, .charCard .mini { height: 44px; }
+    .charCard .elemBadge { font-size: 11px; padding: 1.5px 3px; }
+    .skinCharChip { width: 44px; height: 54px; }
+    .skinCharChip img { height: 48px; }
+    .skinCard .miniSkinWrap { width: 58px; }
+    .skinCard .miniSkin { height: 80px; }
+    #emoteBtn { min-height: 46px; font-size: 23px; padding: 5px 13px 5px 9px; }
+    #emoteBtn small { font-size: 11.5px; }
+    body.screen-menu #emoteBtn { bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    /* aba em 2 colunas pra caber na altura do celular deitado */
+    #emotePanel { width: min(274px, 41cqw); padding: 10px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+      bottom: calc(68px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    body.screen-menu #emotePanel { bottom: calc(150px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    .emoteHead { grid-column: 1 / -1; margin-bottom: 0; }
+    .emoteAct { min-height: 46px; padding: 5px 9px; margin-top: 0; gap: 8px; }
+    .emoteAct .eIco { font-size: 20px; }
+    .emoteAct span { font-size: 13px; }
+    .emoteAct small { font-size: 10px; }
+    .emoteHint { display: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #btnAbility.ready { animation: none; }
     .feedItem { animation: none; }
@@ -1011,6 +1157,19 @@
         <button class="bigBtn" id="btnVaultShop" type="button" hidden>VER SKINS NA LOJA</button>
       </div>
     </div>
+  </div>
+
+  <!-- Aba de animações: abre no emoji (ou tocando no personagem) e
+       cobre só o lado esquerdo da vitrine -->
+  <button id="emoteBtn" type="button" aria-label="Abrir animações do personagem" aria-expanded="false">😀<small>Animações</small></button>
+  <div id="emotePanel" hidden role="dialog" aria-label="Animações do personagem">
+    <div class="emoteHead"><b id="emoteName">Voltaje</b><button id="emoteClose" type="button" aria-label="Fechar animações">✕</button></div>
+    <button class="emoteAct" type="button" data-act="atk"><span class="eIco">⚔️</span><span>Ataque<small id="emoteAtkName"></small></span></button>
+    <button class="emoteAct" type="button" data-act="block"><span class="eIco">🛡️</span><span>Defesa<small>Segura o golpe sem cair</small></span></button>
+    <button class="emoteAct" type="button" data-act="dash"><span class="eIco">💨</span><span>Esquiva<small>Dash com invencibilidade</small></span></button>
+    <button class="emoteAct dance" type="button" data-act="passinho"><span class="eIco">🕺</span><span>Passinho<small>Dança do funk, com giro</small></span></button>
+    <button class="emoteAct dance" type="button" data-act="floss"><span class="eIco">💃</span><span>Floss<small>Braços de um lado pro outro</small></span></button>
+    <p class="emoteHint">Toque no 😀 pra fechar a aba.</p>
   </div>
 
   <!-- Fim de partida -->
@@ -1769,13 +1928,431 @@
     };
   }
 
+  /* ================= Texturas de roupa (desenhadas em canvas) =================
+     Nada de cor chapada: cada lutador veste uma estampa própria
+     (chamas, ondas, flocos, circuito, folhas...) com trama de tecido
+     por cima. A textura é gerada uma vez por combinação de cores e
+     reaproveitada em lobby, partida e miniaturas — skin nova, estampa
+     nas cores da skin. */
+  var clothTexCache = {};
+  function shadeCss(hex, f) {
+    var c = new THREE.Color(hex);
+    c.r = clamp(c.r * f, 0, 1); c.g = clamp(c.g * f, 0, 1); c.b = clamp(c.b * f, 0, 1);
+    return "#" + c.getHexString();
+  }
+  function clothTexture(base, accent, pattern) {
+    var key = base + "|" + accent + "|" + pattern;
+    if (clothTexCache[key]) return clothTexCache[key];
+    var cv = document.createElement("canvas"); cv.width = cv.height = 256;
+    var g = cv.getContext("2d");
+    g.fillStyle = shadeCss(base, 1); g.fillRect(0, 0, 256, 256);
+    var A = shadeCss(accent, 1), Al = shadeCss(accent, 1.45),
+        Bd = shadeCss(base, 0.6), Bl = shadeCss(base, 1.35);
+    g.lineCap = "round"; g.lineJoin = "round";
+    var i, j, x, y;
+    switch (pattern) {
+      case "flames":
+        for (i = 0; i < 7; i++) for (j = 0; j < 3; j++) {
+          x = i * 38 + (j % 2) * 19; y = 256 - j * 84;
+          g.fillStyle = j === 1 ? Al : A; g.globalAlpha = 0.85;
+          g.beginPath(); g.moveTo(x, y);
+          g.quadraticCurveTo(x + 20, y - 34, x + 10, y - 74);
+          g.quadraticCurveTo(x + 26, y - 40, x + 34, y);
+          g.closePath(); g.fill();
+        }
+        g.globalAlpha = 1; break;
+      case "waves":
+        for (j = 0; j < 6; j++) {
+          g.strokeStyle = j % 2 ? Al : A; g.lineWidth = 9; g.globalAlpha = 0.8;
+          g.beginPath();
+          for (x = 0; x <= 256; x += 8) {
+            y = 26 + j * 44 + Math.sin(x / 34 + j * 1.7) * 13;
+            if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+          }
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+        g.fillStyle = "rgba(255,255,255,.75)";
+        for (i = 0; i < 26; i++) { g.beginPath(); g.arc((i * 67) % 256, (i * 41) % 256, 3.4, 0, 7); g.fill(); }
+        break;
+      case "snow":
+        g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 4;
+        for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) {
+          x = 34 + i * 64 + (j % 2) * 26; y = 34 + j * 64;
+          for (var a = 0; a < 6; a++) {
+            var ang = a * Math.PI / 3;
+            g.beginPath(); g.moveTo(x, y);
+            g.lineTo(x + Math.cos(ang) * 17, y + Math.sin(ang) * 17); g.stroke();
+            g.beginPath();
+            g.moveTo(x + Math.cos(ang) * 11, y + Math.sin(ang) * 11);
+            g.lineTo(x + Math.cos(ang + 0.7) * 16, y + Math.sin(ang + 0.7) * 16); g.stroke();
+          }
+        }
+        g.fillStyle = Al;
+        for (i = 0; i < 18; i++) { g.beginPath(); g.arc((i * 53) % 256, (i * 89) % 256, 3, 0, 7); g.fill(); }
+        break;
+      case "circuit":
+        g.strokeStyle = Al; g.lineWidth = 5; g.globalAlpha = 0.9;
+        for (i = 0; i < 8; i++) {
+          x = (i * 71) % 220; y = (i * 47) % 220;
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + 52, y); g.lineTo(x + 52, y + 40); g.stroke();
+          g.fillStyle = "#fff7cc"; g.beginPath(); g.arc(x + 52, y + 40, 6, 0, 7); g.fill();
+          g.fillStyle = A; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+        }
+        g.globalAlpha = 1;
+        g.fillStyle = "#fde047";
+        g.beginPath(); g.moveTo(140, 30); g.lineTo(104, 128); g.lineTo(132, 128);
+        g.lineTo(112, 226); g.lineTo(168, 112); g.lineTo(138, 112); g.closePath(); g.fill();
+        break;
+      case "leaves":
+        for (i = 0; i < 22; i++) {
+          x = (i * 61) % 246; y = (i * 83) % 246;
+          g.save(); g.translate(x, y); g.rotate(i * 1.13);
+          g.fillStyle = i % 3 ? A : Al; g.globalAlpha = 0.88;
+          g.beginPath(); g.moveTo(0, -22);
+          g.quadraticCurveTo(15, -4, 0, 22); g.quadraticCurveTo(-15, -4, 0, -22); g.fill();
+          g.strokeStyle = Bd; g.lineWidth = 2.4;
+          g.beginPath(); g.moveTo(0, -20); g.lineTo(0, 20); g.stroke();
+          g.restore();
+        }
+        g.globalAlpha = 1; break;
+      case "sun":
+        g.save(); g.translate(128, 128);
+        for (i = 0; i < 12; i++) {
+          g.rotate(Math.PI / 6);
+          g.fillStyle = i % 2 ? Al : A;
+          g.beginPath(); g.moveTo(0, -34); g.lineTo(13, -118); g.lineTo(-13, -118);
+          g.closePath(); g.fill();
+        }
+        g.fillStyle = "#fff7cc"; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill();
+        g.fillStyle = A; g.beginPath(); g.arc(0, 0, 29, 0, 7); g.fill();
+        g.restore(); break;
+      case "runes":
+        g.strokeStyle = Al; g.lineWidth = 5; g.globalAlpha = 0.9;
+        for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) {
+          x = 32 + i * 64; y = 32 + j * 64;
+          g.save(); g.translate(x, y); g.rotate((i + j) * 0.78);
+          g.strokeRect(-15, -15, 30, 30);
+          g.beginPath(); g.moveTo(0, -22); g.lineTo(0, 22); g.stroke();
+          g.restore();
+        }
+        g.globalAlpha = 1; break;
+      case "diamonds":
+        for (i = -1; i < 5; i++) for (j = -1; j < 5; j++) {
+          x = i * 64 + (j % 2) * 32; y = j * 64;
+          g.fillStyle = (i + j) % 2 ? A : Al; g.globalAlpha = 0.75;
+          g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x + 19, y);
+          g.lineTo(x, y + 26); g.lineTo(x - 19, y); g.closePath(); g.fill();
+        }
+        g.globalAlpha = 1; break;
+      case "plates":
+        for (j = 0; j < 4; j++) {
+          g.fillStyle = j % 2 ? Bd : Bl; g.globalAlpha = 0.55;
+          g.fillRect(0, j * 64, 256, 58);
+          g.globalAlpha = 1; g.fillStyle = Al;
+          for (i = 0; i < 5; i++) { g.beginPath(); g.arc(28 + i * 52, j * 64 + 12, 5, 0, 7); g.fill(); }
+        }
+        g.strokeStyle = A; g.lineWidth = 7;
+        g.beginPath(); g.moveTo(128, 18); g.lineTo(128, 238); g.stroke();
+        break;
+      case "camo":
+        for (i = 0; i < 30; i++) {
+          x = (i * 73) % 256; y = (i * 97) % 256;
+          g.fillStyle = i % 3 === 0 ? A : i % 3 === 1 ? Bd : Bl;
+          g.globalAlpha = 0.7;
+          g.beginPath();
+          g.ellipse(x, y, 20 + (i % 4) * 9, 13 + (i % 3) * 7, i * 0.9, 0, 7); g.fill();
+        }
+        g.globalAlpha = 1; break;
+      case "stripes":
+        for (i = -4; i < 10; i++) {
+          g.fillStyle = i % 2 ? A : Al; g.globalAlpha = 0.85;
+          g.save(); g.translate(i * 44, 0); g.rotate(0.5);
+          g.fillRect(0, -80, 17, 420); g.restore();
+        }
+        g.globalAlpha = 1; break;
+      case "plaid":
+        g.globalAlpha = 0.4; g.fillStyle = A;
+        for (i = 0; i < 4; i++) { g.fillRect(i * 64, 0, 26, 256); g.fillRect(0, i * 64, 256, 26); }
+        g.globalAlpha = 0.85; g.fillStyle = Al;
+        for (i = 0; i < 4; i++) { g.fillRect(i * 64 + 30, 0, 5, 256); g.fillRect(0, i * 64 + 30, 256, 5); }
+        g.globalAlpha = 1; break;
+      case "coins":
+        for (i = 0; i < 5; i++) for (j = 0; j < 5; j++) {
+          x = 28 + i * 52 + (j % 2) * 24; y = 28 + j * 52;
+          g.fillStyle = "#facc15"; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill();
+          g.strokeStyle = "#92400e"; g.lineWidth = 3.4;
+          g.beginPath(); g.arc(x, y, 11, 0, 7); g.stroke();
+          g.fillStyle = "#92400e"; g.font = "bold 15px sans-serif";
+          g.textAlign = "center"; g.fillText("$", x, y + 5);
+        }
+        break;
+      case "eq":
+        for (i = 0; i < 9; i++) {
+          var hgt = 60 + ((i * 53) % 130);
+          g.fillStyle = i % 2 ? Al : A;
+          g.fillRect(14 + i * 27, 256 - hgt, 18, hgt);
+          g.fillStyle = "rgba(255,255,255,.85)";
+          g.fillRect(14 + i * 27, 246 - hgt, 18, 8);
+        }
+        break;
+      case "stars":
+        for (i = 0; i < 30; i++) {
+          x = (i * 67) % 250; y = (i * 91) % 250;
+          g.fillStyle = i % 3 ? "#fff7cc" : Al;
+          g.save(); g.translate(x, y); g.rotate(i * 0.7);
+          g.beginPath();
+          for (var s2 = 0; s2 < 8; s2++) {
+            var rr = s2 % 2 ? 4.5 : 13, aa = s2 * Math.PI / 4;
+            if (s2 === 0) g.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
+            else g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
+          }
+          g.closePath(); g.fill(); g.restore();
+        }
+        g.strokeStyle = Al; g.lineWidth = 6; g.globalAlpha = 0.8;
+        g.beginPath(); g.arc(190, 66, 34, 0.6, 5.4); g.stroke(); g.globalAlpha = 1;
+        break;
+      default: /* chevron */
+        g.strokeStyle = A; g.lineWidth = 13; g.globalAlpha = 0.8;
+        for (j = 0; j < 5; j++) {
+          g.beginPath(); g.moveTo(-10, 40 + j * 52); g.lineTo(128, 6 + j * 52);
+          g.lineTo(266, 40 + j * 52); g.stroke();
+        }
+        g.globalAlpha = 1;
+    }
+    /* trama do tecido por cima da estampa */
+    g.globalAlpha = 0.13;
+    for (y = 0; y < 256; y += 4) {
+      g.fillStyle = (y / 4) % 2 ? "#000000" : "#ffffff";
+      g.fillRect(0, y, 256, 2);
+    }
+    g.globalAlpha = 0.08;
+    for (x = 0; x < 256; x += 4) {
+      g.fillStyle = (x / 4) % 2 ? "#000000" : "#ffffff";
+      g.fillRect(x, 0, 2, 256);
+    }
+    g.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    clothTexCache[key] = tex;
+    return tex;
+  }
+  var CHAR_PATTERNS = {
+    rafa: "circuit", bia: "diamonds", caio: "plates", luna: "stars",
+    theo: "stripes", maya: "coins", igor: "camo", nina: "stripes",
+    otto: "plaid", zara: "diamonds", enzo: "eq", pri: "leaves",
+    leo: "sun", pyra: "flames", nevia: "snow", mare: "waves", nox: "runes"
+  };
+  var ELEMENT_ICONS = { "Fogo": "🔥", "Água": "💧", "Gelo": "❄️", "Raio": "⚡",
+    "Terra": "🌿", "Luz": "☀️", "Escuridão": "🌑" };
+  var WEAPON_ICONS = { gloves: "🥊", knives: "🗡️", hammer: "🔨", staff: "⚡",
+    spear: "🔱", bow: "🏹", blaster: "💥", blaster2: "🔫", bag: "🎒",
+    swords: "⚔️", mic: "🎤", earthstaff: "🌿", lightwand: "☀️",
+    firestaff: "🔥", icewand: "❄️", trident: "💧", chainblades: "⛓️" };
+
+  /* ================= Formas elementais (fogo, água, gelo...) =================
+     Fogo de verdade no estilo do jogo: chama em camadas (laranja por
+     fora, amarelo no meio, branco no coração) com formato de gota
+     torcida que balança — nunca um triângulo chapado. Água é gota com
+     bolhas, gelo é cristal facetado, raio é zigue-zague brilhante. */
+  function latheMesh(profile, seg, material) {
+    var pts = profile.map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+    var m = new THREE.Mesh(new THREE.LatheGeometry(pts, seg || 10), material);
+    m.castShadow = false;
+    return m;
+  }
+  var FLAME_PROFILE = [[0.001, 0], [0.3, 0.05], [0.42, 0.28], [0.36, 0.58],
+    [0.2, 0.9], [0.07, 1.16], [0.001, 1.34]];
+  var DROP_PROFILE = [[0.001, 0], [0.3, 0.08], [0.42, 0.34], [0.36, 0.64],
+    [0.18, 0.94], [0.001, 1.22]];
+  function glowMat(color, opacity, intensity) {
+    return new THREE.MeshStandardMaterial({ color: color, roughness: 0.3,
+      emissive: new THREE.Color(color), emissiveIntensity: intensity == null ? 0.85 : intensity,
+      transparent: opacity != null && opacity < 1, opacity: opacity == null ? 1 : opacity,
+      flatShading: true, side: THREE.DoubleSide, depthWrite: opacity == null || opacity >= 0.95 });
+  }
+  /* chama em 3 camadas; devolve grupo com userData.layers pra tremular */
+  function flameMesh(scale, cOuter, cMid, cCore) {
+    var grp = new THREE.Group();
+    var layers = [];
+    [[1, cOuter, 0.82], [0.68, cMid, 0.92], [0.4, cCore, 1]].forEach(function (L, i) {
+      var m = latheMesh(FLAME_PROFILE, 10, glowMat(L[1], L[2], 1.05));
+      m.scale.set(L[0], 1 - i * 0.16, L[0]);
+      m.position.y = i * 0.05;
+      m.rotation.y = i * 0.63;
+      grp.add(m); layers.push(m);
+    });
+    grp.scale.set(scale, scale, scale);
+    grp.userData.layers = layers;
+    grp.userData.baseScale = scale;
+    return grp;
+  }
+  function dropletMesh(scale, color) {
+    var grp = new THREE.Group();
+    var drop = latheMesh(DROP_PROFILE, 12, glowMat(color, 0.88, 0.55));
+    grp.add(drop);
+    var shine = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8),
+      glowMat(0xffffff, 0.85, 0.9));
+    shine.position.set(-0.16, 0.52, 0.3); grp.add(shine);
+    grp.scale.set(scale, scale, scale);
+    grp.userData.layers = [drop];
+    grp.userData.baseScale = scale;
+    return grp;
+  }
+  function shardMesh(scale, color) {
+    var grp = new THREE.Group();
+    [[0, 0, 0, 1, 0], [0.34, -0.24, 0.1, 0.62, 0.5], [-0.32, -0.3, -0.08, 0.5, -0.55]]
+      .forEach(function (s) {
+        var m = new THREE.Mesh(new THREE.ConeGeometry(0.24 * s[3], 1.25 * s[3], 6),
+          glowMat(color, 0.92, 0.6));
+        m.position.set(s[0], s[1], s[2]); m.rotation.z = s[4];
+        grp.add(m);
+      });
+    grp.scale.set(scale, scale, scale);
+    grp.userData.baseScale = scale;
+    return grp;
+  }
+  function boltMesh(scale, color) {
+    var grp = new THREE.Group();
+    var pts = [[0.16, 0.75], [-0.2, 0.12], [0.02, 0.1], [-0.18, -0.72], [0.24, -0.05], [0.02, -0.02]];
+    var shape = new THREE.Shape();
+    pts.forEach(function (p, i) { if (i === 0) shape.moveTo(p[0], p[1]); else shape.lineTo(p[0], p[1]); });
+    shape.closePath();
+    var m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: false }),
+      glowMat(color, 1, 1.15));
+    m.position.z = -0.07;
+    grp.add(m);
+    grp.scale.set(scale, scale, scale);
+    grp.userData.baseScale = scale;
+    return grp;
+  }
+  function leafMesh(scale, color) {
+    var m = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.05, 8), glowMat(color, 1, 0.35));
+    m.scale.set(1, 1, 0.32);
+    var grp = new THREE.Group(); grp.add(m);
+    grp.scale.set(scale, scale, scale);
+    grp.userData.baseScale = scale;
+    return grp;
+  }
+  /* projétil/efeito com a cara do elemento (usado na arena e na vitrine).
+     O grupo aponta pra +Z local; quem usa gira pra direção do tiro. */
+  function elementKindOf(ch) {
+    return { pyra: "fire", mare: "water", nevia: "ice", luna: "bolt",
+      pri: "seed", leo: "light", maya: "arrow", bia: "knife",
+      nina: "bolt", igor: "pellet", nox: "shadow", enzo: "sound" }[ch.id] || "orb";
+  }
+  function makeElementMesh(kind, color, size) {
+    var grp = new THREE.Group();
+    var spin = new THREE.Group(); grp.add(spin);
+    grp.userData.spin = spin;
+    var s = size || 0.34;
+    if (kind === "fire") {
+      var fl = flameMesh(s * 1.5, 0xea580c, 0xf97316, 0xfde047);
+      fl.rotation.x = Math.PI / 2; /* chama deitada, ponta pra frente */
+      fl.position.z = -s * 0.7;
+      spin.add(fl); grp.userData.flame = fl;
+      for (var i = 0; i < 3; i++) {
+        var ember = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.24), glowMat(0xfacc15, 1, 1.1));
+        ember.position.set(Math.cos(i * 2.1) * s * 0.85, Math.sin(i * 2.1) * s * 0.85, -s * 0.5);
+        spin.add(ember);
+      }
+    } else if (kind === "water") {
+      var dr = dropletMesh(s * 1.25, 0x0284c7);
+      dr.rotation.x = Math.PI / 2; dr.position.z = -s * 0.6;
+      spin.add(dr); grp.userData.flame = dr;
+      for (var b = 0; b < 4; b++) {
+        var bub = new THREE.Mesh(new THREE.SphereGeometry(s * (0.2 + (b % 2) * 0.1), 10, 8),
+          glowMat(0x7dd3fc, 0.75, 0.6));
+        bub.position.set(Math.cos(b * 1.7) * s * 0.8, Math.sin(b * 1.7) * s * 0.8, -s * (0.4 + b * 0.22));
+        spin.add(bub);
+      }
+    } else if (kind === "ice") {
+      var sh = shardMesh(s * 1.15, 0xbae6fd);
+      sh.rotation.x = Math.PI / 2;
+      spin.add(sh);
+    } else if (kind === "bolt") {
+      var bo = boltMesh(s * 1.5, color);
+      spin.add(bo);
+      var core = new THREE.Mesh(new THREE.SphereGeometry(s * 0.42, 12, 10), glowMat(0xffffff, 0.9, 1.2));
+      spin.add(core);
+    } else if (kind === "seed") {
+      var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s * 0.95),
+        glowMat(0x78716c, 1, 0.12));
+      spin.add(rock);
+      var lf = leafMesh(s * 0.9, 0x4ade80); lf.position.y = s * 0.7; lf.rotation.z = -0.5;
+      spin.add(lf);
+      var lf2 = leafMesh(s * 0.7, 0x22c55e); lf2.position.y = s * 0.62; lf2.rotation.z = 0.6;
+      spin.add(lf2);
+    } else if (kind === "light") {
+      var card = new THREE.Mesh(new THREE.BoxGeometry(s * 1.15, s * 1.6, 0.05),
+        glowMat(0xfff7cc, 1, 0.95));
+      spin.add(card);
+      var sun = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.5), glowMat(0xf59e0b, 1, 1.1));
+      sun.position.z = 0.06; spin.add(sun);
+    } else if (kind === "arrow") {
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, s * 3.4, 8),
+        glowMat(0x78350f, 1, 0.05));
+      shaft.rotation.x = Math.PI / 2; spin.add(shaft);
+      var tip = new THREE.Mesh(new THREE.ConeGeometry(s * 0.42, s * 1.1, 8), glowMat(0xfacc15, 1, 0.8));
+      tip.rotation.x = Math.PI / 2; tip.position.z = s * 2.1; spin.add(tip);
+      var coin = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.62, s * 0.62, 0.07, 16),
+        glowMat(0xfacc15, 1, 0.7));
+      coin.rotation.x = Math.PI / 2; coin.position.z = -s * 0.4; spin.add(coin);
+    } else if (kind === "knife") {
+      var blade = new THREE.Mesh(new THREE.ConeGeometry(s * 0.5, s * 2.6, 4),
+        glowMat(0xe2e8f0, 1, 0.35));
+      blade.scale.z = 0.4; blade.rotation.x = Math.PI / 2; blade.position.z = s * 0.7;
+      spin.add(blade);
+      var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, s * 1.1, 8),
+        glowMat(0x312e81, 1, 0.1));
+      grip.rotation.x = Math.PI / 2; grip.position.z = -s * 0.9; spin.add(grip);
+    } else if (kind === "shadow") {
+      var wisp = new THREE.Mesh(new THREE.SphereGeometry(s * 0.95, 14, 10),
+        glowMat(0x312e81, 0.88, 0.7));
+      wisp.scale.set(1, 1, 1.5); spin.add(wisp);
+      var eye1 = new THREE.Mesh(new THREE.SphereGeometry(s * 0.16, 8, 8), glowMat(0xa78bfa, 1, 1.2));
+      eye1.position.set(-s * 0.3, s * 0.2, s * 1.15); spin.add(eye1);
+      var eye2 = eye1.clone(); eye2.position.x = s * 0.3; spin.add(eye2);
+    } else if (kind === "sound") {
+      for (var r2 = 0; r2 < 3; r2++) {
+        var ringM = new THREE.Mesh(new THREE.TorusGeometry(s * (0.7 + r2 * 0.55), 0.05, 8, 24),
+          glowMat(color, 0.85 - r2 * 0.2, 0.9));
+        ringM.position.z = r2 * s * 0.7;
+        spin.add(ringM);
+      }
+    } else { /* orb / pellet */
+      var orb = new THREE.Mesh(new THREE.SphereGeometry(s, 16, 12), glowMat(color, 1, 0.85));
+      spin.add(orb);
+      var halo = new THREE.Mesh(new THREE.TorusGeometry(s * 1.45, 0.045, 8, 24),
+        glowMat(color, 0.8, 0.9));
+      halo.rotation.x = Math.PI / 2.6; spin.add(halo);
+    }
+    return grp;
+  }
+  function animateElementMesh(grp, dt, t) {
+    if (!grp || !grp.userData) return;
+    if (grp.userData.spin) grp.userData.spin.rotation.z += dt * 9;
+    var fl = grp.userData.flame;
+    if (fl && fl.userData.layers) {
+      var bs = fl.userData.baseScale || 1;
+      var flick = 1 + Math.sin(t * 21) * 0.14 + Math.sin(t * 34 + 1.3) * 0.08;
+      fl.scale.set(bs * (2 - flick) * 0.96, bs * flick, bs);
+      fl.userData.layers.forEach(function (L, i) {
+        L.rotation.y += dt * (3 + i * 2.4);
+      });
+    }
+  }
+
   /* ================= Construção do personagem 3D =================
-     Estilo quadradinho/blocky, mas cada um dos 17 tem silhueta,
-     roupa, cabelo/capacete/chapéu, arma e acessório próprios.
-     Proporções por função: tanque largo e pesado, lutador atlético,
-     assassino leve e fino, atirador com equipamento de longe e
-     mago de robe/cajado. Os pivôs de braços/pernas/cabeça e a sola
-     em y=0 são os mesmos, então animações e pés no chão não mudam. */
+     Modelo de 10 lados (decágono) em vez do quadrado de 4: tronco,
+     braços, pernas e cabos das armas são prismas de 10 facetas com
+     conicidade (ombro largo, cintura fina), cabeça redonda com rosto
+     detalhado, roupa com estampa própria, capa/robe/cabelo com física
+     de tecido (segmentos que balançam com atraso) e arma detalhada
+     empunhada longe do corpo — mão e ferramenta nunca entram no tronco.
+     Pivôs: quadril, joelho, ombro, cotovelo e cabeça; sola em y=0. */
   function buildCharacter(ch, skinIdx) {
     var skin = skinIdx ? skinDef(CHARS.indexOf(ch), skinIdx) : null;
     if (skin) { /* mesma silhueta/arma, roupa da skin */
@@ -1787,598 +2364,1116 @@
     var root = new THREE.Group();
     var body = new THREE.Group();
     root.add(body);
-    var mats = [];
-    function M(color, rough) { var m = mat(color, rough); mats.push(m); return m; }
-    function B(w, h, d, color, x, y, z) {
-      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(color));
-      m.position.set(x, y, z); m.castShadow = true; return m;
+    var mats = [], cloth = [], fxParts = [];
+    function reg(m) { m.userData.baseOpacity = m.opacity; mats.push(m); return m; }
+    function M(color, rough, metal, flat) {
+      return reg(new THREE.MeshStandardMaterial({ color: color,
+        roughness: rough == null ? 0.68 : rough, metalness: metal || 0,
+        flatShading: flat !== false }));
     }
-    function S(r, color, x, y, z) {
-      var m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), M(color, 0.55));
-      m.position.set(x, y, z); m.castShadow = true; return m;
+    function MT(tex, rough, repeat) {
+      var t2 = tex;
+      if (repeat) { t2 = tex.clone(); t2.needsUpdate = true; t2.repeat.set(repeat, repeat); }
+      return reg(new THREE.MeshStandardMaterial({ map: t2,
+        roughness: rough == null ? 0.82 : rough, flatShading: true,
+        side: THREE.DoubleSide }));
     }
-    function E(w, h, d, color, x, y, z) { /* peça brilhante (cristal, luz, emblema) */
-      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ color: color, roughness: 0.3, metalness: 0.08,
-          emissive: new THREE.Color(color), emissiveIntensity: 0.55, flatShading: true }));
-      mats.push(m.material);
-      m.position.set(x, y, z); m.castShadow = true; return m;
+    function ME(color, intensity, opacity) {
+      var m = glowMat(color, opacity, intensity);
+      return reg(m);
     }
-    function ES(r, color, x, y, z) {
-      var m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12),
-        new THREE.MeshStandardMaterial({ color: color, roughness: 0.28,
-          emissive: new THREE.Color(color), emissiveIntensity: 0.65, flatShading: true }));
-      mats.push(m.material);
-      m.position.set(x, y, z); m.castShadow = true; return m;
+    function put(parent, mesh, x, y, z, rx, ry, rz) {
+      mesh.position.set(x || 0, y || 0, z || 0);
+      if (rx) mesh.rotation.x = rx;
+      if (ry) mesh.rotation.y = ry;
+      if (rz) mesh.rotation.z = rz;
+      parent.add(mesh);
+      return mesh;
     }
-    function Cyl(rt, rb, h, seg, color, x, y, z) {
-      var m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), M(color));
-      m.position.set(x, y, z); m.castShadow = true; return m;
+    /* prisma de 10 lados (o "10 lados" no lugar do quadrado) */
+    function DEC(rt, rb, h, material, x, y, z, seg, open, thetaStart, thetaLength) {
+      seg = seg || 10;
+      var geo = new THREE.CylinderGeometry(rt, rb, h, seg, 1, !!open,
+        thetaStart == null ? Math.PI / seg : thetaStart,
+        thetaLength == null ? Math.PI * 2 : thetaLength);
+      var m = new THREE.Mesh(geo, material);
+      m.castShadow = true; m.receiveShadow = true;
+      m.position.set(x || 0, y || 0, z || 0);
+      return m;
     }
+    function SPH(r, material, x, y, z, sx, sy, sz) {
+      var m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 13), material);
+      m.castShadow = true;
+      m.position.set(x || 0, y || 0, z || 0);
+      if (sx || sy || sz) m.scale.set(sx || 1, sy || 1, sz || 1);
+      return m;
+    }
+    function CONE(r, h, material, x, y, z, seg) {
+      var m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg || 10), material);
+      m.castShadow = true;
+      m.position.set(x || 0, y || 0, z || 0);
+      return m;
+    }
+    function TOR(R, tube, material, x, y, z, arc) {
+      var m = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 9, 24, arc || Math.PI * 2), material);
+      m.castShadow = true;
+      m.position.set(x || 0, y || 0, z || 0);
+      return m;
+    }
+    function BOX(w, h, d, material, x, y, z) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      m.castShadow = true;
+      m.position.set(x || 0, y || 0, z || 0);
+      return m;
+    }
+    function GEM(r, color, x, y, z) {
+      var m = new THREE.Mesh(new THREE.OctahedronGeometry(r), ME(color, 0.75));
+      m.castShadow = true;
+      m.position.set(x || 0, y || 0, z || 0);
+      return m;
+    }
+    var pattern = CHAR_PATTERNS[ch.id] || "chevron";
+    var clothTex = clothTexture(ch.color, ch.accent, pattern);
+    var pantsTex = clothTexture(ch.pants, ch.accent, "chevron");
+    var accentTex = clothTexture(ch.accent, ch.color, pattern);
+    var matCloth = MT(clothTex, 0.85);
+    var matPants = MT(pantsTex, 0.88);
+    var matAccentCloth = MT(accentTex, 0.85);
+    var matSkin = M(ch.skin, 0.58, 0, false);
+    var matHair = M(ch.hair, 0.78);
+    var matAccent = M(ch.accent, 0.55, 0.18);
+    var matColor = M(ch.color, 0.6, 0.08);
+    var matGold = M(0xfacc15, 0.32, 0.65);
+    var matSteel = M(0xd7dee9, 0.3, 0.72);
+    var matDark = M(0x1f2937, 0.6, 0.25);
+    var matWood = M(0x8a5a33, 0.85);
+    var matWhite = M(0xf8fafc, 0.5, 0, false);
+
     var bulky = ch.role === "tanque";
     var slim = ch.role === "assassino";
-    var tw = bulky ? 1.3 : ch.role === "lutador" ? 0.98 : slim ? 0.76 :
-      ch.role === "mago" ? 0.84 : 0.88;              /* largura do tronco */
-    var td = bulky ? 0.8 : slim ? 0.54 : 0.64;       /* profundidade do tronco */
-    var legW = bulky ? 0.46 : slim ? 0.28 : 0.35;
-    var legX = bulky ? 0.33 : slim ? 0.2 : 0.25;
-    var armW = bulky ? 0.44 : slim ? 0.26 : 0.33;
-    var headR = bulky ? 0.54 : slim ? 0.47 : 0.5;
-    /* pernas (pivô no quadril) */
-    function leg(side) {
+    var mage = ch.role === "mago";
+    var tw = bulky ? 1.34 : ch.role === "lutador" ? 1.0 : slim ? 0.78 : mage ? 0.86 : 0.9;
+    var td = bulky ? 0.84 : slim ? 0.56 : 0.66;
+    var legR = bulky ? 0.27 : slim ? 0.165 : 0.205;
+    var legX = bulky ? 0.34 : slim ? 0.2 : 0.25;
+    var armR = bulky ? 0.26 : slim ? 0.15 : 0.19;
+    var headR = bulky ? 0.5 : slim ? 0.45 : 0.475;
+
+    /* ---------- tecido com física: segmentos que balançam com atraso ---------- */
+    function clothChain(parent, x, y, z, w, len, material, segs, amp, trimColor) {
       var pivot = new THREE.Group();
-      pivot.position.set(legX * side, 1.04, 0);   /* sola do tênis em y=0: pé no chão */
-      pivot.add(B(legW, 0.92, legW + 0.07, ch.pants, 0, -0.46, 0));
-      pivot.add(B(legW + 0.05, 0.2, 0.1, ch.accent, 0, -0.62, (legW + 0.07) / 2 + 0.02)); /* caneleira */
-      pivot.add(B(legW + 0.07, 0.2, 0.64, ch.accent, 0, -0.94, 0.1));   /* bota/tênis */
-      pivot.add(B(legW + 0.09, 0.07, 0.68, 0xf8fafc, 0, -1.005, 0.1));  /* sola */
-      body.add(pivot);
+      pivot.position.set(x, y, z);
+      parent.add(pivot);
+      var cur = pivot, segLen = len / segs;
+      for (var i = 0; i < segs; i++) {
+        var segPivot = new THREE.Group();
+        if (i > 0) segPivot.position.y = -segLen;
+        cur.add(segPivot);
+        var wHere = w * (1 + i * 0.07);
+        var piece = BOX(wHere, segLen + 0.03, 0.055, material, 0, -segLen / 2, 0);
+        piece.castShadow = true;
+        segPivot.add(piece);
+        if (trimColor && i === segs - 1) {
+          segPivot.add(BOX(wHere, 0.09, 0.07, M(trimColor, 0.5, 0.3), 0, -segLen + 0.045, 0));
+        }
+        cloth.push({ obj: segPivot, base: 0.05 + i * 0.045, cur: 0.05 + i * 0.045,
+          amp: amp * (0.35 + i * 0.42), ampZ: amp * 0.35, speed: 2.6 - i * 0.35,
+          phase: i * 0.85, leanK: 0.5 + i * 0.3 });
+        cur = segPivot;
+      }
       return pivot;
     }
-    var legL = leg(-1), legR = leg(1);
-    /* tronco */
-    var torso = B(tw, 1.05, td, ch.color, 0, 1.55, 0);
-    body.add(torso);
-    body.add(B(tw * 0.74, 0.52, 0.1, ch.accent, 0, 1.62, td / 2 + 0.02));  /* peito/colete */
-    body.add(B(0.3, 0.3, 0.12, 0xf8fafc, 0, 1.66, td / 2 + 0.05));        /* emblema */
-    body.add(E(0.18, 0.18, 0.13, ch.color, 0, 1.66, td / 2 + 0.06));
-    body.add(B(tw + 0.06, 0.22, td + 0.06, ch.accent, 0, 1.06, 0));       /* cinto */
-    body.add(B(0.34, 0.18, 0.1, 0xfacc15, 0, 1.06, td / 2 + 0.05));       /* fivela */
-    body.add(B(tw * 0.92, 0.16, td + 0.04, ch.accent, 0, 2.02, 0));       /* gola/ombros */
-    /* ombreiras por função: tanque enorme, assassino quase nada */
-    var padW = bulky ? 0.62 : ch.role === "lutador" ? 0.46 : slim ? 0.3 : 0.4;
-    [-1, 1].forEach(function (side) {
-      var pad = B(padW, bulky ? 0.34 : 0.24, td * 0.82, ch.accent,
-        (tw / 2 + 0.14) * side, 2.06, 0);
-      pad.rotation.z = -0.1 * side;
-      body.add(pad);
-      body.add(E(0.14, 0.1, 0.14, ch.color, (tw / 2 + 0.14) * side, 2.22, td * 0.28));
-    });
-    /* braços (pivô no ombro) */
-    function arm(side) {
-      var pivot = new THREE.Group();
-      pivot.position.set((tw / 2 + 0.22) * side, 1.95, 0);
-      pivot.add(B(armW, 0.52, armW + 0.04, ch.color, 0, -0.24, 0));       /* manga */
-      pivot.add(B(armW * 0.88, 0.42, armW * 0.92, ch.skin, 0, -0.62, 0)); /* antebraço */
-      pivot.add(B(armW + 0.07, 0.2, armW + 0.1, ch.accent, 0, -0.76, 0)); /* punho */
-      pivot.add(S(bulky ? 0.24 : 0.2, ch.skin, 0, -0.92, 0));
-      body.add(pivot);
-      return pivot;
+    function cape(material, w, len, trimColor) {
+      var c = clothChain(body, 0, 2.1, -td / 2 - 0.1, w, len, material, 3, 0.16, trimColor);
+      /* fivela da capa nos ombros */
+      body.add(SPH(0.09, matGold, -tw * 0.34, 2.06, td / 2 + 0.02));
+      body.add(SPH(0.09, matGold, tw * 0.34, 2.06, td / 2 + 0.02));
+      return c;
     }
-    var armL = arm(-1), armR = arm(1);
-    /* cabeça */
-    var head = new THREE.Group();
-    head.position.set(0, 2.42, 0);
-    head.add(S(headR, ch.skin, 0, 0, 0));
-    head.add(B(0.16, 0.3, 0.34, ch.skin, -headR - 0.03, -0.02, 0)); /* orelhas */
-    head.add(B(0.16, 0.3, 0.34, ch.skin, headR + 0.03, -0.02, 0));
-    [-1, 1].forEach(function (side) { /* olhos grandes e brilhantes */
-      head.add(B(0.21, 0.27, 0.06, 0xf8fafc, 0.18 * side, 0.07, 0.44));
-      head.add(B(0.12, 0.18, 0.07, 0x111827, 0.18 * side, 0.05, 0.46));
-      head.add(B(0.05, 0.07, 0.08, 0xffffff, 0.18 * side - 0.03, 0.12, 0.47)); /* brilho */
-      var brow = B(0.22, 0.055, 0.06, 0x111827, 0.18 * side, 0.27, 0.45);
-      brow.rotation.z = -0.16 * side; head.add(brow);                        /* sobrancelha */
-      head.add(B(0.17, 0.1, 0.05, 0xf9a8d4, 0.34 * side, -0.13, 0.4));       /* bochecha rosada */
-    });
-    head.add(B(0.11, 0.11, 0.1, ch.skin, 0, -0.08, 0.47));       /* nariz */
-    head.add(B(0.2, 0.06, 0.06, 0x7c2d12, 0, -0.26, 0.45));      /* sorriso */
-    [-1, 1].forEach(function (side) {
-      var smile = B(0.11, 0.05, 0.06, 0x7c2d12, 0.14 * side, -0.22, 0.44);
-      smile.rotation.z = 0.55 * side; head.add(smile);
-    });
-    body.add(head);
-    /* acessórios únicos */
-    var acc = new THREE.Group(); head.add(acc);
-    switch (ch.accessory) {
-      case "mohawk":
-        for (var i = 0; i < 5; i++) acc.add(B(0.14, 0.55 - Math.abs(i - 2) * 0.08, 0.3, 0xfacc15, 0, 0.55, -0.32 + i * 0.16));
-        break;
-      case "hood": {
-        var hood = new THREE.Mesh(new THREE.SphereGeometry(0.56, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.72), M(0x1e293b));
-        hood.position.set(0, 0.08, -0.08); hood.castShadow = true; acc.add(hood);
-        acc.add(B(0.7, 0.2, 0.15, 0xa78bfa, 0, -0.32, 0.36));
-        break;
-      }
-      case "helmet":
-        acc.add(B(0.95, 0.55, 0.95, 0x374151, 0, 0.32, 0));
-        acc.add(B(0.98, 0.16, 0.2, 0xfacc15, 0, 0.14, 0.42));
-        body.add(B(tw + 0.5, 0.34, 0.8, 0x4b5563, 0, 2.02, 0));  /* ombreiras */
-        break;
-      case "headphones":
-        acc.add(B(0.16, 0.42, 0.42, 0xec4899, -0.5, 0, 0));
-        acc.add(B(0.16, 0.42, 0.42, 0xec4899, 0.5, 0, 0));
-        acc.add(B(0.95, 0.14, 0.2, 0x111827, 0, 0.48, 0));
-        acc.add(B(0.5, 0.34, 0.5, ch.hair, 0, 0.42, -0.14));
-        break;
-      case "cap":
-        acc.add(B(0.85, 0.3, 0.85, 0xf97316, 0, 0.36, 0));
-        acc.add(B(0.7, 0.09, 0.55, 0xf97316, 0, 0.24, 0.62));
-        break;
-      case "afro":
-        acc.add(S(0.58, 0x111827, 0, 0.3, -0.08));
-        acc.add(B(0.12, 0.12, 0.12, 0xfacc15, -0.5, -0.18, 0.18));
-        acc.add(B(0.12, 0.12, 0.12, 0xfacc15, 0.5, -0.18, 0.18));
-        break;
-      case "mask":
-        acc.add(B(0.72, 0.42, 0.2, 0x84cc16, 0, -0.16, 0.36));
-        acc.add(B(0.85, 0.26, 0.85, 0x1f2937, 0, 0.38, 0));
-        break;
-      case "ponytail":
-        acc.add(B(0.8, 0.36, 0.8, ch.hair, 0, 0.34, -0.06));
-        var tail = B(0.3, 1.0, 0.3, ch.hair, 0, -0.15, -0.55);
-        tail.rotation.x = 0.35; acc.add(tail);
-        acc.add(B(0.34, 0.16, 0.34, 0xfacc15, 0, 0.42, -0.42));
-        break;
-      case "bigbag": {
-        var bag = B(1.25, 1.5, 0.75, 0x65a30d, 0, 1.6, -0.72);
-        body.add(bag);
-        body.add(B(1.0, 0.4, 0.8, 0xa3e635, 0, 2.42, -0.72));
-        acc.add(B(0.8, 0.3, 0.8, ch.hair, 0, 0.38, 0));
-        break;
-      }
-      case "glasses":
-        acc.add(B(0.34, 0.26, 0.08, 0x111827, -0.19, 0.05, 0.45));
-        acc.add(B(0.34, 0.26, 0.08, 0x111827, 0.19, 0.05, 0.45));
-        acc.add(B(0.85, 0.55, 0.85, 0x111827, 0, 0.3, -0.1));
-        break;
-      case "antenna":
-        acc.add(B(0.07, 0.7, 0.07, 0x94a3b8, 0.3, 0.7, 0));
-        acc.add(S(0.15, 0xfacc15, 0.3, 1.1, 0));
-        acc.add(B(0.8, 0.34, 0.8, ch.hair, 0, 0.36, -0.05));
-        break;
-      case "leaf": {
-        acc.add(B(0.82, 0.4, 0.82, 0x14532d, 0, 0.34, -0.05));
-        var leaf = B(0.14, 0.65, 0.4, 0x4ade80, 0.25, 0.75, 0);
-        leaf.rotation.z = -0.5; acc.add(leaf);
-        var leaf2 = B(0.14, 0.5, 0.34, 0x22c55e, -0.22, 0.7, 0);
-        leaf2.rotation.z = 0.55; acc.add(leaf2);
-        break;
-      }
-      case "flamehair": /* cabelo de chama da Fênix */
-        acc.add(B(0.82, 0.34, 0.82, 0x7f1d1d, 0, 0.34, -0.05));
-        [[-0.28, 0.62, 0xf97316], [0, 0.82, 0xdc2626], [0.28, 0.62, 0xfacc15]].forEach(function (f) {
-          var flame = Cyl(0.03, 0.2, f[1], 4, f[2], f[0], 0.42 + f[1] / 2, -0.08);
-          flame.rotation.z = -f[0] * 0.55; acc.add(flame);
-        });
-        acc.add(ES(0.1, 0xfacc15, 0, 0.28, 0.44));
-        break;
-      case "icecrown": /* coroa de cristais da Nevasca */
-        acc.add(B(0.84, 0.42, 0.84, ch.hair, 0, 0.32, -0.08));
-        acc.add(B(0.76, 0.9, 0.22, ch.hair, 0, -0.2, -0.42));
-        [[-0.3, 0.5], [-0.1, 0.78], [0.12, 0.92], [0.32, 0.55]].forEach(function (c) {
-          var shard = Cyl(0.02, 0.13, c[1], 4, 0xbae6fd, c[0], 0.5 + c[1] / 2, 0);
-          shard.rotation.z = -c[0] * 0.4; acc.add(shard);
-        });
-        acc.add(ES(0.1, 0x38bdf8, 0, 0.3, 0.44));
-        break;
-      case "shell": /* cabelo-onda e concha da Hydra Louco */
-        acc.add(B(0.86, 0.42, 0.86, ch.hair, 0, 0.34, -0.06));
-        acc.add(B(0.8, 1.0, 0.24, 0x0369a1, 0, -0.18, -0.44));
-        var shell = Cyl(0.05, 0.24, 0.42, 8, 0xfbcfe8, 0.42, 0.48, 0.18);
-        shell.rotation.z = -0.7; acc.add(shell);
-        acc.add(ES(0.1, 0xf8fafc, -0.48, -0.22, 0.18));
-        acc.add(ES(0.1, 0xf8fafc, 0.48, -0.22, 0.18));
-        break;
-      case "darkhood": /* capuz sombrio do Abismo */
-        var dhood = new THREE.Mesh(new THREE.SphereGeometry(0.58, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.78), M(0x111827));
-        dhood.position.set(0, 0.1, -0.1); dhood.castShadow = true; acc.add(dhood);
-        var dtip = Cyl(0.03, 0.3, 0.8, 4, 0x111827, 0, 0.72, -0.3);
-        dtip.rotation.x = -0.65; acc.add(dtip);
-        acc.add(B(0.7, 0.34, 0.14, 0x1e1b4b, 0, -0.24, 0.4));
-        acc.add(E(0.12, 0.08, 0.06, 0xa78bfa, -0.17, 0.06, 0.47));
-        acc.add(E(0.12, 0.08, 0.06, 0xa78bfa, 0.17, 0.06, 0.47));
-        break;
-      case "crown":
-        acc.add(B(0.72, 0.24, 0.72, 0xfacc15, 0, 0.5, 0));
-        [[-0.3,-0.3],[0.3,-0.3],[-0.3,0.3],[0.3,0.3],[0,0]].forEach(function (p) {
-          acc.add(B(0.16, 0.34, 0.16, 0xfacc15, p[0], 0.76, p[1]));
-        });
-        break;
+    function robe(material, hemColor, hgt, rBot) {
+      var grp = new THREE.Group();
+      grp.position.set(0, 1.28, 0);
+      body.add(grp);
+      var skirt = DEC(0.44, rBot || 0.84, hgt || 1.02, material, 0, -(hgt || 1.02) / 2, 0, 10, true);
+      skirt.scale.z = 0.92;
+      grp.add(skirt);
+      var hem = TOR((rBot || 0.84) * 0.99, 0.045, M(hemColor, 0.45, 0.4), 0, -(hgt || 1.02) + 0.03, 0);
+      hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.92, 1);
+      grp.add(hem);
+      var waist = TOR(0.46, 0.06, M(hemColor, 0.45, 0.4), 0, -0.04, 0);
+      waist.rotation.x = Math.PI / 2; waist.scale.set(1, 0.9, 1);
+      grp.add(waist);
+      cloth.push({ obj: grp, base: 0, cur: 0, amp: 0.05, ampZ: 0.06,
+        speed: 2.2, phase: 0.4, leanK: 0.35, robe: true });
+      return grp;
+    }
+    function pouch(x, color) {
+      var p = SPH(0.17, M(color, 0.8), x, 1.02, td / 2 + 0.06, 1, 1.15, 0.62);
+      body.add(p);
+      body.add(TOR(0.13, 0.035, matGold, x, 1.16, td / 2 + 0.1));
+    }
+    function registerFx(obj, kind, phase, radius, baseY) {
+      fxParts.push({ obj: obj, kind: kind, phase: phase || 0,
+        radius: radius || 0, baseY: baseY == null ? obj.position.y : baseY,
+        baseScale: obj.scale.x, baseX: obj.position.x, baseZ: obj.position.z });
     }
 
-    /* roupa e acessórios que fazem cada um ser reconhecível de longe */
-    function cape(color, w, len) {
-      var c = B(w, len, 0.1, color, 0, 1.55 - (len - 1.15) / 2, -td / 2 - 0.16);
-      c.rotation.x = 0.13; body.add(c);
-      body.add(B(w * 0.72, 0.14, 0.12, 0xfacc15, 0, 2.08, -td / 2 - 0.08));
+    /* ---------- pernas: coxa + joelho + canela + bota ---------- */
+    function leg(side) {
+      var hip = new THREE.Group();
+      hip.position.set(legX * side, 1.1, 0);
+      var thigh = DEC(legR, legR * 0.8, 0.52, matPants, 0, -0.26, 0);
+      thigh.scale.z = 0.9; hip.add(thigh);
+      hip.add(SPH(legR * 0.82, matPants, 0, -0.04, 0, 1, 0.8, 0.92)); /* quadril */
+      var knee = new THREE.Group();
+      knee.position.y = -0.52;
+      hip.add(knee);
+      var shin = DEC(legR * 0.78, legR * 0.6, 0.46, matPants, 0, -0.23, 0);
+      shin.scale.z = 0.9; knee.add(shin);
+      var guard = SPH(legR * 0.72, matAccent, 0, -0.03, legR * 0.62, 1, 0.9, 0.55);
+      knee.add(guard); /* joelheira */
+      var cuff = TOR(legR * 0.68, 0.045, matAccent, 0, -0.42, 0);
+      cuff.rotation.x = Math.PI / 2; knee.add(cuff);
+      /* bota: cano + pé arredondado + sola */
+      var boot = DEC(legR * 0.72, legR * 0.8, 0.2, matAccent, 0, -0.5, 0);
+      knee.add(boot);
+      var foot = SPH(legR * 0.95, matAccent, 0, -0.56, 0.13, 0.92, 0.52, 1.65);
+      knee.add(foot);
+      var sole = DEC(legR * 0.98, legR * 1.02, 0.07, matWhite, 0, -0.63, 0.13);
+      sole.scale.z = 1.7; knee.add(sole);
+      body.add(hip);
+      return { hip: hip, knee: knee };
     }
-    function robe(color) { /* saia do robe do mago, quadradinha */
-      var r = Cyl(0.5, 0.82, 0.92, 4, color, 0, 0.72, 0);
-      r.rotation.y = Math.PI / 4; body.add(r);
-      body.add(B(0.9, 0.12, 0.9, 0xfacc15, 0, 0.3, 0));
+    var legLObj = leg(-1), legRObj = leg(1);
+    var legL = legLObj.hip, legRr = legRObj.hip;
+
+    /* ---------- quadril, cinto e tronco de 10 lados ---------- */
+    var hips = DEC(tw * 0.44, tw * 0.4, 0.36, matPants, 0, 1.16, 0);
+    hips.scale.z = td / tw + 0.08; body.add(hips);
+    var belt = TOR(tw * 0.44, 0.075, matAccent, 0, 1.3, 0);
+    belt.rotation.x = Math.PI / 2; belt.scale.set(1, td / tw + 0.1, 1);
+    body.add(belt);
+    body.add(GEM(0.11, 0xfacc15, 0, 1.3, td / 2 + 0.1)); /* fivela-gema */
+    var torso = DEC(tw / 2, tw * 0.37, 0.94, matCloth, 0, 1.72, 0);
+    torso.scale.z = td / tw; body.add(torso);
+    /* peitoral: casca frontal facetada por cima da roupa */
+    var chestMat = bulky || ch.role === "lutador" ? M(ch.accent, 0.38, 0.55) : matAccentCloth;
+    var chest = DEC(tw * 0.505, tw * 0.4, 0.66, chestMat, 0, 1.82, 0, 10, true, -1.12, 2.24);
+    chest.scale.z = td / tw + 0.045;
+    chest.material.side = THREE.DoubleSide;
+    body.add(chest);
+    var chestTrim = TOR(tw * 0.47, 0.035, matGold, 0, 2.13, 0, Math.PI * 1.05);
+    chestTrim.rotation.x = Math.PI / 2; chestTrim.rotation.z = Math.PI * 0.97;
+    chestTrim.scale.set(1, td / tw + 0.05, 1);
+    body.add(chestTrim);
+    /* emblema do peito: anel + gema do elemento */
+    var emblemRing = TOR(0.17, 0.04, matGold, 0, 1.86, td / 2 + 0.09);
+    body.add(emblemRing);
+    body.add(GEM(0.13, ch.color, 0, 1.86, td / 2 + 0.12));
+    /* gola e pescoço */
+    body.add(DEC(0.17, 0.19, 0.24, matSkin, 0, 2.2, 0));
+    var collar = TOR(tw * 0.3, 0.095, matAccent, 0, 2.16, 0);
+    collar.rotation.x = Math.PI / 2; collar.scale.set(1, 0.82, 1);
+    body.add(collar);
+    /* ombreiras em camadas */
+    var padR = bulky ? 0.42 : ch.role === "lutador" ? 0.32 : slim ? 0.22 : 0.28;
+    [-1, 1].forEach(function (side) {
+      var pad = SPH(padR, matAccent, (tw / 2 + 0.1) * side, 2.12, 0, 1.05, 0.66, 1.12);
+      pad.rotation.z = -0.18 * side; body.add(pad);
+      var pad2 = SPH(padR * 0.72, matColor, (tw / 2 + 0.16) * side, 2.24, 0, 1, 0.55, 1.05);
+      pad2.rotation.z = -0.22 * side; body.add(pad2);
+      body.add(GEM(0.075, ch.color, (tw / 2 + 0.18) * side, 2.34, td * 0.24));
+      if (bulky) {
+        var spike = CONE(0.09, 0.42, matSteel, (tw / 2 + 0.3) * side, 2.3, 0);
+        spike.rotation.z = -0.7 * side; body.add(spike);
+      }
+    });
+
+    /* ---------- braços: ombro + cotovelo + mão (longe do tronco) ---------- */
+    function arm(side) {
+      var shoulder = new THREE.Group();
+      shoulder.position.set((tw / 2 + 0.2) * side, 2.04, 0);
+      var upper = DEC(armR, armR * 0.8, 0.5, matCloth, 0, -0.25, 0);
+      shoulder.add(upper);
+      shoulder.add(SPH(armR * 0.95, matCloth, 0, -0.03, 0, 1, 0.85, 1));
+      var band = TOR(armR * 0.86, 0.04, matGold, 0, -0.44, 0);
+      band.rotation.x = Math.PI / 2; shoulder.add(band);
+      var elbow = new THREE.Group();
+      elbow.position.y = -0.5;
+      shoulder.add(elbow);
+      if (mage) { /* manga larga de mago, boca aberta */
+        var sleeve = DEC(armR * 0.85, armR * 1.65, 0.46, matAccentCloth, 0, -0.23, 0, 10, true);
+        elbow.add(sleeve);
+        var sleeveHem = TOR(armR * 1.6, 0.04, matGold, 0, -0.46, 0);
+        sleeveHem.rotation.x = Math.PI / 2; elbow.add(sleeveHem);
+      } else {
+        var fore = DEC(armR * 0.78, armR * 0.62, 0.44, matSkin, 0, -0.22, 0);
+        elbow.add(fore);
+        var guard2 = DEC(armR * 0.88, armR * 0.78, 0.3, matAccent, 0, -0.3, 0, 10, true,
+          side > 0 ? -0.4 : Math.PI - 2.2, 2.4);
+        guard2.material = matAccent; elbow.add(guard2); /* braçadeira */
+      }
+      var wrist = TOR(armR * 0.66, 0.045, matAccent, 0, -0.45, 0);
+      wrist.rotation.x = Math.PI / 2; elbow.add(wrist);
+      /* mão com polegar, na ponta do antebraço */
+      var hand = new THREE.Group();
+      hand.position.set(0, -0.54, 0.02);
+      elbow.add(hand);
+      hand.add(SPH(bulky ? 0.21 : 0.165, matSkin, 0, -0.04, 0, 0.92, 1.08, 0.98));
+      hand.add(SPH(0.075, matSkin, -0.13 * side, -0.06, 0.1, 0.8, 1.25, 0.8)); /* polegar */
+      body.add(shoulder);
+      return { shoulder: shoulder, elbow: elbow, hand: hand };
     }
-    function pouch(x, color) { body.add(B(0.26, 0.32, 0.18, color, x, 0.98, td / 2 + 0.08)); }
-    switch (ch.id) {
-      case "rafa": /* faixa de lutador + raio no peito */
-        acc.add(B(0.92, 0.2, 0.92, 0xdc2626, 0, 0.24, 0));
-        [-0.16, 0.16].forEach(function (x) {
-          var tail = B(0.13, 0.62, 0.06, 0xdc2626, x, -0.18, -0.48); tail.rotation.x = 0.3; acc.add(tail);
+    var armLObj = arm(-1), armRObj = arm(1);
+    var armL = armLObj.shoulder, armRr = armRObj.shoulder;
+
+    /* ---------- cabeça redonda com rosto detalhado ---------- */
+    var head = new THREE.Group();
+    head.position.set(0, 2.5, 0);
+    body.add(head);
+    var skull = SPH(headR, matSkin, 0, 0, 0, 0.96, 1.02, 0.94);
+    head.add(skull);
+    head.add(SPH(headR * 0.62, matSkin, 0, -headR * 0.62, headR * 0.22, 0.95, 0.7, 0.85)); /* queixo/mandíbula */
+    [-1, 1].forEach(function (side) {
+      head.add(SPH(0.11, matSkin, headR * 0.96 * side, -0.03, 0, 0.42, 0.85, 0.66)); /* orelha */
+      /* olho: branco + íris colorida + pupila + brilho */
+      head.add(SPH(0.105, matWhite, 0.175 * side, 0.06, headR * 0.82, 1, 1.28, 0.55));
+      var iris = SPH(0.06, ME(ch.accent, 0.35), 0.175 * side, 0.05, headR * 0.92, 1, 1.2, 0.5);
+      head.add(iris);
+      head.add(SPH(0.032, matDark, 0.175 * side, 0.05, headR * 0.97, 1, 1.2, 0.5));
+      head.add(SPH(0.018, matWhite, 0.175 * side - 0.025, 0.11, headR * 1.0));
+      /* sobrancelha */
+      var brow = DEC(0.03, 0.03, 0.21, matHair, 0.18 * side, 0.245, headR * 0.88);
+      brow.rotation.z = Math.PI / 2 - 0.18 * side; brow.rotation.y = 0.25 * side;
+      head.add(brow);
+      /* bochecha rosada */
+      var cheek = SPH(0.08, ME(0xf9a8d4, 0.15, 0.75), 0.31 * side, -0.14, headR * 0.72, 1, 0.62, 0.4);
+      head.add(cheek);
+    });
+    var nose = CONE(0.055, 0.14, matSkin, 0, -0.07, headR * 0.95);
+    nose.rotation.x = Math.PI / 2 + 0.35; head.add(nose);
+    var mouth = TOR(0.095, 0.024, M(0x7c2d12, 0.6), 0, -0.19, headR * 0.86, Math.PI * 0.85);
+    mouth.rotation.z = Math.PI + Math.PI * 0.075;
+    head.add(mouth);
+    var acc = new THREE.Group(); head.add(acc);
+    /* base de cabelo: calota + nuca */
+    function hairCap(color, backLen) {
+      var cap = new THREE.Mesh(
+        new THREE.SphereGeometry(headR * 1.04, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        M(color, 0.8));
+      cap.castShadow = true;
+      cap.position.set(0, 0.045, -0.035);
+      cap.rotation.x = -0.22;
+      acc.add(cap);
+      if (backLen) {
+        var back = SPH(headR * 0.98, M(color, 0.8), 0, -backLen * 0.32, -headR * 0.52,
+          0.98, backLen, 0.55);
+        acc.add(back);
+      }
+      return cap;
+    }
+    switch (ch.accessory) {
+      case "mohawk": /* crista de chamas de cabelo */
+        hairCap(0x111827, 0);
+        for (var mi = 0; mi < 5; mi++) {
+          var spike2 = CONE(0.13, 0.62 - Math.abs(mi - 2) * 0.1, ME(0xfacc15, 0.3),
+            0, 0.52, -0.34 + mi * 0.17);
+          spike2.scale.z = 1.5; spike2.rotation.x = -0.18 + mi * 0.09;
+          acc.add(spike2);
+        }
+        break;
+      case "hood": case "darkhood": {
+        var hoodColor = ch.accessory === "darkhood" ? 0x111827 : 0x1e293b;
+        var hood = new THREE.Mesh(
+          new THREE.SphereGeometry(headR * 1.22, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.78),
+          M(hoodColor, 0.85));
+        hood.castShadow = true;
+        hood.position.set(0, 0.1, -0.1); hood.rotation.x = -0.3;
+        acc.add(hood);
+        var hoodRim = TOR(headR * 1.02, 0.055, M(ch.accent, 0.7), 0, 0.08, 0.1);
+        hoodRim.rotation.x = 0.35; hoodRim.scale.set(1, 1.12, 1);
+        acc.add(hoodRim);
+        var tip = CONE(0.2, 0.85, M(hoodColor, 0.85), 0, 0.62, -0.42);
+        tip.rotation.x = -0.85; acc.add(tip);
+        cloth.push({ obj: tip, base: -0.85, cur: -0.85, amp: 0.1, ampZ: 0.06,
+          speed: 2.8, phase: 1, leanK: 0.4, axisX: true });
+        acc.add(SPH(0.3, M(hoodColor, 0.85), 0, -0.34, headR * 0.62, 1.25, 0.62, 0.6)); /* máscara */
+        if (ch.accessory === "darkhood") {
+          acc.add(GEM(0.06, 0xa78bfa, -0.17, 0.06, headR * 0.98));
+          acc.add(GEM(0.06, 0xa78bfa, 0.17, 0.06, headR * 0.98));
+        }
+        break;
+      }
+      case "helmet": {
+        var dome = new THREE.Mesh(
+          new THREE.SphereGeometry(headR * 1.14, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
+          M(0x4b5563, 0.35, 0.7));
+        dome.castShadow = true; dome.position.y = 0.06;
+        acc.add(dome);
+        var brim = TOR(headR * 1.1, 0.06, matGold, 0, 0.14, 0);
+        brim.rotation.x = Math.PI / 2; acc.add(brim);
+        acc.add(DEC(headR * 1.08, headR * 1.02, 0.34, M(0x374151, 0.4, 0.65),
+          0, -0.22, 0, 10, true, -1.9, 3.8)); /* proteção da nuca/laterais */
+        acc.add(BOX(0.13, 0.42, 0.07, M(0x374151, 0.4, 0.65), 0, -0.12, headR * 0.98)); /* nasal */
+        acc.add(GEM(0.09, 0xdc2626, 0, 0.34, headR * 0.92));
+        [-1, 1].forEach(function (side) { /* chifres curvos em 2 segmentos */
+          var horn1 = CONE(0.13, 0.55, matWhite, headR * 1.05 * side, 0.42, 0);
+          horn1.rotation.z = -0.95 * side; acc.add(horn1);
+          var horn2 = CONE(0.085, 0.48, matWhite, headR * 1.5 * side, 0.66, 0);
+          horn2.rotation.z = -0.35 * side; acc.add(horn2);
         });
-        var bolt = E(0.16, 0.58, 0.08, 0xfde047, 0, 1.62, td / 2 + 0.1); bolt.rotation.z = 0.35; body.add(bolt);
-        armL.add(B(0.42, 0.18, 0.46, 0x1e3a8a, 0, -0.62, 0));
-        armR.add(B(0.42, 0.18, 0.46, 0x1e3a8a, 0, -0.62, 0));
+        var crest = BOX(0.09, 0.34, 0.85, ME(0xdc2626, 0.25), 0, 0.62, -0.05);
+        acc.add(crest);
         break;
-      case "bia": /* capuz pontudo, máscara e cachecol longo */
-        var hoodTip = Cyl(0.04, 0.34, 0.72, 4, 0x1e293b, 0, 0.72, -0.22);
-        hoodTip.rotation.x = -0.55; acc.add(hoodTip);
-        acc.add(B(0.68, 0.3, 0.14, 0x111827, 0, -0.22, 0.4));
-        cape(0x1e293b, 0.72, 1.45);
-        pouch(-0.34, 0x312e81); pouch(0.34, 0x312e81);
-        body.add(E(0.12, 0.34, 0.08, 0xa78bfa, 0, 1.58, td / 2 + 0.1));
-        break;
-      case "caio": /* armadura pesada, chifres e capa */
+      }
+      case "headphones":
+        hairCap(ch.hair, 0.75);
+        var band2 = TOR(headR * 1.08, 0.055, matDark, 0, 0.1, 0, Math.PI);
+        acc.add(band2);
         [-1, 1].forEach(function (side) {
-          var horn = Cyl(0.03, 0.13, 0.62, 4, 0xf8fafc, 0.56 * side, 0.52, 0);
-          horn.rotation.z = -0.85 * side; acc.add(horn);
-          body.add(B(0.34, 0.62, 0.12, 0x9ca3af, 0.38 * side, 1.58, td / 2 + 0.04));
-        });
-        acc.add(B(0.78, 0.13, 0.1, 0x111827, 0, 0.05, 0.48)); /* visor */
-        cape(0x7f1d1d, 1.15, 1.55);
-        body.add(ES(0.17, 0xfacc15, 0, 1.66, td / 2 + 0.13));
-        break;
-      case "luna": /* chapéu de maga tech + robe + capa */
-        var hat = Cyl(0.05, 0.58, 1.05, 4, 0x312e81, 0.08, 0.92, -0.05);
-        hat.rotation.z = -0.16; acc.add(hat);
-        acc.add(Cyl(0.72, 0.72, 0.1, 4, 0x0ea5e9, 0, 0.46, 0));
-        acc.add(ES(0.13, 0xec4899, 0.08, 1.48, -0.05));
-        robe(0x312e81); cape(0x1e1b4b, 0.82, 1.5);
-        [-0.22, 0, 0.22].forEach(function (x, i) {
-          body.add(E(0.09, 0.3 + i * 0.08, 0.07, i === 1 ? 0xec4899 : 0x38bdf8, x, 1.52, td / 2 + 0.1));
+          var cup = DEC(0.21, 0.21, 0.16, M(0xec4899, 0.5), headR * 1.02 * side, 0, 0);
+          cup.rotation.z = Math.PI / 2; acc.add(cup);
+          var cupGlow = TOR(0.14, 0.03, ME(0x38bdf8, 0.9), headR * 1.12 * side, 0, 0);
+          cupGlow.rotation.y = Math.PI / 2; acc.add(cupGlow);
         });
         break;
-      case "theo": /* boné, colete aberto e cotoveleiras */
-        body.add(B(0.24, 0.78, 0.1, 0xf8fafc, 0, 1.58, td / 2 + 0.03));
-        armL.add(B(0.42, 0.24, 0.46, 0xf97316, 0, -0.48, 0));
-        armR.add(B(0.42, 0.24, 0.46, 0xf97316, 0, -0.48, 0));
-        acc.add(B(0.9, 0.14, 0.9, 0x14532d, 0, 0.16, 0));
-        pouch(0.36, 0x14532d);
+      case "cap": {
+        hairCap(0x111827, 0.5);
+        var capTop = new THREE.Mesh(
+          new THREE.SphereGeometry(headR * 1.1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
+          M(0xf97316, 0.75));
+        capTop.castShadow = true; capTop.position.y = 0.1; capTop.rotation.x = -0.12;
+        acc.add(capTop);
+        var visor = DEC(0.34, 0.4, 0.06, M(0xea580c, 0.75), 0, 0.2, headR * 1.05, 10, false, -1.25, 2.5);
+        visor.scale.z = 1.25; acc.add(visor);
+        acc.add(SPH(0.07, matGold, 0, 0.58, -0.05));
         break;
-      case "maya": /* afro com miçangas, colar de moedas e saia dourada */
+      }
+      case "afro": {
+        for (var ai = 0; ai < 9; ai++) {
+          var aa = ai / 9 * Math.PI * 2;
+          acc.add(SPH(0.3, matHair, Math.cos(aa) * 0.34, 0.34 + Math.sin(aa) * 0.18,
+            Math.sin(aa) * 0.3 - 0.06));
+        }
+        acc.add(SPH(0.42, matHair, 0, 0.42, -0.08));
         for (var bi = 0; bi < 7; bi++) {
           var ba = bi / 7 * Math.PI * 2;
-          acc.add(ES(0.09, bi % 2 ? 0xfacc15 : 0xec4899, Math.cos(ba) * 0.52, 0.48 + Math.sin(ba) * 0.22, Math.sin(ba) * 0.3));
+          acc.add(GEM(0.055, bi % 2 ? 0xfacc15 : 0xec4899,
+            Math.cos(ba) * 0.52, 0.5 + Math.sin(ba) * 0.24, Math.sin(ba) * 0.34));
         }
-        [-0.24, 0, 0.24].forEach(function (x) {
-          var med = Cyl(0.13, 0.13, 0.06, 14, 0xfacc15, x, 1.86 - Math.abs(x) * 0.35, td / 2 + 0.1);
+        acc.add(GEM(0.07, 0xfacc15, -headR * 1.02, -0.3, 0.1));
+        acc.add(GEM(0.07, 0xfacc15, headR * 1.02, -0.3, 0.1));
+        break;
+      }
+      case "mask":
+        hairCap(0x1f2937, 0.4);
+        acc.add(SPH(0.34, M(0x365314, 0.7), 0, -0.18, headR * 0.66, 1.15, 0.85, 0.7));
+        [-1, 1].forEach(function (side) {
+          var filter = DEC(0.16, 0.16, 0.22, matDark, 0.42 * side, -0.24, headR * 0.62);
+          filter.rotation.z = Math.PI / 2; acc.add(filter);
+          var fRing = TOR(0.16, 0.03, ME(0x84cc16, 0.7), 0.54 * side, -0.24, headR * 0.62);
+          fRing.rotation.y = Math.PI / 2; acc.add(fRing);
+          var goggle = TOR(0.13, 0.035, matDark, 0.18 * side, 0.08, headR * 0.9);
+          acc.add(goggle);
+          acc.add(SPH(0.105, ME(0x84cc16, 0.55, 0.55), 0.18 * side, 0.08, headR * 0.88, 1, 1, 0.4));
+        });
+        break;
+      case "ponytail": {
+        hairCap(ch.hair, 0.55);
+        acc.add(TOR(0.13, 0.05, matGold, 0, 0.44, -headR * 0.8));
+        /* rabo de cavalo em segmentos com física */
+        var tailPivot = new THREE.Group();
+        tailPivot.position.set(0, 0.44, -headR * 0.85);
+        acc.add(tailPivot);
+        var cur2 = tailPivot;
+        for (var ti = 0; ti < 3; ti++) {
+          var seg = new THREE.Group();
+          if (ti > 0) seg.position.y = -0.34;
+          cur2.add(seg);
+          seg.add(SPH(0.19 - ti * 0.035, matHair, 0, -0.17, -0.05, 0.9, 1.5, 0.9));
+          cloth.push({ obj: seg, base: 0.32, cur: 0.32, amp: 0.14 + ti * 0.1,
+            ampZ: 0.16 + ti * 0.08, speed: 3.1 - ti * 0.4, phase: ti * 0.8, leanK: 0.6 });
+          cur2 = seg;
+        }
+        break;
+      }
+      case "bigbag":
+        hairCap(ch.hair, 0.45);
+        acc.add(SPH(0.32, M(0x78350f, 0.9), 0, -0.4, headR * 0.55, 1.05, 0.95, 0.65)); /* barba */
+        break;
+      case "glasses":
+        hairCap(0x111827, 1.25);
+        [-1, 1].forEach(function (side) {
+          acc.add(TOR(0.15, 0.032, matGold, 0.19 * side, 0.07, headR * 0.94));
+          acc.add(SPH(0.13, ME(0x312e81, 0.4, 0.6), 0.19 * side, 0.07, headR * 0.92, 1, 1, 0.35));
+          acc.add(GEM(0.06, 0xfacc15, headR * 1.0 * side, -0.32, 0.08));
+        });
+        acc.add(BOX(0.14, 0.04, 0.04, matGold, 0, 0.1, headR * 0.96));
+        break;
+      case "antenna":
+        hairCap(ch.hair, 0.5);
+        var rod = DEC(0.035, 0.035, 0.72, matSteel, 0.3, 0.72, 0);
+        rod.rotation.z = -0.16; acc.add(rod);
+        var antBall = SPH(0.14, ME(0xfacc15, 0.9), 0.42, 1.1, 0);
+        acc.add(antBall);
+        registerFx(antBall, "pulse", 0);
+        [-1, 1].forEach(function (side) {
+          var cup2 = DEC(0.19, 0.19, 0.14, M(0xfacc15, 0.55), headR * 1.0 * side, 0, 0);
+          cup2.rotation.z = Math.PI / 2; acc.add(cup2);
+        });
+        break;
+      case "leaf":
+        hairCap(0x14532d, 0.95);
+        var lf1 = leafMesh(0.62, 0x4ade80);
+        lf1.position.set(0.26, 0.62, 0); lf1.rotation.z = -0.55; acc.add(lf1);
+        registerFx(lf1, "sway", 0);
+        var lf2 = leafMesh(0.48, 0x22c55e);
+        lf2.position.set(-0.24, 0.58, 0); lf2.rotation.z = 0.6; acc.add(lf2);
+        registerFx(lf2, "sway", 1.6);
+        var flower = SPH(0.13, ME(0xf9a8d4, 0.4), 0.44, 0.3, 0.3);
+        acc.add(flower);
+        acc.add(SPH(0.07, ME(0xfde68a, 0.6), 0.44, 0.3, 0.42));
+        break;
+      case "flamehair": { /* cabelo de fogo de verdade, em camadas que tremulam */
+        hairCap(0x7f1d1d, 0.7);
+        [[-0.3, 0.52, 0.95], [0, 0.66, 1.25], [0.3, 0.52, 0.95], [-0.16, 0.6, 0.8], [0.16, 0.6, 0.8]]
+          .forEach(function (f, fi) {
+            var fl = flameMesh(0.42 * f[2], 0xdc2626, 0xf97316, 0xfde047);
+            fl.position.set(f[0], f[1] - 0.18, -0.1);
+            fl.rotation.z = -f[0] * 0.7;
+            acc.add(fl);
+            registerFx(fl, "flame", fi * 1.37);
+          });
+        acc.add(GEM(0.09, 0xfacc15, 0, 0.3, headR * 0.94));
+        break;
+      }
+      case "icecrown":
+        hairCap(ch.hair, 1.15);
+        [[-0.32, 0.5], [-0.12, 0.82], [0.1, 0.98], [0.32, 0.58]].forEach(function (c, ci) {
+          var shard = CONE(0.13, c[1], ME(0xbae6fd, 0.55, 0.94), c[0], 0.42 + c[1] / 2, -0.02, 6);
+          shard.rotation.z = -c[0] * 0.45;
+          acc.add(shard);
+          registerFx(shard, "shard", ci * 1.1);
+        });
+        var circlet = TOR(headR * 0.98, 0.04, matSteel, 0, 0.3, 0);
+        circlet.rotation.x = Math.PI / 2 - 0.18; acc.add(circlet);
+        acc.add(GEM(0.09, 0x38bdf8, 0, 0.26, headR * 0.96));
+        break;
+      case "shell": { /* cabelo-onda com concha e pérolas */
+        hairCap(ch.hair, 1.1);
+        for (var wi = 0; wi < 5; wi++) {
+          acc.add(SPH(0.17, M(0x38bdf8, 0.6), -0.36 + wi * 0.18, 0.42 + Math.sin(wi * 1.6) * 0.07, 0.3));
+        }
+        var shellM = CONE(0.2, 0.44, M(0xfbcfe8, 0.55), 0.46, 0.44, 0.16, 10);
+        shellM.rotation.z = -0.8; acc.add(shellM);
+        var shellRing = TOR(0.15, 0.04, M(0xf9a8d4, 0.55), 0.38, 0.36, 0.2);
+        shellRing.rotation.y = 0.7; acc.add(shellRing);
+        acc.add(GEM(0.07, 0xf8fafc, -headR * 1.0, -0.3, 0.12));
+        acc.add(GEM(0.07, 0xf8fafc, headR * 1.0, -0.3, 0.12));
+        break;
+      }
+      case "crown": {
+        hairCap(ch.hair, 0.55);
+        var crownBand = DEC(0.42, 0.46, 0.26, matGold, 0, 0.52, 0, 10, true);
+        acc.add(crownBand);
+        for (var cri = 0; cri < 5; cri++) {
+          var ca2 = cri / 5 * Math.PI * 2;
+          var cSpike = CONE(0.1, 0.36, matGold, Math.sin(ca2) * 0.42, 0.8, Math.cos(ca2) * 0.42);
+          acc.add(cSpike);
+          acc.add(GEM(0.06, [0xdc2626, 0x38bdf8, 0x22c55e, 0xa78bfa, 0xf97316][cri],
+            Math.sin(ca2) * 0.46, 0.52, Math.cos(ca2) * 0.46));
+        }
+        break;
+      }
+    }
+
+    /* ---------- roupa e detalhes que identificam cada um de longe ---------- */
+    switch (ch.id) {
+      case "rafa": { /* faixa de lutador com pontas de tecido */
+        var headband = TOR(headR * 1.02, 0.075, M(0xdc2626, 0.8), 0, 0.22, 0);
+        headband.rotation.x = Math.PI / 2 - 0.1; acc.add(headband);
+        acc.add(GEM(0.07, 0xfde047, 0, 0.26, headR * 0.98));
+        [-0.14, 0.14].forEach(function (x) {
+          clothChain(acc, x, 0.18, -headR * 0.95, 0.13, 0.62, M(0xdc2626, 0.85), 2, 0.2);
+        });
+        var bolt = boltMesh(0.62, 0xfde047);
+        bolt.position.set(0, 1.84, td / 2 + 0.14);
+        body.add(bolt);
+        break;
+      }
+      case "bia":
+        cape(matAccentCloth, 0.74, 1.5, 0xa78bfa);
+        pouch(-0.34, 0x312e81); pouch(0.34, 0x312e81);
+        break;
+      case "caio":
+        cape(clothTexture(0x7f1d1d, 0xfacc15, "plates") &&
+          MT(clothTexture(0x7f1d1d, 0xfacc15, "plates"), 0.85), 1.18, 1.6, 0xfacc15);
+        [-1, 1].forEach(function (side) {
+          var plate = DEC(0.34, 0.3, 0.62, M(0x9ca3af, 0.35, 0.7),
+            0.4 * side, 1.66, td / 2 - 0.05, 10, true, -0.9, 1.8);
+          body.add(plate);
+        });
+        break;
+      case "luna": { /* chapéu de maga tech + robe + capa */
+        var hat = CONE(0.56, 1.15, M(0x312e81, 0.8), 0.1, 0.95, -0.05, 10);
+        hat.rotation.z = -0.17; acc.add(hat);
+        var hatBrim = DEC(0.74, 0.78, 0.07, M(0x0ea5e9, 0.7), 0, 0.42, 0);
+        acc.add(hatBrim);
+        var hatStar = GEM(0.13, 0xec4899, 0.24, 1.52, -0.05);
+        acc.add(hatStar);
+        registerFx(hatStar, "pulse", 0.5);
+        robe(matAccentCloth, 0xec4899);
+        cape(MT(clothTexture(0x1e1b4b, 0x38bdf8, "stars"), 0.85), 0.84, 1.55, 0xec4899);
+        break;
+      }
+      case "theo":
+        body.add(DEC(0.3, 0.24, 0.8, matWhite, 0, 1.66, td / 2 - 0.12, 10, true, -0.85, 1.7));
+        pouch(0.38, 0x14532d);
+        break;
+      case "maya": { /* colar de moedas + saia dourada */
+        [-0.26, -0.13, 0, 0.13, 0.26].forEach(function (x) {
+          var med = DEC(0.11, 0.11, 0.05, matGold, x, 2.02 - Math.abs(x) * 0.5, td / 2 + 0.08);
           med.rotation.x = Math.PI / 2; body.add(med);
         });
-        var skirt = Cyl(0.48, 0.78, 0.52, 4, 0xb45309, 0, 0.88, 0);
-        skirt.rotation.y = Math.PI / 4; body.add(skirt);
-        armL.add(B(0.42, 0.14, 0.46, 0xfacc15, 0, -0.66, 0));
-        armR.add(B(0.42, 0.14, 0.46, 0xfacc15, 0, -0.66, 0));
+        robe(MT(clothTexture(0xb45309, 0xfacc15, "coins"), 0.8), 0xfacc15, 0.62, 0.8);
         break;
-      case "igor": /* máscara de gás, tanque nas costas e colete */
-        [-1, 1].forEach(function (side) {
-          var filter = Cyl(0.17, 0.17, 0.24, 10, 0x374151, 0.42 * side, -0.2, 0.34);
-          filter.rotation.z = Math.PI / 2; acc.add(filter);
-          pouch(0.3 * side, 0x365314);
+      }
+      case "igor": /* tanques nas costas + colete de bolsos */
+        body.add(DEC(0.3, 0.3, 1.05, M(0x4b5563, 0.45, 0.5), -0.3, 1.7, -td / 2 - 0.3));
+        body.add(DEC(0.3, 0.3, 1.05, M(0x65a30d, 0.5, 0.3), 0.3, 1.7, -td / 2 - 0.3));
+        body.add(SPH(0.3, matDark, -0.3, 2.24, -td / 2 - 0.3, 1, 0.55, 1));
+        body.add(SPH(0.3, matDark, 0.3, 2.24, -td / 2 - 0.3, 1, 0.55, 1));
+        var hose = TOR(0.42, 0.05, matDark, 0.34, 2.05, -0.1, Math.PI * 0.9);
+        hose.rotation.y = Math.PI / 2; hose.rotation.z = 0.6;
+        body.add(hose);
+        pouch(-0.3, 0x365314); pouch(0.3, 0x365314);
+        break;
+      case "nina": { /* viseira neon + listras brilhantes */
+        var visor2 = DEC(0.5, 0.5, 0.17, ME(0x06b6d4, 0.8, 0.9), 0, 0.1, 0.06, 10, true, -1.15, 2.3);
+        acc.add(visor2);
+        [-0.24, 0.24].forEach(function (x, i2) {
+          body.add(BOX(0.11, 0.72, 0.06, ME(i2 ? 0xfacc15 : 0x06b6d4, 0.85),
+            x, 1.66, td / 2 + 0.1));
         });
-        body.add(Cyl(0.34, 0.34, 1.05, 10, 0x4b5563, -0.28, 1.62, -td / 2 - 0.3));
-        body.add(Cyl(0.34, 0.34, 1.05, 10, 0x84cc16, 0.28, 1.62, -td / 2 - 0.3));
-        body.add(B(0.72, 0.16, 0.12, 0x111827, 0, 1.92, td / 2 + 0.04));
+        pouch(-0.44, 0x831843); pouch(0.44, 0x831843);
         break;
-      case "nina": /* viseira, jaqueta neon e coldres */
-        acc.add(B(0.84, 0.16, 0.14, 0x06b6d4, 0, 0.1, 0.44));
-        body.add(E(0.12, 0.72, 0.08, 0x06b6d4, -0.24, 1.56, td / 2 + 0.08));
-        body.add(E(0.12, 0.72, 0.08, 0xfacc15, 0.24, 1.56, td / 2 + 0.08));
-        pouch(-0.42, 0x831843); pouch(0.42, 0x831843);
-        break;
-      case "otto": /* barba, mochila com remendos e saco de dormir */
-        acc.add(B(0.66, 0.42, 0.18, 0x78350f, 0, -0.34, 0.36));
-        body.add(B(0.42, 0.42, 0.1, 0xf59e0b, -0.34, 1.78, -1.12));
-        body.add(B(0.34, 0.34, 0.1, 0x38bdf8, 0.36, 1.34, -1.12));
-        var roll = Cyl(0.24, 0.24, 1.15, 10, 0xdc2626, 0, 2.62, -0.72);
+      }
+      case "otto": { /* mochila gigante arredondada com remendos e saco de dormir */
+        var bag = SPH(0.78, matCloth, 0, 1.72, -0.78, 0.92, 1.12, 0.62);
+        body.add(bag);
+        body.add(SPH(0.5, matAccentCloth, 0, 2.5, -0.78, 1, 0.55, 0.7));
+        body.add(BOX(0.4, 0.4, 0.08, M(0xf59e0b, 0.85), -0.34, 1.86, -1.24));
+        body.add(BOX(0.32, 0.32, 0.08, M(0x38bdf8, 0.85), 0.36, 1.42, -1.24));
+        var roll = DEC(0.24, 0.24, 1.2, M(0xdc2626, 0.85), 0, 2.78, -0.78);
         roll.rotation.z = Math.PI / 2; body.add(roll);
-        body.add(B(0.18, 0.86, 0.1, 0x365314, -0.34, 1.58, td / 2 + 0.04));
-        body.add(B(0.18, 0.86, 0.1, 0x365314, 0.34, 1.58, td / 2 + 0.04));
+        [-0.34, 0.34].forEach(function (x) {
+          body.add(BOX(0.17, 0.88, 0.08, M(0x365314, 0.85), x, 1.68, td / 2 + 0.06));
+          body.add(GEM(0.06, 0xfacc15, x, 1.42, td / 2 + 0.12));
+        });
         break;
-      case "zara": /* cabelo longo, capa roxa e bainha na perna */
-        acc.add(B(0.78, 1.15, 0.24, 0x111827, 0, -0.28, -0.42));
-        acc.add(ES(0.1, 0xfacc15, -0.52, -0.24, 0.16));
-        acc.add(ES(0.1, 0xfacc15, 0.52, -0.24, 0.16));
-        cape(0x4c1d95, 0.78, 1.6);
-        body.add(B(0.16, 0.52, 0.16, 0x78350f, 0.42, 0.78, 0.18));
-        body.add(E(0.14, 0.3, 0.08, 0xfacc15, 0, 1.7, td / 2 + 0.1));
+      }
+      case "zara":
+        cape(matAccentCloth, 0.8, 1.65, 0xfbbf24);
+        body.add(DEC(0.09, 0.11, 0.55, matWood, 0.44, 0.82, 0.16)); /* bainha */
         break;
-      case "enzo": /* caixa de som nas costas + equalizador no peito */
-        body.add(B(0.92, 1.05, 0.42, 0x164e63, 0, 1.62, -td / 2 - 0.28));
-        [-0.24, 0.24].forEach(function (x) {
-          var spk = Cyl(0.2, 0.2, 0.1, 14, 0x111827, x, 1.78, -td / 2 - 0.52);
+      case "enzo": { /* caixa de som nas costas + equalizador pulsante */
+        body.add(BOX(0.94, 1.08, 0.44, M(0x164e63, 0.7), 0, 1.72, -td / 2 - 0.3));
+        [-0.25, 0.25].forEach(function (x) {
+          var spk = DEC(0.21, 0.21, 0.1, matDark, x, 1.9, -td / 2 - 0.54);
           spk.rotation.x = Math.PI / 2; body.add(spk);
+          var spkRing = TOR(0.21, 0.035, ME(0x06b6d4, 0.9), x, 1.9, -td / 2 - 0.58);
+          body.add(spkRing);
         });
-        [-0.28, -0.14, 0, 0.14, 0.28].forEach(function (x, i) {
-          body.add(E(0.08, 0.22 + (i % 3) * 0.16, 0.07, i % 2 ? 0xfacc15 : 0x06b6d4, x, 1.5, td / 2 + 0.09));
+        [-0.28, -0.14, 0, 0.14, 0.28].forEach(function (x, i3) {
+          var bar = BOX(0.085, 0.3 + (i3 % 3) * 0.17, 0.06,
+            ME(i3 % 2 ? 0xfacc15 : 0x06b6d4, 0.95), x, 1.62, td / 2 + 0.11);
+          body.add(bar);
+          registerFx(bar, "pulse", i3 * 0.9);
         });
-        acc.add(B(0.18, 0.42, 0.42, 0xfacc15, -0.5, 0, 0));
-        acc.add(B(0.18, 0.42, 0.42, 0xfacc15, 0.5, 0, 0));
         break;
-      case "pri": /* capuz de folhas, robe verde e flor */
-        robe(0x14532d); cape(0x166534, 0.82, 1.45);
-        acc.add(ES(0.14, 0xf9a8d4, 0.42, 0.42, 0.28));
-        acc.add(ES(0.1, 0xfde68a, 0.42, 0.42, 0.4));
-        pouch(0.38, 0x78350f);
-        body.add(E(0.12, 0.42, 0.08, 0x4ade80, 0, 1.58, td / 2 + 0.1));
+      }
+      case "pri":
+        robe(matAccentCloth, 0xfde68a);
+        cape(MT(clothTexture(0x166534, 0x4ade80, "leaves"), 0.85), 0.84, 1.5, 0xfde68a);
+        pouch(0.4, 0x78350f);
         break;
-      case "leo": /* coroa com gemas, capa de rei e gravata borboleta */
-        acc.add(ES(0.11, 0xdc2626, 0, 0.58, 0.38));
-        acc.add(ES(0.09, 0x38bdf8, -0.3, 0.58, 0.3));
-        acc.add(ES(0.09, 0x22c55e, 0.3, 0.58, 0.3));
-        cape(0x7c2d12, 0.9, 1.62);
-        robe(0x431407);
-        body.add(B(0.2, 0.16, 0.1, 0xdc2626, -0.14, 1.96, td / 2 + 0.08));
-        body.add(B(0.2, 0.16, 0.1, 0xdc2626, 0.14, 1.96, td / 2 + 0.08));
+      case "leo": { /* capa de rei + robe + gravata borboleta + sol atrás da cabeça */
+        robe(MT(clothTexture(0x431407, 0xf59e0b, "sun"), 0.85), 0xfacc15);
+        cape(MT(clothTexture(0x7c2d12, 0xfacc15, "sun"), 0.85), 0.92, 1.68, 0xfacc15);
+        body.add(SPH(0.11, M(0xdc2626, 0.7), -0.15, 2.08, td / 2 + 0.08, 1.3, 0.8, 0.6));
+        body.add(SPH(0.11, M(0xdc2626, 0.7), 0.15, 2.08, td / 2 + 0.08, 1.3, 0.8, 0.6));
+        var sunGrp = new THREE.Group();
+        sunGrp.position.set(0, 0.12, -0.42);
+        acc.add(sunGrp);
+        for (var sri = 0; sri < 10; sri++) {
+          var ray = CONE(0.07, 0.42, ME(0xf59e0b, 0.85),
+            Math.cos(sri / 10 * Math.PI * 2) * 0.62, Math.sin(sri / 10 * Math.PI * 2) * 0.62, 0);
+          ray.rotation.z = sri / 10 * Math.PI * 2 - Math.PI / 2;
+          sunGrp.add(ray);
+        }
+        registerFx(sunGrp, "spin", 0);
         break;
+      }
       case "pyra":
-        robe(0x431407); cape(0x7f1d1d, 0.86, 1.55);
-        body.add(ES(0.18, 0xf97316, 0, 1.66, td / 2 + 0.13));
-        armL.add(E(0.4, 0.16, 0.44, 0xf97316, 0, -0.66, 0));
-        armR.add(E(0.4, 0.16, 0.44, 0xf97316, 0, -0.66, 0));
+        robe(MT(clothTexture(0x431407, 0xf97316, "flames"), 0.85), 0xfacc15);
+        cape(MT(clothTexture(0x7f1d1d, 0xf97316, "flames"), 0.85), 0.88, 1.6, 0xfacc15);
+        [-1, 1].forEach(function (side) { /* chamas nos ombros */
+          var sf = flameMesh(0.3, 0xea580c, 0xf97316, 0xfde047);
+          sf.position.set((tw / 2 + 0.18) * side, 2.3, -0.05);
+          body.add(sf);
+          registerFx(sf, "flame", side * 2.1);
+        });
         break;
       case "nevia":
-        robe(0x172554); cape(0xe0f2fe, 0.84, 1.55);
-        body.add(ES(0.17, 0x7dd3fc, 0, 1.66, td / 2 + 0.13));
-        [-0.28, 0.28].forEach(function (x) {
-          var shard = Cyl(0.02, 0.11, 0.5, 4, 0xbae6fd, x, 2.28, -0.1);
-          shard.rotation.z = -x * 0.5; body.add(shard);
+        robe(MT(clothTexture(0x172554, 0x7dd3fc, "snow"), 0.85), 0xe0f2fe);
+        cape(MT(clothTexture(0x1e3a8a, 0xbae6fd, "snow"), 0.85), 0.86, 1.6, 0xe0f2fe);
+        [-0.3, 0.3].forEach(function (x, i4) {
+          var bShard = CONE(0.11, 0.55, ME(0xbae6fd, 0.55, 0.94), x, 2.32, -0.16, 6);
+          bShard.rotation.z = -x * 0.6; body.add(bShard);
+          registerFx(bShard, "shard", i4 * 1.7);
         });
         break;
       case "mare":
-        robe(0x082f49); cape(0x0369a1, 0.84, 1.5);
-        body.add(ES(0.17, 0x38bdf8, 0, 1.66, td / 2 + 0.13));
+        robe(MT(clothTexture(0x082f49, 0x38bdf8, "waves"), 0.85), 0x7dd3fc);
+        cape(MT(clothTexture(0x0369a1, 0x7dd3fc, "waves"), 0.85), 0.86, 1.55, 0xfbcfe8);
         [-0.24, 0, 0.24].forEach(function (x) {
-          body.add(ES(0.08, 0xf8fafc, x, 1.92 - Math.abs(x) * 0.3, td / 2 + 0.09));
+          body.add(GEM(0.065, 0xf8fafc, x, 2.04 - Math.abs(x) * 0.4, td / 2 + 0.08));
         });
         break;
       case "nox":
-        cape(0x111827, 0.9, 1.7);
-        body.add(E(0.16, 0.42, 0.08, 0x7c3aed, 0, 1.6, td / 2 + 0.1));
-        armL.add(B(0.4, 0.34, 0.44, 0x312e81, 0, -0.62, 0));
-        armR.add(B(0.4, 0.34, 0.44, 0x312e81, 0, -0.62, 0));
+        cape(MT(clothTexture(0x111827, 0x7c3aed, "runes"), 0.9), 0.92, 1.78, 0x7c3aed);
+        robe(MT(clothTexture(0x1e1b4b, 0x7c3aed, "runes"), 0.9), 0x7c3aed, 0.92, 0.8);
         break;
     }
-    /* armas únicas na mão direita */
+    /* partículas elementais orbitando (chama, gota, cristal, folha...) */
+    var orbitKind = { pyra: "ember", mare: "bubble", nevia: "shard", luna: "spark",
+      pri: "leaf", nox: "wisp", rafa: "spark", maya: "coin" }[ch.id];
+    if (orbitKind) {
+      for (var oi = 0; oi < 3; oi++) {
+        var orbObj;
+        if (orbitKind === "ember") orbObj = flameMesh(0.2, 0xea580c, 0xf97316, 0xfde047);
+        else if (orbitKind === "bubble") orbObj = dropletMesh(0.2, 0x38bdf8);
+        else if (orbitKind === "shard") orbObj = shardMesh(0.3, 0xbae6fd);
+        else if (orbitKind === "spark") orbObj = boltMesh(0.3, ch.id === "rafa" ? 0xfde047 : 0x38bdf8);
+        else if (orbitKind === "leaf") orbObj = leafMesh(0.34, 0x4ade80);
+        else if (orbitKind === "coin") {
+          orbObj = new THREE.Group();
+          var coinM = DEC(0.15, 0.15, 0.05, matGold, 0, 0, 0, 16);
+          coinM.rotation.x = Math.PI / 2; orbObj.add(coinM);
+        } else {
+          orbObj = new THREE.Group();
+          orbObj.add(SPH(0.17, ME(0x312e81, 0.8, 0.85), 0, 0, 0, 1, 1.25, 1));
+          orbObj.add(GEM(0.05, 0xa78bfa, -0.06, 0.05, 0.14));
+          orbObj.add(GEM(0.05, 0xa78bfa, 0.06, 0.05, 0.14));
+        }
+        root.add(orbObj);
+        registerFx(orbObj, "orbit", oi / 3 * Math.PI * 2, 1.18, 1.85);
+        if (orbitKind === "ember" || orbitKind === "bubble")
+          registerFx(orbObj, "flame", oi * 2.2);
+      }
+    }
+
+    /* ---------- armas detalhadas, empunhadas longe do corpo ---------- */
     var weapon = new THREE.Group();
-    weapon.position.set(0, -0.95, 0.08);
-    armR.add(weapon);
+    weapon.position.set(0.03, -0.1, 0.05);
+    weapon.rotation.z = -0.1; /* ponta pra fora, nunca atravessa o tronco */
+    armRObj.hand.add(weapon);
+    var weaponL = new THREE.Group();
+    weaponL.position.set(-0.03, -0.1, 0.05);
+    weaponL.rotation.z = 0.1;
+    armLObj.hand.add(weaponL);
+    function gripWrap(parent, y, r, color) {
+      for (var gi = 0; gi < 3; gi++) {
+        var ring = TOR(r, 0.028, M(color, 0.85), 0, y + gi * 0.11, 0);
+        ring.rotation.x = Math.PI / 2;
+        parent.add(ring);
+      }
+    }
+    function bladeMesh(len, wid, material) {
+      var b = CONE(wid, len, material, 0, len / 2, 0, 4);
+      b.scale.z = 0.42; b.rotation.y = Math.PI / 4;
+      return b;
+    }
+    function staffShaft(parent, len, color, wrapColor) {
+      var shaft = DEC(0.062, 0.075, len, M(color, 0.7, 0.15), 0, len / 2 - 0.38, 0);
+      parent.add(shaft);
+      gripWrap(parent, -0.16, 0.085, wrapColor);
+      var pommel = SPH(0.11, matGold, 0, -0.44, 0);
+      parent.add(pommel);
+      var collarW = TOR(0.1, 0.04, matGold, 0, len - 0.44, 0);
+      collarW.rotation.x = Math.PI / 2; parent.add(collarW);
+      return len - 0.38; /* altura do topo */
+    }
     switch (ch.weapon) {
-      case "gloves": /* luvas de boxe grandes nas duas mãos */
-        weapon.add(S(0.36, 0xdc2626, 0, 0.02, 0.04));
-        weapon.add(B(0.42, 0.2, 0.46, 0xf8fafc, 0, -0.3, 0));
-        var gloveL = S(0.36, 0xdc2626, 0, -0.93, 0.12); armL.add(gloveL);
-        armL.add(B(0.42, 0.2, 0.46, 0xf8fafc, 0, -1.25, 0.08));
-        break;
-      case "knives": { /* facas nas duas mãos + shuriken */
-        [weapon, armL].forEach(function (holder, hi) {
-          var g = new THREE.Group();
-          if (hi === 1) g.position.set(0, -0.95, 0.08);
-          g.add(B(0.1, 0.34, 0.1, 0x111827, 0, 0.02, 0));
-          g.add(B(0.3, 0.08, 0.14, 0xa78bfa, 0, 0.22, 0));
-          var blade = B(0.07, 0.72, 0.18, 0xe2e8f0, 0, 0.62, 0); blade.rotation.z = 0.1; g.add(blade);
-          holder.add(g);
-        });
-        var sh = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.08, 8, 4), M(0xc4b5fd, 0.3));
-        sh.position.set(0.28, 0.28, 0.12); sh.rotation.z = Math.PI / 4; sh.castShadow = true;
-        weapon.add(sh);
-        break;
-      }
-      case "staff": /* cajado alto com cristal e anel mágico */
-        weapon.add(B(0.12, 2.0, 0.12, 0x312e81, 0, 0.62, 0));
-        weapon.add(B(0.2, 0.16, 0.2, 0xfacc15, 0, -0.28, 0));
-        var orb = ES(0.34, 0x38bdf8, 0, 1.78, 0); weapon.add(orb);
-        var halo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.055, 8, 24), M(0xec4899, 0.3));
-        halo.position.set(0, 1.78, 0); halo.rotation.x = Math.PI / 2.6; halo.castShadow = true;
-        weapon.add(halo);
-        break;
-      case "bow": { /* arco dourado com flecha de moeda */
-        var bowArc = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.075, 8, 24, Math.PI * 1.18), M(0xb45309, 0.45));
-        bowArc.rotation.z = Math.PI * 0.91; bowArc.position.set(0, 0.18, 0.18); bowArc.castShadow = true;
-        weapon.add(bowArc);
-        weapon.add(B(0.035, 1.62, 0.035, 0xf8fafc, -0.42, 0.18, 0.18));
-        var arrow = B(0.06, 0.06, 1.25, 0x78350f, 0, 0.18, 0.42); weapon.add(arrow);
-        var tip = Cyl(0.01, 0.13, 0.34, 4, 0xfacc15, 0, 0.18, 1.18);
-        tip.rotation.x = Math.PI / 2; weapon.add(tip);
-        weapon.add(B(0.3, 0.18, 0.06, 0xdc2626, 0, 0.18, -0.18));
-        var coin = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.07, 16), M(0xfacc15, 0.3));
-        coin.rotation.x = Math.PI / 2; coin.position.set(0.18, -0.28, 0.2); coin.castShadow = true;
-        weapon.add(coin);
-        break;
-      }
-      case "blaster2": /* duas pistolas turbo */
-        [weapon, armL].forEach(function (holder, hi) {
-          var g = new THREE.Group();
-          if (hi === 1) g.position.set(0, -0.95, 0.08);
-          g.add(B(0.24, 0.32, 0.78, 0xec4899, 0, 0, 0.26));
-          g.add(B(0.15, 0.15, 0.36, 0x06b6d4, 0, 0.08, 0.72));
-          g.add(E(0.1, 0.1, 0.22, 0xfacc15, 0, 0.2, 0.42));
-          g.add(B(0.2, 0.38, 0.24, 0x831843, 0, -0.3, 0.02));
-          holder.add(g);
+      case "gloves": /* luvas de boxe grandes com cadarço e punho */
+        [weapon, weaponL].forEach(function (w) {
+          w.add(SPH(0.34, M(0xdc2626, 0.55), 0, 0.1, 0.06, 1, 1.12, 1.08));
+          w.add(SPH(0.2, M(0xb91c1c, 0.55), 0, -0.08, 0.24, 1.15, 0.8, 0.7)); /* polegar da luva */
+          var cuffG = DEC(0.24, 0.27, 0.24, matWhite, 0, -0.3, 0);
+          w.add(cuffG);
+          for (var li = 0; li < 3; li++) {
+            var lace = BOX(0.2, 0.035, 0.04, matWhite, 0, -0.02 + li * 0.13, 0.4);
+            lace.rotation.z = li % 2 ? 0.5 : -0.5;
+            w.add(lace);
+          }
+          var boltG = boltMesh(0.34, 0xfde047);
+          boltG.position.set(0, 0.16, 0.42);
+          w.add(boltG);
         });
         break;
-      case "bag": /* mochilada com alças e remendo */
-        weapon.add(B(0.7, 0.84, 0.5, 0x365314, 0, -0.28, 0.1));
-        weapon.add(B(0.56, 0.22, 0.44, 0xa3e635, 0, 0.2, 0.1));
-        weapon.add(B(0.34, 0.34, 0.08, 0xf59e0b, 0, -0.3, 0.38));
-        weapon.add(B(0.12, 0.42, 0.08, 0x78350f, -0.2, 0.28, 0.1));
-        weapon.add(B(0.12, 0.42, 0.08, 0x78350f, 0.2, 0.28, 0.1));
-        break;
-      case "swords": /* espadas gêmeas douradas */
-        [weapon, armL].forEach(function (holder, hi) {
-          var g = new THREE.Group();
-          if (hi === 1) g.position.set(0, -0.95, 0.08);
-          g.add(B(0.11, 0.38, 0.11, 0x2e1065, 0, 0.04, 0));
-          g.add(B(0.44, 0.1, 0.18, 0xfacc15, 0, 0.28, 0));
-          var blade = B(0.09, 1.18, 0.22, 0xfde68a, 0, 0.92, 0); blade.rotation.z = hi ? -0.07 : 0.07; g.add(blade);
-          var point = Cyl(0.01, 0.12, 0.34, 4, 0xfde68a, hi ? -0.08 : 0.08, 1.66, 0);
-          point.rotation.z = hi ? 0.07 : -0.07; g.add(point);
-          g.add(ES(0.09, 0x7c3aed, 0, -0.18, 0));
-          holder.add(g);
+      case "knives": /* adagas curvas nas duas mãos + shuriken */
+        [weapon, weaponL].forEach(function (w, hi) {
+          w.add(DEC(0.055, 0.065, 0.36, matDark, 0, 0.02, 0));
+          gripWrap(w, -0.08, 0.07, 0xa78bfa);
+          var guardK = TOR(0.14, 0.035, M(0xa78bfa, 0.4, 0.5), 0, 0.22, 0);
+          guardK.rotation.x = Math.PI / 2; w.add(guardK);
+          var bladeK = bladeMesh(0.85, 0.13, matSteel);
+          bladeK.position.y = 0.24; bladeK.rotation.z = hi ? 0.1 : -0.1;
+          w.add(bladeK);
+          w.add(GEM(0.06, 0xa78bfa, 0, -0.2, 0));
         });
-        break;
-      case "mic": /* microfone com anel de luz */
-        weapon.add(B(0.14, 0.68, 0.14, 0x111827, 0, 0.22, 0));
-        weapon.add(S(0.3, 0x94a3b8, 0, 0.72, 0));
-        weapon.add(E(0.34, 0.1, 0.34, 0x06b6d4, 0, 0.5, 0));
-        weapon.add(B(0.2, 0.14, 0.2, 0xfacc15, 0, -0.16, 0));
-        break;
-      case "earthstaff": /* cajado de terra com pedra e broto */
-        weapon.add(B(0.13, 1.95, 0.13, 0x78350f, 0, 0.6, 0));
-        weapon.add(B(0.34, 0.42, 0.34, 0x78716c, 0, 1.72, 0));
-        weapon.add(ES(0.2, 0x4ade80, 0, 1.72, 0.2));
-        weapon.add(B(0.09, 0.48, 0.24, 0x22c55e, 0.22, 2.02, 0));
-        weapon.add(B(0.09, 0.38, 0.2, 0x16a34a, -0.2, 1.96, 0));
-        weapon.add(S(0.24, 0x65a30d, 0, -0.28, 0));
-        break;
-      case "lightwand": /* varinha de luz + leque de cartas */
-        weapon.add(B(0.1, 1.15, 0.1, 0x7c2d12, 0, 0.42, 0));
-        weapon.add(ES(0.28, 0xfde047, 0, 1.18, 0));
-        var sunRing = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.05, 8, 24), M(0xf59e0b, 0.3));
-        sunRing.position.set(0, 1.18, 0); sunRing.rotation.x = Math.PI / 2.7; sunRing.castShadow = true;
-        weapon.add(sunRing);
-        for (var ki = 0; ki < 5; ki++) {
-          var card = B(0.34, 0.52, 0.05, ki % 2 ? 0xf59e0b : 0xfff7cc,
-            (ki - 2) * 0.15 - 0.28, 0.28 - Math.abs(ki - 2) * 0.04, -0.08 - Math.abs(ki - 2) * 0.03);
-          card.rotation.z = (ki - 2) * 0.32;
-          weapon.add(card);
+        var shuriken = TOR(0.2, 0.06, M(0xc4b5fd, 0.3, 0.6), 0.3, 0.34, 0.1, Math.PI * 2);
+        shuriken.rotation.z = Math.PI / 4;
+        weapon.add(shuriken);
+        for (var shi = 0; shi < 4; shi++) {
+          var sPoint = CONE(0.07, 0.24, matSteel,
+            0.3 + Math.cos(shi * Math.PI / 2 + 0.78) * 0.26,
+            0.34 + Math.sin(shi * Math.PI / 2 + 0.78) * 0.26, 0.1, 4);
+          sPoint.rotation.z = shi * Math.PI / 2 + 0.78 - Math.PI / 2;
+          weapon.add(sPoint);
         }
         break;
-      case "spear": /* lança longa do Falcão */
-        weapon.add(B(0.11, 2.35, 0.11, 0x78350f, 0, 0.72, 0));
-        var spearTip = Cyl(0.01, 0.17, 0.62, 4, 0xe2e8f0, 0, 2.18, 0);
-        weapon.add(spearTip);
-        weapon.add(B(0.34, 0.12, 0.12, 0xf97316, 0, 1.82, 0));
-        var flag = B(0.52, 0.3, 0.05, 0x22c55e, 0.3, 1.58, 0); flag.rotation.z = -0.12; weapon.add(flag);
-        armL.add(B(0.36, 0.3, 0.42, 0xf97316, 0, -0.97, 0.12));
-        break;
-      case "firestaff": /* cajado de fogo */
-        weapon.add(B(0.13, 2.0, 0.13, 0x431407, 0, 0.62, 0));
-        weapon.add(ES(0.34, 0xf97316, 0, 1.82, 0));
-        var flameTip = Cyl(0.02, 0.24, 0.72, 4, 0xdc2626, 0, 2.28, 0);
-        weapon.add(flameTip);
-        weapon.add(B(0.24, 0.16, 0.24, 0xfacc15, 0, -0.3, 0));
-        break;
-      case "icewand": /* varinha de gelo */
-        weapon.add(B(0.1, 1.25, 0.1, 0x1e3a8a, 0, 0.48, 0));
-        var iceShard = Cyl(0.02, 0.24, 0.85, 4, 0xbae6fd, 0, 1.45, 0);
-        weapon.add(iceShard);
-        weapon.add(ES(0.16, 0x38bdf8, 0, 1.08, 0.12));
-        weapon.add(B(0.2, 0.14, 0.2, 0xe0f2fe, 0, -0.18, 0));
-        break;
-      case "trident": /* tridente da Hydra Louco */
-        weapon.add(B(0.12, 2.15, 0.12, 0x164e63, 0, 0.68, 0));
-        [-0.3, 0, 0.3].forEach(function (x, i) {
-          weapon.add(B(0.09, i === 1 ? 0.78 : 0.62, 0.09, 0x7dd3fc, x, 1.95 + (i === 1 ? 0.08 : 0), 0));
-          var prong = Cyl(0.01, 0.1, 0.34, 4, 0xe0f2fe, x, 2.42 + (i === 1 ? 0.16 : 0), 0);
-          weapon.add(prong);
+      case "hammer": { /* martelo de guerra do Berserk: cabo longo, cabeça de 10 lados */
+        var topH = staffShaft(weapon, 2.3, 0x5b3a1e, 0xdc2626);
+        var headH = DEC(0.42, 0.42, 1.15, M(0x4b5563, 0.35, 0.7), 0, topH - 0.1, 0);
+        headH.rotation.z = Math.PI / 2;
+        weapon.add(headH);
+        [-0.58, 0.58].forEach(function (x) {
+          var capH = DEC(0.46, 0.4, 0.16, matGold, x, topH - 0.1, 0);
+          capH.rotation.z = Math.PI / 2; weapon.add(capH);
+          var spikeH = CONE(0.13, 0.4, matSteel, x * 1.28, topH - 0.1, 0);
+          spikeH.rotation.z = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+          weapon.add(spikeH);
         });
-        weapon.add(B(0.72, 0.12, 0.12, 0xfacc15, 0, 1.68, 0));
-        weapon.add(ES(0.15, 0x38bdf8, 0, 1.45, 0.1));
+        var bandH = TOR(0.44, 0.06, M(0xdc2626, 0.45, 0.4), 0, topH - 0.1, 0);
+        bandH.rotation.y = Math.PI / 2; weapon.add(bandH);
+        weapon.add(GEM(0.17, 0xf97316, 0, topH - 0.1, 0.42));
+        weapon.add(GEM(0.17, 0xf97316, 0, topH - 0.1, -0.42));
+        var topSpike = CONE(0.11, 0.5, matSteel, 0, topH + 0.42, 0);
+        weapon.add(topSpike);
         break;
-      case "chainblades": /* lâminas acorrentadas nas duas mãos */
-        [weapon, armL].forEach(function (holder, hi) {
-          var g = new THREE.Group();
-          if (hi === 1) g.position.set(0, -0.95, 0.08);
-          g.add(B(0.12, 0.42, 0.12, 0x111827, 0, 0.05, 0));
-          var blade = B(0.09, 1.05, 0.3, 0xc4b5fd, 0.16, 0.78, 0);
-          blade.rotation.z = -0.28; g.add(blade);
-          var tip = Cyl(0.01, 0.15, 0.42, 4, 0xe2e8f0, 0.34, 1.42, 0);
-          tip.rotation.z = -0.28; g.add(tip);
-          for (var li = 0; li < 6; li++) {
-            var link = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 6, 10), M(0x9ca3af, 0.35));
-            link.position.set(-0.12 - li * 0.13, -0.18 - li * 0.1, -0.08 - li * 0.05);
-            link.rotation.y = li * 0.7; link.castShadow = true;
-            g.add(link);
+      }
+      case "staff": { /* cajado da Astra: cristal com anel girando e garras */
+        var topS = staffShaft(weapon, 2.25, 0x312e81, 0xec4899);
+        [-0.22, 0, 0.22].forEach(function (x) {
+          var claw = CONE(0.07, 0.55, matGold, x, topS + 0.12, 0);
+          claw.rotation.z = -x * 1.5; weapon.add(claw);
+        });
+        var orbS = SPH(0.31, ME(0x38bdf8, 0.95, 0.94), 0, topS + 0.38, 0);
+        weapon.add(orbS);
+        registerFx(orbS, "pulse", 0);
+        var haloS = TOR(0.47, 0.05, ME(0xec4899, 0.85), 0, topS + 0.38, 0);
+        haloS.rotation.x = Math.PI / 2.6;
+        weapon.add(haloS);
+        registerFx(haloS, "spinZ", 0);
+        var boltS = boltMesh(0.42, 0xfde047);
+        boltS.position.set(0, topS + 0.38, 0.2);
+        weapon.add(boltS);
+        break;
+      }
+      case "spear": { /* lança do Falcão com bandeira de tecido */
+        var topSp = staffShaft(weapon, 2.6, 0x8a5a33, 0x22c55e);
+        var spearBlade = bladeMesh(0.78, 0.17, matSteel);
+        spearBlade.position.y = topSp - 0.05;
+        weapon.add(spearBlade);
+        weapon.add(GEM(0.09, 0x22c55e, 0, topSp - 0.02, 0.1));
+        var flagPivot = new THREE.Group();
+        flagPivot.position.set(0.05, topSp - 0.35, 0);
+        weapon.add(flagPivot);
+        var flagPiece = BOX(0.62, 0.34, 0.045,
+          MT(clothTexture(0x22c55e, 0xf97316, "stripes"), 0.85), 0.33, -0.1, 0);
+        flagPivot.add(flagPiece);
+        cloth.push({ obj: flagPivot, base: 0, cur: 0, amp: 0.1, ampZ: 0.22,
+          speed: 4.2, phase: 0.5, leanK: 0.3, flag: true });
+        break;
+      }
+      case "bow": { /* arco dourado recurvo com flecha de moeda */
+        var bowArc = TOR(0.92, 0.07, M(0xb45309, 0.45, 0.35), 0, 0.25, 0.16, Math.PI * 1.22);
+        bowArc.rotation.z = Math.PI * 0.89;
+        weapon.add(bowArc);
+        [-0.86, 0.86].forEach(function (y) {
+          weapon.add(GEM(0.08, 0xfacc15, -0.44, 0.25 + y * 0.92, 0.16));
+        });
+        var string = DEC(0.016, 0.016, 1.72, matWhite, -0.44, 0.25, 0.16, 6);
+        weapon.add(string);
+        var arrowShaft = DEC(0.04, 0.04, 1.35, matWood, 0, 0.25, 0.42, 8);
+        arrowShaft.rotation.x = Math.PI / 2; weapon.add(arrowShaft);
+        var arrowTip = CONE(0.12, 0.36, matGold, 0, 0.25, 1.24, 8);
+        arrowTip.rotation.x = Math.PI / 2; weapon.add(arrowTip);
+        [-1, 1].forEach(function (side) {
+          var fletch = BOX(0.05, 0.26, 0.34, M(0xdc2626, 0.8), 0.1 * side, 0.25, -0.18);
+          fletch.rotation.z = 0.5 * side; weapon.add(fletch);
+        });
+        var coinW = DEC(0.19, 0.19, 0.06, matGold, 0.2, -0.34, 0.24, 16);
+        coinW.rotation.x = Math.PI / 2; weapon.add(coinW);
+        break;
+      }
+      case "blaster": { /* escopeta de sucata do Ceifador */
+        var bodyB = DEC(0.17, 0.19, 0.95, M(0x4b5563, 0.45, 0.55), 0, 0.08, 0.34);
+        bodyB.rotation.x = Math.PI / 2; weapon.add(bodyB);
+        var barrel = DEC(0.11, 0.13, 0.85, matDark, 0, 0.16, 0.95);
+        barrel.rotation.x = Math.PI / 2; weapon.add(barrel);
+        var muzzle = DEC(0.16, 0.13, 0.22, M(0x84cc16, 0.5, 0.3), 0, 0.16, 1.42);
+        muzzle.rotation.x = Math.PI / 2; weapon.add(muzzle);
+        var pump = DEC(0.15, 0.15, 0.42, matWood, 0, -0.02, 0.82);
+        pump.rotation.x = Math.PI / 2; weapon.add(pump);
+        var stock = BOX(0.2, 0.34, 0.62, matWood, 0, -0.06, -0.32);
+        stock.rotation.x = 0.28; weapon.add(stock);
+        weapon.add(BOX(0.16, 0.4, 0.2, matDark, 0, -0.3, 0.12)); /* empunhadura */
+        var tankB = DEC(0.13, 0.13, 0.55, ME(0x84cc16, 0.5, 0.9), 0.24, -0.12, 0.3);
+        tankB.rotation.x = Math.PI / 2; weapon.add(tankB);
+        weapon.add(GEM(0.07, 0x84cc16, 0, 0.34, 0.6)); /* mira */
+        break;
+      }
+      case "blaster2": /* pistolas turbo nas duas mãos */
+        [weapon, weaponL].forEach(function (w) {
+          var bodyP = DEC(0.16, 0.18, 0.72, M(0xec4899, 0.45, 0.3), 0, 0.1, 0.3);
+          bodyP.rotation.x = Math.PI / 2; w.add(bodyP);
+          var barrelP = DEC(0.09, 0.11, 0.4, M(0x06b6d4, 0.4, 0.4), 0, 0.14, 0.82);
+          barrelP.rotation.x = Math.PI / 2; w.add(barrelP);
+          var ringP = TOR(0.13, 0.035, ME(0xfacc15, 0.95), 0, 0.14, 0.98);
+          w.add(ringP);
+          w.add(BOX(0.17, 0.42, 0.22, M(0x831843, 0.7), 0, -0.22, 0.08));
+          w.add(BOX(0.07, 0.12, 0.3, ME(0x06b6d4, 0.9), 0, 0.3, 0.34));
+          w.add(GEM(0.06, 0xfacc15, 0, 0.1, -0.08));
+        });
+        break;
+      case "bag": { /* mochila-clava do Colosso */
+        var bagW = SPH(0.52, matAccentCloth, 0, -0.42, 0.12, 0.95, 1.1, 0.72);
+        weapon.add(bagW);
+        weapon.add(BOX(0.36, 0.36, 0.08, M(0xf59e0b, 0.85), 0, -0.46, 0.5));
+        weapon.add(TOR(0.2, 0.05, matWood, -0.2, 0.16, 0.12));
+        weapon.add(TOR(0.2, 0.05, matWood, 0.2, 0.16, 0.12));
+        weapon.add(GEM(0.09, 0x38bdf8, 0.3, -0.2, 0.42));
+        break;
+      }
+      case "swords": /* espadas gêmeas douradas com guarda curva */
+        [weapon, weaponL].forEach(function (w, hi) {
+          w.add(DEC(0.06, 0.07, 0.4, M(0x2e1065, 0.7), 0, 0.04, 0));
+          gripWrap(w, -0.06, 0.075, 0xfacc15);
+          var guardS = TOR(0.24, 0.045, matGold, 0, 0.26, 0, Math.PI);
+          guardS.rotation.z = Math.PI;
+          w.add(guardS);
+          var bladeS = bladeMesh(1.35, 0.16, M(0xfde68a, 0.28, 0.65));
+          bladeS.position.y = 0.28; bladeS.rotation.z = hi ? 0.06 : -0.06;
+          w.add(bladeS);
+          var fuller = BOX(0.035, 1.05, 0.03, ME(0x7c3aed, 0.8), 0, 0.85, 0.07);
+          w.add(fuller);
+          w.add(GEM(0.085, 0x7c3aed, 0, -0.22, 0));
+        });
+        break;
+      case "mic": { /* microfone com globo de grade e anel de luz */
+        weapon.add(DEC(0.075, 0.09, 0.72, matDark, 0, 0.3, 0));
+        gripWrap(weapon, 0.02, 0.095, 0x06b6d4);
+        var globe = SPH(0.3, M(0x94a3b8, 0.35, 0.6), 0, 0.86, 0);
+        weapon.add(globe);
+        [0, Math.PI / 2].forEach(function (ry) {
+          var grate = TOR(0.3, 0.028, matDark, 0, 0.86, 0);
+          grate.rotation.y = ry; weapon.add(grate);
+        });
+        var micRing = TOR(0.32, 0.04, ME(0x06b6d4, 1), 0, 0.62, 0);
+        micRing.rotation.x = Math.PI / 2; weapon.add(micRing);
+        registerFx(micRing, "pulse", 0);
+        weapon.add(GEM(0.07, 0xfacc15, 0, -0.12, 0));
+        break;
+      }
+      case "earthstaff": { /* cajado da Gaia: pedra viva com broto */
+        var topE = staffShaft(weapon, 2.2, 0x5b3a1e, 0x22c55e);
+        var rockE = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34),
+          M(0x78716c, 0.85));
+        rockE.castShadow = true;
+        rockE.position.set(0, topE + 0.22, 0);
+        weapon.add(rockE);
+        weapon.add(GEM(0.16, 0x4ade80, 0, topE + 0.22, 0.26));
+        var sprout = leafMesh(0.55, 0x4ade80);
+        sprout.position.set(0.14, topE + 0.55, 0); sprout.rotation.z = -0.5;
+        weapon.add(sprout);
+        registerFx(sprout, "sway", 0.4);
+        var sprout2 = leafMesh(0.42, 0x22c55e);
+        sprout2.position.set(-0.14, topE + 0.5, 0); sprout2.rotation.z = 0.55;
+        weapon.add(sprout2);
+        registerFx(sprout2, "sway", 2);
+        var vine = TOR(0.12, 0.035, M(0x16a34a, 0.8), 0, 0.9, 0);
+        vine.rotation.x = Math.PI / 2; weapon.add(vine);
+        break;
+      }
+      case "lightwand": { /* varinha do Solaris + leque de cartas na outra mão */
+        var topL = staffShaft(weapon, 1.55, 0x7c2d12, 0xfacc15);
+        var sunCore = SPH(0.26, ME(0xfde047, 1.05), 0, topL + 0.3, 0);
+        weapon.add(sunCore);
+        registerFx(sunCore, "pulse", 0);
+        var sunRing = TOR(0.44, 0.05, ME(0xf59e0b, 0.9), 0, topL + 0.3, 0);
+        sunRing.rotation.x = Math.PI / 2.7;
+        weapon.add(sunRing);
+        registerFx(sunRing, "spinZ", 0);
+        for (var ri = 0; ri < 8; ri++) {
+          var rayW = CONE(0.06, 0.3, ME(0xf59e0b, 0.9),
+            Math.cos(ri / 8 * Math.PI * 2) * 0.44, topL + 0.3 + Math.sin(ri / 8 * Math.PI * 2) * 0.44, 0);
+          rayW.rotation.z = ri / 8 * Math.PI * 2 - Math.PI / 2;
+          weapon.add(rayW);
+        }
+        for (var ki = 0; ki < 5; ki++) {
+          var cardW = BOX(0.34, 0.52, 0.045,
+            MT(clothTexture(ki % 2 ? 0xf59e0b : 0xfff7cc, 0x7c2d12, "sun"), 0.6),
+            (ki - 2) * 0.15, 0.3 - Math.abs(ki - 2) * 0.05, -0.04 - Math.abs(ki - 2) * 0.035);
+          cardW.rotation.z = (ki - 2) * 0.34;
+          weaponL.add(cardW);
+        }
+        break;
+      }
+      case "firestaff": { /* cajado da Fênix com chama viva na ponta */
+        var topF = staffShaft(weapon, 2.25, 0x431407, 0xf97316);
+        [-0.2, 0.2].forEach(function (x) {
+          var clawF = CONE(0.07, 0.5, matGold, x, topF + 0.05, 0);
+          clawF.rotation.z = -x * 1.6; weapon.add(clawF);
+        });
+        var flameF = flameMesh(0.62, 0xdc2626, 0xf97316, 0xfde047);
+        flameF.position.set(0, topF - 0.05, 0);
+        weapon.add(flameF);
+        registerFx(flameF, "flame", 0.7);
+        weapon.add(GEM(0.1, 0xfacc15, 0, topF - 0.28, 0.1));
+        break;
+      }
+      case "icewand": { /* varinha da Nevasca: cluster de cristais */
+        var topI = staffShaft(weapon, 1.7, 0x1e3a8a, 0xbae6fd);
+        var cluster = shardMesh(0.85, 0xbae6fd);
+        cluster.position.set(0, topI + 0.42, 0);
+        weapon.add(cluster);
+        registerFx(cluster, "shard", 0.3);
+        weapon.add(GEM(0.13, 0x38bdf8, 0, topI + 0.05, 0.1));
+        var snowRing = TOR(0.3, 0.04, ME(0xe0f2fe, 0.8), 0, topI + 0.42, 0);
+        snowRing.rotation.x = Math.PI / 2.5;
+        weapon.add(snowRing);
+        registerFx(snowRing, "spinZ", 1);
+        break;
+      }
+      case "trident": { /* tridente do Hydra Louco: 3 pontas, gota viva e bolhas */
+        var topT = staffShaft(weapon, 2.35, 0x164e63, 0x38bdf8);
+        var cross = DEC(0.07, 0.07, 0.78, matGold, 0, topT - 0.12, 0);
+        cross.rotation.z = Math.PI / 2; weapon.add(cross);
+        [-0.34, 0, 0.34].forEach(function (x, i5) {
+          var prongLen = i5 === 1 ? 0.95 : 0.78;
+          var prong = DEC(0.045, 0.06, prongLen, M(0x7dd3fc, 0.3, 0.55),
+            x, topT - 0.12 + prongLen / 2, 0);
+          prong.rotation.z = -x * 0.22;
+          weapon.add(prong);
+          var prongTip = CONE(0.1, 0.36, M(0xe0f2fe, 0.25, 0.6),
+            x * 1.14, topT - 0.12 + prongLen + 0.14, 0, 8);
+          prongTip.rotation.z = -x * 0.22;
+          weapon.add(prongTip);
+          var barb = CONE(0.06, 0.22, matGold, x + (x < 0 ? -0.1 : x > 0 ? 0.1 : 0.1),
+            topT + 0.18, 0, 6);
+          barb.rotation.z = x < 0 ? 1.1 : -1.1;
+          weapon.add(barb);
+        });
+        var dropT = dropletMesh(0.42, 0x0284c7);
+        dropT.position.set(0, topT - 0.62, 0.14);
+        weapon.add(dropT);
+        registerFx(dropT, "flame", 1.2);
+        [-0.2, 0.22].forEach(function (x, i6) {
+          var bubT = SPH(0.09, ME(0x7dd3fc, 0.7, 0.8), x, topT - 0.3 + i6 * 0.24, 0.16);
+          weapon.add(bubT);
+          registerFx(bubT, "pulse", i6 * 1.8);
+        });
+        break;
+      }
+      case "chainblades": /* lâminas acorrentadas do Abismo */
+        [weapon, weaponL].forEach(function (w, hi) {
+          w.add(DEC(0.06, 0.07, 0.42, matDark, 0, 0.05, 0));
+          gripWrap(w, -0.04, 0.08, 0x7c3aed);
+          var bladeC = bladeMesh(1.25, 0.19, M(0xc4b5fd, 0.3, 0.6));
+          bladeC.position.set(0.14, 0.28, 0);
+          bladeC.rotation.z = -0.3;
+          w.add(bladeC);
+          var edgeC = BOX(0.04, 0.95, 0.035, ME(0x7c3aed, 0.9), 0.3, 0.78, 0.06);
+          edgeC.rotation.z = -0.3;
+          w.add(edgeC);
+          for (var li2 = 0; li2 < 6; li2++) {
+            var link = TOR(0.1, 0.032, M(0x9ca3af, 0.35, 0.7),
+              -0.14 - li2 * 0.12, -0.2 - li2 * 0.1, -0.06 - li2 * 0.04);
+            link.rotation.y = li2 * 0.75;
+            w.add(link);
           }
-          g.add(ES(0.09, 0x7c3aed, 0, -0.2, 0));
-          holder.add(g);
+          w.add(GEM(0.08, 0x7c3aed, 0, -0.24, 0));
         });
         break;
     }
     /* sombra de contato: ancora os pés no chão */
-    var blob = new THREE.Mesh(new THREE.CircleGeometry(0.88, 28),
+    var blob = new THREE.Mesh(new THREE.CircleGeometry(0.92, 28),
       new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.42, depthWrite: false }));
     blob.rotation.x = -Math.PI / 2; blob.position.y = 0.025;
     root.add(blob);
     /* anel no chão */
     var ringMat = new THREE.MeshBasicMaterial({ color: ch.color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
-    var ring = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.92, 36), ringMat);
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.74, 0.95, 40), ringMat);
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06;
     root.add(ring);
-    /* efeitos da skin por raridade (leves: poucos objetos) */
+    /* efeitos da skin por raridade */
     var extras = [], auraMat = null;
     if (skinIdx >= 2) { /* rara+: anel duplo brilhante */
-      var ring2 = new THREE.Mesh(new THREE.RingGeometry(0.98, 1.1, 36),
+      var ring2 = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.13, 40),
         new THREE.MeshBasicMaterial({ color: ch.accent, transparent: true, opacity: 0.75,
           side: THREE.DoubleSide, depthWrite: false }));
       ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.05;
       root.add(ring2); extras.push({ obj: ring2, kind: "spin", baseY: 0.05, phase: 0 });
     }
-    if (skinIdx >= 3) { /* épica+: capa + cristais flutuantes + aura */
-      var skCape = B(0.95, 1.7, 0.09, ch.accent, 0, 1.35, -td / 2 - 0.24);
-      skCape.rotation.x = 0.14; body.add(skCape);
-      body.add(B(0.95, 0.13, 0.11, 0xfacc15, 0, 2.14, -td / 2 - 0.14));
+    if (skinIdx >= 3) { /* épica+: capa extra com física + cristais + aura */
+      cape(matAccentCloth, 1.0, 1.75, 0xfacc15);
       auraMat = new THREE.MeshBasicMaterial({ color: ch.color, transparent: true,
         opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending });
-      var aura = new THREE.Mesh(new THREE.SphereGeometry(1.55, 18, 12), auraMat);
-      aura.position.y = 1.55; root.add(aura);
-      extras.push({ obj: aura, kind: "aura", baseY: 1.55, phase: 0 });
+      var aura = new THREE.Mesh(new THREE.SphereGeometry(1.6, 18, 12), auraMat);
+      aura.position.y = 1.6; root.add(aura);
+      extras.push({ obj: aura, kind: "aura", baseY: 1.6, phase: 0 });
       var nCr = skinIdx >= 4 ? 4 : 3;
       for (var ci2 = 0; ci2 < nCr; ci2++) {
-        var cr2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.17),
-          new THREE.MeshStandardMaterial({ color: ci2 % 2 ? ch.accent : 0xfacc15,
-            roughness: 0.25, emissive: ci2 % 2 ? ch.accent : 0x92600a,
-            emissiveIntensity: 0.7, flatShading: true }));
-        mats.push(cr2.material);
-        cr2.castShadow = true; root.add(cr2);
-        extras.push({ obj: cr2, kind: "orbit", baseY: 1.9, phase: ci2 / nCr * Math.PI * 2 });
+        var cr2 = GEM(0.17, ci2 % 2 ? ch.accent : 0xfacc15, 0, 1.9, 0);
+        root.add(cr2);
+        extras.push({ obj: cr2, kind: "orbit", baseY: 1.95, phase: ci2 / nCr * Math.PI * 2 });
       }
     }
     if (skinIdx >= 4) { /* lendária: auréola dourada */
-      var halo2 = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.07, 10, 28),
-        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25,
-          emissive: 0xb45309, emissiveIntensity: 0.9, flatShading: true }));
-      mats.push(halo2.material);
-      halo2.rotation.x = Math.PI / 2.25; halo2.position.y = 0.78;
+      var halo2 = TOR(0.52, 0.07, ME(0xfacc15, 0.95), 0, 0.82, 0);
+      halo2.rotation.x = Math.PI / 2.25;
       head.add(halo2);
-      extras.push({ obj: halo2, kind: "halo", baseY: 0.78, phase: 0 });
+      extras.push({ obj: halo2, kind: "halo", baseY: 0.82, phase: 0 });
     }
     /* escudo (escondido) */
-    var shield = new THREE.Mesh(new THREE.SphereGeometry(1.75, 20, 14),
+    var shield = new THREE.Mesh(new THREE.SphereGeometry(1.8, 20, 14),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, depthWrite: false }));
-    shield.position.y = 1.6; shield.visible = false;
+    shield.position.y = 1.65; shield.visible = false;
     root.add(shield);
-    return { root: root, body: body, head: head, armL: armL, armR: armR, legL: legL, legR: legR,
-             weapon: weapon, ring: ring, ringMat: ringMat, shield: shield, mats: mats,
+    matAccent.side = THREE.DoubleSide;
+    return { root: root, body: body, head: head,
+             armL: armL, armR: armRr, elbowL: armLObj.elbow, elbowR: armRObj.elbow,
+             legL: legL, legR: legRr, kneeL: legLObj.knee, kneeR: legRObj.knee,
+             weapon: weapon, weaponL: weaponL, weaponBaseZ: -0.1,
+             cloth: cloth, fxParts: fxParts,
+             ring: ring, ringMat: ringMat, shield: shield, mats: mats,
              extras: extras, auraMat: auraMat, skinIdx: skinIdx || 0,
              phase: Math.random() * 6, hitT: 0, dashPoseT: 0,
              blockK: 0, exhaustK: 0, blockHitT: 0 };
   }
   function setModelOpacity(model, op) {
-    model.mats.forEach(function (m) { m.transparent = op < 1; m.opacity = op; });
+    model.mats.forEach(function (m) {
+      var base = m.userData.baseOpacity == null ? 1 : m.userData.baseOpacity;
+      m.transparent = op < 1 || base < 1;
+      m.opacity = base * op;
+    });
     model.ringMat.opacity = 0.85 * op;
   }
   /* ================= Animações (uma por personagem) =================
      move: 0 parado … 1 correndo. atkT/abiT: progresso 0..1 ou -1. */
-  function animateCharacter(model, ch, dt, t, move, atkT, abiT, dead) {
+  function animateCharacter(model, ch, dt, t, move, atkT, abiT, dead, dance) {
     var m = model;
     m.phase += dt * (2.2 + move * 9);
     var p = m.phase;
@@ -2386,7 +3481,10 @@
     var legAmp = 0.25 + move * 0.75, armAmp = 0.2 + move * 0.7;
     var legL = Math.sin(p) * legAmp, legR = Math.sin(p + Math.PI) * legAmp;
     var armL = Math.sin(p + Math.PI) * armAmp, armR = Math.sin(p) * armAmp;
-    var armLz = 0.14, armRz = -0.14, headTilt = 0, hover = 0;
+    /* braços afastados do tronco: mão e arma nunca entram no corpo */
+    var armLz = 0.3, armRz = -0.3, headTilt = 0, hover = 0;
+    var elbowL = -0.42, elbowR = -0.42; /* cotovelo dobrado pra frente */
+    var flip = 0, spinY = 0, scalePulse = 1;
 
     switch (ch.anim) {
       case "bounce": /* Voltaje: quica sempre */
@@ -2549,6 +3647,48 @@
       bob = bob * (1 - ek) + pant * 0.5 * ek;
     }
 
+    /* ---- DANÇAS (aba de animações da vitrine) ----
+       Passinho: passinhos cruzados, soco pra baixo no ritmo e giro
+       a cada 8 tempos. Floss: braços balançando de um lado pro outro
+       contra o quadril, a dança que todo mundo reconhece. */
+    if (dance) {
+      var beat = dance.t * 2.1;                 /* tempos por segundo */
+      var bp = beat * Math.PI;                  /* fase do tempo */
+      var bounce = Math.abs(Math.sin(bp));
+      if (dance.id === "passinho") {
+        bob = bounce * 0.22;
+        crouch = 0.22 + (1 - bounce) * 0.22;
+        legL = Math.sin(bp) * 0.85; legR = -Math.sin(bp) * 0.85;
+        roll = Math.sin(bp) * 0.16;
+        yaw = Math.sin(bp * 0.5) * 0.3;
+        lean = 0.22 + Math.sin(bp * 2) * 0.07;
+        armL = -1.15 + Math.sin(bp) * 0.85;
+        armR = -1.15 - Math.sin(bp) * 0.85;
+        armLz = 0.55 + Math.cos(bp) * 0.3;
+        armRz = -0.55 + Math.cos(bp) * 0.3;
+        elbowL = -0.9 - Math.max(0, Math.sin(bp)) * 0.7;
+        elbowR = -0.9 - Math.max(0, -Math.sin(bp)) * 0.7;
+        headTilt = Math.sin(bp) * 0.18;
+        var cyc = beat % 8;
+        if (cyc > 7) spinY = (cyc - 7) * Math.PI * 2;      /* giro no fim do ciclo */
+        if (cyc > 3.5 && cyc < 4) bob += Math.sin((cyc - 3.5) * Math.PI * 2) * 0.34; /* pulinho */
+      } else { /* floss */
+        var swing = Math.sin(bp * 1.0);
+        bob = bounce * 0.13;
+        crouch = 0.3 + (1 - bounce) * 0.16;
+        legL = -0.42; legR = 0.42;
+        roll = swing * 0.2;
+        yaw = swing * 0.28;
+        lean = 0.14;
+        armLz = 0.95 + swing * 1.05;
+        armRz = -0.95 + swing * 1.05;
+        armL = -0.55 - Math.abs(swing) * 0.35;
+        armR = -0.55 - Math.abs(swing) * 0.35;
+        elbowL = -1.05; elbowR = -1.05;
+        headTilt = -swing * 0.22;
+      }
+    }
+
     /* ---- pose de ataque: UMA POR PERSONAGEM ----
        w = antecipação (prepara), k = golpe (0→1→0). Corpo todo participa:
        tronco gira/inclina, pernas fazem base, cabeça acompanha. */
@@ -2685,7 +3825,6 @@
     }
 
     /* ---- pose de habilidade (única por personagem) ---- */
-    var flip = 0, spinY = 0, scalePulse = 1;
     if (abiT >= 0) {
       var q = Math.min(1, abiT), s = Math.sin(q * Math.PI);
       switch (ch.abiAnim) {
@@ -2720,8 +3859,75 @@
     var squash = 1 - crouch * 0.3 + (move > 0.08 ? Math.sin(p * 2) * 0.025 * move : 0);
     m.body.scale.set(scalePulse / Math.sqrt(Math.max(0.6, squash)), squash * scalePulse,
       scalePulse / Math.sqrt(Math.max(0.6, squash)));
-    if (m.weapon) m.weapon.rotation.z = weaponSpin || 0;
+    if (m.weapon) m.weapon.rotation.z = (m.weaponBaseZ || 0) + (weaponSpin || 0);
+    if (m.weaponL) m.weaponL.rotation.z = -(m.weaponBaseZ || 0) - (weaponSpin || 0);
     m.legL.rotation.x = legL; m.legR.rotation.x = legR;
+    /* joelhos dobram quando a perna avança, agacha ou pousa */
+    if (m.kneeL) m.kneeL.rotation.x = clamp(-legL, 0, 1.2) * 0.72 + crouch * 1.05 + move * 0.12;
+    if (m.kneeR) m.kneeR.rotation.x = clamp(-legR, 0, 1.2) * 0.72 + crouch * 1.05 + move * 0.12;
+    /* cotovelos acompanham o golpe (arma "armada" dobra mais) e a defesa */
+    if (!dance) {
+      elbowL = -0.42 - clamp(armL, 0, 2) * 0.3 - clamp(-armL, 0, 1.6) * 0.16;
+      elbowR = -0.42 - clamp(armR, 0, 2) * 0.3 - clamp(-armR, 0, 1.6) * 0.16;
+      if (bk > 0.01) { elbowL = elbowL + (-1.25 - elbowL) * bk; elbowR = elbowR + (-1.25 - elbowR) * bk; }
+      if (ek > 0.01) { elbowL *= 1 - ek * 0.8; elbowR *= 1 - ek * 0.8; }
+    }
+    if (m.elbowL) m.elbowL.rotation.x = elbowL;
+    if (m.elbowR) m.elbowR.rotation.x = elbowR;
+    /* FÍSICA DO TECIDO: capa, robe, rabo de cavalo, bandeira e pontas
+       da faixa balançam com atraso (mola), reagindo a corrida, inclinação
+       e ao ritmo de cada personagem. */
+    if (m.cloth) m.cloth.forEach(function (c) {
+      var swayAmp = c.amp * (0.4 + move * 1.15 + Math.abs(lean) * 0.7 + (dance ? 1.1 : 0));
+      var target = c.base + Math.sin(t * c.speed + c.phase + m.phase) * swayAmp +
+        move * 0.42 * c.leanK + lean * c.leanK * 0.55 + crouch * 0.18;
+      c.cur += (target - c.cur) * Math.min(1, dt * 6.5);
+      if (c.flag) {
+        c.obj.rotation.y = Math.sin(t * c.speed + c.phase) * c.ampZ * (0.5 + move * 1.4);
+        c.obj.rotation.z = Math.cos(t * c.speed * 0.8 + c.phase) * c.amp;
+      } else if (c.axisX) {
+        c.obj.rotation.x = c.cur;
+        c.obj.rotation.z = Math.sin(t * c.speed * 0.85 + c.phase) * c.ampZ;
+      } else {
+        c.obj.rotation.x = c.cur;
+        c.obj.rotation.z = Math.sin(t * c.speed * 0.8 + c.phase + m.phase) *
+          c.ampZ * (0.45 + move * 0.9 + (dance ? 1.2 : 0));
+      }
+    });
+    /* partes elementais vivas: chama tremula e entorta, gota balança,
+       cristal gira, faísca orbita, sol roda atrás da cabeça */
+    if (m.fxParts) m.fxParts.forEach(function (fp) {
+      if (fp.kind === "flame") {
+        var bs = fp.baseScale || 1;
+        var flick = 1 + Math.sin(t * 13 + fp.phase * 3) * 0.15 +
+          Math.sin(t * 23 + fp.phase) * 0.07;
+        if (fp.obj.userData && fp.obj.userData.layers) {
+          fp.obj.scale.set(bs * (2 - flick) * 0.97, bs * flick, bs * (2 - flick) * 0.97);
+          fp.obj.rotation.z = Math.sin(t * 6.5 + fp.phase * 2) * 0.16 - lean * 0.35;
+          fp.obj.userData.layers.forEach(function (L, li) { L.rotation.y += dt * (2.4 + li * 1.8); });
+        }
+      } else if (fp.kind === "orbit") {
+        var oa2 = t * 1.7 + fp.phase + m.phase;
+        fp.obj.position.set(Math.cos(oa2) * fp.radius,
+          fp.baseY + Math.sin(t * 2.7 + fp.phase * 2) * 0.24,
+          Math.sin(oa2) * fp.radius);
+        fp.obj.rotation.y = t * 2.6 + fp.phase;
+      } else if (fp.kind === "pulse") {
+        var ps = (fp.baseScale || 1) * (1 + Math.sin(t * 5.2 + fp.phase * 2.4) * 0.14);
+        fp.obj.scale.set(ps, ps, ps);
+      } else if (fp.kind === "spin") {
+        fp.obj.rotation.z += dt * 0.9;
+      } else if (fp.kind === "spinZ") {
+        fp.obj.rotation.z += dt * 2.2;
+        fp.obj.rotation.x = Math.PI / 2.6 + Math.sin(t * 2.4 + fp.phase) * 0.22;
+      } else if (fp.kind === "sway") {
+        fp.obj.rotation.z = (fp.phase > 1 ? 0.55 : -0.55) +
+          Math.sin(t * 3.1 + fp.phase * 2) * 0.16;
+      } else if (fp.kind === "shard") {
+        fp.obj.position.y = fp.baseY + Math.sin(t * 2.9 + fp.phase * 2) * 0.045;
+        fp.obj.rotation.y += dt * 1.4;
+      }
+    });
     if (m.extras) m.extras.forEach(function (ex) {
       if (ex.kind === "orbit") {
         var oa = t * 1.9 + ex.phase;
@@ -2742,7 +3948,109 @@
     m.armL.rotation.z = armLz; m.armR.rotation.z = armRz;
     m.head.rotation.z = headTilt;
     m.head.rotation.x = lean * -0.35;
+    m.head.rotation.y = Math.sin(t * 0.65 + m.phase) * 0.13 * (1 - Math.min(1, move)) - yaw * 0.3;
   }
+  /* ================= Miniaturas 3D dos personagens =================
+     Cada quadradinho da interface mostra o personagem de verdade:
+     o modelo 3D é renderizado uma vez (com a skin equipada ou a skin
+     da loja) e vira imagem. Nada de bolinha colorida com letra. */
+  var thumbCache = {}, thumbRenderer = null, thumbScene = null,
+      thumbCam = null, thumbRingMat = null;
+  function disposeModel(model) {
+    model.root.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material && o.material.dispose) o.material.dispose();
+    });
+  }
+  function charThumb(charIdx, skinIdx) {
+    var key = charIdx + "|" + skinIdx;
+    if (thumbCache[key]) return thumbCache[key];
+    try {
+      if (!thumbRenderer) {
+        thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true,
+          preserveDrawingBuffer: true });
+        thumbRenderer.setSize(144, 180);
+        thumbRenderer.setPixelRatio(1);
+        thumbRenderer.outputEncoding = THREE.sRGBEncoding;
+        if (THREE.ACESFilmicToneMapping) {
+          thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+          thumbRenderer.toneMappingExposure = 1.05;
+        }
+        thumbScene = new THREE.Scene();
+        thumbScene.add(new THREE.HemisphereLight(0xd6e4ff, 0x232c4d, 0.95));
+        var key2 = new THREE.DirectionalLight(0xfff2d8, 1.25);
+        key2.position.set(4, 8, 7);
+        thumbScene.add(key2);
+        var rim2 = new THREE.PointLight(0x38bdf8, 0.7, 30);
+        rim2.position.set(-5, 4, -4);
+        thumbScene.add(rim2);
+        var disc = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.3, 0.16, 10),
+          new THREE.MeshStandardMaterial({ color: 0x243263, roughness: 0.6, flatShading: true }));
+        disc.position.y = -0.08;
+        thumbScene.add(disc);
+        thumbRingMat = new THREE.MeshBasicMaterial({ color: 0xffd23f,
+          transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+        var tring = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.1, 40), thumbRingMat);
+        tring.rotation.x = -Math.PI / 2; tring.position.y = 0.02;
+        thumbScene.add(tring);
+        thumbCam = new THREE.PerspectiveCamera(33, 144 / 180, 0.1, 60);
+        thumbCam.position.set(0.7, 2.05, 6.9);
+        thumbCam.lookAt(0, 1.52, 0);
+      }
+      var ch = CHARS[charIdx];
+      thumbRingMat.color.set(ch.color);
+      var model = buildCharacter(ch, skinIdx);
+      model.phase = 1.15; /* pose de assinatura consistente na miniatura */
+      model.root.rotation.y = 0.4;
+      thumbScene.add(model.root);
+      animateCharacter(model, ch, 0.016, 1.35, 0, -1, -1, false);
+      model.root.rotation.y = 0.4;
+      thumbRenderer.render(thumbScene, thumbCam);
+      var url = thumbRenderer.domElement.toDataURL("image/png");
+      thumbScene.remove(model.root);
+      disposeModel(model);
+      thumbCache[key] = url;
+      return url;
+    } catch (e) {
+      return "";
+    }
+  }
+  var THUMB_PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  var thumbQueue = [], thumbBusy = false;
+  function fillThumbs(container) {
+    if (!container) return;
+    Array.prototype.forEach.call(container.querySelectorAll("img[data-thumb]"), function (img) {
+      var parts = img.getAttribute("data-thumb").split("|");
+      var key = parts[0] + "|" + parts[1];
+      if (thumbCache[key]) { img.src = thumbCache[key]; return; }
+      thumbQueue.push({ img: img, charIdx: +parts[0], skinIdx: +parts[1] });
+    });
+    processThumbQueue();
+  }
+  function processThumbQueue() {
+    if (thumbBusy || !thumbQueue.length) return;
+    thumbBusy = true;
+    setTimeout(function () {
+      var job = thumbQueue.shift();
+      if (job) {
+        var url = charThumb(job.charIdx, job.skinIdx);
+        if (url && job.img.isConnected) job.img.src = url;
+        /* outras imagens esperando a mesma miniatura */
+        for (var i = thumbQueue.length - 1; i >= 0; i--) {
+          if (thumbQueue[i].charIdx === job.charIdx && thumbQueue[i].skinIdx === job.skinIdx) {
+            if (url && thumbQueue[i].img.isConnected) thumbQueue[i].img.src = url;
+            thumbQueue.splice(i, 1);
+          }
+        }
+      }
+      thumbBusy = false;
+      processThumbQueue();
+    }, 40);
+  }
+  function charBadge(ch) {
+    return (ch.element && ELEMENT_ICONS[ch.element]) || WEAPON_ICONS[ch.weapon] || "⭐";
+  }
+
   /* ================= LOBBY 3D ================= */
   var lobbyScene = new THREE.Scene();
   lobbyScene.background = new THREE.Color(0x0d1430);
@@ -2832,12 +4140,19 @@
     for (var i = 0; i < 9; i++) {
       var a = Math.PI * (0.08 + i * 0.105);
       var x = Math.cos(a) * -13.5, z = -Math.sin(a) * 13.5 - 1;
-      var pillar = box(1.1, 7.5, 1.1, 0x1e2a55, x, 3.75, z);
+      var pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.68, 7.5, 10), mat(0x1e2a55, 0.7));
+      pillar.position.set(x, 3.75, z); pillar.castShadow = true; pillar.receiveShadow = true;
       lobbyGroup.add(pillar);
-      lobbyGroup.add(box(1.55, 0.42, 1.55, 0x2d3d78, x, 0.21, z));
-      lobbyGroup.add(box(1.5, 0.36, 1.5, 0xb45309, x, 7.62, z));
-      var flame = ball(0.42, i % 2 ? 0xf59e0b : 0x2dd4bf, x, 8.15, z, 0.3);
-      flame.material.emissive = new THREE.Color(i % 2 ? 0xb45309 : 0x0f766e);
+      var pBase = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.05, 0.42, 10), mat(0x2d3d78, 0.7));
+      pBase.position.set(x, 0.21, z); pBase.castShadow = true;
+      lobbyGroup.add(pBase);
+      var pCap = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.72, 0.36, 10), mat(0xb45309, 0.55));
+      pCap.position.set(x, 7.62, z); pCap.castShadow = true;
+      lobbyGroup.add(pCap);
+      var flame = i % 2 ? flameMesh(0.62, 0xea580c, 0xf59e0b, 0xfde047)
+        : flameMesh(0.62, 0x0f766e, 0x2dd4bf, 0xccfbf1);
+      flame.position.set(x, 7.82, z);
+      flame.name = "lobbyFlame";
       lobbyGroup.add(flame);
     }
     /* luzes coloridas da vitrine */
@@ -2857,8 +4172,14 @@
       lobbyGroup.add(cr);
     }
     /* arco de entrada atrás da vitrine */
-    lobbyGroup.add(box(0.9, 10.5, 0.9, 0x243263, -7.6, 5.25, -9.5));
-    lobbyGroup.add(box(0.9, 10.5, 0.9, 0x243263, 7.6, 5.25, -9.5));
+    [-7.6, 7.6].forEach(function (ax) {
+      var archCol = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, 10.5, 10), mat(0x243263, 0.7));
+      archCol.position.set(ax, 5.25, -9.5); archCol.castShadow = true;
+      lobbyGroup.add(archCol);
+      var archCap = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.6, 0.4, 10), mat(0xb45309, 0.55));
+      archCap.position.set(ax, 10.35, -9.5);
+      lobbyGroup.add(archCap);
+    });
     lobbyGroup.add(box(16.1, 0.9, 0.9, 0x1c2852, 0, 10.6, -10.5));
     lobbyGroup.add(box(16.1, 0.28, 0.98, 0xb45309, 0, 10.05, -10.5));
     lobbyBannerMat = mat(0xfacc15, 0.65);
@@ -2884,8 +4205,11 @@
     lobbyScene.add(moon);
   })();
 
-  var lobbyCrystals = [];
-  lobbyGroup.traverse(function (o) { if (o.name === "lobbyCrystal") { o.userData.baseY = o.position.y; lobbyCrystals.push(o); } });
+  var lobbyCrystals = [], lobbyFlames = [];
+  lobbyGroup.traverse(function (o) {
+    if (o.name === "lobbyCrystal") { o.userData.baseY = o.position.y; lobbyCrystals.push(o); }
+    if (o.name === "lobbyFlame") lobbyFlames.push(o);
+  });
   var lobbyModels = CHARS.map(function (ch, i) {
     var sk = equippedSkinIdx(ch.id);
     var model = buildCharacter(ch, sk);
@@ -2904,7 +4228,7 @@
     model.root.rotation.copy(old.root.rotation);
     lobbyGroup.remove(old.root);
     lobbyGroup.add(model.root);
-    lm.model = model; lm.skinIdx = skinIdx;
+    lm.model = model; lm.skinIdx = skinIdx; lm.shadowOn = null;
     refreshLobbyTargets();
   }
   function lobbyHome(i) {
@@ -2921,6 +4245,11 @@
     var phoneLand = isLandscapePhone();
     var solo = menuScreen !== "char"; /* menu/modo/cofre/loja: só o destaque */
     lobbyModels.forEach(function (lm, i) {
+      var wantShadow = i === selectedIdx;
+      if (lm.shadowOn !== wantShadow) {
+        lm.shadowOn = wantShadow;
+        lm.model.root.traverse(function (o) { if (o.isMesh) o.castShadow = wantShadow; });
+      }
       if (i === selectedIdx) {
         lm.model.root.visible = true;
         lm.target.set(0, 0.69, 1.4); /* pés no topo do pódio */
@@ -2984,13 +4313,17 @@
     btn.setAttribute("aria-label", ch.name + ", " + ch.title + ", função " + roleOf(ch).label + ", " + maxStaminaOf(ch) + " de stamina, " + maxManaOf(ch) + " de mana, habilidade " + ch.abiName);
     var hex = "#" + ("000000" + ch.color.toString(16)).slice(-6);
     btn.style.setProperty("--char", hex);
-    btn.innerHTML = '<span class="face" style="background:' + hex + '">' + ch.name.charAt(0) + "</span>" +
-      '<span class="nm">' + ch.name + '</span><span class="tp">' + roleOf(ch).label + "</span>";
+    btn.innerHTML = '<span class="miniWrap"><img class="mini" alt="" data-thumb="' + i + "|" +
+      equippedSkinIdx(ch.id) + '" src="' + THUMB_PLACEHOLDER + '"><span class="elemBadge">' + charBadge(ch) +
+      '</span></span><span class="nm">' + ch.name + '</span><span class="tp">' +
+      roleOf(ch).label + (ch.element ? " · " + ch.element : "") + "</span>";
     btn.addEventListener("click", function () { selectChar(i, true); });
     charGrid.appendChild(btn);
   });
+  fillThumbs(charGrid);
   function statPct(v, min, max) { return Math.round(clamp((v - min) / (max - min), 0.06, 1) * 100) + "%"; }
   function selectChar(i, sound) {
+    if (i !== selectedIdx && typeof stopPreview === "function") stopPreview();
     selectedIdx = i;
     profile.selected = i; saveProfile();
     var ch = CHARS[i];
@@ -3052,6 +4385,104 @@
     lobbyFx.burst(lobbyGroup.position.x, 2.4 + lobbyGroup.position.y, 1.4, lm.ch.color, 30, 6.5, 0.65, 6);
     lobbyFx.ring(lobbyGroup.position.x, 0.62 + lobbyGroup.position.y, 1.4, lm.ch.color, 4.2, 0.6);
   });
+  function refreshCharCardThumb(i) {
+    var img = charGrid.children[i] && charGrid.children[i].querySelector(".mini");
+    if (img) {
+      img.setAttribute("data-thumb", i + "|" + equippedSkinIdx(CHARS[i].id));
+      fillThumbs(charGrid.children[i]);
+    }
+  }
+  /* ---------- Aba de animações (emoji): ataque, defesa, esquiva e danças ----------
+     Tocar no personagem da vitrine (ou no botão 😀) abre a abinha só do
+     lado esquerdo. Cada botão reproduz a ação no boneco em destaque;
+     as danças ficam em loop até trocar de ação/personagem/tela, e a
+     aba some ao tocar no emoji de novo. */
+  var preview = null; /* {kind, t, dur, fired, beat} */
+  var lobbyShots = [];
+  function stopPreview() {
+    preview = null;
+    lobbyModels.forEach(function (lm) { lm.model.blockK = 0; lm.model.dashPoseT = 0; });
+    Array.prototype.forEach.call(document.querySelectorAll(".emoteAct"), function (b) {
+      b.classList.remove("playing");
+    });
+  }
+  function playPreview(kind) {
+    var lm = lobbyModels[selectedIdx], ch = lm.ch;
+    lm.abiT = -1;
+    var dur = kind === "atk" ? clamp(ch.atkRate * 1.7, 0.6, 1.0)
+      : kind === "block" ? 1.7 : kind === "dash" ? 0.85 : 9999;
+    preview = { kind: kind, t: 0, dur: dur, fired: 0, beat: 0 };
+    Array.prototype.forEach.call(document.querySelectorAll(".emoteAct"), function (b) {
+      b.classList.toggle("playing", b.getAttribute("data-act") === kind);
+    });
+    if (kind === "atk") beep(300, 0.1, "triangle", 0.04, 620);
+    else if (kind === "block") beep(520, 0.12, "triangle", 0.045, 760);
+    else if (kind === "dash") beep(900, 0.22, "sine", 0.05, 240);
+    else { sndAbi(); lobbyFx.burst(lobbyGroup.position.x, 3 + lobbyGroup.position.y, 1.4, 0xec4899, 20, 4.5, 0.55, 5); }
+  }
+  function setEmoteOpen(open) {
+    $("emotePanel").hidden = !open;
+    $("emoteBtn").classList.toggle("open", open);
+    $("emoteBtn").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      var ch = CHARS[selectedIdx];
+      $("emoteName").textContent = ch.name;
+      $("emoteName").style.color = hexCss(ch.color);
+      $("emoteAtkName").textContent = ch.atkName + (ch.element ? " · " + ch.element : "");
+      beep(760, 0.08, "triangle", 0.04, 1080);
+    }
+  }
+  $("emoteBtn").addEventListener("click", function () {
+    setEmoteOpen($("emotePanel").hidden);
+  });
+  $("emoteClose").addEventListener("click", function () { setEmoteOpen(false); });
+  Array.prototype.forEach.call(document.querySelectorAll(".emoteAct"), function (btn) {
+    btn.addEventListener("click", function () {
+      playPreview(btn.getAttribute("data-act"));
+    });
+  });
+  /* tocar no personagem da vitrine também abre a aba */
+  canvas.addEventListener("pointerdown", function (e) {
+    if (state !== "lobby") return;
+    var vs = viewportSize();
+    var rect = canvas.getBoundingClientRect();
+    var px = (e.clientX - rect.left) / Math.max(1, rect.width) * vs.w;
+    var py = (e.clientY - rect.top) / Math.max(1, rect.height) * vs.h;
+    /* só na área livre da esquerda (fora do painel e dos botões do menu) */
+    var freeW = menuScreen === "menu" ? vs.w * 0.58
+      : isWideLobby() ? vs.w - (vs.w >= 900 ? Math.min(640, vs.w * 0.54) : vs.w * 0.66)
+      : vs.w;
+    var freeH = isWideLobby() || menuScreen === "menu" ? vs.h : vs.h * 0.42;
+    if (px < freeW && py < freeH) setEmoteOpen($("emotePanel").hidden);
+  });
+  /* tiro elemental da vitrine: o ataque voa pra câmera com a cara do elemento */
+  function spawnLobbyShot(ch) {
+    var kind = elementKindOf(ch);
+    var colors = { bia: 0xc4b5fd, luna: 0xfde047, maya: 0xfacc15, nina: 0xf472b6,
+      pri: 0x4ade80, leo: 0xfef08a, pyra: 0xf97316, nevia: 0xbae6fd, mare: 0x22d3ee };
+    var mesh = makeElementMesh(kind, colors[ch.id] || ch.color,
+      ch.id === "pyra" ? 0.42 : 0.34);
+    mesh.position.set(lobbyGroup.position.x + 0.7, 2.5 + lobbyGroup.position.y, 2.6);
+    lobbyScene.add(mesh);
+    lobbyShots.push({ mesh: mesh, t: 0, life: 0.62, color: colors[ch.id] || ch.color });
+    sndShoot();
+  }
+  function updateLobbyShots(dt) {
+    for (var i = lobbyShots.length - 1; i >= 0; i--) {
+      var s = lobbyShots[i];
+      s.t += dt;
+      s.mesh.position.z += dt * 9.5;
+      s.mesh.position.y += dt * 1.1;
+      animateElementMesh(s.mesh, dt, elapsed);
+      if (Math.random() < dt * 40)
+        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 1, 0.5, 0.5, 0.4);
+      if (s.t >= s.life) {
+        lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 18, 4.5, 0.6, 3);
+        lobbyScene.remove(s.mesh);
+        lobbyShots.splice(i, 1);
+      }
+    }
+  }
   Array.prototype.forEach.call($("diffSeg").children, function (btn) {
     btn.addEventListener("click", function () {
       difficulty = parseInt(btn.getAttribute("data-diff"), 10);
@@ -3165,6 +4596,8 @@
       (sk.rarity ? " (" + RARITIES[sk.rarity].name + ")" : "") + " — trocar no Cofre ›";
   }
   function showScreen(name) {
+    if (typeof stopPreview === "function") stopPreview();
+    if (typeof setEmoteOpen === "function" && !$("emotePanel").hidden) setEmoteOpen(false);
     menuScreen = name;
     document.body.className = document.body.className
       .replace(/screen-\w+/g, "").trim() + " screen-" + name;
@@ -3206,8 +4639,9 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "skinCharChip" + (i === selectedIdx ? " sel" : "");
-      b.style.background = hexCss(c.color);
-      b.textContent = c.name.charAt(0);
+      b.style.setProperty("--char", hexCss(c.color));
+      b.innerHTML = '<img alt="" data-thumb="' + i + "|" + equippedSkinIdx(c.id) +
+        '" src="' + THUMB_PLACEHOLDER + '">';
       b.title = c.name + " — " + c.title;
       b.setAttribute("aria-label", "Ver skins de " + c.name);
       b.addEventListener("click", function () { selectChar(i, false); previewSkin(equippedSkinIdx(c.id), kind); });
@@ -3231,13 +4665,14 @@
           actionHtml = '<button class="skinAction" type="button"><span class="coin"></span>' + fmtGold(sk.price) + " · Comprar</button>";
         else actionHtml = '<button class="skinAction poor" type="button"><span class="coin"></span>' +
           fmtGold(sk.price) + " · faltam " + fmtGold(sk.price - profile.gold) + "</button>";
+        card.style.setProperty("--skin", hexCss(sk.color));
         card.innerHTML =
-          '<span class="rarityTag r' + skinIdx + '">' + RARITIES[skinIdx].name + "</span>" +
-          '<span class="swatches"><span class="sw" style="background:' + hexCss(sk.color) + '"></span>' +
-          '<span class="sw" style="background:' + hexCss(sk.accent) + '"></span>' +
-          '<span class="sw" style="background:' + hexCss(sk.pants) + '"></span></span>' +
+          '<span class="miniSkinWrap"><img class="miniSkin" alt="" data-thumb="' +
+          selectedIdx + "|" + skinIdx + '" src="' + THUMB_PLACEHOLDER + '"></span>' +
+          '<span class="skinInfo"><span class="rarityTag r' + skinIdx + '">' +
+          RARITIES[skinIdx].name + "</span>" +
           '<span class="skName">' + ch.name + " " + (skinIdx ? sk.name : "Padrão") + "</span>" +
-          '<span class="skFx">' + RARITIES[skinIdx].fx + "</span>" + actionHtml;
+          '<span class="skFx">' + RARITIES[skinIdx].fx + "</span>" + actionHtml + "</span>";
         card.addEventListener("click", function () { previewSkin(skinIdx, kind); });
         var btn = card.querySelector(".skinAction");
         btn.addEventListener("click", function (e) {
@@ -3249,7 +4684,7 @@
             previewSkinIdx = skinIdx; setLobbySkin(selectedIdx, skinIdx);
             updateMenuHero(); updateCharSkinLine(); refreshGoldUI();
             msg.textContent = ch.name + " equipou " + sk.name + "!";
-            sndPickup(); renderSkinScreen(kind);
+            sndPickup(); refreshCharCardThumb(selectedIdx); renderSkinScreen(kind);
           } else if (kind === "vault") {
             showScreen("shop"); previewSkin(skinIdx, "shop");
           } else if (profile.gold >= sk.price) {
@@ -3263,7 +4698,7 @@
             lobbyFx.ring(lobbyGroup.position.x, 0.62 + lobbyGroup.position.y, 1.4, 0xfacc15, 4.6, 0.7);
             updateMenuHero(); updateCharSkinLine(); refreshGoldUI();
             msg.textContent = "Skin comprada e equipada: " + ch.name + " " + sk.name + "!";
-            sndKO(); renderSkinScreen(kind);
+            sndKO(); refreshCharCardThumb(selectedIdx); renderSkinScreen(kind);
           } else {
             msg.textContent = "Faltam " + fmtGold(sk.price - profile.gold) +
               " de ouro — jogue partidas pra juntar (kills e vitória pagam mais).";
@@ -3274,6 +4709,7 @@
         grid.appendChild(card);
       })(si);
     }
+    fillThumbs(row); fillThumbs(grid);
     refreshGoldUI();
   }
   $("btnMenuPlay").addEventListener("click", function () { beep(700, 0.09, "triangle", 0.05, 980); showScreen("mode"); });
@@ -3296,7 +4732,7 @@
   var arenaSun = new THREE.DirectionalLight(0xfff2d8, 1.1);
   arenaSun.position.set(28, 46, 18);
   arenaSun.castShadow = true;
-  arenaSun.shadow.mapSize.set(2048, 2048);
+  arenaSun.shadow.mapSize.set(1536, 1536);
   arenaSun.shadow.camera.left = -46; arenaSun.shadow.camera.right = 46;
   arenaSun.shadow.camera.top = 46; arenaSun.shadow.camera.bottom = -46;
   arenaSun.shadow.camera.far = 130;
@@ -3373,22 +4809,45 @@
       arenaScene.add(seg);
       if (i % 6 === 0) {
         var px = Math.cos(a) * (ARENA_RX + 1.1), pz = Math.sin(a) * (ARENA_RZ + 1.1);
-        arenaScene.add(box(0.85, 4.6, 0.85, 0x35457e, px, 2.3, pz));
-        var flame = ball(0.5, i % 10 ? 0xf59e0b : 0x2dd4bf, px, 5.05, pz, 0.3);
-        flame.material.emissive = new THREE.Color(i % 10 ? 0xb45309 : 0x0f766e);
+        var torchPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 4.6, 10), mat(0x35457e, 0.7));
+        torchPillar.position.set(px, 2.3, pz);
+        torchPillar.castShadow = true; torchPillar.receiveShadow = true;
+        arenaScene.add(torchPillar);
+        var torchCap = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.5, 0.3, 10), mat(0xb45309, 0.55));
+        torchCap.position.set(px, 4.72, pz);
+        arenaScene.add(torchCap);
+        var flame = i % 12 ? flameMesh(0.72, 0xea580c, 0xf59e0b, 0xfde047)
+          : flameMesh(0.72, 0x0f766e, 0x2dd4bf, 0xccfbf1);
+        flame.position.set(px, 4.88, pz);
         arenaScene.add(flame);
         torchFlames.push(flame);
       }
     }
     /* pilares internos (obstáculos) */
     [[-18, -13], [18, -13], [-18, 13], [18, 13]].forEach(function (p) {
-      arenaScene.add(box(2.7, 5.6, 2.7, 0x2e3c72, p[0], 2.8, p[1]));
-      arenaScene.add(box(3.4, 0.7, 3.4, 0xffd23f, p[0], 5.95, p[1]));
-      arenaScene.add(box(3.4, 0.65, 3.4, 0x1e2a55, p[0], 0.32, p[1]));
+      var innerPillar = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 5.6, 10), mat(0x2e3c72, 0.68));
+      innerPillar.position.set(p[0], 2.8, p[1]);
+      innerPillar.castShadow = true; innerPillar.receiveShadow = true;
+      arenaScene.add(innerPillar);
+      var innerCap = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.6, 0.7, 10), mat(0xffd23f, 0.5));
+      innerCap.position.set(p[0], 5.95, p[1]); innerCap.castShadow = true;
+      arenaScene.add(innerCap);
+      var innerBase = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 2.05, 0.65, 10), mat(0x1e2a55, 0.7));
+      innerBase.position.set(p[0], 0.32, p[1]); innerBase.castShadow = true;
+      arenaScene.add(innerBase);
+      var innerGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25,
+          emissive: 0x0369a1, flatShading: true }));
+      innerGem.position.set(p[0], 6.75, p[1]);
+      innerGem.name = "arenaCrystal";
+      arenaScene.add(innerGem);
       obstacles.push({ x: p[0], z: p[1], r: 2.05 });
     });
     /* cristal central */
-    arenaScene.add(box(4.6, 1.1, 4.6, 0x1e2a55, 0, 0.55, 0));
+    var crystalBase = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.9, 1.1, 10), mat(0x1e2a55, 0.68));
+    crystalBase.position.y = 0.55;
+    crystalBase.castShadow = true; crystalBase.receiveShadow = true;
+    arenaScene.add(crystalBase);
     var crystal = new THREE.Mesh(new THREE.OctahedronGeometry(2.1),
       new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.25, metalness: 0.1,
         emissive: 0x0d5c52, transparent: true, opacity: 0.94 }));
@@ -3814,7 +5273,9 @@
       var w = document.createElement("span");
       w.className = "tIconWrap" + (f.isPlayer ? " me" : "");
       w.title = (f.isPlayer ? "Você · " : "") + f.ch.name;
-      w.innerHTML = '<span class="tIcon" style="background:' + color + '">' + label + "</span>" +
+      w.innerHTML = '<span class="tIcon" style="background:' + color + '">' +
+        '<img alt="" data-thumb="' + CHARS.indexOf(f.ch) + "|" + equippedSkinIdx(f.ch.id) +
+        '" src="' + THUMB_PLACEHOLDER + '"></span>' +
         '<span class="tHp"><i></i></span><span class="tRespawn" hidden></span>';
       box.appendChild(w);
       topIconEls.push({ f: f, wrap: w, hp: w.querySelector(".tHp i"),
@@ -3834,6 +5295,7 @@
         chip(f, f.ch.name.charAt(0), "#" + ("000000" + f.ch.color.toString(16)).slice(-6));
       });
     }
+    fillThumbs(box);
     updateTopIcons();
   }
   function updateTopIcons() {
@@ -4337,9 +5799,12 @@
   }
 
   function spawnProjectile(owner, angle, speed, dmg, color, size, life, pierce, fx) {
-    var mesh = ball(size, color, owner.x + Math.sin(angle) * 1.1, 1.85 + owner.y, owner.z + Math.cos(angle) * 1.1, 0.3);
-    mesh.material.emissive = new THREE.Color(color).multiplyScalar(0.55);
-    mesh.castShadow = false;
+    /* o projétil tem a cara do elemento: chama em camadas, gota com
+       bolhas, cristal de gelo, raio, flecha de moeda, adaga... */
+    var mesh = makeElementMesh(elementKindOf(owner.ch), color, size);
+    mesh.position.set(owner.x + Math.sin(angle) * 1.1, 1.85 + owner.y,
+      owner.z + Math.cos(angle) * 1.1);
+    mesh.rotation.y = angle;
     arenaScene.add(mesh);
     projectiles.push({
       mesh: mesh, owner: owner, x: mesh.position.x, z: mesh.position.z, y: 1.85 + owner.y,
@@ -5166,11 +6631,11 @@
       p.life -= dt;
       p.x += p.vx * dt; p.z += p.vz * dt;
       p.mesh.position.set(p.x, p.y, p.z);
-      p.mesh.rotation.x += dt * 14; p.mesh.rotation.z += dt * 11;
+      animateElementMesh(p.mesh, dt, elapsed);
       p.trailT -= dt;
       if (p.trailT <= 0) {
         p.trailT = 0.035;
-        arenaFx.burst(p.x, p.y, p.z, p.color, 1, 0.4, 0.42, 0.2);
+        arenaFx.burst(p.x, p.y, p.z, p.color, 1, 0.4, 0.5, 0.5);
       }
       var dead = p.life <= 0 || arenaQ(p.x, p.z) > 1.12;
       if (!dead) {
@@ -5658,19 +7123,82 @@
         camera.position.set(sway * 0.5, 5.8, 25.5);
         camera.lookAt(0, -3.9, 0);
       }
+      /* preview da aba de animações no personagem em destaque */
+      var pvAtkT = -1, pvDance = null, pvOffX = 0, pvOffZ = 0;
+      if (preview) {
+        var pvLm = lobbyModels[selectedIdx], pvCh = pvLm.ch;
+        preview.t += dt;
+        var pt = preview.t;
+        if (preview.kind === "atk") {
+          pvAtkT = Math.min(1, pt / preview.dur);
+          if (!preview.fired && pt >= preview.dur * 0.45) {
+            preview.fired = 1;
+            if (pvCh.atkKind === "melee" || pvCh.atkKind === "cone") {
+              lobbyFx.ring(lobbyGroup.position.x, 0.75 + lobbyGroup.position.y, 2.6, pvCh.color, 3.2, 0.4);
+              lobbyFx.burst(lobbyGroup.position.x, 2.3 + lobbyGroup.position.y, 2.8, pvCh.color, 24, 5.5, 0.6, 4);
+              beep(200, 0.12, "triangle", 0.05, 90);
+            } else spawnLobbyShot(pvCh);
+          }
+          if (pt >= preview.dur) stopPreview();
+        } else if (preview.kind === "block") {
+          var bkIn = clamp(pt / 0.2, 0, 1), bkOut = clamp((preview.dur - pt) / 0.35, 0, 1);
+          pvLm.model.blockK = Math.min(bkIn, bkOut);
+          [0.6, 1.15].forEach(function (hitAt, hi) {
+            if (preview.fired <= hi && pt >= hitAt) {
+              preview.fired = hi + 1;
+              pvLm.model.blockHitT = 0.18;
+              sndBlock();
+              lobbyFx.burst(lobbyGroup.position.x, 2.5 + lobbyGroup.position.y, 3.1, 0x60a5fa, 16, 4, 0.55, 3);
+              lobbyFx.ring(lobbyGroup.position.x, 0.75 + lobbyGroup.position.y, 2.2, 0x60a5fa, 2.6, 0.4);
+            }
+          });
+          if (pt >= preview.dur) { pvLm.model.blockK = 0; stopPreview(); }
+        } else if (preview.kind === "dash") {
+          var dk2 = Math.sin(Math.min(1, pt / preview.dur) * Math.PI);
+          pvOffX = dk2 * 1.9; pvOffZ = dk2 * 0.7;
+          pvLm.model.dashPoseT = 0.16;
+          if (Math.random() < dt * 30)
+            lobbyFx.burst(lobbyGroup.position.x + pvOffX * 0.8, 1.6 + lobbyGroup.position.y,
+              1.4 + pvOffZ, pvCh.color, 2, 1.2, 0.6, 1.5);
+          if (pt >= preview.dur) stopPreview();
+        } else { /* danças em loop, com batida e confete no ritmo */
+          pvDance = { id: preview.kind, t: pt };
+          var beatNow = Math.floor(pt * 2.1);
+          if (beatNow > preview.beat) {
+            preview.beat = beatNow;
+            beep(beatNow % 4 === 0 ? 130 : 196, 0.09, "sine", 0.028, 70);
+            if (beatNow % 2 === 0)
+              lobbyFx.burst(lobbyGroup.position.x + rand(-1.2, 1.2),
+                3.4 + lobbyGroup.position.y, 2.2,
+                [0xec4899, 0xfacc15, 0x38bdf8, 0x4ade80][beatNow % 4], 5, 2.2, 0.5, 2.5);
+          }
+        }
+      }
+      updateLobbyShots(dt);
       lobbyModels.forEach(function (lm, i) {
         var pos = lm.model.root.position;
-        pos.lerp(new THREE.Vector3(lm.target.x, lm.target.y, lm.target.z), Math.min(1, dt * 5));
+        var tx = lm.target.x + (i === selectedIdx ? pvOffX : 0);
+        var tz = lm.target.z + (i === selectedIdx ? pvOffZ : 0);
+        pos.lerp(new THREE.Vector3(tx, lm.target.y, tz), Math.min(1, dt * (preview && i === selectedIdx ? 14 : 5)));
         var s = lerp(lm.model.root.scale.x, lm.targetScale, Math.min(1, dt * 5));
         lm.model.root.scale.set(s, s, s);
         if (i === selectedIdx) {
-          lm.model.root.rotation.y = Math.sin(elapsed * 0.8) * 0.55;
+          var targetYaw = preview ? 0.12 : Math.sin(elapsed * 0.8) * 0.55;
+          lm.model.root.rotation.y = angLerp(lm.model.root.rotation.y, targetYaw, Math.min(1, dt * 7));
         } else {
           lm.model.root.rotation.y = angLerp(lm.model.root.rotation.y,
             Math.atan2(-pos.x, -pos.z + 4), Math.min(1, dt * 4));
         }
         if (lm.abiT >= 0) { lm.abiT += dt / 0.62; if (lm.abiT >= 1) lm.abiT = -1; }
-        animateCharacter(lm.model, lm.ch, dt, elapsed + i * 0.7, 0, -1, lm.abiT, false);
+        animateCharacter(lm.model, lm.ch, dt, elapsed + i * 0.7, 0,
+          i === selectedIdx ? pvAtkT : -1, lm.abiT, false,
+          i === selectedIdx ? pvDance : null);
+      });
+      lobbyFlames.forEach(function (fl, fi) {
+        var bs = fl.userData.baseScale || 0.62;
+        var flick = 1 + Math.sin(elapsed * 12 + fi * 2.3) * 0.16;
+        fl.scale.set(bs * (2 - flick) * 0.97, bs * flick, bs * (2 - flick) * 0.97);
+        fl.rotation.z = Math.sin(elapsed * 5.5 + fi * 1.9) * 0.13;
       });
       lobbyCrystals.forEach(function (cr, ci) {
         cr.rotation.y += dt * (0.9 + ci * 0.07);
@@ -5726,8 +7254,11 @@
       p.group.rotation.y += dt * 2.4;
     });
     torchFlames.forEach(function (fl, i) {
-      var s = 1 + Math.sin(elapsed * 9 + i * 1.7) * 0.16;
-      fl.scale.set(s, s * 1.25, s);
+      var bs = fl.userData.baseScale || 0.72;
+      var flick = 1 + Math.sin(elapsed * 11 + i * 1.7) * 0.17 +
+        Math.sin(elapsed * 19 + i) * 0.06;
+      fl.scale.set(bs * (2 - flick) * 0.97, bs * flick, bs * (2 - flick) * 0.97);
+      fl.rotation.z = Math.sin(elapsed * 5 + i * 2.1) * 0.12;
     });
     if (crystalMesh) {
       crystalMesh.rotation.y += dt * 0.9;
