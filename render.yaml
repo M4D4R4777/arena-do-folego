@@ -1,0 +1,20 @@
+# Render Blueprint — servidor do online do Arena do Fôlego (plano grátis)
+# No Render: New > Blueprint > conectar este repositório do GitHub.
+# A cada push na branch main, o Render redeploya o servidor sozinho.
+# Observação: no plano grátis o serviço dorme após ~15 min sem uso e
+# demora cerca de 1 minuto para acordar na primeira conexão.
+services:
+  - type: web
+    name: arena-do-folego-online
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: echo "Sem dependencias para instalar (Node puro)"
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: "20"
+      # PORT é definida automaticamente pelo Render; o server.js já lê process.env.PORT.
