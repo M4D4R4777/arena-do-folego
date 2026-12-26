@@ -416,16 +416,24 @@
     background: rgba(0,0,0,.28); border-radius: 999px; padding: 5px 11px;
     font-size: 12px; font-weight: 800; white-space: nowrap;
   }
-  #modeSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
-  #modeSeg button {
+  #modeSeg, #mapSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+  #mapSeg { margin-top: 7px; }
+  #mapLabel { margin-top: 15px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #93a4c8; }
+  #mapDesc { color: #c3cfee; font-size: 12.5px; line-height: 1.55; margin: 9px 0 0; }
+  #mapDesc b { color: #4ade80; }
+  #modeSeg button, #mapSeg button {
     min-height: 60px; border-radius: 14px; cursor: pointer; padding: 8px 7px;
     border: 1.5px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05);
     color: #dbe4ff; font-family: inherit; text-align: center; line-height: 1.25;
   }
-  #modeSeg button strong { display: block; font-size: 14.5px; }
-  #modeSeg button small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #93a4c8; }
-  #modeSeg button.sel { border-color: #ffd23f; background: linear-gradient(180deg, rgba(255,210,63,.3), rgba(255,210,63,.12)); color: #fff; box-shadow: 0 0 18px rgba(255,210,63,.32), inset 0 1px 0 rgba(255,255,255,.25); }
-  #modeSeg button.sel small { color: #fde68a; }
+  #modeSeg button strong, #mapSeg button strong { display: block; font-size: 14.5px; }
+  #mapSeg button strong { font-size: 13.5px; }
+  #modeSeg button small, #mapSeg button small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #93a4c8; }
+  #modeSeg button.sel, #mapSeg button.sel { border-color: #ffd23f; background: linear-gradient(180deg, rgba(255,210,63,.3), rgba(255,210,63,.12)); color: #fff; box-shadow: 0 0 18px rgba(255,210,63,.32), inset 0 1px 0 rgba(255,255,255,.25); }
+  #modeSeg button.sel small, #mapSeg button.sel small { color: #fde68a; }
+  #mapSeg button[data-map="0"].sel { border-color: #5eead4; box-shadow: 0 0 18px rgba(45,212,191,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+  #mapSeg button[data-map="1"].sel { border-color: #fb923c; background: linear-gradient(180deg, rgba(251,146,60,.32), rgba(251,146,60,.12)); box-shadow: 0 0 18px rgba(251,146,60,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+  #mapSeg button[data-map="2"].sel { border-color: #f9a8d4; background: linear-gradient(180deg, rgba(249,168,212,.32), rgba(249,168,212,.12)); box-shadow: 0 0 18px rgba(249,168,212,.35), inset 0 1px 0 rgba(255,255,255,.25); }
   #modeDesc { color: #c3cfee; font-size: 13px; line-height: 1.55; margin: 11px 0 0; }
   #modeDesc b { color: #fff; }
   #rankedCard {
@@ -1302,6 +1310,13 @@
           <button type="button" data-mode="ranked"><strong>Ranqueada</strong><small>10 lutadores · top 3 sobem</small></button>
         </div>
         <p id="modeDesc"></p>
+        <div id="mapLabel">Mapa</div>
+        <div id="mapSeg" role="group" aria-label="Escolha o mapa">
+          <button type="button" data-map="0" class="sel"><strong>Arena do Fôlego</strong><small>Flutuante · cristal e torres</small></button>
+          <button type="button" data-map="1"><strong>Fortaleza de Lava</strong><small>Corredores estreitos</small></button>
+          <button type="button" data-map="2"><strong>Templo das Cerejeiras</strong><small>Rotas abertas e pontes</small></button>
+        </div>
+        <p id="mapDesc"></p>
         <div id="rankedCard">
           <div>
             <div class="rankTop">
@@ -1981,6 +1996,7 @@
     return position <= 6 ? -5 : -10;
   }
   var gameMode = "solo";      /* modo escolhido no lobby */
+  var selectedMap = 0;    /* mapa escolhido no lobby (0/1/2) */
   var matchMode = "solo";     /* modo da partida em andamento */
   var matchFloor = 1;         /* andar da partida ranqueada */
   var teamKills = [0, 0];     /* eliminações por time (só 3v3) */
@@ -2260,7 +2276,7 @@
     return s;
   }
   function loadProfile() {
-    var base = { gold:150, owned:{}, equipped:{}, selected:0, mode:"solo", diff:1,
+    var base = { gold:150, owned:{}, equipped:{}, selected:0, mode:"solo", diff:1, map:0,
       builds: [], buildsCustom:false, settings: sanitizeSettings(null) };
     try {
       var raw = window.localStorage.getItem(PROFILE_KEY);
@@ -2272,6 +2288,7 @@
       base.selected = clamp(Math.round(d.selected) || 0, 0, CHARS.length - 1);
       if (["solo","team","ranked"].indexOf(d.mode) >= 0) base.mode = d.mode;
       base.diff = clamp(Math.round(d.diff == null ? 1 : d.diff), 0, 2);
+      base.map = clamp(Math.round(d.map == null ? 0 : d.map), 0, 2);
       base.builds = sanitizeBuilds(d.builds);
       /* quem já tinha build escolhida mantém a dele; quem nunca
          mexeu (ou estava sem nenhuma) recebe a padrão recomendada */
@@ -2305,6 +2322,7 @@
   function perfStartTier() { return IS_MOBILE ? 1 : 0; }
   function fxLevelMult() { return [0.35, 0.7, 1][settings.fxLevel]; }
   gameMode = profile.mode;
+  selectedMap = profile.map || 0;
   function saveProfile() {
     try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
     catch (e) { /* sem armazenamento disponível */ }
@@ -3120,7 +3138,7 @@
             if (s2 === 0) g.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
             else g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
           }
-          g.closePath(); g.fill(); g.restore();
+          g.closePath(); g.fill(); g.restore(); g.globalAlpha = 1;
         }
         g.strokeStyle = Al; g.lineWidth = 6; g.globalAlpha = 0.8;
         g.beginPath(); g.arc(190, 66, 34, 0.6, 5.4); g.stroke(); g.globalAlpha = 1;
@@ -4405,32 +4423,44 @@
           speed: 4.2, phase: 0.5, leanK: 0.3, flag: true });
         break;
       }
-      case "bow": { /* arco dourado recurvo na mão ESQUERDA; a direita
-           pega a flecha na aljava das costas, encaixa e puxa a corda */
-        var bowArc = TOR(0.92, 0.07, M(0xb45309, 0.45, 0.35), 0, 0.25, 0.16, Math.PI * 1.22);
-        bowArc.rotation.z = Math.PI * 0.89;
+      case "bow": { /* arco recurvo dourado na mão ESQUERDA, segurado
+           pela empunhadura (origem = mão): lâminas pra cima e pra
+           baixo, barriga pra frente, corda reta de ponta a ponta.
+           A direita pega a flecha na aljava, encaixa e puxa. */
+        var bowArc = TOR(0.98, 0.065, M(0xb45309, 0.45, 0.35), 0, 0, 0, Math.PI * 0.72);
+        /* arco de 130° centrado na barriga: gira pra barriga apontar
+           pra frente (+Z) e achata a profundidade pra virar arco,
+           não círculo — pontas em (0, ±0.89, 0.19), barriga em z=0.44 */
+        bowArc.rotation.set(0, Math.PI / 2, Math.PI * 0.64);
+        bowArc.scale.set(0.45, 1, 1);
         weaponL.add(bowArc);
-        [-0.86, 0.86].forEach(function (y) {
-          weaponL.add(GEM(0.08, 0xfacc15, -0.44, 0.25 + y * 0.92, 0.16));
+        /* empunhadura/riser: da mão até a barriga, mão segurando de verdade */
+        var riser = BOX(0.15, 0.52, 0.5, M(0x92400e, 0.6, 0.2), 0, 0, 0.2);
+        weaponL.add(riser);
+        gripWrap(weaponL, -0.14, 0.1, 0x451a03);
+        weaponL.add(GEM(0.09, 0xfacc15, 0, 0, 0.47)); /* gema no centro da barriga */
+        [-0.89, 0.89].forEach(function (y) {
+          weaponL.add(GEM(0.08, 0xfacc15, 0, y, 0.19)); /* pontas onde a corda prende */
         });
-        /* corda em dois segmentos: dobra de verdade quando ela puxa */
-        bowStrA = DEC(0.016, 0.016, 1, matWhite, -0.44, 0.65, 0.16, 6);
-        bowStrB = DEC(0.016, 0.016, 1, matWhite, -0.44, -0.15, 0.16, 6);
+        /* corda em dois segmentos: reta de ponta a ponta em repouso,
+           dobra de verdade quando ela puxa (animateCharacter) */
+        bowStrA = DEC(0.016, 0.016, 1, matWhite, 0, 0.445, 0.19, 6);
+        bowStrB = DEC(0.016, 0.016, 1, matWhite, 0, -0.445, 0.19, 6);
         weaponL.add(bowStrA); weaponL.add(bowStrB);
-        /* flecha separada: só aparece encaixada/puxada (animateCharacter) */
+        /* flecha separada: só aparece encaixada/puxada, alinhada com
+           a corda e a empunhadura (y=0) */
         bowArrow = new THREE.Group();
-        var arrowShaft = DEC(0.04, 0.04, 1.35, matWood, 0, 0.25, 0.42, 8);
+        var arrowShaft = DEC(0.04, 0.04, 1.35, matWood, 0, 0, 0.35, 8);
         arrowShaft.rotation.x = Math.PI / 2; bowArrow.add(arrowShaft);
-        var arrowTip = CONE(0.12, 0.36, matGold, 0, 0.25, 1.24, 8);
+        var arrowTip = CONE(0.12, 0.36, matGold, 0, 0, 1.18, 8);
         arrowTip.rotation.x = Math.PI / 2; bowArrow.add(arrowTip);
         [-1, 1].forEach(function (side) {
-          var fletch = BOX(0.05, 0.26, 0.34, M(0xdc2626, 0.8), 0.1 * side, 0.25, -0.18);
+          var fletch = BOX(0.05, 0.26, 0.34, M(0xdc2626, 0.8), 0.1 * side, 0, -0.24);
           fletch.rotation.z = 0.5 * side; bowArrow.add(fletch);
         });
         bowArrow.visible = false;
         weaponL.add(bowArrow);
-        weaponL.position.z = 0.22; /* empunhadura à frente do tronco */
-        var coinW = DEC(0.19, 0.19, 0.06, matGold, 0.2, -0.34, 0.24, 16);
+        var coinW = DEC(0.17, 0.17, 0.06, matGold, 0, -0.36, 0.3, 16);
         coinW.rotation.x = Math.PI / 2; weaponL.add(coinW);
         /* aljava nas costas, diagonal, com flechas aparecendo */
         var quiver = new THREE.Group();
@@ -4721,7 +4751,7 @@
       icewand: [0, 1.74, 0], trident: [0, 1.42, 0.14],
       mic: [0, 1.42, 0], knives: [0, 1.09, 0],
       blaster: [0, 0.16, 1.55], blaster2: [0, 0.14, 1.05],
-      bow: [0, 0.25, 0.55], swords: [0, 1.63, 0],
+      bow: [0, 0, 0.62], swords: [0, 1.63, 0],
       chainblades: [0.14, 1.53, 0], spear: [0, 3.0, 0],
       lance: [0, 3.45, 0], axe: [0.85, 1.8, 0], sickle: [0.8, 0.75, 0],
       hammer: [0, 1.92, 0], gloves: [0, 0.2, 0.35], bag: [0, -0.4, 0.3]
@@ -5472,9 +5502,10 @@
         elbowAddR = 0.1; weaponPitch = 0.85 - move * 0.25; weaponYaw = 0.1;
         armL = 0.55 - wSwing; armLz = 0.5;
         break;
-      case "bow": /* arco vertical na esquerda; direita livre pra flecha */
-        armL = -0.34 - move * 0.4 + Math.sin(t * 2 + m.phase) * 0.05;
-        armLz = 0.52; elbowAddL = 0.34;
+      case "bow": /* arco vertical na esquerda, erguido e fora da saia,
+           plano virado pra fora pra lâmina aparecer; direita livre */
+        armL = -0.52 - move * 0.35 + Math.sin(t * 2 + m.phase) * 0.05;
+        armLz = 0.64; elbowAddL = 0.18; weaponYawL = 0.48;
         armR = -0.25 + wSwing; armRz = -0.52; elbowAddR = -0.25;
         break;
       case "blaster": /* escopeta nas duas mãos, cano pra frente e pra baixo */
@@ -5830,9 +5861,10 @@
         case "bow": { /* Medusa: flecha rápida · tiro de lado · flecha carregada
              (pega na aljava, encaixa, puxa e solta em todos) */
           var aimB = seg(0.02, 0.3, at) * (1 - seg(0.86, 1, at));
-          armL = mix(-0.34, -1.54, aimB);
-          armLz = mix(0.52, step === 1 ? 0.42 : 0.2, aimB);
-          elbowAddL = 0.34;
+          armL = mix(-0.52, -1.54, aimB);
+          armLz = mix(0.64, step === 1 ? 0.42 : 0.2, aimB);
+          elbowAddL = mix(0.18, 0.34, aimB);
+          weaponYawL = 0.48 * (1 - aimB); /* mira: barriga pra frente */
           var reach = seg(0, 0.26, at) * (1 - seg(0.26, 0.46, at));
           var nock = seg(0.26, 0.46, at) * (1 - seg(0.46, 0.6, at));
           var drawP = seg(0.46, 0.72, at) * (1 - seg(0.72, 0.8, at));
@@ -6271,13 +6303,13 @@
       m.bowArrow.visible = bowDraw >= 0;
       m.bowArrow.position.z = -drawAmt * 0.58;
       var vib = bowDraw < -1 ? bowDraw + 2 : 0;
-      var drawZ = 0.16 - drawAmt * 0.58 + vib;
-      [[m.bowStrA, 0.25 + 0.79], [m.bowStrB, 0.25 - 0.79]].forEach(function (pr) {
+      var drawZ = 0.19 - drawAmt * 0.58 + vib; /* centro da corda puxado */
+      [[m.bowStrA, 0.89], [m.bowStrB, -0.89]].forEach(function (pr) {
         var sObj = pr[0]; if (!sObj) return;
-        var dy = pr[1] - 0.25, dz = 0.16 - drawZ;
+        var dy = pr[1], dz = 0.19 - drawZ;
         var len = Math.sqrt(dy * dy + dz * dz);
         sObj.scale.set(1, len, 1);
-        sObj.position.set(-0.44, (pr[1] + 0.25) / 2, (0.16 + drawZ) / 2);
+        sObj.position.set(0, pr[1] / 2, (0.19 + drawZ) / 2);
         sObj.rotation.x = Math.atan2(-dz, -dy);
       });
     }
@@ -7114,6 +7146,11 @@
       $("btnPlay").textContent = floor >= 10 ? "DEFENDER O TOPO (ANDAR 10)" : "LUTAR NO ANDAR " + floor + " · TOP 3 SOBEM";
     }
     $("modeDesc").innerHTML = desc;
+    Array.prototype.forEach.call($("mapSeg").children, function (btn) {
+      btn.classList.toggle("sel",
+        parseInt(btn.getAttribute("data-map"), 10) === selectedMap);
+    });
+    if (typeof MAPS !== "undefined") $("mapDesc").innerHTML = MAPS[selectedMap].desc;
     /* na ranqueada quem manda na dificuldade é o andar */
     var ranked = gameMode === "ranked";
     $("diffSeg").classList.toggle("disabled", ranked);
@@ -7156,6 +7193,14 @@
       profile.mode = gameMode; saveProfile();
       refreshModeUI();
       beep(760, 0.09, "triangle", 0.045, 1020);
+    });
+  });
+  Array.prototype.forEach.call($("mapSeg").children, function (btn) {
+    btn.addEventListener("click", function () {
+      selectedMap = parseInt(btn.getAttribute("data-map"), 10);
+      profile.map = selectedMap; saveProfile();
+      refreshModeUI();
+      beep(660, 0.09, "triangle", 0.045, 880);
     });
   });
   var resetArmed = false, resetTimer = 0;
@@ -7687,7 +7732,8 @@
   var arenaScene = new THREE.Scene();
   arenaScene.background = new THREE.Color(0x101736);
   arenaScene.fog = new THREE.Fog(0x101736, 75, 170);
-  arenaScene.add(new THREE.HemisphereLight(0xbcd3ff, 0x232c4d, IS_MOBILE ? 0.9 : 0.78));
+  var arenaHemi = new THREE.HemisphereLight(0xbcd3ff, 0x232c4d, IS_MOBILE ? 0.9 : 0.78);
+  arenaScene.add(arenaHemi);
   var arenaSun = new THREE.DirectionalLight(0xfff2d8, IS_MOBILE ? 1.18 : 1.1);
   arenaSun.position.set(28, 46, 18);
   arenaSun.castShadow = true;
@@ -7700,14 +7746,118 @@
   var obstacles = []; /* círculos {x,z,r}: cristal e pilares */
   var walls = [];     /* segmentos {x1,z1,x2,z2,r}: paredes retas/curvadas */
   var bushes = [];    /* matos {x,z,rx,rz,group,mats} */
-  /* Posições com lógica de partida (as mesmas de sempre, colisão e
-     visão intactas): matos guardam as rotas e as bases pra emboscada,
-     pilares marcam os quatro quadrantes. O desenho do piso usa estas
-     mesmas coordenadas, então a marcação no chão diz a verdade. */
-  var BUSH_SPOTS = [[-22,0,4.6,3.4],[22,0,4.6,3.4],[0,-19,5.2,3.2],[0,19,5.2,3.2],
-    [-9,-17,4.2,3.0],[9,17,4.2,3.0],[9,-17,4.2,3.0],[-9,17,4.2,3.0],
-    [-30,-14,4.0,3.0],[30,14,4.0,3.0],[30,-14,4.0,3.0],[-30,14,4.0,3.0]];
-  var PILLAR_SPOTS = [[-18,-13],[18,-13],[-18,13],[18,13]];
+  /* ================= OS 3 MAPAS =================
+     Mesmo tamanho de arena e mesmos pontos de nascimento; o que
+     muda é a estratégia: o clássico tem rotas cruzando e briga em
+     anel no cristal; o Cânion tem corredores e gargalos (quem
+     controla a passagem controla o mapa); o Jardim tem mato por
+     todo lado e névoa (mapa de emboscada). Todos simétricos pros
+     dois lados e com 4 DROPS DE VIDA em lugar fixo e marcado no
+     chão: curam 25% da vida e voltam em 18s no mesmo ponto. */
+  var HEAL_DROP_PCT = 0.25, HEAL_DROP_RESPAWN = 18;
+  var MAPS = [
+    { name: "Arena do Fôlego", decor: "sky",
+      desc: "Arena flutuante nas nuvens ao pôr do sol: cristal central, torres com luz azul e árvores nos canteiros. Rotas cruzando a arena e briga em anel no centro. <b>Drops verdes fixos</b> curam <b>25% da vida</b> e voltam em 18s no mesmo lugar — todo mundo sabe onde eles nascem.",
+      skyBg: 0x2b2a55, fog: [0x4a3a63, 80, 175], hemi: [0xffd9b0, 0x33406e], sun: 0xffc98a,
+      floor: ["#3a4a7d", "#2e3c68", "#1e2a4d"], lane: "rgba(56,189,248,.13)",
+      laneEdge: "rgba(125,211,252,.45)", accentCss: "rgba(255,210,63,.9)",
+      bushCss: ["rgba(34,197,94,.15)", "rgba(74,222,128,.45)"],
+      sky: ["#2b2a63", "#6d4a7a", "#c96f4a", "#f2a65a"],
+      nebula: [[110, 70, 95, "rgba(251,146,60,.16)"], [380, 55, 110, "rgba(56,189,248,.13)"],
+               [260, 120, 85, "rgba(255,210,63,.14)"]], starAlpha: 0.35,
+      wallStone: ["#46538a", "#39497f", "#414f83", "#333f70"], wallBase: "#3d4a7d",
+      wallTrim: ["#b45309", "#f59e0b", "#fde68a"], rune: "rgba(56,189,248,.95)", runeCore: "#0c2a4a",
+      stone: 0x46538a, stoneDark: 0x2c3557, trim: 0xf59e0b, bronze: 0xb45309,
+      gem: 0x38bdf8, gemEmissive: 0x0369a1, crystal: 0x7dd3fc, crystalEmissive: 0x0369a1,
+      crystalKind: "crystal", base: 0x2c3557, under: 0x1e2745, edgeGlow: 0x38bdf8,
+      beam: 0xbae6fd, flameA: [0x0369a1, 0x38bdf8, 0xe0f2fe], flameB: [0xea580c, 0xf59e0b, 0xfde047],
+      bushGreens: [0x166534, 0x15803d, 0x22c55e, 0x14532d], flowers: [0xf9a8d4, 0xfde047],
+      flags: [0xfacc15, 0x38bdf8, 0xf59e0b, 0x7dd3fc, 0xfde047, 0x2dd4bf, 0xfbbf24, 0x60a5fa],
+      rock: 0x2c3557, rockTop: 0x3d4a6e, moon: 0xffe3b3, moonEmissive: 0xb45309,
+      floatCols: [0xffd23f, 0x38bdf8, 0x7dd3fc], floatEmis: [0x92600a, 0x0369a1, 0x075985],
+      glowA: 0x38bdf8, glowB: 0xf59e0b, glowC: 0x7dd3fc,
+      cloud: 0xffe8d6, canopy: [0x2f9e44, 0x37b24d, 0x40c057], trunk: 0x7a4a2b,
+      trees: [[-25,-18],[25,18],[25,-18],[-25,18]],
+      lanes: [[-34, 0, 34, 0, 8.5], [0, -23, 0, 23, 8.5]],
+      bushes: [[-22,0,4.6,3.4],[22,0,4.6,3.4],[0,-19,5.2,3.2],[0,19,5.2,3.2],
+        [-9,-17,4.2,3.0],[9,17,4.2,3.0],[9,-17,4.2,3.0],[-9,17,4.2,3.0],
+        [-30,-14,4.0,3.0],[30,14,4.0,3.0],[30,-14,4.0,3.0],[-30,14,4.0,3.0]],
+      pillars: [[-18,-13],[18,-13],[-18,13],[18,13]],
+      walls: [[-13,-4.5,-13,4.5,2.25,1],[13,-4.5,13,4.5,2.25,1],
+        [-4.5,-14.5,4.5,-14.5,2.25,1],[-4.5,14.5,4.5,14.5,2.25,1],
+        [-26,-8,-21,-13,2.25,1],[26,8,21,13,2.25,1],
+        [-26,8,-21,13,2.25,1],[26,-8,21,-13,2.25,1],
+        ["arc",0,0,10.5,Math.PI*0.12,Math.PI*0.38],["arc",0,0,10.5,Math.PI*0.62,Math.PI*0.88],
+        ["arc",0,0,10.5,Math.PI*1.12,Math.PI*1.38],["arc",0,0,10.5,Math.PI*1.62,Math.PI*1.88]],
+      drops: [[16,0],[-16,0],[0,10],[0,-10]] },
+    { name: "Fortaleza de Lava", decor: "lava",
+      desc: "Pedra escura, rios de lava nas bordas e <b>corredores estreitos</b> com tochas: mapa fechado de emboscada que favorece corpo a corpo. Quem controla as passagens controla o mapa. Drops verdes fixos curam <b>25% da vida</b>.",
+      skyBg: 0x1a0505, fog: [0x2a0a06, 65, 150], hemi: [0xff9a66, 0x2a0f08], sun: 0xff8a4d,
+      floor: ["#4a3226", "#3a261c", "#241610"], lane: "rgba(249,115,22,.14)",
+      laneEdge: "rgba(253,186,116,.45)", accentCss: "rgba(249,115,22,.95)",
+      bushCss: ["rgba(249,115,22,.14)", "rgba(253,186,116,.5)"],
+      sky: ["#12040a", "#330a12", "#7a1e0d", "#c2410c"],
+      nebula: [[110, 70, 95, "rgba(249,115,22,.18)"], [380, 55, 110, "rgba(190,24,24,.14)"],
+               [260, 120, 85, "rgba(255,170,60,.13)"]], starAlpha: 0.3,
+      wallStone: ["#4a3a30", "#3a2c22", "#44342a", "#2e211a"], wallBase: "#3d2d24",
+      wallTrim: ["#7c2d12", "#ea580c", "#fdba74"], rune: "rgba(255,140,40,.95)", runeCore: "#2a0a02",
+      stone: 0x4a3a30, stoneDark: 0x2a1c14, trim: 0xf97316, bronze: 0x7c2d12,
+      gem: 0xff7a1a, gemEmissive: 0x9a3412, crystal: 0xff6a00, crystalEmissive: 0x7c2d12,
+      crystalKind: "rock", base: 0x2e211a, under: 0x1c120c, edgeGlow: 0xf97316,
+      beam: 0xffb37a, flameA: [0xea580c, 0xf59e0b, 0xfde047], flameB: [0xdc2626, 0xf97316, 0xfef08a],
+      bushGreens: [0x3a3320, 0x4a4023, 0x5c4d26, 0x2a2415], flowers: [0xfb923c, 0xfde047],
+      flags: [0xdc2626, 0xf97316, 0xb91c1c, 0xf59e0b, 0x991b1b, 0xea580c, 0xfacc15, 0x7f1d1d],
+      rock: 0x33241b, rockTop: 0x4a3226, moon: 0xff9a66, moonEmissive: 0x9a3412,
+      floatCols: [0xff7a1a, 0xf97316, 0xfde047], floatEmis: [0x9a3412, 0x7c2d12, 0x92600a],
+      glowA: 0xf97316, glowB: 0xdc2626, glowC: 0xfb923c,
+      cloud: 0x5a4038, canopy: [0x3a3320, 0x4a4023, 0x5c4d26], trunk: 0x2a1c14,
+      trees: [],
+      lanes: [[-34,12.5,34,12.5,7],[-34,-12.5,34,-12.5,7],[0,-23,0,23,7]],
+      bushes: [[-16,-12,3.4,2.6],[16,12,3.4,2.6],[16,-12,3.4,2.6],[-16,12,3.4,2.6],
+        [-27,0,3.6,2.8],[27,0,3.6,2.8]],
+      pillars: [[-10,-10],[10,10],[10,-10],[-10,10]],
+      walls: [[-20,-9,-20,9,2.6,1],[20,-9,20,9,2.6,1],
+        [-8,-16,8,-16,2.6,1],[-8,16,8,16,2.6,1],
+        [-9,-5,-4,-5,2.25,1],[9,5,4,5,2.25,1],[-9,5,-4,5,2.25,1],[9,-5,4,-5,2.25,1],
+        [-28,-18,-24,-14,2.25,1],[28,18,24,14,2.25,1],
+        [-28,18,-24,14,2.25,1],[28,-18,24,-14,2.25,1]],
+      drops: [[14,0],[-14,0],[0,11],[0,-11]] },
+    { name: "Templo das Cerejeiras", decor: "sakura",
+      desc: "Árvores rosas, lanternas e água ao redor da ilha: mapa <b>aberto, com rotas laterais</b>, que favorece quem bate de longe — mas o mato ainda guarda emboscada. Drops verdes fixos curam <b>25% da vida</b>.",
+      skyBg: 0x2a2a5e, fog: [0x4a4a7d, 70, 160], hemi: [0xffd6ec, 0x2e3a5e], sun: 0xffe0ec,
+      floor: ["#3d4a6e", "#323e5e", "#232c47"], lane: "rgba(249,168,212,.12)",
+      laneEdge: "rgba(251,207,232,.45)", accentCss: "rgba(249,168,212,.95)",
+      bushCss: ["rgba(249,168,212,.16)", "rgba(251,207,232,.55)"],
+      sky: ["#1e1b4b", "#43307a", "#8a5a8a", "#d98cb3"],
+      nebula: [[110, 70, 95, "rgba(249,168,212,.16)"], [380, 55, 110, "rgba(147,197,253,.12)"],
+               [260, 120, 85, "rgba(240,171,252,.12)"]], starAlpha: 0.6,
+      wallStone: ["#46538a", "#39497f", "#414f83", "#333f70"], wallBase: "#3d4a7d",
+      wallTrim: ["#7f1d1d", "#b91c1c", "#fca5a5"], rune: "rgba(249,168,212,.95)", runeCore: "#4a1030",
+      stone: 0x46538a, stoneDark: 0x2c3557, trim: 0xdc2626, bronze: 0x7f1d1d,
+      gem: 0xf9a8d4, gemEmissive: 0x9d2460, crystal: 0xf0abfc, crystalEmissive: 0x86198f,
+      crystalKind: "sakura", base: 0x2c3557, under: 0x1e2745, edgeGlow: 0xf472b6,
+      beam: 0xfbcfe8, flameA: [0x92400e, 0xf59e0b, 0xfde68a], flameB: [0x9d2460, 0xf472b6, 0xfce7f3],
+      bushGreens: [0x9d4a6e, 0xb85c82, 0xd67ba0, 0x7a3a56], flowers: [0xffffff, 0xfbcfe8],
+      flags: [0xf472b6, 0xdc2626, 0xfbcfe8, 0xf9a8d4, 0xb91c1c, 0xffffff, 0xec4899, 0xfda4af],
+      rock: 0x2c3557, rockTop: 0x3d4a6e, moon: 0xfff1f2, moonEmissive: 0x9d2460,
+      floatCols: [0xf9a8d4, 0xf0abfc, 0xffffff], floatEmis: [0x9d2460, 0x86198f, 0x9d4a6e],
+      glowA: 0xf472b6, glowB: 0x93c5fd, glowC: 0xf9a8d4,
+      cloud: 0xffe4f1, canopy: [0xf472b6, 0xf9a8d4, 0xfbcfe8], trunk: 0x5a3a2e,
+      trees: [[-24,-15],[24,15],[24,-15],[-24,15],[-12,-19],[12,19],[12,-19],[-12,19]],
+      lanes: [[-28,-15,28,15,7.5],[-28,15,28,-15,7.5],[-34,0,34,0,6.5]],
+      bushes: [[-26,0,3.8,3.0],[26,0,3.8,3.0],[0,-17,4.6,2.8],[0,17,4.6,2.8],
+        [-30,-14,3.6,2.8],[30,14,3.6,2.8],[30,-14,3.6,2.8],[-30,14,3.6,2.8]],
+      pillars: [[-18,0],[18,0],[-9,15],[9,-15],[9,15],[-9,-15]],
+      walls: [["arc",0,0,10.5,Math.PI*0.18,Math.PI*0.82],
+        ["arc",0,0,10.5,Math.PI*1.18,Math.PI*1.82],
+        [-22,-12,-17,-8,2.1,1],[22,12,17,8,2.1,1],
+        [-22,12,-17,8,2.1,1],[22,-12,17,-8,2.1,1]],
+      drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }
+  ];
+  var currentMapIdx = -1, mapGroup = null;
+  var BUSH_SPOTS = MAPS[0].bushes, PILLAR_SPOTS = MAPS[0].pillars;
+  var DROP_SPOTS = MAPS[0].drops;
+  var healDrops = []; /* drops fixos do mapa atual {x,z,active,timer,...} */
   var torchFlames = [];
 
   /* Piso desenhado como mapa de verdade: rotas cruzando a arena,
@@ -7715,7 +7865,215 @@
      pontas, zona de emboscada marcada sob cada mato e base de pedra
      sob cada pilar. Tudo numa textura só (um desenho na GPU) e nas
      cores do lobby: azul-noite, turquesa e dourado. */
-  function arenaFloorTexture() {
+  /* ===== TEXTURAS PROCEDURAIS (canvas, 256px, reaproveitadas) =====
+     Geradas em código e embutidas no arquivo único — nenhuma imagem
+     externa pra baixar. Cada uma nasce uma vez por mapa e é
+     compartilhada entre todos os objetos que a usam. */
+  function procTex(size, draw, repeat) {
+    var c = document.createElement("canvas"); c.width = c.height = size;
+    draw(c.getContext("2d"), size);
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    if (repeat) tex.repeat.set(repeat, repeat);
+    tex.anisotropy = IS_MOBILE ? 2 : 4;
+    return tex;
+  }
+  function seededRand(seed) { /* aleatório fixo: textura igual toda vez */
+    var v = seed;
+    return function () { v = (v * 16807) % 2147483647; return v / 2147483647; };
+  }
+  /* madeira: veios ondulados + nós */
+  function woodTexture(base, dark, light) {
+    return procTex(256, function (g, S) {
+      var rnd = seededRand(12345);
+      g.fillStyle = base; g.fillRect(0, 0, S, S);
+      for (var i = 0; i < 46; i++) {
+        var y = rnd() * S;
+        g.strokeStyle = i % 3 ? dark : light;
+        g.globalAlpha = 0.25 + rnd() * 0.4;
+        g.lineWidth = 1 + rnd() * 3.2;
+        g.beginPath();
+        for (var x = 0; x <= S; x += 16)
+          g.lineTo(x, y + Math.sin(x * 0.05 + i) * 3.5);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      for (var k = 0; k < 5; k++) {
+        var kx = rnd() * S, ky = rnd() * S;
+        for (var r = 9; r > 1; r -= 2.4) {
+          g.strokeStyle = dark; g.globalAlpha = 0.5; g.lineWidth = 1.6;
+          g.beginPath(); g.ellipse(kx, ky, r * 1.5, r, 0.3, 0, Math.PI * 2); g.stroke();
+        }
+      }
+      g.globalAlpha = 1;
+    });
+  }
+  /* folhas: centenas de folhinhas em tons — neutra o bastante pra
+     cor do material/instância mandar (verde no principal, rosa nas
+     cerejeiras, seco na lava) */
+  function leafTexture() {
+    return procTex(256, function (g, S) {
+      var rnd = seededRand(777);
+      g.fillStyle = "#cfd8c8"; g.fillRect(0, 0, S, S);
+      var shades = ["#ffffff", "#e8f0e0", "#b9c8ae", "#93a888", "#f4f8ee"];
+      for (var i = 0; i < 620; i++) {
+        g.save();
+        g.translate(rnd() * S, rnd() * S);
+        g.rotate(rnd() * Math.PI * 2);
+        g.fillStyle = shades[i % shades.length];
+        g.globalAlpha = 0.75 + rnd() * 0.25;
+        g.beginPath();
+        g.ellipse(0, 0, 4 + rnd() * 7, 2 + rnd() * 3.4, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+      g.globalAlpha = 1;
+    }, 2);
+  }
+  /* grama do canteiro: fios curtos em verdes */
+  function grassTexture() {
+    return procTex(256, function (g, S) {
+      var rnd = seededRand(4242);
+      g.fillStyle = "#2e7d32"; g.fillRect(0, 0, S, S);
+      var greens = ["#43a047", "#66bb6a", "#1b5e20", "#81c784", "#388e3c"];
+      for (var i = 0; i < 2600; i++) {
+        var x = rnd() * S, y = rnd() * S;
+        g.strokeStyle = greens[i % greens.length];
+        g.lineWidth = 1.4;
+        g.beginPath(); g.moveTo(x, y);
+        g.lineTo(x + (rnd() - 0.5) * 5, y - 4 - rnd() * 7); g.stroke();
+      }
+    }, 2);
+  }
+  /* telha de templo: fileiras curvas com sombra */
+  function tileTexture(base, dark, light) {
+    return procTex(256, function (g, S) {
+      g.fillStyle = base; g.fillRect(0, 0, S, S);
+      var rows = 6, cols = 8, rh = S / rows, cw = S / cols;
+      for (var r = 0; r < rows; r++) {
+        for (var i = 0; i < cols; i++) {
+          var x = i * cw, y = r * rh;
+          var grad = g.createLinearGradient(x, y, x + cw, y);
+          grad.addColorStop(0, dark); grad.addColorStop(0.5, light);
+          grad.addColorStop(1, dark);
+          g.fillStyle = grad;
+          g.beginPath();
+          g.moveTo(x + 1, y + rh);
+          g.quadraticCurveTo(x + cw / 2, y - rh * 0.35, x + cw - 1, y + rh);
+          g.closePath(); g.fill();
+          g.fillStyle = "rgba(0,0,0,.35)";
+          g.fillRect(x, y + rh - 4, cw, 4);
+        }
+      }
+    }, 2);
+  }
+  /* metal com faixa de luz (torres do mapa principal) */
+  function metalLightTexture(base, dark, lightCss) {
+    return procTex(256, function (g, S) {
+      var rnd = seededRand(9001);
+      g.fillStyle = base; g.fillRect(0, 0, S, S);
+      for (var i = 0; i < 7; i++) { /* painéis */
+        g.fillStyle = i % 2 ? dark : base;
+        g.globalAlpha = 0.55;
+        g.fillRect(0, i * S / 7, S, S / 14);
+      }
+      g.globalAlpha = 1;
+      g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 2;
+      for (var px = 0; px <= S; px += 64) {
+        g.beginPath(); g.moveTo(px, 0); g.lineTo(px, S); g.stroke();
+      }
+      for (var py = 0; py <= S; py += 64) {
+        g.beginPath(); g.moveTo(0, py); g.lineTo(S, py); g.stroke();
+      }
+      g.fillStyle = "rgba(255,255,255,.5)"; /* rebites */
+      for (var rx = 10; rx < S; rx += 64)
+        for (var ry = 10; ry < S; ry += 64) {
+          g.beginPath(); g.arc(rx, ry, 3, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(rx + 44, ry, 3, 0, Math.PI * 2); g.fill();
+        }
+      /* faixa de luz brilhante */
+      var lg = g.createLinearGradient(0, S * 0.58, 0, S * 0.78);
+      lg.addColorStop(0, "rgba(0,0,0,0)");
+      lg.addColorStop(0.5, lightCss);
+      lg.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = lg; g.fillRect(0, S * 0.58, S, S * 0.2);
+      g.fillStyle = "#ffffff"; g.globalAlpha = 0.9;
+      g.fillRect(0, S * 0.665, S, 5);
+      g.globalAlpha = 1;
+      for (var n = 0; n < 500; n++) { /* ruído fino */
+        g.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.08)";
+        g.fillRect(rnd() * S, rnd() * S, 2, 2);
+      }
+    });
+  }
+  /* pedra bruta (pilares e base) */
+  function stoneTexture(base, dark, light) {
+    return procTex(256, function (g, S) {
+      var rnd = seededRand(31337);
+      g.fillStyle = base; g.fillRect(0, 0, S, S);
+      for (var i = 0; i < 130; i++) {
+        var x = rnd() * S, y = rnd() * S, r = 8 + rnd() * 30;
+        g.fillStyle = i % 3 ? dark : light;
+        g.globalAlpha = 0.16 + rnd() * 0.22;
+        g.beginPath();
+        g.ellipse(x, y, r, r * (0.5 + rnd() * 0.6), rnd() * 3, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalAlpha = 0.5; g.strokeStyle = dark; g.lineWidth = 1.4;
+      for (var cI = 0; cI < 14; cI++) { /* rachaduras */
+        var cx = rnd() * S, cy = rnd() * S;
+        g.beginPath(); g.moveTo(cx, cy);
+        for (var st = 0; st < 5; st++) {
+          cx += (rnd() - 0.5) * 42; cy += (rnd() - 0.5) * 42;
+          g.lineTo(cx, cy);
+        }
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }, 2);
+  }
+  /* lava com crosta escura e rios brilhantes / água com brilhos */
+  function liquidTexture(lava) {
+    return procTex(256, function (g, S) {
+      var rnd = seededRand(lava ? 666 : 2222);
+      g.fillStyle = lava ? "#5c1401" : "#0a3d5c"; g.fillRect(0, 0, S, S);
+      for (var i = 0; i < 110; i++) {
+        var x = rnd() * S, y = rnd() * S, r = 10 + rnd() * 42;
+        var grad = g.createRadialGradient(x, y, 2, x, y, r);
+        grad.addColorStop(0, lava ? "rgba(255,205,70,.95)" : "rgba(186,230,253,.75)");
+        grad.addColorStop(0.55, lava ? "rgba(249,115,22,.8)" : "rgba(56,189,248,.5)");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = grad;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      if (lava) { /* crosta: placas escuras entre os rios */
+        for (var pI = 0; pI < 46; pI++) {
+          var px = rnd() * S, py = rnd() * S, pr = 12 + rnd() * 30;
+          g.fillStyle = pI % 2 ? "#2a1408" : "#3a1c0d";
+          g.globalAlpha = 0.82;
+          g.beginPath();
+          for (var v = 0; v < 7; v++) {
+            var va = v / 7 * Math.PI * 2, vr = pr * (0.65 + rnd() * 0.5);
+            var vx = px + Math.cos(va) * vr, vy = py + Math.sin(va) * vr;
+            if (v === 0) g.moveTo(vx, vy); else g.lineTo(vx, vy);
+          }
+          g.closePath(); g.fill();
+        }
+        g.globalAlpha = 1;
+      } else { /* reflexos na água */
+        g.strokeStyle = "rgba(224,242,254,.65)"; g.lineWidth = 2;
+        for (var wI = 0; wI < 60; wI++) {
+          var wx = rnd() * S, wy = rnd() * S, wl = 14 + rnd() * 40;
+          g.globalAlpha = 0.3 + rnd() * 0.5;
+          g.beginPath(); g.moveTo(wx, wy);
+          g.quadraticCurveTo(wx + wl / 2, wy - 3, wx + wl, wy); g.stroke();
+        }
+        g.globalAlpha = 1;
+      }
+    }, 7);
+  }
+  function arenaFloorTexture(theme) {
     var c = document.createElement("canvas"); c.width = c.height = 1024;
     var g = c.getContext("2d");
     var RX = ARENA_RX + 1.6, RZ = ARENA_RZ + 1.6;
@@ -7725,8 +8083,8 @@
     function SY(w) { return w / RZ * 512; }
     /* base em degradê, centro mais claro onde a luta acontece */
     var grad = g.createRadialGradient(512, 512, 60, 512, 512, 520);
-    grad.addColorStop(0, "#2c3a6e"); grad.addColorStop(0.55, "#232f5c");
-    grad.addColorStop(1, "#161f45");
+    grad.addColorStop(0, theme.floor[0]); grad.addColorStop(0.55, theme.floor[1]);
+    grad.addColorStop(1, theme.floor[2]);
     g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024);
     /* lajotas em losango, bem discretas */
     g.strokeStyle = "rgba(255,255,255,.045)"; g.lineWidth = 2;
@@ -7737,10 +8095,10 @@
     /* rotas: faixa horizontal (base a base) e vertical (cima/baixo),
        com borda tracejada — é por aqui que o time avança */
     function lane(x1, z1, x2, z2, w) {
-      g.strokeStyle = "rgba(45,212,191,.10)"; g.lineWidth = SX(w);
+      g.strokeStyle = theme.lane; g.lineWidth = SX(w);
       g.lineCap = "round";
       g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
-      g.strokeStyle = "rgba(94,234,212,.35)"; g.lineWidth = 3;
+      g.strokeStyle = theme.laneEdge; g.lineWidth = 3;
       g.setLineDash([14, 12]);
       var dx = x2 - x1, dz = z2 - z1, len = Math.sqrt(dx * dx + dz * dz);
       var nx = -dz / len * w / 2, nz = dx / len * w / 2;
@@ -7750,13 +8108,12 @@
       });
       g.setLineDash([]);
     }
-    lane(-34, 0, 34, 0, 8.5);
-    lane(0, -23, 0, 23, 8.5);
+    theme.lanes.forEach(function (L) { lane(L[0], L[1], L[2], L[3], L[4]); });
     /* anel de disputa ao redor do cristal + paredes curvas */
-    g.strokeStyle = "rgba(255,210,63,.4)"; g.lineWidth = 4;
+    g.strokeStyle = theme.accentCss; g.globalAlpha = 0.55; g.lineWidth = 4;
     g.setLineDash([18, 13]);
     g.beginPath(); g.ellipse(512, 512, SX(13.5), SY(13.5), 0, 0, Math.PI * 2); g.stroke();
-    g.setLineDash([]);
+    g.setLineDash([]); g.globalAlpha = 1;
     /* bases do 3v3: azul à esquerda, vermelha à direita */
     [[-32, "rgba(56,189,248,.16)", "rgba(56,189,248,.75)"],
      [32, "rgba(248,113,113,.16)", "rgba(248,113,113,.75)"]].forEach(function (b) {
@@ -7767,9 +8124,9 @@
     });
     /* zona de emboscada sob cada mato */
     BUSH_SPOTS.forEach(function (b) {
-      g.fillStyle = "rgba(34,197,94,.15)";
+      g.fillStyle = theme.bushCss[0];
       g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(b[2] + 0.7), SY(b[3] + 0.7), 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "rgba(74,222,128,.45)"; g.lineWidth = 3; g.setLineDash([10, 9]);
+      g.strokeStyle = theme.bushCss[1]; g.lineWidth = 3; g.setLineDash([10, 9]);
       g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(b[2] + 0.7), SY(b[3] + 0.7), 0, 0, Math.PI * 2); g.stroke();
       g.setLineDash([]);
     });
@@ -7777,9 +8134,9 @@
     PILLAR_SPOTS.forEach(function (pt) {
       g.fillStyle = "rgba(10,15,38,.55)";
       g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(3.1), SY(3.1), 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "rgba(255,210,63,.55)"; g.lineWidth = 4;
+      g.strokeStyle = theme.accentCss; g.globalAlpha = 0.6; g.lineWidth = 4;
       g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(3.1), SY(3.1), 0, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(94,234,212,.4)"; g.lineWidth = 2.5;
+      g.globalAlpha = 1; g.strokeStyle = theme.laneEdge; g.lineWidth = 2.5;
       g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(2.45), SY(2.45), 0, 0, Math.PI * 2); g.stroke();
     });
     /* anéis principais e estrela central */
@@ -7787,12 +8144,12 @@
       g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2);
       g.strokeStyle = color; g.lineWidth = w; g.stroke();
     }
-    ring(492, "rgba(255,210,63,.9)", 14);
-    ring(462, "rgba(94,234,212,.5)", 6);
+    ring(492, theme.accentCss, 14);
+    ring(462, theme.laneEdge, 6);
     ring(300, "rgba(255,255,255,.13)", 5);
-    ring(120, "rgba(255,210,63,.75)", 9);
+    ring(120, theme.accentCss, 9);
     /* runas ao redor da borda, como as do pódio do lobby */
-    g.fillStyle = "rgba(255,210,63,.65)";
+    g.fillStyle = theme.accentCss; g.globalAlpha = 0.7;
     for (var ri = 0; ri < 48; ri++) {
       var ra = ri / 48 * Math.PI * 2;
       g.save();
@@ -7801,8 +8158,9 @@
       g.fillRect(-2.5, -9, 5, ri % 4 === 0 ? 18 : 11);
       g.restore();
     }
+    g.globalAlpha = 1;
     g.save(); g.translate(512, 512);
-    g.fillStyle = "rgba(255,210,63,.3)";
+    g.fillStyle = theme.accentCss; g.globalAlpha = 0.32;
     g.beginPath();
     for (var k = 0; k < 10; k++) {
       var a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? 42 : 104;
@@ -7813,11 +8171,25 @@
     /* marcas nos pontos de nascimento */
     for (var sp = 0; sp < 6; sp++) {
       var sa = sp * Math.PI / 3 + Math.PI / 6;
-      g.strokeStyle = "rgba(94,234,212,.8)"; g.lineWidth = 6;
+      g.strokeStyle = theme.laneEdge; g.lineWidth = 6;
       g.beginPath();
       g.ellipse(X(Math.cos(sa) * 31), Y(Math.sin(sa) * 21), SX(2.2), SY(2.2), 0, 0, Math.PI * 2);
       g.stroke();
     }
+    /* DROP DE VIDA: base verde com cruz branca desenhada no piso —
+       o ponto é fixo e todo mundo sabe onde o drop sempre nasce */
+    DROP_SPOTS.forEach(function (d) {
+      g.fillStyle = "rgba(22,101,52,.55)";
+      g.beginPath(); g.ellipse(X(d[0]), Y(d[1]), SX(2.3), SY(2.3), 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(74,222,128,.95)"; g.lineWidth = 6;
+      g.beginPath(); g.ellipse(X(d[0]), Y(d[1]), SX(2.3), SY(2.3), 0, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(220,252,231,.8)"; g.lineWidth = 3;
+      g.beginPath(); g.ellipse(X(d[0]), Y(d[1]), SX(1.75), SY(1.75), 0, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = "rgba(255,255,255,.95)";
+      var cw = SX(0.42), cl = SX(1.15), chh = SY(0.42), chl = SY(1.15);
+      g.fillRect(X(d[0]) - cw / 2, Y(d[1]) - chl / 2, cw, chl);
+      g.fillRect(X(d[0]) - cl / 2, Y(d[1]) - chh / 2, cl, chh);
+    });
     var tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = IS_MOBILE ? 2 : 4;
@@ -7825,28 +8197,28 @@
   }
   /* Textura das paredes de cobertura: pedra aparelhada com faixa
      dourada no topo e runa turquesa — acabamento sem peça extra. */
-  function arenaWallTexture() {
+  function arenaWallTexture(theme) {
     var c = document.createElement("canvas"); c.width = 256; c.height = 128;
     var g = c.getContext("2d");
-    g.fillStyle = "#33427a"; g.fillRect(0, 0, 256, 128);
+    g.fillStyle = theme.wallBase; g.fillRect(0, 0, 256, 128);
     var rows = 4, rh = 128 / rows;
     for (var r = 0; r < rows; r++) {
       for (var i = -1; i < 4; i++) {
         var x = i * 72 + (r % 2) * 36, y = r * rh;
-        var shade = ["#39497f", "#2e3c72", "#36477d", "#2b3868"][(r + i + 8) % 4];
+        var shade = theme.wallStone[(r + i + 8) % 4];
         g.fillStyle = shade; g.fillRect(x + 3, y + 3, 66, rh - 6);
         g.fillStyle = "rgba(255,255,255,.10)"; g.fillRect(x + 3, y + 3, 66, 5);
         g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(x + 3, y + rh - 8, 66, 5);
       }
     }
-    g.fillStyle = "#b45309"; g.fillRect(0, 0, 256, 13);
-    g.fillStyle = "#f59e0b"; g.fillRect(0, 0, 256, 8);
-    g.fillStyle = "#fde68a"; g.fillRect(0, 8, 256, 3);
+    g.fillStyle = theme.wallTrim[0]; g.fillRect(0, 0, 256, 13);
+    g.fillStyle = theme.wallTrim[1]; g.fillRect(0, 0, 256, 8);
+    g.fillStyle = theme.wallTrim[2]; g.fillRect(0, 8, 256, 3);
     g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, 112, 256, 16);
     /* runa central */
     g.save(); g.translate(128, 66); g.rotate(Math.PI / 4);
-    g.fillStyle = "rgba(45,212,191,.9)"; g.fillRect(-13, -13, 26, 26);
-    g.fillStyle = "#134e4a"; g.fillRect(-7, -7, 14, 14);
+    g.fillStyle = theme.rune; g.fillRect(-13, -13, 26, 26);
+    g.fillStyle = theme.runeCore; g.fillRect(-7, -7, 14, 14);
     g.fillStyle = "#99f6e4"; g.fillRect(-3, -3, 6, 6);
     g.restore();
     var tex = new THREE.CanvasTexture(c);
@@ -7855,15 +8227,14 @@
     return tex;
   }
   /* Céu em degradê nas cores do lobby (uma esfera, um desenho) */
-  function arenaSkyTexture() {
+  function arenaSkyTexture(theme) {
     var c = document.createElement("canvas"); c.width = 512; c.height = 256;
     var g = c.getContext("2d");
     var grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, "#04061a"); grad.addColorStop(0.45, "#0a1438");
-    grad.addColorStop(0.72, "#0d2b3d"); grad.addColorStop(1, "#041e29");
+    grad.addColorStop(0, theme.sky[0]); grad.addColorStop(0.45, theme.sky[1]);
+    grad.addColorStop(0.72, theme.sky[2]); grad.addColorStop(1, theme.sky[3]);
     g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
-    [[110, 70, 90, "rgba(45,212,191,.13)"], [380, 55, 110, "rgba(124,58,237,.12)"],
-     [260, 110, 70, "rgba(255,210,63,.08)"]].forEach(function (n) {
+    theme.nebula.forEach(function (n) {
       var ng = g.createRadialGradient(n[0], n[1], 4, n[0], n[1], n[2]);
       ng.addColorStop(0, n[3]); ng.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = ng; g.fillRect(n[0] - n[2], n[1] - n[2], n[2] * 2, n[2] * 2);
@@ -7871,7 +8242,7 @@
     g.fillStyle = "rgba(207,228,255,.9)";
     for (var i = 0; i < 260; i++) {
       var sx = (i * 197) % 512, sy = (i * 89) % 165;
-      g.globalAlpha = 0.35 + (i % 5) * 0.14;
+      g.globalAlpha = (0.35 + (i % 5) * 0.14) * theme.starAlpha;
       g.fillRect(sx, sy, i % 7 === 0 ? 2.4 : 1.4, i % 7 === 0 ? 2.4 : 1.4);
     }
     g.globalAlpha = 1;
@@ -7879,43 +8250,88 @@
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
-  (function buildArena() {
-    /* Materiais e geometrias compartilhados: o cenário inteiro usa
-       meia dúzia de materiais, e o que se repete (muro da borda,
-       tochas, postes, ilhotas) vai em InstancedMesh — dezenas de
-       peças viram um desenho só na GPU. Beleza sem custo de FPS. */
-    var stoneMat = mat(0x2e3c72, 0.7);
-    var stoneDarkMat = mat(0x1e2a55, 0.72);
-    var goldMat = mat(0xf59e0b, 0.45);
+  var crystalMesh = null, arenaCrystals = [], arenaFlags = [];
+  /* Constrói (ou reconstrói) o mapa escolhido: troca layout, tema,
+     céu, névoa e luz, e limpa colisão/mato/drops do mapa anterior.
+     Materiais e geometrias compartilhados + InstancedMesh no que
+     se repete: beleza sem custo de FPS, em qualquer mapa. */
+  function buildArena(mapIdx) {
+    mapIdx = clamp(Math.round(mapIdx) || 0, 0, MAPS.length - 1);
+    if (mapIdx === currentMapIdx && mapGroup) return;
+    currentMapIdx = mapIdx;
+    var theme = MAPS[mapIdx];
+    BUSH_SPOTS = theme.bushes; PILLAR_SPOTS = theme.pillars; DROP_SPOTS = theme.drops;
+    obstacles = []; walls = []; bushes = []; torchFlames = []; healDrops = [];
+    if (mapGroup) {
+      arenaScene.remove(mapGroup);
+      mapGroup.traverse(function (o) {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) {
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+            if (m.map) m.map.dispose();
+            m.dispose();
+          });
+        }
+      });
+    }
+    mapGroup = new THREE.Group();
+    arenaScene.add(mapGroup);
+    arenaScene.background.set(theme.skyBg);
+    arenaScene.fog.color.set(theme.fog[0]);
+    arenaScene.fog.near = theme.fog[1]; arenaScene.fog.far = theme.fog[2];
+    arenaHemi.color.set(theme.hemi[0]); arenaHemi.groundColor.set(theme.hemi[1]);
+    arenaSun.color.set(theme.sun);
+    /* texturas do mapa: geradas uma vez, compartilhadas por tudo */
+    var texLeaf = leafTexture();
+    var texWood = woodTexture(theme.decor === "sakura" ? "#8a4a3a" : "#7a4a2b",
+      "#4a2a18", "#a06a42");
+    var texStone = stoneTexture(theme.wallStone[1], theme.wallStone[3],
+      theme.wallStone[0]);
+    var texMetal = theme.decor === "sky"
+      ? metalLightTexture("#46538a", "#2c3557", "rgba(56,189,248,.95)") : null;
+    var texTile = theme.decor === "sakura"
+      ? tileTexture("#334155", "#1e293b", "#64748b") : null;
+    var texGrass = theme.trees.length ? grassTexture() : null;
+    var stoneTint = theme.decor === "lava" ? 0xf2dcc8
+      : theme.decor === "sakura" ? 0xece0f2 : 0xd8deee;
+    var stoneMat = new THREE.MeshStandardMaterial({ map: texStone,
+      color: stoneTint, roughness: 0.78, flatShading: true });
+    var stoneDarkMat = new THREE.MeshStandardMaterial({ map: texStone,
+      color: 0x9aa2c0, roughness: 0.8, flatShading: true });
+    var pillarMat = texMetal
+      ? new THREE.MeshStandardMaterial({ map: texMetal, roughness: 0.5,
+          metalness: 0.35, flatShading: true })
+      : stoneMat;
+    var goldMat = mat(theme.trim, 0.45);
     goldMat.metalness = 0.35;
-    var bronzeMat = mat(0xb45309, 0.55);
+    var bronzeMat = mat(theme.bronze, 0.55);
     var wallMat = new THREE.MeshStandardMaterial({
-      map: arenaWallTexture(), roughness: 0.82, flatShading: true });
+      map: arenaWallTexture(theme), roughness: 0.82, flatShading: true });
     var dummy = new THREE.Object3D();
 
     /* céu em degradê combinando com o lobby */
     var sky = new THREE.Mesh(new THREE.SphereGeometry(165, segN(28), segN(16)),
-      new THREE.MeshBasicMaterial({ map: arenaSkyTexture(),
+      new THREE.MeshBasicMaterial({ map: arenaSkyTexture(theme),
         side: THREE.BackSide, fog: false, depthWrite: false }));
     sky.renderOrder = -1;
-    arenaScene.add(sky);
+    mapGroup.add(sky);
 
     var floor = new THREE.Mesh(new THREE.CircleGeometry(1, segN(72)),
-      new THREE.MeshStandardMaterial({ map: arenaFloorTexture(), roughness: 0.92 }));
+      new THREE.MeshStandardMaterial({ map: arenaFloorTexture(theme), roughness: 0.92 }));
     floor.rotation.x = -Math.PI / 2;
     floor.scale.set(ARENA_RX + 1.6, ARENA_RZ + 1.6, 1);
     floor.receiveShadow = true;
-    arenaScene.add(floor);
+    mapGroup.add(floor);
     /* plataforma / ilha flutuante oval com borda dourada */
-    var base = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.82, 7, segN(56)), mat(0x1a2450, 0.95));
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.82, 7, segN(56)), mat(theme.base, 0.95));
     base.scale.set(ARENA_RX + 2.2, 1, ARENA_RZ + 2.2);
     base.position.y = -3.55;
-    arenaScene.add(base);
-    var under = new THREE.Mesh(new THREE.ConeGeometry(1, 17, segN(44)), mat(0x141d42, 0.95));
+    mapGroup.add(base);
+    var under = new THREE.Mesh(new THREE.ConeGeometry(1, 17, segN(44)), mat(theme.under, 0.95));
     under.scale.set(ARENA_RX - 7, 1, ARENA_RZ - 5);
     under.rotation.x = Math.PI;
     under.position.y = -15.5;
-    arenaScene.add(under);
+    mapGroup.add(under);
 
     /* Muro da borda: 48 segmentos de pedra com acabamento, num
        desenho só (instancing), alternando dois tons de azul. */
@@ -7934,19 +8350,19 @@
       if (border.setColorAt) border.setColorAt(i, i % 2 ? toneB : toneA);
     }
     border.receiveShadow = true;
-    arenaScene.add(border);
+    mapGroup.add(border);
     /* filete dourado contínuo no topo do muro + brilho turquesa no piso */
     var topTrim = new THREE.Mesh(new THREE.RingGeometry(0.982, 1.018, segN(96)),
-      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true,
+      new THREE.MeshBasicMaterial({ color: theme.trim, transparent: true,
         opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
     topTrim.rotation.x = -Math.PI / 2; topTrim.position.y = 1.52;
     topTrim.scale.set(ARENA_RX + 1.1, ARENA_RZ + 1.1, 1);
-    arenaScene.add(topTrim);
+    mapGroup.add(topTrim);
     var edgeGlow = new THREE.Mesh(new THREE.RingGeometry(0.985, 1.0, segN(96)),
-      new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+      new THREE.MeshBasicMaterial({ color: theme.edgeGlow, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
     edgeGlow.rotation.x = -Math.PI / 2; edgeGlow.position.y = 0.05;
     edgeGlow.scale.set(ARENA_RX + 0.9, ARENA_RZ + 0.9, 1);
-    arenaScene.add(edgeGlow);
+    mapGroup.add(edgeGlow);
 
     /* Tochas da borda: pilares e taças instanciados, chama viva */
     var torchPillars = new THREE.InstancedMesh(
@@ -7966,15 +8382,15 @@
       dummy.rotation.set(Math.PI / 2, 0, 0);
       dummy.position.set(px, 3.9, pz); dummy.updateMatrix();
       torchBands.setMatrixAt(ti, dummy.matrix);
-      var flame = ti % 2 ? flameMesh(0.72, 0xea580c, 0xf59e0b, 0xfde047)
-        : flameMesh(0.72, 0x0f766e, 0x2dd4bf, 0xccfbf1);
+      var fc3 = ti % 2 ? theme.flameB : theme.flameA;
+      var flame = flameMesh(0.72, fc3[0], fc3[1], fc3[2]);
       flame.position.set(px, 4.88, pz);
       flame.name = "arenaFlame";
-      arenaScene.add(flame);
+      mapGroup.add(flame);
       torchFlames.push(flame);
     }
     torchPillars.receiveShadow = true;
-    arenaScene.add(torchPillars); arenaScene.add(torchCaps); arenaScene.add(torchBands);
+    mapGroup.add(torchPillars); mapGroup.add(torchCaps); mapGroup.add(torchBands);
 
     /* Pilares dos quadrantes: obelisco de 10 lados com base em
        degrau, faixa dourada, capitel e gema flutuante. Cobertura
@@ -7985,29 +8401,32 @@
     var pillarStepGeo = new THREE.CylinderGeometry(2.35, 2.55, 0.34, 10);
     var pillarBandGeo = new THREE.TorusGeometry(1.52, 0.1, 7, segN(24));
     var gemGeo = new THREE.OctahedronGeometry(0.42);
-    var gemMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25,
-      emissive: 0x0369a1, flatShading: true });
+    var gemMat = new THREE.MeshStandardMaterial({ color: theme.gem, roughness: 0.25,
+      emissive: theme.gemEmissive, flatShading: true });
     PILLAR_SPOTS.forEach(function (pt) {
       var step = new THREE.Mesh(pillarStepGeo, stoneDarkMat);
       step.position.set(pt[0], 0.17, pt[1]); step.receiveShadow = true;
-      arenaScene.add(step);
+      mapGroup.add(step);
       var innerBase = new THREE.Mesh(pillarBaseGeo, stoneDarkMat);
       innerBase.position.set(pt[0], 0.55, pt[1]); innerBase.castShadow = true;
-      arenaScene.add(innerBase);
-      var innerPillar = new THREE.Mesh(pillarGeo, stoneMat);
+      mapGroup.add(innerBase);
+      var innerPillar = new THREE.Mesh(pillarGeo, pillarMat);
       innerPillar.position.set(pt[0], 3.0, pt[1]);
       innerPillar.castShadow = true; innerPillar.receiveShadow = true;
-      arenaScene.add(innerPillar);
+      mapGroup.add(innerPillar);
       var band = new THREE.Mesh(pillarBandGeo, goldMat);
       band.rotation.x = Math.PI / 2; band.position.set(pt[0], 4.9, pt[1]);
-      arenaScene.add(band);
-      var innerCap = new THREE.Mesh(pillarCapGeo, goldMat);
+      mapGroup.add(band);
+      var innerCap = new THREE.Mesh(pillarCapGeo, texTile
+        ? new THREE.MeshStandardMaterial({ map: texTile, roughness: 0.75,
+            flatShading: true })
+        : goldMat);
       innerCap.position.set(pt[0], 6.15, pt[1]); innerCap.castShadow = true;
-      arenaScene.add(innerCap);
+      mapGroup.add(innerCap);
       var innerGem = new THREE.Mesh(gemGeo, gemMat);
       innerGem.position.set(pt[0], 6.95, pt[1]);
       innerGem.name = "arenaCrystal";
-      arenaScene.add(innerGem);
+      mapGroup.add(innerGem);
       obstacles.push({ x: pt[0], z: pt[1], r: 2.05 });
     });
 
@@ -8016,28 +8435,37 @@
     var crystalBase = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.9, 1.1, 10), stoneDarkMat);
     crystalBase.position.y = 0.55;
     crystalBase.castShadow = true; crystalBase.receiveShadow = true;
-    arenaScene.add(crystalBase);
+    mapGroup.add(crystalBase);
     var crystalRing = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.12, 7, segN(36)), goldMat);
     crystalRing.rotation.x = Math.PI / 2; crystalRing.position.y = 1.12;
-    arenaScene.add(crystalRing);
+    mapGroup.add(crystalRing);
     var beam = new THREE.Mesh(new THREE.ConeGeometry(3.1, 11, segN(28), 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.055,
+      new THREE.MeshBasicMaterial({ color: theme.beam, transparent: true, opacity: 0.055,
         side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
     beam.position.y = 6.4;
-    arenaScene.add(beam);
-    var crystal = new THREE.Mesh(new THREE.OctahedronGeometry(2.1),
-      new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.25, metalness: 0.1,
-        emissive: 0x0d5c52, transparent: true, opacity: 0.94 }));
+    mapGroup.add(beam);
+    var crystalGeo = theme.crystalKind === "rock"
+        ? new THREE.DodecahedronGeometry(2.15)
+        : theme.crystalKind === "sakura"
+        ? new THREE.IcosahedronGeometry(2.05, 0)
+        : new THREE.OctahedronGeometry(2.1);
+    var crystal = new THREE.Mesh(crystalGeo,
+      new THREE.MeshStandardMaterial({ color: theme.crystal, roughness: 0.35, metalness: 0.1,
+        emissive: theme.crystalEmissive, transparent: true, opacity: 0.94, flatShading: true }));
+    if (theme.crystalKind === "rock") crystal.scale.set(1, 1.25, 1);
+    if (theme.crystalKind === "sakura") crystal.scale.set(1.15, 0.8, 1.15);
     crystal.position.y = 3.6; crystal.castShadow = true;
+    crystal.userData.baseY = 3.6;
+    crystal.userData.spin = theme.crystalKind === "crystal" ? 0.9 : 0.25;
     crystal.name = "crystal";
-    arenaScene.add(crystal);
+    mapGroup.add(crystal);
     for (var ci3 = 0; ci3 < 3; ci3++) {
       var shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.42 - ci3 * 0.08),
         ci3 === 1 ? goldMat : gemMat);
       var sha = ci3 / 3 * Math.PI * 2 + 0.5;
       shard.position.set(Math.cos(sha) * 3.4, 2.6 + ci3 * 0.9, Math.sin(sha) * 3.4);
       shard.name = "arenaCrystal";
-      arenaScene.add(shard);
+      mapGroup.add(shard);
     }
     obstacles.push({ x: 0, z: 0, r: 2.9 });
 
@@ -8060,7 +8488,7 @@
       wall.position.set((x1 + x2) / 2, (h || 2.25) / 2, (z1 + z2) / 2);
       wall.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
       wall.castShadow = true; wall.receiveShadow = true;
-      arenaScene.add(wall);
+      mapGroup.add(wall);
       trimList.push({ x: (x1 + x2) / 2, y: (h || 2.25) + 0.12, z: (z1 + z2) / 2,
         ry: wall.rotation.y, len: len });
       if (posts) { postList.push([x1, z1, h || 2.25]); postList.push([x2, z2, h || 2.25]); }
@@ -8075,18 +8503,10 @@
         prev = pt;
       }
     }
-    addWall(-13, -4.5, -13, 4.5, 2.25, true);   /* cobertura da rota esquerda */
-    addWall(13, -4.5, 13, 4.5, 2.25, true);     /* cobertura da rota direita */
-    addWall(-4.5, -14.5, 4.5, -14.5, 2.25, true); /* rota de cima */
-    addWall(-4.5, 14.5, 4.5, 14.5, 2.25, true);   /* rota de baixo */
-    addWall(-26, -8, -21, -13, 2.25, true);
-    addWall(26, 8, 21, 13, 2.25, true);
-    addWall(-26, 8, -21, 13, 2.25, true);
-    addWall(26, -8, 21, -13, 2.25, true);
-    addCurvedWall(0, 0, 10.5, Math.PI * 0.12, Math.PI * 0.38);
-    addCurvedWall(0, 0, 10.5, Math.PI * 0.62, Math.PI * 0.88);
-    addCurvedWall(0, 0, 10.5, Math.PI * 1.12, Math.PI * 1.38);
-    addCurvedWall(0, 0, 10.5, Math.PI * 1.62, Math.PI * 1.88);
+    theme.walls.forEach(function (w) {
+      if (w[0] === "arc") addCurvedWall(w[1], w[2], w[3], w[4], w[5]);
+      else addWall(w[0], w[1], w[2], w[3], w[4], !!w[5]);
+    });
     /* trims dourados e postes: instanciados, um desenho cada */
     var trims = new THREE.InstancedMesh(trimGeo, goldMat, trimList.length);
     trimList.forEach(function (t, idx) {
@@ -8096,7 +8516,7 @@
       dummy.updateMatrix();
       trims.setMatrixAt(idx, dummy.matrix);
     });
-    arenaScene.add(trims);
+    mapGroup.add(trims);
     var posts = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(0.3, 0.38, 1, 10), stoneDarkMat, postList.length);
     var postGems = new THREE.InstancedMesh(
@@ -8113,7 +8533,7 @@
       postGems.setMatrixAt(idx, dummy.matrix);
     });
     posts.castShadow = true;
-    arenaScene.add(posts); arenaScene.add(postGems);
+    mapGroup.add(posts); mapGroup.add(postGems);
 
     /* ---- Matos de emboscada ----
        Quem entra sem ser visto fica invisível pro time inimigo;
@@ -8126,10 +8546,10 @@
       var group = new THREE.Group();
       group.position.set(x, 0, z);
       var mats = [];
-      var greens = [0x166534, 0x15803d, 0x22c55e, 0x14532d];
+      var greens = theme.bushGreens;
       var leafMats = greens.map(function (gc) {
-        var m = new THREE.MeshStandardMaterial({ color: gc, roughness: 0.9,
-          flatShading: true, transparent: false, opacity: 1 });
+        var m = new THREE.MeshStandardMaterial({ color: gc, map: texLeaf,
+          roughness: 0.95, flatShading: true, transparent: false, opacity: 1 });
         mats.push(m);
         return m;
       });
@@ -8149,7 +8569,7 @@
         if (bi2 % 3 === 0) blob.castShadow = true;
         group.add(blob);
       }
-      var flowerMats = [0xf9a8d4, 0xfde047].map(function (fc2) {
+      var flowerMats = theme.flowers.map(function (fc2) {
         var m = new THREE.MeshStandardMaterial({ color: fc2, roughness: 0.4,
           flatShading: true, transparent: false, opacity: 1 });
         mats.push(m);
@@ -8162,25 +8582,192 @@
           Math.sin(fa2) * rz * 0.68);
         group.add(flower);
       }
-      arenaScene.add(group);
+      mapGroup.add(group);
       bushes.push({ x: x, z: z, rx: rx, rz: rz, group: group, mats: mats, op: 1 });
     }
     BUSH_SPOTS.forEach(function (b) { addBush(b[0], b[1], b[2], b[3]); });
+
+    /* ---- Ambientação inspirada nas referências (leve: instancing) ----
+       Principal: nuvens ao redor da ilha, árvores em canteiros e
+       anel de luz azul nas torres. Lava: rio de lava embaixo,
+       quedas nas bordas e espinhos de pedra escura. Cerejeiras:
+       árvores rosas, lanternas, portões vermelhos e água embaixo
+       com cachoeiras. Tudo decorativo, sem colisão nova. */
+    (function addDecor() {
+      /* nuvens / fumaça ao redor da ilha flutuante */
+      var cloudMat = new THREE.MeshStandardMaterial({ color: theme.cloud,
+        roughness: 1, flatShading: true, transparent: true,
+        opacity: theme.decor === "lava" ? 0.82 : 0.94 });
+      var clouds = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(1, segN(10), segN(8)), cloudMat, 26);
+      for (var cli = 0; cli < 26; cli++) {
+        var cla = cli / 26 * Math.PI * 2 + (cli % 3) * 0.14;
+        var clr = 50 + (cli % 5) * 7;
+        dummy.position.set(Math.cos(cla) * clr, -11.5 + (cli % 4) * 2.2,
+          Math.sin(cla) * clr * 0.82);
+        dummy.rotation.set(0, cla, 0);
+        dummy.scale.set(6 + (cli % 4) * 2.2, 1.15 + (cli % 3) * 0.35,
+          4 + (cli % 3) * 1.4);
+        dummy.updateMatrix();
+        clouds.setMatrixAt(cli, dummy.matrix);
+      }
+      mapGroup.add(clouds);
+      /* árvores em canteiros (tronco + copa instanciados) */
+      if (theme.trees.length) {
+        var nT = theme.trees.length;
+        var trunks = new THREE.InstancedMesh(
+          new THREE.CylinderGeometry(0.22, 0.34, 2.3, 8),
+          new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.9 }), nT);
+        var planterGrass = new THREE.InstancedMesh(
+          new THREE.CircleGeometry(1.5, segN(20)),
+          new THREE.MeshStandardMaterial({ map: texGrass, roughness: 1 }), nT);
+        var planters = new THREE.InstancedMesh(
+          new THREE.CylinderGeometry(1.55, 1.75, 0.55, 10), stoneDarkMat, nT);
+        var planterRings = new THREE.InstancedMesh(
+          new THREE.TorusGeometry(1.58, 0.07, 7, segN(24)),
+          new THREE.MeshBasicMaterial({ color: theme.edgeGlow }), nT);
+        var canopies = new THREE.InstancedMesh(
+          new THREE.SphereGeometry(1, segN(10), segN(8)),
+          new THREE.MeshStandardMaterial({ map: texLeaf, roughness: 0.95,
+            flatShading: true }),
+          nT * 3);
+        var canopyCols = theme.canopy.map(function (cc) { return new THREE.Color(cc); });
+        theme.trees.forEach(function (tp, ti2) {
+          dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
+          dummy.position.set(tp[0], 1.35, tp[1]); dummy.updateMatrix();
+          trunks.setMatrixAt(ti2, dummy.matrix);
+          dummy.position.set(tp[0], 0.28, tp[1]); dummy.updateMatrix();
+          planters.setMatrixAt(ti2, dummy.matrix);
+          dummy.rotation.set(-Math.PI / 2, 0, 0);
+          dummy.position.set(tp[0], 0.57, tp[1]); dummy.updateMatrix();
+          planterGrass.setMatrixAt(ti2, dummy.matrix);
+          dummy.rotation.set(0, 0, 0);
+          dummy.rotation.set(Math.PI / 2, 0, 0);
+          dummy.position.set(tp[0], 0.58, tp[1]); dummy.updateMatrix();
+          planterRings.setMatrixAt(ti2, dummy.matrix);
+          [[0, 3.3, 0, 1.85], [-1.05, 2.75, 0.4, 1.25], [1.05, 2.85, -0.4, 1.3]]
+            .forEach(function (cp, ci4) {
+              dummy.rotation.set(0, ti2 + ci4, 0);
+              dummy.position.set(tp[0] + cp[0], cp[1], tp[1] + cp[2]);
+              dummy.scale.set(cp[3], cp[3] * 0.82, cp[3]);
+              dummy.updateMatrix();
+              var idx = ti2 * 3 + ci4;
+              canopies.setMatrixAt(idx, dummy.matrix);
+              if (canopies.setColorAt) canopies.setColorAt(idx, canopyCols[ci4 % 3]);
+            });
+        });
+        trunks.castShadow = true; canopies.castShadow = true;
+        mapGroup.add(trunks); mapGroup.add(planters); mapGroup.add(planterGrass);
+        mapGroup.add(planterRings); mapGroup.add(canopies);
+      }
+      if (theme.decor === "sky") {
+        /* anel de luz azul na base de cada torre */
+        var towerRings = new THREE.InstancedMesh(
+          new THREE.TorusGeometry(2.25, 0.09, 7, segN(28)),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), PILLAR_SPOTS.length);
+        PILLAR_SPOTS.forEach(function (pt, pi2) {
+          dummy.rotation.set(Math.PI / 2, 0, 0); dummy.scale.set(1, 1, 1);
+          dummy.position.set(pt[0], 0.22, pt[1]); dummy.updateMatrix();
+          towerRings.setMatrixAt(pi2, dummy.matrix);
+        });
+        mapGroup.add(towerRings);
+      }
+      if (theme.decor === "lava" || theme.decor === "sakura") {
+        /* rio embaixo da ilha: lava com crosta ou água com reflexo */
+        var lava = theme.decor === "lava";
+        var liquid = new THREE.Mesh(new THREE.CircleGeometry(115, segN(40)),
+          new THREE.MeshBasicMaterial({ map: liquidTexture(lava), fog: true }));
+        liquid.rotation.x = -Math.PI / 2; liquid.position.y = -7;
+        mapGroup.add(liquid);
+        /* quedas nas bordas da ilha */
+        var fallMat = new THREE.MeshBasicMaterial({
+          color: lava ? 0xf97316 : 0x7dd3fc, transparent: true, opacity: 0.55,
+          side: THREE.DoubleSide, depthWrite: false,
+          blending: THREE.AdditiveBlending });
+        [0.5, 2.2, 3.6, 5.3].forEach(function (fa3) {
+          var fall = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 9), fallMat);
+          fall.position.set(Math.cos(fa3) * (ARENA_RX + 1.6), -3.4,
+            Math.sin(fa3) * (ARENA_RZ + 1.6));
+          fall.rotation.y = -fa3 + Math.PI / 2;
+          mapGroup.add(fall);
+        });
+      }
+      if (theme.decor === "lava") {
+        /* espinhos de pedra escura ao redor da fortaleza */
+        var spires = new THREE.InstancedMesh(
+          new THREE.ConeGeometry(1, 1, 7), mat(0x2e211a, 0.95), 14);
+        for (var spi2 = 0; spi2 < 14; spi2++) {
+          var spa2 = spi2 / 14 * Math.PI * 2 + 0.22;
+          var sph = 7 + (spi2 % 4) * 2.2;
+          dummy.position.set(Math.cos(spa2) * (ARENA_RX + 6.5), sph / 2 - 4.5,
+            Math.sin(spa2) * (ARENA_RZ + 6.5));
+          dummy.rotation.set((spi2 % 3 - 1) * 0.07, spa2, (spi2 % 2 ? 0.06 : -0.06));
+          dummy.scale.set(2.2 + (spi2 % 3), sph, 2.2 + (spi2 % 3));
+          dummy.updateMatrix();
+          spires.setMatrixAt(spi2, dummy.matrix);
+        }
+        mapGroup.add(spires);
+      }
+      if (theme.decor === "sakura") {
+        /* lanternas de pedra com luz quente nas rotas */
+        var lampSpots = [[-10,-16],[10,16],[10,-16],[-10,16],
+          [-22,-7],[22,7],[22,-7],[-22,7]];
+        var lampPosts = new THREE.InstancedMesh(
+          new THREE.CylinderGeometry(0.14, 0.2, 1.7, 8), stoneDarkMat, lampSpots.length);
+        var lampBoxes = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(0.55, 0.62, 0.55),
+          new THREE.MeshBasicMaterial({ color: 0xffd9a0 }), lampSpots.length);
+        var lampCaps = new THREE.InstancedMesh(
+          new THREE.ConeGeometry(0.55, 0.4, 4),
+          new THREE.MeshStandardMaterial({ map: texTile, roughness: 0.8 }),
+          lampSpots.length);
+        lampSpots.forEach(function (lp, li2) {
+          dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
+          dummy.position.set(lp[0], 0.85, lp[1]); dummy.updateMatrix();
+          lampPosts.setMatrixAt(li2, dummy.matrix);
+          dummy.position.set(lp[0], 2.0, lp[1]); dummy.updateMatrix();
+          lampBoxes.setMatrixAt(li2, dummy.matrix);
+          dummy.rotation.set(0, Math.PI / 4, 0);
+          dummy.position.set(lp[0], 2.52, lp[1]); dummy.updateMatrix();
+          lampCaps.setMatrixAt(li2, dummy.matrix);
+        });
+        mapGroup.add(lampPosts); mapGroup.add(lampBoxes); mapGroup.add(lampCaps);
+        /* portões vermelhos nas bases */
+        [-1, 1].forEach(function (side) {
+          var gate = new THREE.Group();
+          gate.position.set(34.5 * side, 0, 0);
+          var gateMat = new THREE.MeshStandardMaterial({ map: texWood,
+            color: 0xe0655a, roughness: 0.7 });
+          [-3.4, 3.4].forEach(function (gz) {
+            var post = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 5.6, 10), gateMat);
+            post.position.set(0, 2.8, gz); post.castShadow = true;
+            gate.add(post);
+          });
+          var beamTop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 9.6), gateMat);
+          beamTop.position.y = 5.7; beamTop.castShadow = true;
+          gate.add(beamTop);
+          var beamMid = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.38, 7.6), gateMat);
+          beamMid.position.y = 4.55;
+          gate.add(beamMid);
+          mapGroup.add(gate);
+        });
+      }
+    })();
 
     /* Luzes coloridas da arena. No celular fica só a do centro
        (cada luz pontual encarece todos os pixels); o hemisfério
        e o sol compensam pra não perder o clima do lobby. */
     if (!IS_MOBILE) {
-      var aGlowA = new THREE.PointLight(0x2dd4bf, 0.45, 62); aGlowA.position.set(-24, 13, -24); arenaScene.add(aGlowA);
-      var aGlowB = new THREE.PointLight(0xf59e0b, 0.42, 62); aGlowB.position.set(24, 13, 24); arenaScene.add(aGlowB);
+      var aGlowA = new THREE.PointLight(theme.glowA, 0.45, 62); aGlowA.position.set(-24, 13, -24); mapGroup.add(aGlowA);
+      var aGlowB = new THREE.PointLight(theme.glowB, 0.42, 62); aGlowB.position.set(24, 13, 24); mapGroup.add(aGlowB);
     }
-    var aGlowC = new THREE.PointLight(0x38bdf8, IS_MOBILE ? 0.62 : 0.5, 40);
-    aGlowC.position.set(0, 11, 0); arenaScene.add(aGlowC);
+    var aGlowC = new THREE.PointLight(theme.glowC, IS_MOBILE ? 0.62 : 0.5, 40);
+    aGlowC.position.set(0, 11, 0); mapGroup.add(aGlowC);
 
     /* cristais flutuantes FORA da área de luta (só cenário) */
-    var floatMats = [0xffd23f, 0x2dd4bf, 0xa78bfa].map(function (cc, idx) {
+    var floatMats = theme.floatCols.map(function (cc, idx) {
       return new THREE.MeshStandardMaterial({ color: cc, roughness: 0.25,
-        emissive: [0x92600a, 0x0d5c52, 0x4c1d95][idx], flatShading: true });
+        emissive: theme.floatEmis[idx], flatShading: true });
     });
     for (var fi = 0; fi < 12; fi++) {
       var fa = fi / 12 * Math.PI * 2 + 0.26;
@@ -8188,10 +8775,10 @@
         floatMats[fi % 3]);
       fc.position.set(Math.cos(fa) * (ARENA_RX + 9.5), 5.5 + (fi % 4) * 2.1, Math.sin(fa) * (ARENA_RZ + 9.5));
       fc.name = "arenaCrystal";
-      arenaScene.add(fc);
+      mapGroup.add(fc);
     }
     /* bandeiras com mastro na borda */
-    var flagColors = [0xef4444, 0xfacc15, 0x2dd4bf, 0xa78bfa, 0x38bdf8, 0xf472b6, 0x4ade80, 0xfb923c];
+    var flagColors = theme.flags;
     var poleGeo = new THREE.CylinderGeometry(0.07, 0.09, 3.4, 8);
     var poles = new THREE.InstancedMesh(poleGeo, stoneDarkMat, 8);
     for (var bi = 0; bi < 8; bi++) {
@@ -8206,13 +8793,13 @@
       flag.position.set(bx2, 4.15, bz2);
       flag.rotation.y = -ba + Math.PI / 2;
       flag.name = "arenaFlag";
-      arenaScene.add(flag);
+      mapGroup.add(flag);
     }
-    arenaScene.add(poles);
+    mapGroup.add(poles);
 
     /* ilhotas ao fundo, instanciadas */
-    var rocks = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), mat(0x1c2752, 0.95), 9);
-    var tops = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1.2, 9), mat(0x27366b, 0.95), 9);
+    var rocks = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), mat(theme.rock, 0.95), 9);
+    var tops = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1.2, 9), mat(theme.rockTop, 0.95), 9);
     for (var isl = 0; isl < 9; isl++) {
       var ia = isl / 9 * Math.PI * 2 + 0.4, id = rand(62, 96);
       var ix = Math.cos(ia) * id, iz = Math.sin(ia) * id, iy = rand(-16, 8);
@@ -8229,20 +8816,65 @@
       dummy.updateMatrix();
       tops.setMatrixAt(isl, dummy.matrix);
     }
-    arenaScene.add(rocks); arenaScene.add(tops);
-    var moon = ball(6, 0xfde68a, -72, 52, -95, 0.4);
+    mapGroup.add(rocks); mapGroup.add(tops);
+    var moon = ball(6, theme.moon, -72, 52, -95, 0.4);
     moon.castShadow = false;
-    moon.material.emissive = new THREE.Color(0x92600a);
-    arenaScene.add(moon);
+    moon.material.emissive = new THREE.Color(theme.moonEmissive);
+    mapGroup.add(moon);
+    /* ---- DROPS DE VIDA em lugar fixo ----
+       Base verde marcada no piso (textura) + anel, feixe de luz e
+       orbe com cruz flutuando: dá pra ver de longe onde o drop está
+       e onde ele vai voltar. Pegou, some e renasce no mesmo ponto
+       em 18s — o anel enche mostrando a contagem. */
+    DROP_SPOTS.forEach(function (d, di) {
+      var group = new THREE.Group();
+      group.position.set(d[0], 0, d[1]);
+      group.name = "healDrop";
+      var padRing = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.95, segN(36)),
+        new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true,
+          opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }));
+      padRing.rotation.x = -Math.PI / 2; padRing.position.y = 0.07;
+      group.add(padRing);
+      var padDisc = new THREE.Mesh(new THREE.CircleGeometry(1.55, segN(36)),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true,
+          opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+      padDisc.rotation.x = -Math.PI / 2; padDisc.position.y = 0.06;
+      group.add(padDisc);
+      var beamDrop = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.85, 10, segN(18), 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true,
+          opacity: 0.13, side: THREE.DoubleSide, depthWrite: false,
+          blending: THREE.AdditiveBlending }));
+      beamDrop.position.y = 5;
+      group.add(beamDrop);
+      var orbGroup = new THREE.Group();
+      orbGroup.position.y = 1.5;
+      var orb = ball(0.62, 0x22c55e, 0, 0, 0, 0.3);
+      orb.material.emissive = new THREE.Color(0x15803d);
+      orb.castShadow = false;
+      orbGroup.add(orb);
+      var crossMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
+        roughness: 0.35, emissive: 0x86efac, flatShading: true });
+      var crossV = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.92, 0.3), crossMat);
+      var crossH = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.3, 0.3), crossMat);
+      orbGroup.add(crossV); orbGroup.add(crossH);
+      group.add(orbGroup);
+      mapGroup.add(group);
+      healDrops.push({ kind: "hp", x: d[0], z: d[1], group: group,
+        orbGroup: orbGroup, beam: beamDrop, padRing: padRing, padDisc: padDisc,
+        active: true, timer: 0, t: di * 1.7 });
+    });
+
     /* cenário parado congelado: CPU livre pro jogo */
-    freezeStatic(arenaScene, ["crystal", "arenaCrystal", "arenaFlag", "arenaFlame"]);
-  })();
-  var crystalMesh = arenaScene.getObjectByName("crystal");
-  var arenaCrystals = [], arenaFlags = [];
-  arenaScene.traverse(function (o) {
-    if (o.name === "arenaCrystal") { o.userData.baseY = o.position.y; arenaCrystals.push(o); }
-    if (o.name === "arenaFlag") arenaFlags.push(o);
-  });
+    freezeStatic(mapGroup, ["crystal", "arenaCrystal", "arenaFlag", "arenaFlame", "healDrop"]);
+    crystalMesh = mapGroup.getObjectByName("crystal");
+    arenaCrystals = []; arenaFlags = [];
+    mapGroup.traverse(function (o) {
+      if (o.name === "arenaCrystal") { o.userData.baseY = o.position.y; arenaCrystals.push(o); }
+      if (o.name === "arenaFlag") arenaFlags.push(o);
+    });
+  }
+  buildArena(selectedMap);
 
   /* pontos de nascimento */
   var SPAWNS = [];
@@ -8269,10 +8901,10 @@
      estrutura que pessoas ocupariam num futuro online com servidor.
      Hoje, aliados e inimigos são bots. */
   var state = "lobby"; /* lobby | playing | paused | ended */
-  var fighters = [], projectiles = [], bombs = [], pickups = [], pendingStrikes = [];
+  var fighters = [], projectiles = [], bombs = [], pendingStrikes = [];
   var slowMoT = 0, lastStamWarn = -9;
   var player = null, matchTime = MATCH_TIME, elapsed = 0, shake = 0;
-  var pickupTimer = 5, camPos = new THREE.Vector3(0, 30, 40);
+  var camPos = new THREE.Vector3(0, 30, 40);
   /* câmera movimentável: yaw gira ao redor, dist é o zoom */
   var camYaw = 0, camDist = 24.5, camYawTarget = 0, camDistTarget = 24.5;
   function resetCamera() { camYawTarget = 0; camDistTarget = 24.5; }
@@ -8393,8 +9025,8 @@
     fighters.forEach(function (f) { arenaScene.remove(f.model.root); });
     projectiles.forEach(function (p) { arenaScene.remove(p.mesh); });
     bombs.forEach(function (b) { arenaScene.remove(b.mesh); arenaScene.remove(b.ringMesh); });
-    pickups.forEach(function (p) { arenaScene.remove(p.group); });
-    fighters = []; projectiles = []; bombs = []; pickups = []; pendingStrikes = [];
+    fighters = []; projectiles = []; bombs = []; pendingStrikes = [];
+    resetHealDrops();
     lockedTarget = null;
     $("lockChip").hidden = true;
     if (lockRing) lockRing.visible = false;
@@ -8406,6 +9038,7 @@
     setScoreOpen(false);
   }
   function startMatch() {
+    buildArena(selectedMap);
     clearMatch();
     matchMode = gameMode;
     matchFloor = rankedProgress.floor;
@@ -8475,7 +9108,6 @@
       }
     }
     matchTime = matchMode === "ranked" ? RANKED_TIME : MATCH_TIME;
-    pickupTimer = 6;
     state = "playing";
     updateMusic(); /* a música é do lobby: some na partida */
     document.body.classList.remove("inLobby");
@@ -8493,14 +9125,15 @@
     camYaw = camYawTarget = 0; camDist = camDistTarget = 24.5;
     camPos.set(player.x, 31, player.z + 24.5);
     attackHeld = false; blockHeld = false; slowMoT = 0;
+    var mapName = MAPS[currentMapIdx].name;
     if (matchMode === "ranked") {
-      setCombatStatus("Andar " + matchFloor + ": termine no TOP 3 pra subir!", "gold", 3.2);
+      setCombatStatus(mapName + " · Andar " + matchFloor + ": termine no TOP 3! Drops verdes curam 25%", "gold", 3.4);
       toast("TOP 3 SOBEM!", "teal");
     } else if (matchMode === "team") {
-      setCombatStatus("Seu time é o azul — toque num inimigo ou no ícone dele pra travar o alvo", "good", 3.4);
+      setCombatStatus(mapName + " · Seu time é o azul · drops verdes fixos curam 25% da vida", "good", 3.4);
       toast("3V3!", "teal");
     } else {
-      setCombatStatus("Toque num inimigo pra travar o alvo nele · Defesa bloqueia · Shift esquiva", "", 3.4);
+      setCombatStatus(mapName + " · Drops verdes fixos curam 25% da vida e voltam no mesmo lugar", "", 3.4);
       toast("DEFENDA E ESQUIVE!", "");
     }
     beep(523, 0.16, "triangle", 0.07);
@@ -10081,12 +10714,14 @@
           if (bd2 < bushD) { bushD = bd2; ai.goalBush = b; }
         });
       }
-      /* vida baixa: corre pra um coração se tiver */
+      /* vida baixa: corre pro drop de vida — o lugar é fixo e ele
+         sabe onde fica; se faltam poucos segundos pra voltar,
+         já vai esperando no ponto */
       ai.goalPickup = null;
-      if (f.hp < f.maxHp * 0.42) {
-        var bestD = 30;
-        pickups.forEach(function (p) {
-          if (p.kind !== "hp") return;
+      if (f.hp < f.maxHp * 0.55) {
+        var bestD = 46;
+        healDrops.forEach(function (p) {
+          if (!p.active && p.timer > 4) return;
           var d = dist2(f.x, f.z, p.x, p.z);
           if (d < bestD) { bestD = d; ai.goalPickup = p; }
         });
@@ -10401,21 +11036,23 @@
     if (f.turboT > 0 && spd > 4 && Math.random() < dt * 26) {
       arenaFx.burst(f.x, 0.8, f.z, 0xec4899, 1, 0.6, 0.7, 1.2);
     }
-    /* coleta de itens */
-    for (var i = pickups.length - 1; i >= 0; i--) {
-      var p = pickups[i];
-      if (dist2(f.x, f.z, p.x, p.z) < 1.9) {
-        if (p.kind === "hp") { if (f.hp >= f.maxHp) continue; heal(f, 42); }
-        else {
-          f.mana = Math.min(f.maxMana, f.mana + 60);
-          f.stamina = f.maxStamina;
-          f.exhaustedT = 0; f.blockLock = false;
-          arenaFx.burst(f.x, 2, f.z, 0x38bdf8, 20, 5, 0.6, 6);
-          if (f.isPlayer) { toast("+60 MANA · STAMINA CHEIA!", "teal"); updateHUD(); }
+    /* drop de vida fixo: cura 25% da vida máxima, some e volta
+       no mesmo ponto em 18s. Vida cheia não gasta o drop. */
+    for (var i = 0; i < healDrops.length; i++) {
+      var p = healDrops[i];
+      if (!p.active || f.hp >= f.maxHp) continue;
+      if (dist2(f.x, f.z, p.x, p.z) < 2.1) {
+        heal(f, Math.round(f.maxHp * HEAL_DROP_PCT));
+        p.active = false; p.timer = HEAL_DROP_RESPAWN;
+        p.orbGroup.visible = false; p.beam.visible = false;
+        p.padDisc.material.opacity = 0.08;
+        arenaFx.ring(p.x, 0.3, p.z, 0x4ade80, 3.4, 0.5);
+        if (f.isPlayer) {
+          sndPickup();
+          toast("+25% DE VIDA!", "teal");
+          updateHUD();
         }
-        if (f.isPlayer) sndPickup();
-        arenaScene.remove(p.group);
-        pickups.splice(i, 1);
+        break;
       }
     }
     f.model.root.position.set(f.x, f.y, f.z);
@@ -10603,42 +11240,45 @@
     }
   }
 
-  function spawnPickup() {
-    if (pickups.length >= 3) return;
-    var kind = Math.random() < 0.62 ? "hp" : "energy";
-    var a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * 0.82;
-    var x = Math.cos(a) * ARENA_RX * rr, z = Math.sin(a) * ARENA_RZ * rr;
-    for (var i = 0; i < obstacles.length; i++) {
-      if (dist2(x, z, obstacles[i].x, obstacles[i].z) < obstacles[i].r + 2.4) return;
-    }
-    for (var wi3 = 0; wi3 < walls.length; wi3++) {
-      if (pointSeg(x, z, walls[wi3].x1, walls[wi3].z1, walls[wi3].x2, walls[wi3].z2).d < 2.2) return;
-    }
-    for (var bi3 = 0; bi3 < bushes.length; bi3++) {
-      if (bushAt(x, z) === bushes[bi3]) return;
-    }
-    var group = new THREE.Group();
-    group.position.set(x, 1.35, z);
-    var color = kind === "hp" ? 0x4ade80 : 0xa78bfa;
-    var orb = ball(0.62, color, 0, 0, 0, 0.3);
-    orb.material.emissive = new THREE.Color(color).multiplyScalar(0.6);
-    orb.castShadow = false;
-    group.add(orb);
-    if (kind === "hp") {
-      group.add(box(0.85, 0.3, 0.18, 0xffffff, 0, 0, 0.55));
-      group.add(box(0.3, 0.85, 0.18, 0xffffff, 0, 0, 0.55));
-    } else {
-      var bolt = box(0.3, 0.95, 0.18, 0xfacc15, 0, 0, 0.55);
-      bolt.rotation.z = 0.35;
-      group.add(bolt);
-    }
-    var ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.3, 32),
-      new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -1.22;
-    group.add(ring);
-    arenaScene.add(group);
-    pickups.push({ kind: kind, x: x, z: z, group: group, t: Math.random() * 6 });
+  /* Drops de vida fixos: nascem ativos, ao pegar somem e voltam
+     no MESMO ponto em 18s. O anel da base enche com a contagem. */
+  function resetHealDrops() {
+    healDrops.forEach(function (d) {
+      d.active = true; d.timer = 0;
+      d.orbGroup.visible = true; d.beam.visible = true;
+      d.padRing.scale.set(1, 1, 1); d.padRing.material.opacity = 0.95;
+      d.padDisc.material.opacity = 0.22;
+    });
+  }
+  function updateHealDrops(dt) {
+    healDrops.forEach(function (d) {
+      d.t += dt;
+      if (!d.active && state === "playing") {
+        d.timer -= dt;
+        var prog = clamp(1 - d.timer / HEAL_DROP_RESPAWN, 0, 1);
+        var sc = 0.35 + prog * 0.65;
+        d.padRing.scale.set(sc, sc, 1);
+        d.padRing.material.opacity = 0.35 + prog * 0.6;
+        if (d.timer <= 0) {
+          d.active = true;
+          d.orbGroup.visible = true; d.beam.visible = true;
+          d.padRing.scale.set(1, 1, 1); d.padRing.material.opacity = 0.95;
+          d.padDisc.material.opacity = 0.22;
+          arenaFx.ring(d.x, 0.3, d.z, 0x4ade80, 3.2, 0.55);
+          arenaFx.burst(d.x, 1.6, d.z, 0x4ade80, 16, 4.5, 0.55, 6);
+          if (player && dist2(player.x, player.z, d.x, d.z) < 20)
+            setCombatStatus("Drop de vida voltou no ponto verde!", "good", 1.6);
+        }
+      }
+      if (d.active) {
+        d.orbGroup.position.y = 1.5 + Math.sin(d.t * 3) * 0.26;
+        d.orbGroup.rotation.y += dt * 2.4;
+        var pulse = 1 + Math.sin(d.t * 4.2) * 0.07;
+        d.orbGroup.scale.set(pulse, pulse, pulse);
+        d.beam.material.opacity = 0.11 + Math.sin(d.t * 3.4) * 0.045;
+        d.padRing.material.opacity = 0.8 + Math.sin(d.t * 4.2) * 0.18;
+      }
+    });
   }
 
   function endMatch(winner) {
@@ -11419,8 +12059,6 @@
         }
       }
       updateProjectiles(dt);
-      pickupTimer -= dt;
-      if (pickupTimer <= 0) { pickupTimer = rand(7, 11); spawnPickup(); }
       updateHUD();
     } else if (state === "ended") {
       fighters.forEach(function (f) {
@@ -11430,11 +12068,7 @@
         animateCharacter(f.model, f.ch, dt, elapsed, 0, -1, f.abiT, f.dead);
       });
     }
-    pickups.forEach(function (p) {
-      p.t += dt;
-      p.group.position.y = 1.35 + Math.sin(p.t * 3) * 0.28;
-      p.group.rotation.y += dt * 2.4;
-    });
+    updateHealDrops(dt);
     torchFlames.forEach(function (fl, i) {
       var bs = fl.userData.baseScale || 0.72;
       var flick = 1 + Math.sin(elapsed * 11 + i * 1.7) * 0.17 +
@@ -11443,8 +12077,9 @@
       fl.rotation.z = Math.sin(elapsed * 5 + i * 2.1) * 0.12;
     });
     if (crystalMesh) {
-      crystalMesh.rotation.y += dt * 0.9;
-      crystalMesh.position.y = 3.6 + Math.sin(elapsed * 1.6) * 0.35;
+      crystalMesh.rotation.y += dt * (crystalMesh.userData.spin || 0.9);
+      crystalMesh.position.y = (crystalMesh.userData.baseY || 3.6) +
+        Math.sin(elapsed * 1.6) * 0.35;
     }
     arenaCrystals.forEach(function (cr, ci) {
       cr.rotation.y += dt * (0.7 + ci * 0.05);
