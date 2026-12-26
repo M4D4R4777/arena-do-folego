@@ -258,6 +258,18 @@
   #btnBlock.active { border-color: #bae6fd; box-shadow: 0 0 26px rgba(96,165,250,.95); }
   #btnBlock svg { width: 26px; height: 26px; }
   @keyframes readyPulse { from { box-shadow: 0 8px 20px rgba(0,0,0,.45);} to { box-shadow: 0 0 26px rgba(167,139,250,.95);} }
+  /* Celular: desfoque de vidro por cima do 3D custa FPS de verdade
+     (o compositor refaz o blur a cada frame da arena). No HUD da
+     partida ele sai e o fundo fica um pouco mais fechado pra manter
+     a leitura — o visual continua o mesmo, só sem o vidro fosco. */
+  @media (pointer: coarse) {
+    #topBar, #lockChip, .iconBtn, #combatStatus, #scoreboard,
+    .feedItem, #joyBase { backdrop-filter: none; -webkit-backdrop-filter: none; }
+    #topBar, .iconBtn, .feedItem { background: rgba(9,13,26,.78); }
+    #combatStatus { background: rgba(9,13,26,.82); }
+    #lockChip { background: rgba(60,42,4,.88); }
+    #scoreboard { background: rgba(9,13,26,.94); }
+  }
   #abilityCdTxt { font-size: 15px; line-height: 1; }
   #abilityCdTxt.cost { font-size: 11px; font-weight: 800; color: #bae6fd; }
 
@@ -1449,7 +1461,7 @@
           </div>
         </div>
         <div class="setRow">
-          <label>Modo 60 FPS<small>Ajusta resolução, partículas e sombras sozinho pra manter 60 FPS</small></label>
+          <label>Modo 60 FPS<small>Alivia resolução, partículas e sombras na hora pra segurar 60 FPS</small></label>
           <button class="setToggle" id="setMode60" type="button" role="switch" aria-label="Modo 60 FPS"></button>
         </div>
         <div class="setRow">
@@ -2214,11 +2226,21 @@
       color:th[1], accent:th[2], pants:th[3], hair:th[4] };
   }
   var PROFILE_KEY = "arena-do-folego-perfil-v1";
+  /* Celular/tablet de tela pequena: teto de resolução, sombras e
+     luzes mais leves desde o nascimento (o Galaxy S20, por exemplo,
+     tem tela 1440p — renderizar o jogo nessa resolução com PBR e
+     sombra suave derruba o FPS pra casa dos 30). No PC, nada muda. */
+  var IS_MOBILE = !!(window.matchMedia &&
+    window.matchMedia("(pointer: coarse)").matches &&
+    Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 900);
+  function segN(n) { /* segmentos de geometria redonda no celular */
+    return IS_MOBILE ? Math.max(8, Math.round(n * 0.66)) : n;
+  }
   /* Configurações (engrenagem): sensibilidade, gráficos e volumes.
      Ficam salvas junto do perfil, neste aparelho. */
   var SETTINGS_DEFAULTS = { camSens:1, joySens:1, vibrate:true,
     quality:2, master:0.9, music:0.55, sfx:0.9,
-    fps:false, mode60:false, fxLevel:2 };
+    fps:false, mode60:true, fxLevel:2 };
   function sanitizeSettings(d) {
     var s = {}, src = (d && typeof d === "object") ? d : {};
     function num(v, def, lo, hi) {
@@ -2262,17 +2284,25 @@
   }
   var profile = loadProfile();
   var settings = profile.settings;
-  /* MODO 60 FPS: mede o FPS real e, se cair abaixo de 57, sobe um
-     degrau de alívio (menos partículas → resolução menor → sem
-     mancha/cristal no chão → sem sombras). Se voltar a 60 com folga
-     por alguns segundos, desce o degrau. Tudo sozinho, sem travar. */
-  var perfTier = 0, perfGoodWindows = 0;
+  /* MODO 60 FPS: mede o FPS real em janelas curtas (0,4s) e alivia
+     RÁPIDO e FORTE quando cai: a 30 FPS ele pula vários degraus de
+     uma vez (partículas → resolução → manchas/cristais → sombra
+     menor → sem sombra real, fica a sombra de contato dos pés).
+     Pra voltar a caprichar ele é paciente: só desce um degrau
+     depois de ~4s seguidos a 59+ FPS, pra não ficar oscilando e
+     engasgando a cada troca de resolução. No celular já nasce um
+     degrau aliviado, porque tela 1440p + qualidade Alta é pesado
+     demais pra segurar 60 — se o aparelho aguentar, ele sobe sozinho. */
+  var PERF_MAX_TIER = 5;
+  var perfTier = 0, perfGoodWindows = 0, perfCooldown = 0;
+  if (settings.mode60 && IS_MOBILE) perfTier = 1;
   function perfParticleScale() {
-    return settings.mode60 ? [1, 0.7, 0.5, 0.35, 0.25][perfTier] : 1;
+    return settings.mode60 ? [1, 0.72, 0.52, 0.38, 0.27, 0.18][perfTier] : 1;
   }
   function perfResScale() {
-    return settings.mode60 ? [1, 1, 0.85, 0.7, 0.6][perfTier] : 1;
+    return settings.mode60 ? [1, 0.9, 0.8, 0.7, 0.62, 0.55][perfTier] : 1;
   }
+  function perfStartTier() { return IS_MOBILE ? 1 : 0; }
   function fxLevelMult() { return [0.35, 0.7, 1][settings.fxLevel]; }
   gameMode = profile.mode;
   function saveProfile() {
@@ -2617,6 +2647,7 @@
   /* ================= THREE: base ================= */
   var canvas = $("scene");
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true,
+    alpha: false, stencil: false, depth: true,
     powerPreference: "high-performance", failIfMajorPerformanceCaveat: false });
   renderer.setClearColor(0x131c42, 1);
   /* Se o contexto WebGL cair ao girar/trocar de tela cheia, pede
@@ -2636,7 +2667,9 @@
     renderer.toneMappingExposure = 1.02;
   }
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  /* PCFSoft é a sombra mais cara que existe; no celular o PCF comum
+     com mapa menor entrega quase o mesmo visual por bem menos. */
+  renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   var camera = new THREE.PerspectiveCamera(48, 1, 0.1, 400);
   /* Tamanho real da área visível: visualViewport manda no celular
      (barra do navegador, tela cheia e rotação mudam innerWidth/
@@ -2682,9 +2715,13 @@
     var v = viewportSize();
     var rv = rawViewport();
     lastViewW = v.w; lastViewH = v.h; lastRawW = rv.w; lastRawH = rv.h;
-    /* teto de resolução conforme a qualidade nas Configurações */
-    var prCap = [1, 1.5, 2][settings.quality] * perfResScale();
-    renderer.setPixelRatio(Math.max(0.5, Math.min(prCap, window.devicePixelRatio || 1)));
+    /* Teto de resolução: no celular, qualidade Alta = 1,5x (não 2x).
+       Numa tela 1440p isso corta ~44% dos pixels desenhados sem
+       borrar a imagem — é o maior ganho de FPS que existe aqui.
+       O Modo 60 ainda multiplica pelo degrau de alívio atual. */
+    var prCap = (IS_MOBILE ? [0.85, 1.15, 1.5] : [1, 1.5, 2])[settings.quality] *
+      perfResScale();
+    renderer.setPixelRatio(Math.max(0.45, Math.min(prCap, window.devicePixelRatio || 1)));
     renderer.setSize(v.w, v.h, false);
     canvas.style.width = v.w + "px";
     canvas.style.height = v.h + "px";
@@ -2729,7 +2766,7 @@
     return m;
   }
   function ball(r, color, x, y, z, rough) {
-    var m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat(color, rough == null ? 0.6 : rough));
+    var m = new THREE.Mesh(new THREE.SphereGeometry(r, segN(18), segN(14)), mat(color, rough == null ? 0.6 : rough));
     m.position.set(x || 0, y || 0, z || 0);
     m.castShadow = true;
     return m;
@@ -2757,12 +2794,16 @@
     var ringGeo = null, groundGeo = null, shardGeo = null;
     function cap(kind) {
       var q = settings.quality;
-      var ground = [0, 10, 18][q], shard = [0, 0, 42][q];
+      var ground = [0, 8, 14][q], shard = [0, 0, 30][q];
       if (settings.fxLevel === 0) { ground = 0; shard = 0; }
       else if (settings.fxLevel === 1) { ground = Math.ceil(ground / 2); shard = 0; }
-      if (settings.mode60 && perfTier >= 3) ground = 0;
       if (settings.mode60 && perfTier >= 2) shard = 0;
-      return { particle: [90, 180, 300][q], ring: [10, 18, 28][q],
+      if (settings.mode60 && perfTier >= 3) ground = Math.ceil(ground / 2);
+      if (settings.mode60 && perfTier >= 4) ground = 0;
+      /* cada partícula é um desenho separado na GPU: teto menor =
+         menos custo, e o efeito continua bonito porque as que
+         ficam são as mais novas (as velhas são reaproveitadas) */
+      return { particle: [64, 110, 170][q], ring: [8, 14, 20][q],
         ground: ground, shard: shard }[kind];
     }
     function getSprite() {
@@ -2798,7 +2839,7 @@
         if (rings.length >= cap("ring")) {
           var oldR = rings.shift(); scene.remove(oldR.m); ringPool.push(oldR.m);
         }
-        if (!ringGeo) ringGeo = new THREE.RingGeometry(0.82, 1, 42);
+        if (!ringGeo) ringGeo = new THREE.RingGeometry(0.82, 1, segN(42));
         var m = ringPool.pop();
         if (!m) m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
           transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
@@ -2816,7 +2857,7 @@
         if (grounds.length >= cap("ground")) {
           var oldG = grounds.shift(); scene.remove(oldG.m); groundPool.push(oldG.m);
         }
-        if (!groundGeo) groundGeo = new THREE.CircleGeometry(1, 26);
+        if (!groundGeo) groundGeo = new THREE.CircleGeometry(1, segN(26));
         var m = groundPool.pop();
         if (!m) m = new THREE.Mesh(groundGeo, new THREE.MeshBasicMaterial({
           transparent: true, depthWrite: false }));
@@ -3376,7 +3417,7 @@
       return m;
     }
     function SPH(r, material, x, y, z, sx, sy, sz) {
-      var m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 13), material);
+      var m = new THREE.Mesh(new THREE.SphereGeometry(r, segN(18), segN(13)), material);
       m.castShadow = true;
       m.position.set(x || 0, y || 0, z || 0);
       if (sx || sy || sz) m.scale.set(sx || 1, sy || 1, sz || 1);
@@ -3389,7 +3430,7 @@
       return m;
     }
     function TOR(R, tube, material, x, y, z, arc) {
-      var m = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 9, 24, arc || Math.PI * 2), material);
+      var m = new THREE.Mesh(new THREE.TorusGeometry(R, tube, segN(9), segN(24), arc || Math.PI * 2), material);
       m.castShadow = true;
       m.position.set(x || 0, y || 0, z || 0);
       return m;
@@ -3648,7 +3689,7 @@
     /* base de cabelo: calota + nuca */
     function hairCap(color, backLen) {
       var cap = new THREE.Mesh(
-        new THREE.SphereGeometry(headR * 1.04, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        new THREE.SphereGeometry(headR * 1.04, segN(24), segN(16), 0, Math.PI * 2, 0, Math.PI * 0.58),
         M(color, 0.8));
       cap.castShadow = true;
       cap.position.set(0, 0.045, -0.035);
@@ -3674,7 +3715,7 @@
       case "hood": case "darkhood": {
         var hoodColor = ch.accessory === "darkhood" ? 0x111827 : 0x1e293b;
         var hood = new THREE.Mesh(
-          new THREE.SphereGeometry(headR * 1.22, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.78),
+          new THREE.SphereGeometry(headR * 1.22, segN(24), segN(16), 0, Math.PI * 2, 0, Math.PI * 0.78),
           M(hoodColor, 0.85));
         hood.castShadow = true;
         hood.position.set(0, 0.1, -0.1); hood.rotation.x = -0.3;
@@ -3695,7 +3736,7 @@
       }
       case "helmet": {
         var dome = new THREE.Mesh(
-          new THREE.SphereGeometry(headR * 1.14, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
+          new THREE.SphereGeometry(headR * 1.14, segN(24), segN(16), 0, Math.PI * 2, 0, Math.PI * 0.62),
           M(0x4b5563, 0.35, 0.7));
         dome.castShadow = true; dome.position.y = 0.06;
         acc.add(dome);
@@ -3729,7 +3770,7 @@
       case "cap": {
         hairCap(0x111827, 0.5);
         var capTop = new THREE.Mesh(
-          new THREE.SphereGeometry(headR * 1.1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
+          new THREE.SphereGeometry(headR * 1.1, segN(24), segN(14), 0, Math.PI * 2, 0, Math.PI * 0.5),
           M(0xf97316, 0.75));
         capTop.castShadow = true; capTop.position.y = 0.1; capTop.rotation.x = -0.12;
         acc.add(capTop);
@@ -3877,7 +3918,7 @@
       case "plumehelm": { /* elmo de cavaleiro com pluma que balança */
         hairCap(ch.hair, 0.4);
         var helmDome = new THREE.Mesh(
-          new THREE.SphereGeometry(headR * 1.14, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+          new THREE.SphereGeometry(headR * 1.14, segN(24), segN(14), 0, Math.PI * 2, 0, Math.PI * 0.55),
           M(0x94a3b8, 0.32, 0.72));
         helmDome.castShadow = true; helmDome.position.y = 0.12; acc.add(helmDome);
         var helmBand = TOR(headR * 1.08, 0.05, matGold, 0, 0.24, 0);
@@ -4689,19 +4730,19 @@
     weaponTip.position.set(tipLocal[0], tipLocal[1], tipLocal[2]);
     (ch.weapon === "bow" ? weaponL : weapon).add(weaponTip);
     /* sombra de contato: ancora os pés no chão */
-    var blob = new THREE.Mesh(new THREE.CircleGeometry(0.92, 28),
+    var blob = new THREE.Mesh(new THREE.CircleGeometry(0.92, segN(28)),
       new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.42, depthWrite: false }));
     blob.rotation.x = -Math.PI / 2; blob.position.y = 0.025;
     root.add(blob);
     /* anel no chão */
     var ringMat = new THREE.MeshBasicMaterial({ color: ch.color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
-    var ring = new THREE.Mesh(new THREE.RingGeometry(0.74, 0.95, 40), ringMat);
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.74, 0.95, segN(40)), ringMat);
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06;
     root.add(ring);
     /* efeitos da skin por raridade */
     var extras = [], auraMat = null;
     if (skinIdx >= 2) { /* rara+: anel duplo brilhante */
-      var ring2 = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.13, 40),
+      var ring2 = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.13, segN(40)),
         new THREE.MeshBasicMaterial({ color: ch.accent, transparent: true, opacity: 0.75,
           side: THREE.DoubleSide, depthWrite: false }));
       ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.05;
@@ -4711,7 +4752,7 @@
       cape(matAccentCloth, 1.0, 1.75, 0xfacc15);
       auraMat = new THREE.MeshBasicMaterial({ color: ch.color, transparent: true,
         opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending });
-      var aura = new THREE.Mesh(new THREE.SphereGeometry(1.6, 18, 12), auraMat);
+      var aura = new THREE.Mesh(new THREE.SphereGeometry(1.6, segN(18), segN(12)), auraMat);
       aura.position.y = 1.6; root.add(aura);
       extras.push({ obj: aura, kind: "aura", baseY: 1.6, phase: 0 });
       var nCr = skinIdx >= 4 ? 4 : 3;
@@ -4728,11 +4769,23 @@
       extras.push({ obj: halo2, kind: "halo", baseY: 0.82, phase: 0 });
     }
     /* escudo (escondido) */
-    var shield = new THREE.Mesh(new THREE.SphereGeometry(1.8, 20, 14),
+    var shield = new THREE.Mesh(new THREE.SphereGeometry(1.8, segN(20), segN(14)),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, depthWrite: false }));
     shield.position.y = 1.65; shield.visible = false;
     root.add(shield);
     matAccent.side = THREE.DoubleSide;
+    /* Sombra só das peças grandes: gema, fivela, punho e enfeite
+       pequeno não aparecem no mapa de sombra, mas cada um custava
+       um desenho na passagem de sombra — com 10 lutadores na arena
+       isso era centenas de desenhos jogados fora por frame. */
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.geometry) { o.userData.canCast = false; return; }
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      var bs = o.geometry.boundingSphere;
+      var sc = Math.max(Math.abs(o.scale.x), Math.abs(o.scale.y), Math.abs(o.scale.z));
+      o.userData.canCast = !!(bs && bs.radius * sc >= 0.34);
+      if (!o.userData.canCast) o.castShadow = false;
+    });
     return { root: root, body: body, head: head,
              armL: armL, armR: armRr, elbowL: armLObj.elbow, elbowR: armRObj.elbow,
              legL: legL, legR: legRr, kneeL: legLObj.knee, kneeR: legRObj.knee,
@@ -4769,6 +4822,8 @@
     return v;
   }
   function setModelOpacity(model, op) {
+    if (model._opApplied === op) return;
+    model._opApplied = op;
     model.mats.forEach(function (m) {
       var base = m.userData.baseOpacity == null ? 1 : m.userData.baseOpacity;
       m.transparent = op < 1 || base < 1;
@@ -6367,8 +6422,8 @@
     try {
       if (!thumbRenderer) {
         thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true,
-          preserveDrawingBuffer: true });
-        thumbRenderer.setSize(144, 180);
+          stencil: false, preserveDrawingBuffer: true });
+        thumbRenderer.setSize(112, 140);
         thumbRenderer.setPixelRatio(1);
         thumbRenderer.outputEncoding = THREE.sRGBEncoding;
         if (THREE.ACESFilmicToneMapping) {
@@ -6392,7 +6447,7 @@
         var tring = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.1, 40), thumbRingMat);
         tring.rotation.x = -Math.PI / 2; tring.position.y = 0.02;
         thumbScene.add(tring);
-        thumbCam = new THREE.PerspectiveCamera(33, 144 / 180, 0.1, 60);
+        thumbCam = new THREE.PerspectiveCamera(33, 112 / 140, 0.1, 60);
         thumbCam.position.set(0.7, 2.05, 6.9);
         thumbCam.lookAt(0, 1.52, 0);
       }
@@ -6422,12 +6477,21 @@
       var parts = img.getAttribute("data-thumb").split("|");
       var key = parts[0] + "|" + parts[1];
       if (thumbCache[key]) { img.src = thumbCache[key]; return; }
-      thumbQueue.push({ img: img, charIdx: +parts[0], skinIdx: +parts[1] });
+      var jaNaFila = thumbQueue.some(function (j) {
+        return j.charIdx === +parts[0] && j.skinIdx === +parts[1];
+      });
+      if (!jaNaFila) thumbQueue.push({ img: img, charIdx: +parts[0], skinIdx: +parts[1] });
     });
     processThumbQueue();
   }
   function processThumbQueue() {
     if (thumbBusy || !thumbQueue.length) return;
+    /* Miniatura é trabalho de lobby: renderizar modelo 3D + PNG no
+       meio da partida rouba frame do jogo. Espera a partida acabar. */
+    if (typeof state !== "undefined" && state === "playing") {
+      setTimeout(processThumbQueue, 600);
+      return;
+    }
     thumbBusy = true;
     setTimeout(function () {
       var job = thumbQueue.shift();
@@ -6444,17 +6508,28 @@
       }
       thumbBusy = false;
       processThumbQueue();
-    }, 40);
+    }, 24);
   }
   function charBadge(ch) {
     return (ch.element && ELEMENT_ICONS[ch.element]) || WEAPON_ICONS[ch.weapon] || "⭐";
+  }
+
+  /* Cenário parado não precisa recalcular posição todo frame:
+     congela a matriz das peças estáticas (tocha, cristal e bandeira
+     que se mexem ficam de fora). Menos conta de CPU por frame. */
+  function freezeStatic(root, skipNames) {
+    (function walk(o) {
+      if (skipNames && skipNames.indexOf(o.name) >= 0) return;
+      o.children.slice().forEach(walk);
+      if (o !== root) { o.updateMatrix(); o.matrixAutoUpdate = false; }
+    })(root);
   }
 
   /* ================= LOBBY 3D ================= */
   var lobbyScene = new THREE.Scene();
   lobbyScene.background = new THREE.Color(0x0d1430);
   lobbyScene.fog = new THREE.Fog(0x0d1430, 26, 60);
-  lobbyScene.add(new THREE.HemisphereLight(0xbcd3ff, 0x1c2440, 0.72));
+  lobbyScene.add(new THREE.HemisphereLight(0xbcd3ff, 0x1c2440, IS_MOBILE ? 0.84 : 0.72));
   var lobbySun = new THREE.DirectionalLight(0xfff2d8, 1.05);
   lobbySun.position.set(6, 14, 8);
   lobbySun.castShadow = true;
@@ -6554,9 +6629,13 @@
       flame.name = "lobbyFlame";
       lobbyGroup.add(flame);
     }
-    /* luzes coloridas da vitrine */
-    var glowA = new THREE.PointLight(0x2dd4bf, 0.42, 30); glowA.position.set(-8, 6, 6); lobbyGroup.add(glowA);
-    var glowB = new THREE.PointLight(0xf59e0b, 0.36, 30); glowB.position.set(8, 6, 5); lobbyGroup.add(glowB);
+    /* Luzes coloridas da vitrine. Cada luz pontual encarece TODOS os
+       pixels de TODOS os materiais padrão — no celular ficam só o
+       holofote e o contorno, e o hemisfério compensa o brilho. */
+    if (!IS_MOBILE) {
+      var glowA = new THREE.PointLight(0x2dd4bf, 0.42, 30); glowA.position.set(-8, 6, 6); lobbyGroup.add(glowA);
+      var glowB = new THREE.PointLight(0xf59e0b, 0.36, 30); glowB.position.set(8, 6, 5); lobbyGroup.add(glowB);
+    }
     lobbySpotLight = new THREE.PointLight(0xfff7cc, 0.62, 20);
     lobbySpotLight.position.set(0, 8.5, 5.5); lobbyGroup.add(lobbySpotLight);
     var rim = new THREE.PointLight(0x38bdf8, 0.5, 24); rim.position.set(0, 5.5, -7); lobbyGroup.add(rim);
@@ -6609,6 +6688,7 @@
     if (o.name === "lobbyCrystal") { o.userData.baseY = o.position.y; lobbyCrystals.push(o); }
     if (o.name === "lobbyFlame") lobbyFlames.push(o);
   });
+  freezeStatic(lobbyGroup, ["lobbyCrystal", "lobbyFlame"]);
   var lobbyModels = CHARS.map(function (ch, i) {
     var sk = equippedSkinIdx(ch.id);
     var model = buildCharacter(ch, sk);
@@ -6647,7 +6727,7 @@
       var wantShadow = i === selectedIdx;
       if (lm.shadowOn !== wantShadow) {
         lm.shadowOn = wantShadow;
-        lm.model.root.traverse(function (o) { if (o.isMesh) o.castShadow = wantShadow; });
+        lm.model.root.traverse(function (o) { if (o.isMesh) o.castShadow = wantShadow && o.userData.canCast !== false; });
       }
       if (i === selectedIdx) {
         lm.model.root.visible = true;
@@ -7607,8 +7687,8 @@
   var arenaScene = new THREE.Scene();
   arenaScene.background = new THREE.Color(0x101736);
   arenaScene.fog = new THREE.Fog(0x101736, 75, 170);
-  arenaScene.add(new THREE.HemisphereLight(0xbcd3ff, 0x232c4d, 0.78));
-  var arenaSun = new THREE.DirectionalLight(0xfff2d8, 1.1);
+  arenaScene.add(new THREE.HemisphereLight(0xbcd3ff, 0x232c4d, IS_MOBILE ? 0.9 : 0.78));
+  var arenaSun = new THREE.DirectionalLight(0xfff2d8, IS_MOBILE ? 1.18 : 1.1);
   arenaSun.position.set(28, 46, 18);
   arenaSun.castShadow = true;
   arenaSun.shadow.mapSize.set(1536, 1536);
@@ -7620,27 +7700,109 @@
   var obstacles = []; /* círculos {x,z,r}: cristal e pilares */
   var walls = [];     /* segmentos {x1,z1,x2,z2,r}: paredes retas/curvadas */
   var bushes = [];    /* matos {x,z,rx,rz,group,mats} */
+  /* Posições com lógica de partida (as mesmas de sempre, colisão e
+     visão intactas): matos guardam as rotas e as bases pra emboscada,
+     pilares marcam os quatro quadrantes. O desenho do piso usa estas
+     mesmas coordenadas, então a marcação no chão diz a verdade. */
+  var BUSH_SPOTS = [[-22,0,4.6,3.4],[22,0,4.6,3.4],[0,-19,5.2,3.2],[0,19,5.2,3.2],
+    [-9,-17,4.2,3.0],[9,17,4.2,3.0],[9,-17,4.2,3.0],[-9,17,4.2,3.0],
+    [-30,-14,4.0,3.0],[30,14,4.0,3.0],[30,-14,4.0,3.0],[-30,14,4.0,3.0]];
+  var PILLAR_SPOTS = [[-18,-13],[18,-13],[-18,13],[18,13]];
   var torchFlames = [];
 
+  /* Piso desenhado como mapa de verdade: rotas cruzando a arena,
+     anel de disputa ao redor do cristal, bases azul/vermelha nas
+     pontas, zona de emboscada marcada sob cada mato e base de pedra
+     sob cada pilar. Tudo numa textura só (um desenho na GPU) e nas
+     cores do lobby: azul-noite, turquesa e dourado. */
   function arenaFloorTexture() {
     var c = document.createElement("canvas"); c.width = c.height = 1024;
     var g = c.getContext("2d");
-    g.fillStyle = "#232f5c"; g.fillRect(0, 0, 1024, 1024);
-    /* xadrez sutil */
-    for (var i = 0; i < 16; i++) for (var j = 0; j < 16; j++) {
-      if ((i + j) % 2 === 0) { g.fillStyle = "rgba(255,255,255,.045)"; g.fillRect(i * 64, j * 64, 64, 64); }
+    var RX = ARENA_RX + 1.6, RZ = ARENA_RZ + 1.6;
+    function X(wx) { return 512 + wx / RX * 512; }
+    function Y(wz) { return 512 + wz / RZ * 512; }
+    function SX(w) { return w / RX * 512; }
+    function SY(w) { return w / RZ * 512; }
+    /* base em degradê, centro mais claro onde a luta acontece */
+    var grad = g.createRadialGradient(512, 512, 60, 512, 512, 520);
+    grad.addColorStop(0, "#2c3a6e"); grad.addColorStop(0.55, "#232f5c");
+    grad.addColorStop(1, "#161f45");
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024);
+    /* lajotas em losango, bem discretas */
+    g.strokeStyle = "rgba(255,255,255,.045)"; g.lineWidth = 2;
+    for (var d = -16; d <= 16; d++) {
+      g.beginPath(); g.moveTo(512 + d * 64 - 512, 0); g.lineTo(512 + d * 64 + 512, 1024); g.stroke();
+      g.beginPath(); g.moveTo(512 + d * 64 + 512, 0); g.lineTo(512 + d * 64 - 512, 1024); g.stroke();
     }
+    /* rotas: faixa horizontal (base a base) e vertical (cima/baixo),
+       com borda tracejada — é por aqui que o time avança */
+    function lane(x1, z1, x2, z2, w) {
+      g.strokeStyle = "rgba(45,212,191,.10)"; g.lineWidth = SX(w);
+      g.lineCap = "round";
+      g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
+      g.strokeStyle = "rgba(94,234,212,.35)"; g.lineWidth = 3;
+      g.setLineDash([14, 12]);
+      var dx = x2 - x1, dz = z2 - z1, len = Math.sqrt(dx * dx + dz * dz);
+      var nx = -dz / len * w / 2, nz = dx / len * w / 2;
+      [[nx, nz], [-nx, -nz]].forEach(function (o) {
+        g.beginPath(); g.moveTo(X(x1 + o[0]), Y(z1 + o[1]));
+        g.lineTo(X(x2 + o[0]), Y(z2 + o[1])); g.stroke();
+      });
+      g.setLineDash([]);
+    }
+    lane(-34, 0, 34, 0, 8.5);
+    lane(0, -23, 0, 23, 8.5);
+    /* anel de disputa ao redor do cristal + paredes curvas */
+    g.strokeStyle = "rgba(255,210,63,.4)"; g.lineWidth = 4;
+    g.setLineDash([18, 13]);
+    g.beginPath(); g.ellipse(512, 512, SX(13.5), SY(13.5), 0, 0, Math.PI * 2); g.stroke();
+    g.setLineDash([]);
+    /* bases do 3v3: azul à esquerda, vermelha à direita */
+    [[-32, "rgba(56,189,248,.16)", "rgba(56,189,248,.75)"],
+     [32, "rgba(248,113,113,.16)", "rgba(248,113,113,.75)"]].forEach(function (b) {
+      g.fillStyle = b[1];
+      g.beginPath(); g.ellipse(X(b[0]), Y(0), SX(5.6), SY(13), 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = b[2]; g.lineWidth = 4;
+      g.beginPath(); g.ellipse(X(b[0]), Y(0), SX(5.6), SY(13), 0, 0, Math.PI * 2); g.stroke();
+    });
+    /* zona de emboscada sob cada mato */
+    BUSH_SPOTS.forEach(function (b) {
+      g.fillStyle = "rgba(34,197,94,.15)";
+      g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(b[2] + 0.7), SY(b[3] + 0.7), 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(74,222,128,.45)"; g.lineWidth = 3; g.setLineDash([10, 9]);
+      g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(b[2] + 0.7), SY(b[3] + 0.7), 0, 0, Math.PI * 2); g.stroke();
+      g.setLineDash([]);
+    });
+    /* base de pedra sob os pilares dos quadrantes */
+    PILLAR_SPOTS.forEach(function (pt) {
+      g.fillStyle = "rgba(10,15,38,.55)";
+      g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(3.1), SY(3.1), 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(255,210,63,.55)"; g.lineWidth = 4;
+      g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(3.1), SY(3.1), 0, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(94,234,212,.4)"; g.lineWidth = 2.5;
+      g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(2.45), SY(2.45), 0, 0, Math.PI * 2); g.stroke();
+    });
+    /* anéis principais e estrela central */
     function ring(r, color, w) {
       g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2);
       g.strokeStyle = color; g.lineWidth = w; g.stroke();
     }
     ring(492, "rgba(255,210,63,.9)", 14);
-    ring(452, "rgba(94,234,212,.55)", 7);
-    ring(300, "rgba(255,255,255,.14)", 5);
+    ring(462, "rgba(94,234,212,.5)", 6);
+    ring(300, "rgba(255,255,255,.13)", 5);
     ring(120, "rgba(255,210,63,.75)", 9);
-    /* estrela central */
+    /* runas ao redor da borda, como as do pódio do lobby */
+    g.fillStyle = "rgba(255,210,63,.65)";
+    for (var ri = 0; ri < 48; ri++) {
+      var ra = ri / 48 * Math.PI * 2;
+      g.save();
+      g.translate(512 + Math.cos(ra) * 477, 512 + Math.sin(ra) * 477);
+      g.rotate(ra + Math.PI / 2);
+      g.fillRect(-2.5, -9, 5, ri % 4 === 0 ? 18 : 11);
+      g.restore();
+    }
     g.save(); g.translate(512, 512);
-    g.fillStyle = "rgba(255,210,63,.28)";
+    g.fillStyle = "rgba(255,210,63,.3)";
     g.beginPath();
     for (var k = 0; k < 10; k++) {
       var a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? 42 : 104;
@@ -7649,101 +7811,259 @@
     }
     g.closePath(); g.fill(); g.restore();
     /* marcas nos pontos de nascimento */
-    for (var s = 0; s < 6; s++) {
-      var sa = s * Math.PI / 3 + Math.PI / 6;
-      var sx = 512 + Math.cos(sa) * 408, sy = 512 + Math.sin(sa) * 408;
-      g.beginPath(); g.arc(sx, sy, 34, 0, Math.PI * 2);
-      g.strokeStyle = "rgba(94,234,212,.8)"; g.lineWidth = 7; g.stroke();
+    for (var sp = 0; sp < 6; sp++) {
+      var sa = sp * Math.PI / 3 + Math.PI / 6;
+      g.strokeStyle = "rgba(94,234,212,.8)"; g.lineWidth = 6;
+      g.beginPath();
+      g.ellipse(X(Math.cos(sa) * 31), Y(Math.sin(sa) * 21), SX(2.2), SY(2.2), 0, 0, Math.PI * 2);
+      g.stroke();
     }
     var tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
-    tex.anisotropy = 4;
+    tex.anisotropy = IS_MOBILE ? 2 : 4;
+    return tex;
+  }
+  /* Textura das paredes de cobertura: pedra aparelhada com faixa
+     dourada no topo e runa turquesa — acabamento sem peça extra. */
+  function arenaWallTexture() {
+    var c = document.createElement("canvas"); c.width = 256; c.height = 128;
+    var g = c.getContext("2d");
+    g.fillStyle = "#33427a"; g.fillRect(0, 0, 256, 128);
+    var rows = 4, rh = 128 / rows;
+    for (var r = 0; r < rows; r++) {
+      for (var i = -1; i < 4; i++) {
+        var x = i * 72 + (r % 2) * 36, y = r * rh;
+        var shade = ["#39497f", "#2e3c72", "#36477d", "#2b3868"][(r + i + 8) % 4];
+        g.fillStyle = shade; g.fillRect(x + 3, y + 3, 66, rh - 6);
+        g.fillStyle = "rgba(255,255,255,.10)"; g.fillRect(x + 3, y + 3, 66, 5);
+        g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(x + 3, y + rh - 8, 66, 5);
+      }
+    }
+    g.fillStyle = "#b45309"; g.fillRect(0, 0, 256, 13);
+    g.fillStyle = "#f59e0b"; g.fillRect(0, 0, 256, 8);
+    g.fillStyle = "#fde68a"; g.fillRect(0, 8, 256, 3);
+    g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, 112, 256, 16);
+    /* runa central */
+    g.save(); g.translate(128, 66); g.rotate(Math.PI / 4);
+    g.fillStyle = "rgba(45,212,191,.9)"; g.fillRect(-13, -13, 26, 26);
+    g.fillStyle = "#134e4a"; g.fillRect(-7, -7, 14, 14);
+    g.fillStyle = "#99f6e4"; g.fillRect(-3, -3, 6, 6);
+    g.restore();
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = THREE.RepeatWrapping;
+    return tex;
+  }
+  /* Céu em degradê nas cores do lobby (uma esfera, um desenho) */
+  function arenaSkyTexture() {
+    var c = document.createElement("canvas"); c.width = 512; c.height = 256;
+    var g = c.getContext("2d");
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#04061a"); grad.addColorStop(0.45, "#0a1438");
+    grad.addColorStop(0.72, "#0d2b3d"); grad.addColorStop(1, "#041e29");
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    [[110, 70, 90, "rgba(45,212,191,.13)"], [380, 55, 110, "rgba(124,58,237,.12)"],
+     [260, 110, 70, "rgba(255,210,63,.08)"]].forEach(function (n) {
+      var ng = g.createRadialGradient(n[0], n[1], 4, n[0], n[1], n[2]);
+      ng.addColorStop(0, n[3]); ng.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = ng; g.fillRect(n[0] - n[2], n[1] - n[2], n[2] * 2, n[2] * 2);
+    });
+    g.fillStyle = "rgba(207,228,255,.9)";
+    for (var i = 0; i < 260; i++) {
+      var sx = (i * 197) % 512, sy = (i * 89) % 165;
+      g.globalAlpha = 0.35 + (i % 5) * 0.14;
+      g.fillRect(sx, sy, i % 7 === 0 ? 2.4 : 1.4, i % 7 === 0 ? 2.4 : 1.4);
+    }
+    g.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
   (function buildArena() {
-    var floor = new THREE.Mesh(new THREE.CircleGeometry(1, 72),
+    /* Materiais e geometrias compartilhados: o cenário inteiro usa
+       meia dúzia de materiais, e o que se repete (muro da borda,
+       tochas, postes, ilhotas) vai em InstancedMesh — dezenas de
+       peças viram um desenho só na GPU. Beleza sem custo de FPS. */
+    var stoneMat = mat(0x2e3c72, 0.7);
+    var stoneDarkMat = mat(0x1e2a55, 0.72);
+    var goldMat = mat(0xf59e0b, 0.45);
+    goldMat.metalness = 0.35;
+    var bronzeMat = mat(0xb45309, 0.55);
+    var wallMat = new THREE.MeshStandardMaterial({
+      map: arenaWallTexture(), roughness: 0.82, flatShading: true });
+    var dummy = new THREE.Object3D();
+
+    /* céu em degradê combinando com o lobby */
+    var sky = new THREE.Mesh(new THREE.SphereGeometry(165, segN(28), segN(16)),
+      new THREE.MeshBasicMaterial({ map: arenaSkyTexture(),
+        side: THREE.BackSide, fog: false, depthWrite: false }));
+    sky.renderOrder = -1;
+    arenaScene.add(sky);
+
+    var floor = new THREE.Mesh(new THREE.CircleGeometry(1, segN(72)),
       new THREE.MeshStandardMaterial({ map: arenaFloorTexture(), roughness: 0.92 }));
     floor.rotation.x = -Math.PI / 2;
     floor.scale.set(ARENA_RX + 1.6, ARENA_RZ + 1.6, 1);
     floor.receiveShadow = true;
     arenaScene.add(floor);
-    /* plataforma / ilha flutuante oval */
-    var base = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.82, 7, 56), mat(0x1a2450, 0.95));
+    /* plataforma / ilha flutuante oval com borda dourada */
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.82, 7, segN(56)), mat(0x1a2450, 0.95));
     base.scale.set(ARENA_RX + 2.2, 1, ARENA_RZ + 2.2);
     base.position.y = -3.55;
     arenaScene.add(base);
-    var under = new THREE.Mesh(new THREE.ConeGeometry(1, 17, 44), mat(0x141d42, 0.95));
+    var under = new THREE.Mesh(new THREE.ConeGeometry(1, 17, segN(44)), mat(0x141d42, 0.95));
     under.scale.set(ARENA_RX - 7, 1, ARENA_RZ - 5);
     under.rotation.x = Math.PI;
     under.position.y = -15.5;
     arenaScene.add(under);
-    /* muro da borda com postes e tochas */
-    var wallMat = mat(0x2b3868, 0.85);
+
+    /* Muro da borda: 48 segmentos de pedra com acabamento, num
+       desenho só (instancing), alternando dois tons de azul. */
+    var borderGeo = new THREE.BoxGeometry(5.4, 1.5, 0.9);
+    var border = new THREE.InstancedMesh(borderGeo, wallMat, 48);
+    var toneA = new THREE.Color(0xffffff), toneB = new THREE.Color(0xb9c6ee);
     for (var i = 0; i < 48; i++) {
       var a = i / 48 * Math.PI * 2;
-      var seg = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.5, 0.9), wallMat);
-      seg.position.set(Math.cos(a) * (ARENA_RX + 1.1), 0.75, Math.sin(a) * (ARENA_RZ + 1.1));
-      seg.rotation.y = Math.atan2(Math.cos(a) * ARENA_RZ, -Math.sin(a) * ARENA_RX) + Math.PI / 2;
-      seg.castShadow = true; seg.receiveShadow = true;
-      arenaScene.add(seg);
-      if (i % 6 === 0) {
-        var px = Math.cos(a) * (ARENA_RX + 1.1), pz = Math.sin(a) * (ARENA_RZ + 1.1);
-        var torchPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 4.6, 10), mat(0x35457e, 0.7));
-        torchPillar.position.set(px, 2.3, pz);
-        torchPillar.castShadow = true; torchPillar.receiveShadow = true;
-        arenaScene.add(torchPillar);
-        var torchCap = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.5, 0.3, 10), mat(0xb45309, 0.55));
-        torchCap.position.set(px, 4.72, pz);
-        arenaScene.add(torchCap);
-        var flame = i % 12 ? flameMesh(0.72, 0xea580c, 0xf59e0b, 0xfde047)
-          : flameMesh(0.72, 0x0f766e, 0x2dd4bf, 0xccfbf1);
-        flame.position.set(px, 4.88, pz);
-        arenaScene.add(flame);
-        torchFlames.push(flame);
-      }
+      dummy.position.set(Math.cos(a) * (ARENA_RX + 1.1), 0.75,
+        Math.sin(a) * (ARENA_RZ + 1.1));
+      dummy.rotation.set(0,
+        Math.atan2(Math.cos(a) * ARENA_RZ, -Math.sin(a) * ARENA_RX) + Math.PI / 2, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      border.setMatrixAt(i, dummy.matrix);
+      if (border.setColorAt) border.setColorAt(i, i % 2 ? toneB : toneA);
     }
-    /* pilares internos (obstáculos) */
-    [[-18, -13], [18, -13], [-18, 13], [18, 13]].forEach(function (p) {
-      var innerPillar = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.65, 5.6, 10), mat(0x2e3c72, 0.68));
-      innerPillar.position.set(p[0], 2.8, p[1]);
+    border.receiveShadow = true;
+    arenaScene.add(border);
+    /* filete dourado contínuo no topo do muro + brilho turquesa no piso */
+    var topTrim = new THREE.Mesh(new THREE.RingGeometry(0.982, 1.018, segN(96)),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true,
+        opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    topTrim.rotation.x = -Math.PI / 2; topTrim.position.y = 1.52;
+    topTrim.scale.set(ARENA_RX + 1.1, ARENA_RZ + 1.1, 1);
+    arenaScene.add(topTrim);
+    var edgeGlow = new THREE.Mesh(new THREE.RingGeometry(0.985, 1.0, segN(96)),
+      new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+    edgeGlow.rotation.x = -Math.PI / 2; edgeGlow.position.y = 0.05;
+    edgeGlow.scale.set(ARENA_RX + 0.9, ARENA_RZ + 0.9, 1);
+    arenaScene.add(edgeGlow);
+
+    /* Tochas da borda: pilares e taças instanciados, chama viva */
+    var torchPillars = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.46, 0.56, 4.6, 10), stoneMat, 8);
+    var torchCaps = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.66, 0.5, 0.3, 10), bronzeMat, 8);
+    var torchBands = new THREE.InstancedMesh(
+      new THREE.TorusGeometry(0.52, 0.07, 7, segN(18)), goldMat, 8);
+    for (var ti = 0; ti < 8; ti++) {
+      var ta = ti / 8 * Math.PI * 2;
+      var px = Math.cos(ta) * (ARENA_RX + 1.1), pz = Math.sin(ta) * (ARENA_RZ + 1.1);
+      dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
+      dummy.position.set(px, 2.3, pz); dummy.updateMatrix();
+      torchPillars.setMatrixAt(ti, dummy.matrix);
+      dummy.position.set(px, 4.72, pz); dummy.updateMatrix();
+      torchCaps.setMatrixAt(ti, dummy.matrix);
+      dummy.rotation.set(Math.PI / 2, 0, 0);
+      dummy.position.set(px, 3.9, pz); dummy.updateMatrix();
+      torchBands.setMatrixAt(ti, dummy.matrix);
+      var flame = ti % 2 ? flameMesh(0.72, 0xea580c, 0xf59e0b, 0xfde047)
+        : flameMesh(0.72, 0x0f766e, 0x2dd4bf, 0xccfbf1);
+      flame.position.set(px, 4.88, pz);
+      flame.name = "arenaFlame";
+      arenaScene.add(flame);
+      torchFlames.push(flame);
+    }
+    torchPillars.receiveShadow = true;
+    arenaScene.add(torchPillars); arenaScene.add(torchCaps); arenaScene.add(torchBands);
+
+    /* Pilares dos quadrantes: obelisco de 10 lados com base em
+       degrau, faixa dourada, capitel e gema flutuante. Cobertura
+       de verdade: bloqueia tiro e visão (colisão de sempre). */
+    var pillarGeo = new THREE.CylinderGeometry(1.45, 1.65, 5.6, 10);
+    var pillarCapGeo = new THREE.CylinderGeometry(1.95, 1.6, 0.7, 10);
+    var pillarBaseGeo = new THREE.CylinderGeometry(1.85, 2.05, 0.65, 10);
+    var pillarStepGeo = new THREE.CylinderGeometry(2.35, 2.55, 0.34, 10);
+    var pillarBandGeo = new THREE.TorusGeometry(1.52, 0.1, 7, segN(24));
+    var gemGeo = new THREE.OctahedronGeometry(0.42);
+    var gemMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25,
+      emissive: 0x0369a1, flatShading: true });
+    PILLAR_SPOTS.forEach(function (pt) {
+      var step = new THREE.Mesh(pillarStepGeo, stoneDarkMat);
+      step.position.set(pt[0], 0.17, pt[1]); step.receiveShadow = true;
+      arenaScene.add(step);
+      var innerBase = new THREE.Mesh(pillarBaseGeo, stoneDarkMat);
+      innerBase.position.set(pt[0], 0.55, pt[1]); innerBase.castShadow = true;
+      arenaScene.add(innerBase);
+      var innerPillar = new THREE.Mesh(pillarGeo, stoneMat);
+      innerPillar.position.set(pt[0], 3.0, pt[1]);
       innerPillar.castShadow = true; innerPillar.receiveShadow = true;
       arenaScene.add(innerPillar);
-      var innerCap = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.6, 0.7, 10), mat(0xffd23f, 0.5));
-      innerCap.position.set(p[0], 5.95, p[1]); innerCap.castShadow = true;
+      var band = new THREE.Mesh(pillarBandGeo, goldMat);
+      band.rotation.x = Math.PI / 2; band.position.set(pt[0], 4.9, pt[1]);
+      arenaScene.add(band);
+      var innerCap = new THREE.Mesh(pillarCapGeo, goldMat);
+      innerCap.position.set(pt[0], 6.15, pt[1]); innerCap.castShadow = true;
       arenaScene.add(innerCap);
-      var innerBase = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 2.05, 0.65, 10), mat(0x1e2a55, 0.7));
-      innerBase.position.set(p[0], 0.32, p[1]); innerBase.castShadow = true;
-      arenaScene.add(innerBase);
-      var innerGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25,
-          emissive: 0x0369a1, flatShading: true }));
-      innerGem.position.set(p[0], 6.75, p[1]);
+      var innerGem = new THREE.Mesh(gemGeo, gemMat);
+      innerGem.position.set(pt[0], 6.95, pt[1]);
       innerGem.name = "arenaCrystal";
       arenaScene.add(innerGem);
-      obstacles.push({ x: p[0], z: p[1], r: 2.05 });
+      obstacles.push({ x: pt[0], z: pt[1], r: 2.05 });
     });
-    /* cristal central */
-    var crystalBase = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.9, 1.1, 10), mat(0x1e2a55, 0.68));
+
+    /* Cristal central: pedestal com anel dourado, feixe de luz como
+       o holofote do lobby e lascas flutuando ao redor. */
+    var crystalBase = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.9, 1.1, 10), stoneDarkMat);
     crystalBase.position.y = 0.55;
     crystalBase.castShadow = true; crystalBase.receiveShadow = true;
     arenaScene.add(crystalBase);
+    var crystalRing = new THREE.Mesh(new THREE.TorusGeometry(2.62, 0.12, 7, segN(36)), goldMat);
+    crystalRing.rotation.x = Math.PI / 2; crystalRing.position.y = 1.12;
+    arenaScene.add(crystalRing);
+    var beam = new THREE.Mesh(new THREE.ConeGeometry(3.1, 11, segN(28), 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x99f6e4, transparent: true, opacity: 0.055,
+        side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+    beam.position.y = 6.4;
+    arenaScene.add(beam);
     var crystal = new THREE.Mesh(new THREE.OctahedronGeometry(2.1),
       new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.25, metalness: 0.1,
         emissive: 0x0d5c52, transparent: true, opacity: 0.94 }));
     crystal.position.y = 3.6; crystal.castShadow = true;
     crystal.name = "crystal";
     arenaScene.add(crystal);
+    for (var ci3 = 0; ci3 < 3; ci3++) {
+      var shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.42 - ci3 * 0.08),
+        ci3 === 1 ? goldMat : gemMat);
+      var sha = ci3 / 3 * Math.PI * 2 + 0.5;
+      shard.position.set(Math.cos(sha) * 3.4, 2.6 + ci3 * 0.9, Math.sin(sha) * 3.4);
+      shard.name = "arenaCrystal";
+      arenaScene.add(shard);
+    }
     obstacles.push({ x: 0, z: 0, r: 2.9 });
-    /* ---- paredes de cobertura: retas e curvadas ----
-       Bloqueiam movimento, projéteis e linha de visão. */
-    function addWall(x1, z1, x2, z2, h) {
+
+    /* ---- Paredes de cobertura com lógica de rota ----
+       Retas guardam as entradas das rotas (esquerda/direita do 3v3,
+       cima/baixo) e as diagonais protegem a saída das bases; as
+       curvas abraçam o cristal e criam a briga em anel no centro.
+       Todas bloqueiam movimento, projétil e linha de visão — as
+       posições e colisões são exatamente as de sempre, só o
+       acabamento mudou: pedra desenhada, trim dourado e poste
+       com gema nas pontas das retas. */
+    var trimGeo = new THREE.BoxGeometry(1, 0.28, 1.08);
+    var trimList = [], postList = [];
+    function addWall(x1, z1, x2, z2, h, posts) {
       var len = dist2(x1, z1, x2, z2);
-      var wall = box(len, h || 2.25, 0.95, 0x33427a, (x1 + x2) / 2, (h || 2.25) / 2, (z1 + z2) / 2);
+      var geo = new THREE.BoxGeometry(len, h || 2.25, 0.95);
+      var uv = geo.attributes.uv;
+      for (var u = 0; u < uv.count; u++) uv.setX(u, uv.getX(u) * Math.max(1, len / 4.5));
+      var wall = new THREE.Mesh(geo, wallMat);
+      wall.position.set((x1 + x2) / 2, (h || 2.25) / 2, (z1 + z2) / 2);
       wall.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+      wall.castShadow = true; wall.receiveShadow = true;
       arenaScene.add(wall);
-      var trim = box(len, 0.28, 1.08, 0xf59e0b, (x1 + x2) / 2, (h || 2.25) + 0.12, (z1 + z2) / 2);
-      trim.rotation.y = wall.rotation.y;
-      arenaScene.add(trim);
+      trimList.push({ x: (x1 + x2) / 2, y: (h || 2.25) + 0.12, z: (z1 + z2) / 2,
+        ry: wall.rotation.y, len: len });
+      if (posts) { postList.push([x1, z1, h || 2.25]); postList.push([x2, z2, h || 2.25]); }
       walls.push({ x1: x1, z1: z1, x2: x2, z2: z2, r: 0.62 });
     }
     function addCurvedWall(cx, cz, radius, a0, a1) {
@@ -7751,125 +8071,171 @@
       for (var wi = 0; wi <= steps; wi++) {
         var wa = a0 + (a1 - a0) * wi / steps;
         var pt = { x: cx + Math.cos(wa) * radius, z: cz + Math.sin(wa) * radius };
-        if (prev) addWall(prev.x, prev.z, pt.x, pt.z, 2.05);
+        if (prev) addWall(prev.x, prev.z, pt.x, pt.z, 2.05, false);
         prev = pt;
       }
     }
-    /* paredes retas nas rotas do 3v3 (simétricas pros dois times) */
-    addWall(-13, -4.5, -13, 4.5);          /* cobertura da rota esquerda */
-    addWall(13, -4.5, 13, 4.5);            /* cobertura da rota direita */
-    addWall(-4.5, -14.5, 4.5, -14.5);      /* rota de cima */
-    addWall(-4.5, 14.5, 4.5, 14.5);        /* rota de baixo */
-    addWall(-26, -8, -21, -13);
-    addWall(26, 8, 21, 13);
-    addWall(-26, 8, -21, 13);
-    addWall(26, -8, 21, -13);
-    /* paredes curvadas abraçando o cristal */
+    addWall(-13, -4.5, -13, 4.5, 2.25, true);   /* cobertura da rota esquerda */
+    addWall(13, -4.5, 13, 4.5, 2.25, true);     /* cobertura da rota direita */
+    addWall(-4.5, -14.5, 4.5, -14.5, 2.25, true); /* rota de cima */
+    addWall(-4.5, 14.5, 4.5, 14.5, 2.25, true);   /* rota de baixo */
+    addWall(-26, -8, -21, -13, 2.25, true);
+    addWall(26, 8, 21, 13, 2.25, true);
+    addWall(-26, 8, -21, 13, 2.25, true);
+    addWall(26, -8, 21, -13, 2.25, true);
     addCurvedWall(0, 0, 10.5, Math.PI * 0.12, Math.PI * 0.38);
     addCurvedWall(0, 0, 10.5, Math.PI * 0.62, Math.PI * 0.88);
     addCurvedWall(0, 0, 10.5, Math.PI * 1.12, Math.PI * 1.38);
     addCurvedWall(0, 0, 10.5, Math.PI * 1.62, Math.PI * 1.88);
-    /* ---- matos de emboscada ----
+    /* trims dourados e postes: instanciados, um desenho cada */
+    var trims = new THREE.InstancedMesh(trimGeo, goldMat, trimList.length);
+    trimList.forEach(function (t, idx) {
+      dummy.position.set(t.x, t.y, t.z);
+      dummy.rotation.set(0, t.ry, 0);
+      dummy.scale.set(t.len, 1, 1);
+      dummy.updateMatrix();
+      trims.setMatrixAt(idx, dummy.matrix);
+    });
+    arenaScene.add(trims);
+    var posts = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.3, 0.38, 1, 10), stoneDarkMat, postList.length);
+    var postGems = new THREE.InstancedMesh(
+      new THREE.OctahedronGeometry(0.24), gemMat, postList.length);
+    postList.forEach(function (pt, idx) {
+      dummy.rotation.set(0, 0, 0);
+      dummy.position.set(pt[0], (pt[2] + 0.55) / 2, pt[1]);
+      dummy.scale.set(1, pt[2] + 0.55, 1);
+      dummy.updateMatrix();
+      posts.setMatrixAt(idx, dummy.matrix);
+      dummy.position.set(pt[0], pt[2] + 0.85, pt[1]);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      postGems.setMatrixAt(idx, dummy.matrix);
+    });
+    posts.castShadow = true;
+    arenaScene.add(posts); arenaScene.add(postGems);
+
+    /* ---- Matos de emboscada ----
        Quem entra sem ser visto fica invisível pro time inimigo;
-       quem foi visto entrando continua marcado pra quem viu. */
+       quem foi visto entrando continua marcado pra quem viu.
+       Visual novo com menos peças: copa em camadas de verdes,
+       flores e frutinhas douradas, geometria compartilhada. */
+    var blobGeo = new THREE.SphereGeometry(1, segN(10), segN(8));
+    var flowerGeo = new THREE.SphereGeometry(0.16, segN(10), segN(8));
     function addBush(x, z, rx, rz) {
       var group = new THREE.Group();
       group.position.set(x, 0, z);
       var mats = [];
       var greens = [0x166534, 0x15803d, 0x22c55e, 0x14532d];
-      for (var bi2 = 0; bi2 < 14; bi2++) {
-        var ba2 = bi2 / 14 * Math.PI * 2;
-        var br = 0.35 + (bi2 % 4) * 0.18;
-        var leafMat = new THREE.MeshStandardMaterial({ color: greens[bi2 % 4],
-          roughness: 0.9, flatShading: true, transparent: true, opacity: 0.94 });
-        mats.push(leafMat);
-        var blob = new THREE.Mesh(new THREE.SphereGeometry(1.05 + (bi2 % 3) * 0.28, 8, 6), leafMat);
-        blob.position.set(Math.cos(ba2) * rx * br, 0.95 + (bi2 % 3) * 0.42, Math.sin(ba2) * rz * br);
-        blob.scale.y = 0.82;
-        blob.castShadow = true;
-        group.add(blob);
-        if (bi2 % 4 === 0) {
-          var flower = ball(0.16, bi2 % 8 ? 0xf9a8d4 : 0xfde047,
-            Math.cos(ba2) * rx * 0.72, 1.75, Math.sin(ba2) * rz * 0.72, 0.4);
-          flower.material.transparent = true; flower.material.opacity = 0.95;
-          mats.push(flower.material);
-          group.add(flower);
-        }
-      }
-      var centerMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.95,
-        flatShading: true, transparent: true, opacity: 0.94 });
-      mats.push(centerMat);
-      var center = new THREE.Mesh(new THREE.SphereGeometry(1.55, 9, 7), centerMat);
-      center.position.y = 1.25; center.scale.set(rx / 2.1, 0.95, rz / 2.1);
+      var leafMats = greens.map(function (gc) {
+        var m = new THREE.MeshStandardMaterial({ color: gc, roughness: 0.9,
+          flatShading: true, transparent: false, opacity: 1 });
+        mats.push(m);
+        return m;
+      });
+      var center = new THREE.Mesh(blobGeo, leafMats[3]);
+      center.position.y = 1.2;
+      center.scale.set(rx / 1.45, 1.35, rz / 1.45);
       center.castShadow = true;
       group.add(center);
+      for (var bi2 = 0; bi2 < 7; bi2++) {
+        var ba2 = bi2 / 7 * Math.PI * 2 + (x + z) * 0.13;
+        var br = 0.52 + (bi2 % 3) * 0.16;
+        var blob = new THREE.Mesh(blobGeo, leafMats[bi2 % 4]);
+        var bs = 1.05 + (bi2 % 3) * 0.3;
+        blob.position.set(Math.cos(ba2) * rx * br, 0.85 + (bi2 % 3) * 0.45,
+          Math.sin(ba2) * rz * br);
+        blob.scale.set(bs, bs * 0.8, bs);
+        if (bi2 % 3 === 0) blob.castShadow = true;
+        group.add(blob);
+      }
+      var flowerMats = [0xf9a8d4, 0xfde047].map(function (fc2) {
+        var m = new THREE.MeshStandardMaterial({ color: fc2, roughness: 0.4,
+          flatShading: true, transparent: false, opacity: 1 });
+        mats.push(m);
+        return m;
+      });
+      for (var fi2 = 0; fi2 < 4; fi2++) {
+        var fa2 = fi2 / 4 * Math.PI * 2 + 0.7 + x * 0.1;
+        var flower = new THREE.Mesh(flowerGeo, flowerMats[fi2 % 2]);
+        flower.position.set(Math.cos(fa2) * rx * 0.68, 1.85,
+          Math.sin(fa2) * rz * 0.68);
+        group.add(flower);
+      }
       arenaScene.add(group);
-      bushes.push({ x: x, z: z, rx: rx, rz: rz, group: group, mats: mats });
+      bushes.push({ x: x, z: z, rx: rx, rz: rz, group: group, mats: mats, op: 1 });
     }
-    addBush(-22, 0, 4.6, 3.4);       /* perto da base azul */
-    addBush(22, 0, 4.6, 3.4);        /* perto da base vermelha */
-    addBush(0, -19, 5.2, 3.2);       /* rota de cima */
-    addBush(0, 19, 5.2, 3.2);        /* rota de baixo */
-    addBush(-9, -17, 4.2, 3.0);
-    addBush(9, 17, 4.2, 3.0);
-    addBush(9, -17, 4.2, 3.0);
-    addBush(-9, 17, 4.2, 3.0);
-    addBush(-30, -14, 4.0, 3.0);
-    addBush(30, 14, 4.0, 3.0);
-    addBush(30, -14, 4.0, 3.0);
-    addBush(-30, 14, 4.0, 3.0);
-    /* luzes coloridas da arena */
-    var aGlowA = new THREE.PointLight(0x2dd4bf, 0.45, 62); aGlowA.position.set(-24, 13, -24); arenaScene.add(aGlowA);
-    var aGlowB = new THREE.PointLight(0xf59e0b, 0.42, 62); aGlowB.position.set(24, 13, 24); arenaScene.add(aGlowB);
-    var aGlowC = new THREE.PointLight(0x38bdf8, 0.5, 40); aGlowC.position.set(0, 11, 0); arenaScene.add(aGlowC);
-    /* cristais flutuantes FORA da área de luta (só cenário, sem colisão) */
+    BUSH_SPOTS.forEach(function (b) { addBush(b[0], b[1], b[2], b[3]); });
+
+    /* Luzes coloridas da arena. No celular fica só a do centro
+       (cada luz pontual encarece todos os pixels); o hemisfério
+       e o sol compensam pra não perder o clima do lobby. */
+    if (!IS_MOBILE) {
+      var aGlowA = new THREE.PointLight(0x2dd4bf, 0.45, 62); aGlowA.position.set(-24, 13, -24); arenaScene.add(aGlowA);
+      var aGlowB = new THREE.PointLight(0xf59e0b, 0.42, 62); aGlowB.position.set(24, 13, 24); arenaScene.add(aGlowB);
+    }
+    var aGlowC = new THREE.PointLight(0x38bdf8, IS_MOBILE ? 0.62 : 0.5, 40);
+    aGlowC.position.set(0, 11, 0); arenaScene.add(aGlowC);
+
+    /* cristais flutuantes FORA da área de luta (só cenário) */
+    var floatMats = [0xffd23f, 0x2dd4bf, 0xa78bfa].map(function (cc, idx) {
+      return new THREE.MeshStandardMaterial({ color: cc, roughness: 0.25,
+        emissive: [0x92600a, 0x0d5c52, 0x4c1d95][idx], flatShading: true });
+    });
     for (var fi = 0; fi < 12; fi++) {
       var fa = fi / 12 * Math.PI * 2 + 0.26;
       var fc = new THREE.Mesh(new THREE.OctahedronGeometry(0.65 + (fi % 3) * 0.32),
-        new THREE.MeshStandardMaterial({ color: fi % 3 === 0 ? 0xffd23f : fi % 3 === 1 ? 0x2dd4bf : 0xa78bfa,
-          roughness: 0.25, emissive: fi % 3 === 0 ? 0x92600a : fi % 3 === 1 ? 0x0d5c52 : 0x4c1d95, flatShading: true }));
+        floatMats[fi % 3]);
       fc.position.set(Math.cos(fa) * (ARENA_RX + 9.5), 5.5 + (fi % 4) * 2.1, Math.sin(fa) * (ARENA_RZ + 9.5));
       fc.name = "arenaCrystal";
       arenaScene.add(fc);
     }
-    /* bandeiras coloridas nos postes da borda */
+    /* bandeiras com mastro na borda */
     var flagColors = [0xef4444, 0xfacc15, 0x2dd4bf, 0xa78bfa, 0x38bdf8, 0xf472b6, 0x4ade80, 0xfb923c];
+    var poleGeo = new THREE.CylinderGeometry(0.07, 0.09, 3.4, 8);
+    var poles = new THREE.InstancedMesh(poleGeo, stoneDarkMat, 8);
     for (var bi = 0; bi < 8; bi++) {
       var ba = bi / 8 * Math.PI * 2 + Math.PI / 8;
       var bx2 = Math.cos(ba) * (ARENA_RX + 1.1), bz2 = Math.sin(ba) * (ARENA_RZ + 1.1);
-      var flag = box(2.3, 1.35, 0.12, flagColors[bi], bx2, 3.9, bz2);
+      dummy.position.set(bx2, 3.1, bz2);
+      dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      poles.setMatrixAt(bi, dummy.matrix);
+      var flag = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.35, 0.12),
+        mat(flagColors[bi], 0.65));
+      flag.position.set(bx2, 4.15, bz2);
       flag.rotation.y = -ba + Math.PI / 2;
       flag.name = "arenaFlag";
       arenaScene.add(flag);
     }
-    /* filete brilhante na borda do piso */
-    var edgeGlow = new THREE.Mesh(new THREE.RingGeometry(0.985, 1.0, 96),
-      new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
-    edgeGlow.rotation.x = -Math.PI / 2; edgeGlow.position.y = 0.05;
-    edgeGlow.scale.set(ARENA_RX + 0.9, ARENA_RZ + 0.9, 1);
-    arenaScene.add(edgeGlow);
-    /* ilhotas e estrelas ao fundo */
+    arenaScene.add(poles);
+
+    /* ilhotas ao fundo, instanciadas */
+    var rocks = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), mat(0x1c2752, 0.95), 9);
+    var tops = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1.2, 9), mat(0x27366b, 0.95), 9);
     for (var isl = 0; isl < 9; isl++) {
       var ia = isl / 9 * Math.PI * 2 + 0.4, id = rand(62, 96);
       var ix = Math.cos(ia) * id, iz = Math.sin(ia) * id, iy = rand(-16, 8);
-      var rock = new THREE.Mesh(new THREE.ConeGeometry(rand(4, 8), rand(7, 13), 7), mat(0x1c2752, 0.95));
-      rock.rotation.x = Math.PI; rock.position.set(ix, iy, iz);
-      arenaScene.add(rock);
-      var top = new THREE.Mesh(new THREE.CylinderGeometry(rand(3.4, 6.4), rand(3.4, 6.4), 1.2, 9), mat(0x27366b, 0.95));
-      top.position.set(ix, iy + 4.4, iz);
-      arenaScene.add(top);
+      var rw = rand(4, 8), rh2 = rand(7, 13);
+      dummy.position.set(ix, iy, iz);
+      dummy.rotation.set(Math.PI, 0, 0);
+      dummy.scale.set(rw, rh2, rw);
+      dummy.updateMatrix();
+      rocks.setMatrixAt(isl, dummy.matrix);
+      var tw2 = rand(3.4, 6.4);
+      dummy.position.set(ix, iy + 4.4, iz);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(tw2, 1, tw2);
+      dummy.updateMatrix();
+      tops.setMatrixAt(isl, dummy.matrix);
     }
-    var starGeo = new THREE.BufferGeometry();
-    var pts = [];
-    for (var s = 0; s < 700; s++) {
-      var sa = Math.random() * Math.PI * 2, sr = rand(85, 150);
-      pts.push(Math.cos(sa) * sr, rand(-18, 85), Math.sin(sa) * sr);
-    }
-    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    arenaScene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xcfe4ff, size: 0.55 })));
+    arenaScene.add(rocks); arenaScene.add(tops);
     var moon = ball(6, 0xfde68a, -72, 52, -95, 0.4);
+    moon.castShadow = false;
     moon.material.emissive = new THREE.Color(0x92600a);
     arenaScene.add(moon);
+    /* cenário parado congelado: CPU livre pro jogo */
+    freezeStatic(arenaScene, ["crystal", "arenaCrystal", "arenaFlag", "arenaFlame"]);
   })();
   var crystalMesh = arenaScene.getObjectByName("crystal");
   var arenaCrystals = [], arenaFlags = [];
@@ -8033,6 +8399,7 @@
     $("lockChip").hidden = true;
     if (lockRing) lockRing.visible = false;
     arenaFx.clear();
+    hudCache = {}; comboPipState = "";
     $("dmgLayer").innerHTML = "";
     $("killfeed").innerHTML = "";
     $("teamIcons").innerHTML = ""; topIconEls = [];
@@ -8330,45 +8697,67 @@
       pips[i].className = i < next ? "on" : i === next ? "next" : "";
     }
   }
+  /* HUD com cache: escrever texto/classe no DOM todo frame força o
+     navegador a recalcular layout por cima do 3D. Aqui só escreve
+     quando o valor muda de verdade (timer 1x/s, placar no abate...). */
+  var hudCache = {};
+  function hudSet(key, apply, value) {
+    if (hudCache[key] === value) return;
+    hudCache[key] = value;
+    apply(value);
+  }
   function updateHUD() {
     if (!player) return;
     updateComboPips();
     var t = Math.max(0, Math.ceil(matchTime));
-    $("hudTimer").textContent = Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
-    $("hudScore").textContent = matchMode === "team"
-      ? teamKills[0] + " × " + teamKills[1]
+    hudSet("timer", function (v) { $("hudTimer").textContent = v; },
+      Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
+    hudSet("score", function (v) { $("hudScore").textContent = v; },
+      matchMode === "team" ? teamKills[0] + " × " + teamKills[1]
       : matchMode === "ranked" ? rankedPosition(player) + "º de 10"
-      : player.kills + " / " + KILLS_TO_WIN;
+      : player.kills + " / " + KILLS_TO_WIN);
     updateTopIcons();
-    var btn = $("btnAbility"), cost = manaCostOf(player.ch, player);
-    var cdTxt = $("abilityCdTxt");
-    if (player.abiCd > 0) {
-      btn.classList.add("cooling"); btn.classList.remove("ready", "noMana");
-      cdTxt.className = ""; cdTxt.textContent = Math.ceil(player.abiCd);
-    } else if (player.mana < cost) {
-      btn.classList.add("noMana"); btn.classList.remove("cooling", "ready");
-      cdTxt.className = "cost"; cdTxt.textContent = Math.floor(player.mana) + "/" + cost + " mana";
-    } else {
-      btn.classList.remove("cooling", "noMana"); btn.classList.add("ready");
-      cdTxt.className = "cost"; cdTxt.textContent = cost + " mana";
-    }
-    $("btnDash").classList.toggle("cooling", player.stamina < dashCostOf(player.ch, player) || player.dashCdT > 0 || player.exhaustedT > 0);
-    $("btnBlock").classList.toggle("cooling", player.exhaustedT > 0 || player.stamina < 6);
-    $("btnBlock").classList.toggle("active", !!player.blocking);
-    /* aviso discreto: so aparece quando tem algo a dizer */
-    var cs = $("combatStatus"), show = true;
-    if (player.exhaustedT > 0) {
-      cs.textContent = "EXAUSTO! Defesa quebrada — recua pra recuperar o fôlego!";
-      cs.className = "show bad";
-    } else if (elapsed < statusUntil) {
-      cs.textContent = statusMsg; cs.className = "show " + statusCls;
-    } else if (player.blocking) {
-      cs.textContent = "DEFENDENDO — dano −50% · stamina caindo";
-      cs.className = "show good";
-    } else {
-      show = false;
-    }
-    if (!show) cs.className = cs.className.replace("show", "").trim();
+    var cost = manaCostOf(player.ch, player);
+    var abiState = player.abiCd > 0 ? "cd|" + Math.ceil(player.abiCd)
+      : player.mana < cost ? "mana|" + Math.floor(player.mana) + "/" + cost
+      : "ready|" + cost;
+    hudSet("abi", function () {
+      var btn = $("btnAbility"), cdTxt = $("abilityCdTxt");
+      if (player.abiCd > 0) {
+        btn.classList.add("cooling"); btn.classList.remove("ready", "noMana");
+        cdTxt.className = ""; cdTxt.textContent = Math.ceil(player.abiCd);
+      } else if (player.mana < cost) {
+        btn.classList.add("noMana"); btn.classList.remove("cooling", "ready");
+        cdTxt.className = "cost"; cdTxt.textContent = Math.floor(player.mana) + "/" + cost + " mana";
+      } else {
+        btn.classList.remove("cooling", "noMana"); btn.classList.add("ready");
+        cdTxt.className = "cost"; cdTxt.textContent = cost + " mana";
+      }
+    }, abiState);
+    hudSet("dash", function (v) { $("btnDash").classList.toggle("cooling", v); },
+      player.stamina < dashCostOf(player.ch, player) || player.dashCdT > 0 || player.exhaustedT > 0);
+    hudSet("blockCool", function (v) { $("btnBlock").classList.toggle("cooling", v); },
+      player.exhaustedT > 0 || player.stamina < 6);
+    hudSet("blockOn", function (v) { $("btnBlock").classList.toggle("active", v); },
+      !!player.blocking);
+    /* aviso discreto: só aparece quando tem algo a dizer */
+    var statusKey = player.exhaustedT > 0 ? "exhausted"
+      : elapsed < statusUntil ? "msg|" + statusMsg + "|" + statusCls
+      : player.blocking ? "blocking" : "";
+    hudSet("status", function () {
+      var cs = $("combatStatus");
+      if (player.exhaustedT > 0) {
+        cs.textContent = "EXAUSTO! Defesa quebrada — recua pra recuperar o fôlego!";
+        cs.className = "show bad";
+      } else if (elapsed < statusUntil) {
+        cs.textContent = statusMsg; cs.className = "show " + statusCls;
+      } else if (player.blocking) {
+        cs.textContent = "DEFENDENDO — dano −50% · stamina caindo";
+        cs.className = "show good";
+      } else {
+        cs.className = cs.className.replace("show", "").trim();
+      }
+    }, statusKey);
   }
   var dmgNums = [];
   function dmgNumber(x, y, z, text, cls) {
@@ -8381,11 +8770,11 @@
   }
   var projV = new THREE.Vector3();
   function updateDmgNumbers(dt) {
+    var vs = viewportSize();
     for (var i = dmgNums.length - 1; i >= 0; i--) {
       var d = dmgNums[i]; d.t += dt; d.y += dt * 2.6;
       if (d.t > 0.85) { d.el.remove(); dmgNums.splice(i, 1); continue; }
       projV.set(d.x, d.y, d.z).project(camera);
-      var vs = viewportSize();
       d.el.style.left = ((projV.x * 0.5 + 0.5) * vs.w) + "px";
       d.el.style.top = ((-projV.y * 0.5 + 0.5) * vs.h) + "px";
       d.el.style.opacity = String(1 - d.t / 0.85);
@@ -8480,8 +8869,14 @@
     }
     if (f.isPlayer) {
       bushes.forEach(function (b) {
-        var op = f.inBush && f.bush === b ? 0.48 : 0.94;
-        b.mats.forEach(function (m) { m.opacity = op; });
+        var op = f.inBush && f.bush === b ? 0.48 : 1;
+        if (b.op === op) return;
+        b.op = op;
+        /* fora da emboscada o mato é opaco: sem custo de transparência */
+        b.mats.forEach(function (m) {
+          m.opacity = op;
+          m.transparent = op < 1;
+        });
       });
     }
   }
@@ -10401,10 +10796,23 @@
   var settingsOpen = false;
   function applyGraphics() {
     var q = settings.quality;
-    var shadows = q > 0 && !(settings.mode60 && perfTier >= 4);
+    /* Sombra real só cai no último degrau do Modo 60 — e mesmo aí
+       fica a sombra de contato redonda sob os pés de cada lutador,
+       então ninguém flutua. Antes disso ela só encolhe. */
+    var shadows = q > 0 && !(settings.mode60 && perfTier >= PERF_MAX_TIER);
     lobbySun.castShadow = shadows;
     arenaSun.castShadow = shadows;
-    var lobbyMap = [512, 1024, 1024][q], arenaMap = [512, 1024, 1536][q];
+    var lobbyMap = (IS_MOBILE ? [512, 640, 768] : [512, 1024, 1024])[q];
+    var arenaMap = (IS_MOBILE ? [512, 768, 1024] : [512, 1024, 1536])[q];
+    if (settings.mode60 && perfTier >= 3) {
+      lobbyMap = Math.min(lobbyMap, 512);
+      arenaMap = Math.min(arenaMap, 640);
+    }
+    /* No celular a sombra atualiza em frames alternados: a 60 FPS
+       ela anda a 30 Hz, imperceptível, e custa metade. */
+    renderer.shadowMap.autoUpdate = !(IS_MOBILE ||
+      (settings.mode60 && perfTier >= 2));
+    renderer.shadowMap.needsUpdate = true;
     [[lobbySun, lobbyMap], [arenaSun, arenaMap]].forEach(function (pair) {
       var sun = pair[0];
       if (sun.shadow.mapSize.x !== pair[1]) {
@@ -10502,7 +10910,8 @@
   });
   $("setMode60").addEventListener("click", function () {
     settings.mode60 = !settings.mode60;
-    perfTier = 0; perfGoodWindows = 0;
+    perfTier = settings.mode60 ? perfStartTier() : 0;
+    perfGoodWindows = 0; perfCooldown = 0;
     syncSettingsUI();
     saveProfile();
     applyGraphics();
@@ -10525,7 +10934,8 @@
   $("btnSettingsReset").addEventListener("click", function () {
     settings = sanitizeSettings(null);
     profile.settings = settings;
-    perfTier = 0; perfGoodWindows = 0;
+    perfTier = settings.mode60 ? perfStartTier() : 0;
+    perfGoodWindows = 0; perfCooldown = 0;
     syncSettingsUI();
     saveProfile();
     applyGraphics();
@@ -10786,16 +11196,21 @@
   /* ================= LOOP PRINCIPAL ================= */
   var clock = new THREE.Clock();
   var fpsFrames = 0, fpsWindowT = 0, fpsLastNow = 0, fpsShown = 0;
+  var perfFrameParity = 0, lobbyTmpV = null;
   function animate() {
     requestAnimationFrame(animate);
-    /* medidor de FPS (tempo real, sem o teto do dt do jogo) +
-       Modo 60 FPS: degrau de alívio sobe se cair de 57, desce se
-       segurar 60 com folga por ~2s */
+    /* Medidor de FPS (tempo real, sem o teto do dt do jogo) +
+       Modo 60 FPS agressivo: janela curta de 0,4s e salto de
+       degraus conforme a gravidade — a 30 FPS ele alivia forte em
+       menos de meio segundo, em vez de ir degrau por degrau
+       enquanto o jogador sofre. Pra caprichar de volta, paciência:
+       ~4s seguidos a 59+ e desce só um degrau, com respiro entre
+       trocas pra não oscilar nem engasgar. */
     var nowMs = performance.now();
     if (fpsLastNow) {
       fpsFrames++;
       fpsWindowT += (nowMs - fpsLastNow) / 1000;
-      if (fpsWindowT >= 0.75) {
+      if (fpsWindowT >= 0.4) {
         fpsShown = Math.round(fpsFrames / fpsWindowT);
         fpsFrames = 0; fpsWindowT = 0;
         if (settings.fps) {
@@ -10803,17 +11218,27 @@
             (settings.mode60 && perfTier > 0 ? " · auto " + perfTier : "");
         }
         if (settings.mode60 && !document.hidden) {
-          if (fpsShown < 57 && perfTier < 4) {
-            perfTier++; perfGoodWindows = 0; applyGraphics();
-          } else if (fpsShown >= 60 && perfTier > 0) {
-            if (++perfGoodWindows >= 3) {
-              perfTier--; perfGoodWindows = 0; applyGraphics();
+          if (perfCooldown > 0) perfCooldown--;
+          if (fpsShown < 57 && perfTier < PERF_MAX_TIER) {
+            var jump = fpsShown <= 34 ? 3 : fpsShown <= 44 ? 2 : 1;
+            perfTier = Math.min(PERF_MAX_TIER, perfTier + jump);
+            perfGoodWindows = 0; perfCooldown = 3; /* ~1,2s pra assentar */
+            applyGraphics();
+          } else if (fpsShown >= 59 && perfTier > 0 && perfCooldown === 0) {
+            if (++perfGoodWindows >= 10) { /* ~4s de folga */
+              perfTier--; perfGoodWindows = 0; perfCooldown = 5;
+              applyGraphics();
             }
-          } else perfGoodWindows = 0;
+          } else if (fpsShown < 59) perfGoodWindows = 0;
         }
       }
     }
     fpsLastNow = nowMs;
+    /* sombra em frames alternados quando o autoUpdate está desligado */
+    if (!renderer.shadowMap.autoUpdate) {
+      perfFrameParity ^= 1;
+      renderer.shadowMap.needsUpdate = perfFrameParity === 0;
+    }
     /* autocura: se o tamanho mudou sem evento (rotação em webview),
        redimensiona antes de desenhar — nada de canvas preto/esticado */
     var rvNow = rawViewport();
@@ -10921,7 +11346,8 @@
         var pos = lm.model.root.position;
         var tx = lm.target.x + (i === selectedIdx ? pvOffX : 0);
         var tz = lm.target.z + (i === selectedIdx ? pvOffZ : 0);
-        pos.lerp(new THREE.Vector3(tx, lm.target.y, tz), Math.min(1, dt * (preview && i === selectedIdx ? 14 : 5)));
+        if (!lobbyTmpV) lobbyTmpV = new THREE.Vector3();
+        pos.lerp(lobbyTmpV.set(tx, lm.target.y, tz), Math.min(1, dt * (preview && i === selectedIdx ? 14 : 5)));
         var s = lerp(lm.model.root.scale.x, lm.targetScale, Math.min(1, dt * 5));
         lm.model.root.scale.set(s, s, s);
         if (i === selectedIdx) {
