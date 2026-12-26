@@ -5045,23 +5045,26 @@
           weapon.add(sPoint);
         }
         break;
-      case "hammer": { /* martelo de guerra do Berserk: cabo longo, cabeça de 10 lados */
+      case "hammer": { /* martelo de guerra do Berserk: cabo longo, cabeça de 10 lados.
+           O eixo da cabeça fica no plano do golpe (frente-trás com o
+           cabo de pé): na martelada a FACE da cabeça desce e bate
+           chapada, não a lateral da cabeça. */
         var topH = staffShaft(weapon, 2.3, 0x5b3a1e, 0xdc2626);
         fistGrip(weapon, 0.02);
         var headH = DEC(0.42, 0.42, 1.15, M(0x4b5563, 0.35, 0.7), 0, topH - 0.1, 0);
-        headH.rotation.z = Math.PI / 2;
+        headH.rotation.x = Math.PI / 2;
         weapon.add(headH);
-        [-0.58, 0.58].forEach(function (x) {
-          var capH = DEC(0.46, 0.4, 0.16, matGold, x, topH - 0.1, 0);
-          capH.rotation.z = Math.PI / 2; weapon.add(capH);
-          var spikeH = CONE(0.13, 0.4, matSteel, x * 1.28, topH - 0.1, 0);
-          spikeH.rotation.z = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+        [-0.58, 0.58].forEach(function (z) {
+          var capH = DEC(0.46, 0.4, 0.16, matGold, 0, topH - 0.1, z);
+          capH.rotation.x = Math.PI / 2; weapon.add(capH);
+          var spikeH = CONE(0.13, 0.4, matSteel, 0, topH - 0.1, z * 1.28);
+          spikeH.rotation.x = z > 0 ? Math.PI / 2 : -Math.PI / 2;
           weapon.add(spikeH);
         });
         var bandH = TOR(0.44, 0.06, M(0xdc2626, 0.45, 0.4), 0, topH - 0.1, 0);
-        bandH.rotation.y = Math.PI / 2; weapon.add(bandH);
-        weapon.add(GEM(0.17, 0xf97316, 0, topH - 0.1, 0.42));
-        weapon.add(GEM(0.17, 0xf97316, 0, topH - 0.1, -0.42));
+        weapon.add(bandH);
+        weapon.add(GEM(0.17, 0xf97316, 0.42, topH - 0.1, 0));
+        weapon.add(GEM(0.17, 0xf97316, -0.42, topH - 0.1, 0));
         var topSpike = CONE(0.11, 0.5, matSteel, 0, topH + 0.42, 0);
         weapon.add(topSpike);
         break;
@@ -6151,8 +6154,8 @@
     }
     /* ---- COMO CADA UM SEGURA A ARMA (repouso e corrida) ----
        Atirador já carrega mirando/pronto, cajado fica vertical ao
-       lado do corpo, lâmina aponta pra baixo e pra fora, martelo
-       descansa no ombro. O braço livre mantém a assinatura de cada
+       lado do corpo, lâmina aponta pra baixo e pra fora, martelo e
+       machado de pé com a cabeça pra cima. O braço livre mantém a assinatura de cada
        um; o braço da arma fica firme pra ela nunca varrer o tronco
        com o balanço da corrida. */
     var wSwing = Math.sin(p) * (0.12 + move * 0.3);
@@ -6169,10 +6172,14 @@
         elbowAddL = -0.3; elbowAddR = -0.3;
         weaponPitch = weaponPitchL = 1.85 - move * 0.2;
         break;
-      case "hammer": /* martelo descansando no ombro, cabeça atrás */
-        armR = -0.5 + Math.sin(p * 0.72) * 0.05; armRz = -0.58;
-        elbowAddR = -1.2; weaponPitch = -0.92; weaponYaw = 0.3;
-        armL = Math.sin(p * 0.72 + Math.PI) * (0.3 + move * 0.35); armLz = 0.46;
+      case "hammer": /* martelo de duas mãos de pé ao lado do corpo,
+           cabeça pra cima: direita na empunhadura, esquerda
+           alcançando o cabo — nada de cabeça arrastando no chão */
+        armR = -0.42 + Math.sin(p * 0.75) * 0.05; armRz = -0.45;
+        elbowAddR = 0.16; weaponPitch = 0.72 - move * 0.25; weaponYaw = 0;
+        weaponSpin = 0.36; /* cancela a contra-inclinação: cabo reto */
+        armL = -0.66 + Math.sin(p * 0.75 + Math.PI) * 0.06 * move; armLz = -0.14;
+        elbowAddL = -0.32;
         break;
       case "staff": case "earthstaff": case "firestaff": case "trident":
         /* EIXO PRINCIPAL do cajado (antes de qualquer animação):
@@ -6321,7 +6328,7 @@
       /* pitch da guarda: somado ao braço+cotovelo, a haste fica de
          pé na frente do corpo e a lâmina sobe na diagonal do X */
       var guardPitch = { staff: 1.55, earthstaff: 1.55, firestaff: 1.55,
-        trident: 1.55, hammer: 2.05, spear: 1.95, lightwand: 1.55,
+        trident: 1.55, hammer: 1.55, spear: 1.95, lightwand: 1.55,
         icewand: 1.55, mic: 2.3, bag: 0.9, blaster: 1.85, blaster2: 1.8,
         knives: 2.25, swords: 2.25, chainblades: 2.25, lance: 1.55,
         axe: 1.55, sickle: 2.5, gloves: 0.3 }[ch.weapon];
@@ -6350,9 +6357,11 @@
         armRz = armRz + (0.45 - armRz) * bk;
         blockElbowL = -0.75; blockElbowR = -0.75;
         weaponSpin = 0.75 * bk;  /* inclinação oposta em cada lâmina = X */
-      } else if (isMagicWeapon(ch) || ch.weapon === "lance" || ch.weapon === "axe") {
+      } else if (isMagicWeapon(ch) || ch.weapon === "lance" || ch.weapon === "axe" ||
+                 ch.weapon === "hammer") {
         /* HASTE DE DUAS MÃOS DEFENDENDO (cajado/varinha/tridente do
-           mago, lança do Trovão, machado do Machado Cego): DE PÉ na frente
+           mago, lança do Trovão, machado do Machado Cego, martelo do
+           Berserk): DE PÉ na frente
            do corpo, segurado com AS DUAS MÃOS na haste (direita em
            cima, esquerda logo abaixo, as duas no centro), elemento
            no alto e a barreira transparente na cor do elemento */
@@ -6497,27 +6506,35 @@
             bob += 0.22 * k;
           }
           break;
-        case "overhead": /* Berserk: vertical · varredura lateral · sísmica */
+        case "overhead": /* Berserk: vertical · varredura lateral · sísmica.
+             A CABEÇA do martelo lidera o golpe: arma atrás da cabeça
+             na antecipação e desce na frente do corpo no impacto —
+             nunca soco com a mão e o martelo parado no alto. */
           if (step === 1) {
             yaw = mix(-1.15, 1.25, seg(0.25, 0.55, at)) * (1 - seg(0.85, 1, at) * 0.4);
-            armR = -1.35 * k; armL = -1.1 * k; armRz = -1.15 * k; armLz = 0.4 * k;
-            elbowAddR = -0.25; elbowAddL = -0.3;
-            weaponPitch = mix(-0.92, 1.25, hit); weaponYaw = 0.3 * (1 - k);
+            armR = mix(-0.42, -0.95, k); armL = mix(-0.66, -0.85, k);
+            armRz = mix(-0.45, -0.7, k); armLz = mix(-0.14, 0.35, k);
+            elbowAddR = -0.2; elbowAddL = -0.25;
+            weaponPitch = mix(0.72, 2.8, hit); weaponYaw = 0;
             lean += 0.3 * k; crouch += 0.18 * k; legL = -0.65 * k; legR = 0.6 * k;
           } else {
             var slam = seg(0.3, 0.52, at) * (1 - seg(0.82, 1, at));
-            armR = mix(mix(-0.5, 2.45, wind), -1.3, slam);
-            armL = mix(mix(0.2, 2.2, wind), -1.1, slam);
-            armLz = 0.55 * k; armRz = -0.85 * k;
-            elbowAddR = mix(-1.2, -0.15, Math.max(wind, slam));
-            elbowAddL = mix(0, -0.2, Math.max(wind, slam));
-            weaponPitch = mix(mix(-0.92, -1.55, wind), 1.2, slam);
-            weaponYaw = 0.3 * (1 - k);
-            lean += -0.32 * wind + 0.6 * slam; crouch += 0.36 * slam;
+            armR = mix(mix(-0.42, 2.45, wind), -1.35, slam);
+            armL = mix(mix(-0.66, 2.2, wind), -1.25, slam);
+            armRz = mix(mix(-0.45, -0.15, wind), 0.15, slam);
+            armLz = mix(mix(-0.14, 0.35, wind), -0.3, slam);
+            elbowAddR = mix(mix(0.16, -0.35, wind), 0.1, slam);
+            elbowAddL = mix(mix(-0.32, -0.35, wind), 0.05, slam);
+            weaponPitch = mix(mix(0.72, -1.55, wind),
+              step === 2 ? 3.45 : 3.1, slam);
+            weaponYaw = 0;
+            lean += -0.32 * wind + (step === 2 ? 0.68 : 0.6) * slam;
+            crouch += (step === 2 ? 0.42 : 0.34) * slam;
             bob += (step === 2 ? 0.62 : 0.22) * wind - 0.05 * slam;
             legL = -0.6 * k; legR = 0.55 * k;
             headTilt = -0.3 * wind + 0.35 * slam;
           }
+          weaponSpin = -armRz * 0.8; /* cabo fica no plano do golpe */
           break;
         case "orbcast": /* Astra: empurrão 2 mãos · círculo · orbe celeste */
           hover += (step === 2 ? 0.55 : 0.34) * k;
@@ -6977,7 +6994,7 @@
       /* a arma participa da habilidade longe do corpo: haste ergue,
          cano recolhe, lâmina abre — nada atravessa tronco/cabeça */
       var abiPitch = { staff: 0.35, earthstaff: 0.35, firestaff: 0.35,
-        trident: 0.35, hammer: -0.8, spear: 0.2, lightwand: 0.35,
+        trident: 0.35, hammer: 1.55, spear: 0.2, lightwand: 0.35,
         icewand: 0.35, mic: 2.85, bag: 0.6, blaster: 1.85, blaster2: 1.8,
         lance: 0.35, axe: -0.8, sickle: 0.4,
         knives: 1.9, swords: 1.85, chainblades: 1.9, gloves: 0.3 }[ch.weapon];
