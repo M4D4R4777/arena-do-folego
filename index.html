@@ -892,7 +892,7 @@
     <div id="mainMenu">
       <span class="goldChip" id="goldChipMenu"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span>
       <div id="menuHero">
-        <div id="menuCharName">Rafa</div>
+        <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
         <div id="menuPatent"></div>
       </div>
@@ -960,7 +960,7 @@
         <div id="charGrid" role="listbox" aria-label="Escolha seu personagem"></div>
         <div id="charDetail">
         <div id="detailMain">
-          <h2 id="detailName">Rafa</h2>
+          <h2 id="detailName">Voltaje</h2>
           <div id="detailTitle">O Relâmpago · Lutador · Corpo a corpo</div>
           <p id="detailDesc">O mais rápido da arena. Entra, bate e some antes do outro piscar.</p>
           <div class="skillLine"><span class="tag atk">Ataque</span><span id="detailAtk"><b>Socos relâmpago</b> — socos rapidíssimos de perto.</span></div>
@@ -1136,42 +1136,43 @@
      visual próprio, arma coerente com a habilidade (facas, espadas,
      lança, arco e flecha, cajado, varinha, lâminas acorrentadas,
      martelo, blasters...), ataque próprio e animação só dele.
-     Magos elementais: Pyra (fogo), Névia (gelo), Pri (terra),
-     Maré (água), Luna (raio), Nox (escuridão) e Leo (luz). */
+     Magos elementais: Fênix (fogo), Nevasca (gelo), Gaia (terra),
+     Hydra Louco (água), Astra (raio), Abismo (escuridão) e Solaris (luz).
+     Nomes de lenda, nada de nome de gente comum. */
   var CHARS = [
-    { id:"rafa", name:"Rafa", title:"O Relâmpago", type:"Corpo a corpo", role:"lutador",
+    { id:"rafa", name:"Voltaje", title:"Punho do Trovão", type:"Corpo a corpo", role:"lutador",
       color:0xfacc15, accent:0x1e3a8a, skin:0xf2c79b, pants:0x1e40af, hair:0x111827,
       accessory:"mohawk", weapon:"gloves", anim:"bounce", animLabel:"Saltitante, quicando sem parar",
       hp:105, speed:11.6, dmg:13, range:3.1, atkRate:0.34, atkKind:"melee", atkAnim:"jabcombo",
       atkName:"Socos relâmpago", atkDesc:"socos rapidíssimos de perto.",
       abiName:"Dash Elétrico", abiCd:7, abiAnim:"spin",
       abiDesc:"avança como um raio atravessando inimigos e causando dano em quem estiver no caminho.",
-      desc:"O mais rápido da arena. Entra, bate e some antes do outro piscar." },
-    { id:"bia", name:"Bia", title:"A Sombra", type:"Distância", role:"assassino",
+      desc:"Entra como um raio, quebra tudo no soco e some antes do outro piscar." },
+    { id:"bia", name:"Víbora", title:"Lâmina Invisível", type:"Distância", role:"assassino",
       color:0x334155, accent:0xa78bfa, skin:0xe8b48c, pants:0x111827, hair:0x1f2937,
       accessory:"hood", weapon:"knives", anim:"creep", animLabel:"Agachada, deslizando como uma sombra",
       hp:92, speed:11.0, dmg:15, range:17, atkRate:0.52, atkKind:"ranged", atkAnim:"knives",
       atkName:"Facas sombrias", atkDesc:"arremessa facas e shurikens de longe.",
       abiName:"Manto Invisível", abiCd:13, abiAnim:"crouch",
       abiDesc:"fica invisível por 4s e o próximo ataque causa o dobro de dano.",
-      desc:"Ninguém vê a Bia chegando. Quando percebem, já era." },
-    { id:"caio", name:"Caio", title:"O Tanque", type:"Corpo a corpo", role:"tanque",
+      desc:"Ninguém vê a Víbora chegando. Quando percebem, o veneno já fez efeito." },
+    { id:"caio", name:"Berserk", title:"Quebrador de Muralhas", type:"Corpo a corpo", role:"tanque",
       color:0xdc2626, accent:0x374151, skin:0xc98a5e, pants:0x292524, hair:0x292524,
       accessory:"helmet", weapon:"hammer", anim:"heavy", animLabel:"Passadas pesadas que tremem o chão",
       hp:175, speed:8.6, dmg:26, range:3.6, atkRate:0.85, atkKind:"melee", atkAnim:"overhead",
       atkName:"Martelada", atkDesc:"golpe lento e devastador em arco.",
       abiName:"Muralha Viva", abiCd:12, abiAnim:"shield",
       abiDesc:"ganha um escudo que reduz o dano recebido e empurra todos ao redor.",
-      desc:"Uma parede de gente. Bater no Caio é bater numa porta de cofre." },
-    { id:"luna", name:"Luna", title:"Maga do Raio", element:"Raio", type:"Distância", role:"mago",
+      desc:"Uma parede de gente com um martelo. Bater no Berserk é bater numa porta de cofre — e ele bate de volta." },
+    { id:"luna", name:"Astra", title:"Rainha da Tempestade", element:"Raio", type:"Distância", role:"mago",
       color:0x0ea5e9, accent:0xec4899, skin:0xf6d7b8, pants:0x312e81, hair:0xec4899,
       accessory:"headphones", weapon:"staff", anim:"float", animLabel:"Flutuando, sem tocar o chão",
       hp:98, speed:9.0, dmg:16, range:13.5, atkRate:0.62, atkKind:"ranged", atkAnim:"orbcast",
       atkName:"Raio do cajado", atkDesc:"descargas elétricas do cajado que podem atordoar rapidinho.",
       abiName:"Tempestade Elétrica", abiCd:14, abiAnim:"armsup",
       abiDesc:"raios caem nos inimigos ao redor, causando dano e atordoando.",
-      desc:"Maga do raio: flutua, ri do perigo e transforma o céu em arma." },
-    { id:"theo", name:"Theo", title:"O Parkour", type:"Corpo a corpo", role:"lutador",
+      desc:"Flutua sobre a arena, ri do perigo e transforma o céu inteiro em arma." },
+    { id:"theo", name:"Falcão", title:"Lança do Céu", type:"Corpo a corpo", role:"lutador",
       color:0x22c55e, accent:0xf97316, skin:0xa96b42, pants:0x14532d, hair:0x111827,
       accessory:"cap", weapon:"spear", anim:"glide", animLabel:"Inclinado pra frente, deslizando e chutando",
       hp:112, speed:11.2, dmg:16, range:3.9, atkRate:0.46, atkKind:"melee", atkAnim:"spear",
@@ -1179,15 +1180,15 @@
       abiName:"Salto Mortal", abiCd:9, abiAnim:"flip",
       abiDesc:"pula pra frente com mortal e cai causando dano em área.",
       desc:"Pra ele a arena é um playground. Paredes são só sugestões." },
-    { id:"maya", name:"Maya", title:"A Ímã", type:"Distância", role:"atirador",
+    { id:"maya", name:"Medusa", title:"Rainha do Ouro", type:"Distância", role:"atirador",
       color:0xf59e0b, accent:0x7c2d12, skin:0x8a5a36, pants:0x713f12, hair:0x111827,
       accessory:"afro", weapon:"bow", anim:"sway", animLabel:"Balançando os quadris no ritmo",
       hp:108, speed:10.0, dmg:14, range:16, atkRate:0.5, atkKind:"ranged", atkAnim:"bow",
       atkName:"Arco de moedas", atkDesc:"flechas douradas disparadas do arco magnético.",
       abiName:"Campo Magnético", abiCd:11, abiAnim:"pull",
       abiDesc:"puxa todos os inimigos próximos pra perto dela, causando dano.",
-      desc:"Tudo que brilha vem pra Maya. Inclusive os inimigos." },
-    { id:"igor", name:"Igor", title:"A Fumaça", type:"Distância", role:"atirador",
+      desc:"Tudo que brilha vem pra Medusa. Inclusive os inimigos — querendo ou não." },
+    { id:"igor", name:"Ceifador", title:"Rosto da Fumaça", type:"Distância", role:"atirador",
       color:0x4b5563, accent:0x84cc16, skin:0xe3b48f, pants:0x1f2937, hair:0x374151,
       accessory:"mask", weapon:"blaster", anim:"travado", animLabel:"Movimentos travados, em degraus",
       hp:118, speed:9.6, dmg:9, range:13, atkRate:0.8, atkKind:"spread", atkAnim:"shotgun",
@@ -1195,15 +1196,15 @@
       abiName:"Bomba de Fumaça", abiCd:12, abiAnim:"throwbig",
       abiDesc:"nuvem que deixa inimigos ao redor lentos e cegos por alguns segundos.",
       desc:"Ninguém sabe o rosto dele. Só o cheiro de fumaça que ele deixa." },
-    { id:"nina", name:"Nina", title:"A Turbo", type:"Distância", role:"atirador",
+    { id:"nina", name:"Rajada Louca", title:"Dedo no Gatilho", type:"Distância", role:"atirador",
       color:0xec4899, accent:0x06b6d4, skin:0xf2c79b, pants:0x831843, hair:0x06b6d4,
       accessory:"ponytail", weapon:"blaster2", anim:"wiggle", animLabel:"Agitadíssima, tremendo de energia",
       hp:96, speed:11.4, dmg:8, range:16, atkRate:0.26, atkKind:"ranged", atkAnim:"rapidfire",
       atkName:"Rajada turbo", atkDesc:"tiros fracos, mas sem parar.",
       abiName:"Modo Turbo", abiCd:11, abiAnim:"lean",
       abiDesc:"corre e atira muito mais rápido por 5 segundos.",
-      desc:"Café da manhã da Nina é energético com energético." },
-    { id:"otto", name:"Otto", title:"O Mochila", type:"Corpo a corpo", role:"tanque",
+      desc:"Café da manhã da Rajada Louca é energético com energético." },
+    { id:"otto", name:"Colosso", title:"Mochila do Apocalipse", type:"Corpo a corpo", role:"tanque",
       color:0x65a30d, accent:0x365314, skin:0xd9a066, pants:0x3f3f46, hair:0x78350f,
       accessory:"bigbag", weapon:"bag", anim:"stomp", animLabel:"Marcha larga balançando a mochila gigante",
       hp:150, speed:9.0, dmg:22, range:3.5, atkRate:0.72, atkKind:"melee", atkAnim:"bagspin",
@@ -1211,7 +1212,7 @@
       abiName:"Mochila Explosiva", abiCd:12, abiAnim:"throwbig",
       abiDesc:"arremessa uma mochila que explode causando dano alto em área.",
       desc:"Carrega tudo que roubou na vida. E usa como arma." },
-    { id:"zara", name:"Zara", title:"A Disfarce", type:"Corpo a corpo", role:"assassino",
+    { id:"zara", name:"Miragem", title:"A Última Ilusão", type:"Corpo a corpo", role:"assassino",
       color:0x7c3aed, accent:0xfbbf24, skin:0xb97a4e, pants:0x2e1065, hair:0x111827,
       accessory:"glasses", weapon:"swords", anim:"spin", animLabel:"Girando o corpo a cada passo",
       hp:100, speed:11.0, dmg:19, range:3.0, atkRate:0.44, atkKind:"melee", atkAnim:"swordslash",
@@ -1219,7 +1220,7 @@
       abiName:"Troca de Identidade", abiCd:11, abiAnim:"vanish",
       abiDesc:"teleporta pra trás do inimigo mais próximo com ataque fortalecido.",
       desc:"Já foi todo mundo na arena. Hoje ela é o seu pior pesadelo." },
-    { id:"enzo", name:"Enzo", title:"O Eco", type:"Distância", role:"mago",
+    { id:"enzo", name:"Eco Mortal", title:"Voz que Derruba Muralha", type:"Distância", role:"mago",
       color:0x06b6d4, accent:0xfacc15, skin:0xf6d7b8, pants:0x164e63, hair:0x0e7490,
       accessory:"antenna", weapon:"mic", anim:"dance", animLabel:"Dançando com os braços no ar",
       hp:106, speed:9.2, dmg:15, range:10, atkRate:0.66, atkKind:"cone", atkAnim:"sonic",
@@ -1227,54 +1228,54 @@
       abiName:"Grito Sônico", abiCd:12, abiAnim:"shoutbig",
       abiDesc:"grito que empurra e atordoa inimigos ao redor.",
       desc:"A voz dele derruba parede. Imagina o que faz com você." },
-    { id:"pri", name:"Pri", title:"Maga da Terra", element:"Terra", type:"Distância", role:"mago",
+    { id:"pri", name:"Gaia", title:"Coração da Montanha", element:"Terra", type:"Distância", role:"mago",
       color:0x16a34a, accent:0xfde68a, skin:0x7c4a2d, pants:0x14532d, hair:0x14532d,
       accessory:"leaf", weapon:"earthstaff", anim:"wave", animLabel:"Ondulando os braços como folhas ao vento",
       hp:116, speed:8.9, dmg:14, range:12.5, atkRate:0.56, atkKind:"ranged", atkAnim:"seedlob",
       atkName:"Pedras e sementes", atkDesc:"projéteis de terra e sementes que estouram no impacto.",
       abiName:"Raízes da Terra", abiCd:13, abiAnim:"kneel",
       abiDesc:"raízes prendem inimigos ao redor no chão e a terra recupera a vida dela.",
-      desc:"Maga da terra: a natureza cobra, e a Pri é a cobradora." },
-    { id:"leo", name:"Leo", title:"Mago da Luz", element:"Luz", type:"Distância", role:"mago",
+      desc:"A natureza cobra — e a Gaia veio pessoalmente cobrar." },
+    { id:"leo", name:"Solaris", title:"Imperador do Sol", element:"Luz", type:"Distância", role:"mago",
       color:0xf97316, accent:0x166534, skin:0xe8b48c, pants:0x7c2d12, hair:0x92400e,
       accessory:"crown", weapon:"lightwand", anim:"prance", animLabel:"Desfilando, todo confiante",
       hp:104, speed:9.3, dmg:15, range:12.5, atkRate:0.54, atkKind:"ranged", atkAnim:"cardfan",
       atkName:"Cartas de luz", atkDesc:"cartas luminosas lançadas com a varinha, cortando o ar.",
       abiName:"Chuva de Luz", abiCd:13, abiAnim:"armsup",
-      abiDesc:"chuva de luz e moedas que causa dano em área e cura o Leo.",
-      desc:"Mago da luz: nunca perdeu no par ou ímpar. A arena que se cuide." },
-    { id:"pyra", name:"Pyra", title:"Maga do Fogo", element:"Fogo", type:"Distância", role:"mago",
+      abiDesc:"chuva de luz e moedas que causa dano em área e cura o Solaris.",
+      desc:"Nunca perdeu no par ou ímpar. A arena que se cuide." },
+    { id:"pyra", name:"Fênix", title:"Rainha das Chamas", element:"Fogo", type:"Distância", role:"mago",
       color:0xea580c, accent:0x7f1d1d, skin:0xc98a5e, pants:0x431407, hair:0xdc2626,
       accessory:"flamehair", weapon:"firestaff", anim:"wave", animLabel:"Ondulando como chama ao vento",
       hp:100, speed:9.0, dmg:17, range:12.5, atkRate:0.64, atkKind:"ranged", atkAnim:"firecast",
       atkName:"Bola de fogo", atkDesc:"projétil flamejante que deixa o alvo queimando.",
       abiName:"Erupção", abiCd:13, abiAnim:"armsup",
       abiDesc:"explosão de fogo ao redor que causa dano, empurra e deixa inimigos queimando.",
-      desc:"Maga do fogo: onde a Pyra passa, o chão fica quente." },
-    { id:"nevia", name:"Névia", title:"Maga do Gelo", element:"Gelo", type:"Distância", role:"mago",
+      desc:"Onde a Fênix passa, o chão fica quente — e ninguém fica de pé." },
+    { id:"nevia", name:"Nevasca", title:"Coração de Gelo", element:"Gelo", type:"Distância", role:"mago",
       color:0x7dd3fc, accent:0x1e3a8a, skin:0xf6d7b8, pants:0x172554, hair:0xe0f2fe,
       accessory:"icecrown", weapon:"icewand", anim:"float", animLabel:"Flutuando sobre uma brisa gelada",
       hp:98, speed:8.9, dmg:15, range:13, atkRate:0.58, atkKind:"ranged", atkAnim:"icecast",
       atkName:"Estilhaço de gelo", atkDesc:"lança gelo afiado que deixa o alvo lento.",
       abiName:"Nevasca", abiCd:14, abiAnim:"armsup",
       abiDesc:"nevasca ao redor que causa dano, deixa inimigos lentos e pode prender no gelo.",
-      desc:"Maga do gelo: calma por fora, inverno por dentro." },
-    { id:"mare", name:"Maré", title:"Maga da Água", element:"Água", type:"Distância", role:"mago",
+      desc:"Calma por fora, inverno por dentro." },
+    { id:"mare", name:"Hydra Louco", title:"Fúria dos Sete Mares", element:"Água", type:"Distância", role:"mago",
       color:0x0284c7, accent:0x164e63, skin:0x8a5a36, pants:0x082f49, hair:0x0ea5e9,
       accessory:"shell", weapon:"trident", anim:"sway", animLabel:"Balançando como onda do mar",
       hp:108, speed:9.1, dmg:15, range:12.5, atkRate:0.56, atkKind:"ranged", atkAnim:"watercast",
       atkName:"Jato d'água", atkDesc:"jato pressurizado do tridente que empurra e deixa lento.",
       abiName:"Onda Gigante", abiCd:13, abiAnim:"pull",
-      abiDesc:"onda ao redor que causa dano e joga os inimigos pra longe dela.",
-      desc:"Maga da água: a Maré sempre volta — e volta mais forte." },
-    { id:"nox", name:"Nox", title:"Mago da Escuridão", element:"Escuridão", type:"Corpo a corpo", role:"mago",
+      abiDesc:"onda ao redor que causa dano e joga os inimigos pra longe dele.",
+      desc:"A maré sempre volta — e o Hydra Louco volta com sete cabeças de raiva." },
+    { id:"nox", name:"Abismo", title:"Senhor das Correntes", element:"Escuridão", type:"Corpo a corpo", role:"mago",
       color:0x312e81, accent:0x111827, skin:0xb97a4e, pants:0x111827, hair:0x111827,
       accessory:"darkhood", weapon:"chainblades", anim:"creep", animLabel:"Deslizando baixo, cercado de sombras",
       hp:104, speed:9.2, dmg:18, range:5.2, atkRate:0.62, atkKind:"cone", atkAnim:"chainblades",
       atkName:"Lâminas acorrentadas", atkDesc:"lâminas presas por correntes girando em arco na frente dele.",
       abiName:"Véu Sombrio", abiCd:13, abiAnim:"vanish",
       abiDesc:"some nas sombras, deixa inimigos próximos lentos/cegos e o próximo golpe causa o dobro.",
-      desc:"Mago da escuridão: quando você vê a corrente, já é tarde." }
+      desc:"Quando você vê a corrente do Abismo, já é tarde." }
   ];
   var DIFFS = [
     { name:"Fácil",   dmg:0.65, speed:0.92, react:0.55, aimErr:0.16, abiChance:0.4,  block:0.28, dodge:0.2 },
@@ -1953,7 +1954,7 @@
         leaf2.rotation.z = 0.55; acc.add(leaf2);
         break;
       }
-      case "flamehair": /* cabelo de chama da Pyra */
+      case "flamehair": /* cabelo de chama da Fênix */
         acc.add(B(0.82, 0.34, 0.82, 0x7f1d1d, 0, 0.34, -0.05));
         [[-0.28, 0.62, 0xf97316], [0, 0.82, 0xdc2626], [0.28, 0.62, 0xfacc15]].forEach(function (f) {
           var flame = Cyl(0.03, 0.2, f[1], 4, f[2], f[0], 0.42 + f[1] / 2, -0.08);
@@ -1961,7 +1962,7 @@
         });
         acc.add(ES(0.1, 0xfacc15, 0, 0.28, 0.44));
         break;
-      case "icecrown": /* coroa de cristais da Névia */
+      case "icecrown": /* coroa de cristais da Nevasca */
         acc.add(B(0.84, 0.42, 0.84, ch.hair, 0, 0.32, -0.08));
         acc.add(B(0.76, 0.9, 0.22, ch.hair, 0, -0.2, -0.42));
         [[-0.3, 0.5], [-0.1, 0.78], [0.12, 0.92], [0.32, 0.55]].forEach(function (c) {
@@ -1970,7 +1971,7 @@
         });
         acc.add(ES(0.1, 0x38bdf8, 0, 0.3, 0.44));
         break;
-      case "shell": /* cabelo-onda e concha da Maré */
+      case "shell": /* cabelo-onda e concha da Hydra Louco */
         acc.add(B(0.86, 0.42, 0.86, ch.hair, 0, 0.34, -0.06));
         acc.add(B(0.8, 1.0, 0.24, 0x0369a1, 0, -0.18, -0.44));
         var shell = Cyl(0.05, 0.24, 0.42, 8, 0xfbcfe8, 0.42, 0.48, 0.18);
@@ -1978,7 +1979,7 @@
         acc.add(ES(0.1, 0xf8fafc, -0.48, -0.22, 0.18));
         acc.add(ES(0.1, 0xf8fafc, 0.48, -0.22, 0.18));
         break;
-      case "darkhood": /* capuz sombrio do Nox */
+      case "darkhood": /* capuz sombrio do Abismo */
         var dhood = new THREE.Mesh(new THREE.SphereGeometry(0.58, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.78), M(0x111827));
         dhood.position.set(0, 0.1, -0.1); dhood.castShadow = true; acc.add(dhood);
         var dtip = Cyl(0.03, 0.3, 0.8, 4, 0x111827, 0, 0.72, -0.3);
@@ -2260,7 +2261,7 @@
           weapon.add(card);
         }
         break;
-      case "spear": /* lança longa do Theo */
+      case "spear": /* lança longa do Falcão */
         weapon.add(B(0.11, 2.35, 0.11, 0x78350f, 0, 0.72, 0));
         var spearTip = Cyl(0.01, 0.17, 0.62, 4, 0xe2e8f0, 0, 2.18, 0);
         weapon.add(spearTip);
@@ -2282,7 +2283,7 @@
         weapon.add(ES(0.16, 0x38bdf8, 0, 1.08, 0.12));
         weapon.add(B(0.2, 0.14, 0.2, 0xe0f2fe, 0, -0.18, 0));
         break;
-      case "trident": /* tridente da Maré */
+      case "trident": /* tridente da Hydra Louco */
         weapon.add(B(0.12, 2.15, 0.12, 0x164e63, 0, 0.68, 0));
         [-0.3, 0, 0.3].forEach(function (x, i) {
           weapon.add(B(0.09, i === 1 ? 0.78 : 0.62, 0.09, 0x7dd3fc, x, 1.95 + (i === 1 ? 0.08 : 0), 0));
@@ -2388,79 +2389,79 @@
     var armLz = 0.14, armRz = -0.14, headTilt = 0, hover = 0;
 
     switch (ch.anim) {
-      case "bounce": /* Rafa: quica sempre */
+      case "bounce": /* Voltaje: quica sempre */
         bob = Math.abs(Math.sin(p * 1.35)) * (0.16 + move * 0.22);
         armL = Math.sin(p * 1.35) * 0.9; armR = -armL;
         legAmp *= 0.8; legL *= 0.8; legR *= 0.8;
         break;
-      case "creep": /* Bia: agachada, desliza */
+      case "creep": /* Víbora: agachada, desliza */
         crouch = 0.34; lean = 0.42;
         bob = Math.sin(p * 2) * 0.03;
         legL *= 0.55; legR *= 0.55;
         armL = 0.75 + Math.sin(p) * 0.25; armR = 0.75 - Math.sin(p) * 0.25;
         headTilt = Math.sin(t * 1.7) * 0.12;
         break;
-      case "heavy": /* Caio: pesadão */
+      case "heavy": /* Berserk: pesadão */
         bob = Math.abs(Math.sin(p * 0.72)) * 0.07;
         roll = Math.sin(p * 0.72) * 0.13;
         legL = Math.sin(p * 0.72) * legAmp * 0.75; legR = -legL;
         armL = Math.sin(p * 0.72 + Math.PI) * 0.4; armR = -armL;
         armLz = 0.42; armRz = -0.42;
         break;
-      case "float": /* Luna: flutua */
+      case "float": /* Astra: flutua */
         hover = 0.42 + Math.sin(t * 2.1) * 0.13;
         legL = Math.sin(t * 1.6) * 0.22 + 0.18; legR = Math.sin(t * 1.6 + 1.4) * 0.22 + 0.18;
         armLz = 0.85 + Math.sin(t * 2.1) * 0.18; armRz = -0.85 - Math.cos(t * 2.1) * 0.18;
         armL = Math.sin(t * 1.8) * 0.3; armR = -armL;
         lean = move * 0.3;
         break;
-      case "glide": /* Theo: inclinado, deslizando */
+      case "glide": /* Falcão: inclinado, deslizando */
         lean = 0.34 + move * 0.3;
         bob = Math.abs(Math.sin(p * 1.15)) * 0.13;
         armL = 0.95; armR = 0.95; /* braços pra trás */
         legL = Math.sin(p * 1.15) * legAmp * 1.15; legR = -legL;
         break;
-      case "sway": /* Maya: balança os quadris */
+      case "sway": /* Medusa: balança os quadris */
         roll = Math.sin(p * 0.95) * 0.17;
         yaw = Math.sin(p * 0.95) * 0.22;
         bob = Math.abs(Math.cos(p * 0.95)) * 0.09;
         armLz = 0.55 + Math.sin(p * 0.95) * 0.3; armRz = -0.55 + Math.sin(p * 0.95) * 0.3;
         break;
-      case "travado": /* Igor: travado, em degraus */
+      case "travado": /* Ceifador: travado, em degraus */
         var step = Math.round(Math.sin(p) * 2) / 2;
         legL = step * legAmp; legR = -step * legAmp;
         armL = -step * armAmp; armR = step * armAmp;
         bob = Math.abs(step) * 0.05;
         headTilt = Math.round(Math.sin(t * 2.4)) * 0.22;
         break;
-      case "wiggle": /* Nina: agitada */
+      case "wiggle": /* Rajada Louca: agitada */
         bob = Math.abs(Math.sin(p * 1.9)) * 0.12;
         roll = Math.sin(p * 1.9) * 0.1;
         legL = Math.sin(p * 1.55) * legAmp; legR = -legL;
         armL = Math.sin(p * 1.55 + Math.PI) * armAmp * 1.25; armR = -armL;
         headTilt = Math.sin(p * 1.9) * 0.14;
         break;
-      case "stomp": /* Otto: marcha larga */
+      case "stomp": /* Colosso: marcha larga */
         roll = Math.sin(p * 0.8) * 0.16;
         bob = Math.abs(Math.sin(p * 0.8)) * 0.1;
         legL = Math.sin(p * 0.8) * legAmp * 0.9; legR = -legL;
         armLz = 0.5; armRz = -0.5;
         armL = Math.sin(p * 0.8 + Math.PI) * 0.5; armR = -armL;
         break;
-      case "spin": /* Zara: gira o tronco */
+      case "spin": /* Miragem: gira o tronco */
         yaw = Math.sin(p * 0.9) * 0.55;
         bob = Math.abs(Math.sin(p * 0.9)) * 0.1;
         armLz = 0.7; armRz = -0.7;
         armL = Math.sin(p * 0.9) * 0.5; armR = Math.sin(p * 0.9 + Math.PI) * 0.5;
         break;
-      case "dance": /* Enzo: dança */
+      case "dance": /* Eco Mortal: dança */
         bob = Math.abs(Math.sin(p * 1.25)) * 0.15;
         roll = Math.sin(p * 1.25) * 0.14;
         armLz = 2.5 + Math.sin(p * 1.25) * 0.45;
         armRz = -2.5 + Math.cos(p * 1.25) * 0.45;
         legL = Math.sin(p * 1.25) * legAmp * 0.7; legR = -legL;
         break;
-      case "wave": /* Pri: ondula como folha */
+      case "wave": /* Gaia: ondula como folha */
         roll = Math.sin(t * 1.9) * 0.13;
         bob = Math.sin(t * 2.3) * 0.06 + move * Math.abs(Math.sin(p)) * 0.08;
         armLz = 1.15 + Math.sin(t * 2.6) * 0.5;
@@ -2468,7 +2469,7 @@
         armL = Math.cos(t * 2.6) * 0.35; armR = Math.cos(t * 2.6 + Math.PI) * 0.35;
         headTilt = Math.sin(t * 1.9) * 0.16;
         break;
-      case "prance": /* Leo: desfila confiante */
+      case "prance": /* Solaris: desfila confiante */
         bob = Math.abs(Math.sin(p * 1.05)) * 0.14;
         lean = -0.1;
         legL = Math.sin(p * 1.05) * legAmp * 1.2; legR = -legL;
@@ -2558,121 +2559,121 @@
       var w = at < 0.32 ? at / 0.32 : Math.max(0, 1 - (at - 0.32) / 0.22);
       var strike = at < 0.32 ? 0 : Math.sin(Math.min(1, (at - 0.32) / 0.68) * Math.PI);
       switch (ch.atkAnim) {
-        case "jabcombo": /* Rafa: jab de esquerda + direto de direita, quicando */
+        case "jabcombo": /* Voltaje: jab de esquerda + direto de direita, quicando */
           armL = -1.7 * Math.sin(Math.min(1, at * 2) * Math.PI);
           armR = at > 0.42 ? -1.85 * Math.sin((at - 0.42) / 0.58 * Math.PI) : 0.55 * w;
           yaw = -0.55 * k; lean += 0.34 * strike; bob += Math.abs(Math.sin(at * Math.PI * 2)) * 0.16;
           legL = -0.55 * k; legR = 0.45 * k; headTilt = 0.18 * k;
           break;
-        case "shuriken": /* Bia: agacha, gira o tronco e lança de lado */
+        case "shuriken": /* Víbora: agacha, gira o tronco e lança de lado */
           crouch += 0.3 * k; yaw = 0.95 * w - 1.25 * strike;
           armR = 1.5 * w - 2.1 * strike; armRz = -1.35 * k;
           armL = -0.9 * k; armLz = 0.9 * k; lean += 0.3 * strike;
           legL = -0.8 * k; legR = 0.65 * k; weaponSpin = at * 22;
           break;
-        case "overhead": /* Caio: martelo por cima da cabeça com as duas mãos, cai pesado */
+        case "overhead": /* Berserk: martelo por cima da cabeça com as duas mãos, cai pesado */
           armR = 3.05 * w - 4.15 * strike; armL = armR * 0.92;
           armLz = 0.25 * k; armRz = -0.25 * k;
           lean += -0.32 * w + 0.58 * strike; crouch += 0.34 * strike;
           bob += 0.22 * w - 0.05 * strike; legL = -0.6 * k; legR = 0.55 * k;
           headTilt = -0.3 * w + 0.35 * strike;
           break;
-        case "orbcast": /* Luna: flutua, junta as mãos e empurra o orbe com as duas */
+        case "orbcast": /* Astra: flutua, junta as mãos e empurra o orbe com as duas */
           hover += 0.34 * k; armL = -1.35 * k; armR = -1.35 * k;
           armLz = -0.55 * k; armRz = 0.55 * k; /* mãos se encontram no meio */
           lean += 0.28 * strike; headTilt = -0.22 * k;
           legL = 0.55 * k; legR = -0.35 * k; weaponSpin = at * 9;
           break;
-        case "roundkick": /* Theo: giro completo com chute alto */
+        case "roundkick": /* Falcão: giro completo com chute alto */
           yaw = -at * Math.PI * 2 * 0.92;
           legR = -2.0 * k; legL = 0.25 * k; lean -= 0.34 * k;
           armLz = 1.5 * k; armRz = -1.5 * k; bob += 0.3 * k; crouch += 0.1 * w;
           break;
-        case "coinflip": /* Maya: joga a moeda pra cima e rebate com a outra mão */
+        case "coinflip": /* Medusa: joga a moeda pra cima e rebate com a outra mão */
           armR = 2.5 * w - 1.4 * strike; armL = -1.8 * strike;
           armLz = 0.8 * k; armRz = -0.5 * k; yaw = 0.5 * w - 0.7 * strike;
           roll += 0.24 * k; bob += 0.14 * k; headTilt = -0.35 * w + 0.2 * strike;
           weaponSpin = at * 16;
           break;
-        case "shotgun": /* Igor: mira com as duas mãos e o coice joga ele pra trás */
+        case "shotgun": /* Ceifador: mira com as duas mãos e o coice joga ele pra trás */
           armR = -1.35; armL = -1.2; armLz = -0.35 * k;
           lean += 0.16 * w - 0.52 * strike; yaw = 0.3 * strike;
           bob += 0.1 * strike; legL = -0.5 * k; legR = 0.7 * k; headTilt = 0.3 * strike;
           break;
-        case "rapidfire": /* Nina: rajada tremendo, corpo todo vibrando */
+        case "rapidfire": /* Rajada Louca: rajada tremendo, corpo todo vibrando */
           armR = -1.5 + Math.sin(at * 55) * 0.13 * k;
           armL = -0.7 + Math.cos(at * 55) * 0.16 * k; armLz = 0.75 * k;
           lean += 0.3 * k; bob += Math.abs(Math.sin(at * 26)) * 0.13 * k;
           roll += Math.sin(at * 40) * 0.07 * k; headTilt = Math.sin(at * 48) * 0.12 * k;
           legL = Math.sin(at * 30) * 0.4 * k; legR = -legL;
           break;
-        case "bagspin": /* Otto: gira 360° com a mochila como clava */
+        case "bagspin": /* Colosso: gira 360° com a mochila como clava */
           yaw = at * Math.PI * 2;
           armRz = -1.85 * k; armR = -0.5 * k; armLz = 1.2 * k;
           lean += 0.22 * k; roll += 0.18 * k; crouch += 0.16 * k;
           legL = -0.65 * k; legR = 0.65 * k;
           break;
-        case "lunge": /* Zara: recua sumindo e avança num corte baixo */
+        case "lunge": /* Miragem: recua sumindo e avança num corte baixo */
           crouch += 0.42 * w + 0.22 * strike;
           lean += -0.25 * w + 0.72 * strike; yaw = -0.7 * w + 0.85 * strike;
           armR = 1.35 * w - 2.15 * strike; armL = 0.95 * k; armLz = 0.85 * k;
           legL = -1.05 * strike; legR = 0.85 * strike; bob += 0.06 * strike;
           break;
-        case "sonic": /* Enzo: enche o peito e grita com a cabeça pra trás */
+        case "sonic": /* Eco Mortal: enche o peito e grita com a cabeça pra trás */
           lean += -0.34 * w - 0.18 * strike; headTilt = -0.62 * k;
           armLz = 2.15 * k; armRz = -2.15 * k; armL = -0.5 * k; armR = -0.5 * k;
           crouch += 0.2 * w; bob += 0.24 * strike; legL = -0.55 * k; legR = 0.55 * k;
           break;
-        case "seedlob": /* Pri: ajoelha, planta a semente e lança por baixo */
+        case "seedlob": /* Gaia: ajoelha, planta a semente e lança por baixo */
           crouch += 0.62 * w + 0.18 * strike; headTilt = 0.5 * w - 0.3 * strike;
           armR = -1.5 * w + 1.15 * strike; armL = -1.25 * w - 0.6 * strike;
           armLz = 1.05 * k; armRz = -0.35 * k; lean += 0.42 * w - 0.12 * strike;
           roll += Math.sin(at * Math.PI * 2) * 0.16 * k;
           break;
-        case "cardfan": /* Leo: leque de cartas com reverência de showman */
+        case "cardfan": /* Solaris: leque de cartas com reverência de showman */
           armR = 2.15 * w - 1.9 * strike; armRz = -1.15 * k;
           armLz = 1.85 * k; armL = 0.65 * k; yaw = 0.75 * w - 0.95 * strike;
           lean += 0.38 * strike; bob += 0.2 * k; headTilt = 0.28 * k;
           legL = -0.45 * k; legR = 0.95 * k; weaponSpin = at * 13;
           break;
-        case "knives": /* Bia: arremessa faca de cada mão */
+        case "knives": /* Víbora: arremessa faca de cada mão */
           armR = 1.6 * w - 2.2 * strike; armL = at > 0.45 ? 1.5 * w - 2.0 * strike : -0.7 * k;
           yaw = 0.8 * w - 1.1 * strike; crouch += 0.28 * k; lean += 0.32 * strike;
           legL = -0.75 * k; legR = 0.6 * k; weaponSpin = at * 18;
           break;
-        case "spear": /* Theo: estocada longa girando a lança */
+        case "spear": /* Falcão: estocada longa girando a lança */
           armR = -1.85 * strike + 0.7 * w; armL = -1.25 * strike;
           yaw = -0.75 * strike; lean += 0.48 * strike; bob += 0.22 * k;
           legL = -1.0 * strike; legR = 0.8 * strike; weaponSpin = at * 10;
           break;
-        case "bow": /* Maya: puxa a corda, mira e solta a flecha */
+        case "bow": /* Medusa: puxa a corda, mira e solta a flecha */
           armL = -1.55 * k; armLz = 0.18 * k;
           armR = -1.35 * w + 0.55 * strike; armRz = -0.85 * w;
           yaw = 0.42 * k; lean += 0.14 * k; headTilt = 0.12 * k;
           legL = -0.5 * k; legR = 0.55 * k;
           break;
-        case "swordslash": /* Zara: cortes cruzados com as duas espadas */
+        case "swordslash": /* Miragem: cortes cruzados com as duas espadas */
           armR = 2.3 * w - 3.0 * strike; armL = at > 0.4 ? 2.1 * w - 2.8 * strike : -0.8 * k;
           armLz = 0.9 * k; armRz = -0.9 * k; yaw = -1.15 * strike + 0.5 * w;
           lean += 0.42 * strike; crouch += 0.2 * k; legL = -0.85 * k; legR = 0.7 * k;
           weaponSpin = at * 12;
           break;
-        case "firecast": /* Pyra: gira o cajado e lança a chama */
+        case "firecast": /* Fênix: gira o cajado e lança a chama */
           armR = 2.6 * w - 2.0 * strike; armLz = 1.25 * k; armL = -0.8 * k;
           yaw = 0.7 * w - 0.8 * strike; lean += 0.3 * strike; bob += 0.2 * k;
           headTilt = -0.25 * k; weaponSpin = at * 14;
           break;
-        case "icecast": /* Névia: varinha desenha um círculo de gelo */
+        case "icecast": /* Nevasca: varinha desenha um círculo de gelo */
           armR = -1.45 * k; armRz = -1.15 * Math.sin(at * Math.PI * 2) * k;
           armLz = 1.05 * k; hover += 0.22 * k; lean += 0.18 * strike;
           headTilt = Math.sin(at * Math.PI * 2) * 0.18; weaponSpin = at * 16;
           break;
-        case "watercast": /* Maré: tridente empurra a onda */
+        case "watercast": /* Hydra Louco: tridente empurra a onda */
           armR = -1.8 * strike + 0.6 * w; armL = -1.45 * strike;
           yaw = Math.sin(at * Math.PI * 2) * 0.35 * k; roll += Math.sin(at * Math.PI * 2) * 0.16 * k;
           lean += 0.38 * strike; bob += 0.16 * k; legL = -0.65 * k; legR = 0.65 * k;
           break;
-        case "chainblades": /* Nox: correntes giram em arco */
+        case "chainblades": /* Abismo: correntes giram em arco */
           yaw = at * Math.PI * 2;
           armRz = -2.0 * k; armLz = 2.0 * k; armR = -0.65 * k; armL = -0.65 * k;
           crouch += 0.24 * k; lean += 0.3 * k; roll += 0.14 * k;
@@ -5059,13 +5060,13 @@
       arenaFx.burst(f.x, 1.0, f.z, 0xfde047, 2, 1.2, 0.6, 1);
       arenaFx.burst(f.x, 1.5, f.z, f.ch.color, 1, 0.8, 0.5, 0.6);
     }
-    /* dash elétrico do Rafa (habilidade) */
+    /* dash elétrico do Voltaje (habilidade) */
     if (f.dashT > 0) {
       f.dashT -= dt;
       f.vx = f.dashDx * 30; f.vz = f.dashDz * 30;
       arenaFx.burst(f.x, 1.4, f.z, 0xfacc15, 3, 2, 0.6, 1.5);
     }
-    /* salto do Theo */
+    /* salto do Falcão */
     if (f.leapT > 0) {
       f.leapT -= dt;
       var k = 1 - Math.max(0, f.leapT) / 0.62;
@@ -5133,7 +5134,7 @@
     /* poses de defesa/exaustão entram e saem suaves */
     f.model.blockK += ((f.blocking ? 1 : 0) - f.model.blockK) * Math.min(1, dt * 14);
     f.model.exhaustK += ((f.exhaustedT > 0 ? 1 : 0) - f.model.exhaustK) * Math.min(1, dt * 8);
-    /* bolha azul = defendendo (ou escudo da habilidade do Caio) */
+    /* bolha azul = defendendo (ou escudo da habilidade do Berserk) */
     f.model.shield.visible = f.shieldT > 0 || f.blocking;
     if (f.model.shield.visible) {
       f.model.shield.material.color.set(f.blocking ? 0x60a5fa : 0x38bdf8);
