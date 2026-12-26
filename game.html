@@ -861,50 +861,47 @@
     position: absolute; z-index: 12; pointer-events: auto;
     left: calc(12px + env(safe-area-inset-left, 0px));
     bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    width: min(228px, 40cqw);
+    width: min(164px, 36cqw);
     background: linear-gradient(180deg, rgba(24,34,72,.96), rgba(10,15,34,.98));
     border: 1.5px solid rgba(255,255,255,.24); border-radius: 20px;
     box-shadow: 0 24px 55px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16);
-    backdrop-filter: blur(12px); padding: 12px;
+    backdrop-filter: blur(12px); padding: 8px;
     transform-origin: 12% 100%;
     animation: emoteIn .18s ease-out;
   }
   body.screen-menu #emotePanel {
     /* acima do nome do personagem no canto inferior esquerdo */
-    bottom: calc(118px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   }
   #emotePanel[hidden] { display: none; }
   @keyframes emoteIn { from { opacity: 0; transform: translateY(14px) scale(.94); }
     to { opacity: 1; transform: none; } }
-  .emoteHead { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
-  .emoteHead b { font-family: "Luckiest Guy", cursive; font-weight: 400; font-size: 19px;
+  .emoteHead { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; padding: 0 2px; }
+  .emoteHead b { font-family: "Luckiest Guy", cursive; font-weight: 400; font-size: 15px;
     letter-spacing: .03em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden;
     text-overflow: ellipsis; }
   #emoteClose {
-    width: 34px; height: 34px; flex: none; border-radius: 11px; cursor: pointer;
+    width: 26px; height: 26px; flex: none; border-radius: 9px; cursor: pointer;
     background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.28);
-    color: #fff; font-family: inherit; font-size: 15px; font-weight: 800;
+    color: #fff; font-family: inherit; font-size: 12px; font-weight: 800;
   }
   .emoteAct {
-    display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
-    min-height: 50px; padding: 7px 12px; margin-top: 7px; cursor: pointer;
-    border-radius: 15px; color: #fff; font-family: inherit;
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    min-height: 36px; padding: 4px 10px; margin-top: 5px; cursor: pointer;
+    border-radius: 12px; color: #fff; font-family: inherit;
     background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.04));
     border: 1.5px solid rgba(255,255,255,.18);
     transition: transform .09s, border-color .09s, background .09s;
   }
-  .emoteAct .eIco { font-size: 24px; line-height: 1; flex: none; }
-  .emoteAct span { font-weight: 800; font-size: 14.5px; display: block; line-height: 1.15; }
-  .emoteAct small { display: block; color: #aebadd; font-size: 11px; font-weight: 700;
-    margin-top: 1px; line-height: 1.25; }
+  .emoteAct .eIco { font-size: 17px; line-height: 1; flex: none; }
+  .emoteAct span { font-weight: 800; font-size: 13px; display: block; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .emoteAct:active { transform: scale(.97); }
   .emoteAct.playing { border-color: #ffd23f;
     background: linear-gradient(180deg, rgba(255,210,63,.32), rgba(255,210,63,.1));
     box-shadow: 0 0 16px rgba(255,210,63,.35); }
   .emoteAct.dance { border-color: rgba(236,72,153,.55);
     background: linear-gradient(180deg, rgba(236,72,153,.2), rgba(124,58,237,.14)); }
-  .emoteHint { color: #93a4c8; font-size: 11px; font-weight: 700; line-height: 1.45;
-    margin: 10px 2px 0; text-align: center; }
   @container (max-width: 640px) {
     .charCard .miniWrap, .charCard .mini { height: 46px; }
     .charCard .elemBadge { font-size: 11px; padding: 1.5px 3px; }
@@ -922,16 +919,14 @@
     .skinCard .miniSkinWrap { width: 58px; }
     .skinCard .miniSkin { height: 80px; }
     /* aba em 2 colunas pra caber na altura do celular deitado */
-    #emotePanel { width: min(274px, 41cqw); padding: 10px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    #emotePanel { width: min(238px, 40cqw); padding: 7px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
       bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    body.screen-menu #emotePanel { bottom: calc(102px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    body.screen-menu #emotePanel { bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     .emoteHead { grid-column: 1 / -1; margin-bottom: 0; }
-    .emoteAct { min-height: 46px; padding: 5px 9px; margin-top: 0; gap: 8px; }
-    .emoteAct .eIco { font-size: 20px; }
-    .emoteAct span { font-size: 13px; }
-    .emoteAct small { font-size: 10px; }
-    .emoteHint { display: none; }
+    .emoteAct { min-height: 34px; padding: 3px 8px; margin-top: 0; gap: 6px; }
+    .emoteAct .eIco { font-size: 15px; }
+    .emoteAct span { font-size: 12px; }
   }
 
   .emoteAct.stop { border-color: rgba(248,113,113,.6);
@@ -1376,13 +1371,12 @@
        assim que uma animação é escolhida, pro boneco reproduzir -->
   <div id="emotePanel" hidden role="dialog" aria-label="Animações do personagem">
     <div class="emoteHead"><b id="emoteName">Voltaje</b><button id="emoteClose" type="button" aria-label="Fechar animações">✕</button></div>
-    <button class="emoteAct" type="button" data-act="atk"><span class="eIco">⚔️</span><span>Ataque<small id="emoteAtkName"></small></span></button>
-    <button class="emoteAct" type="button" data-act="block"><span class="eIco">🛡️</span><span>Defesa<small>Segura o golpe sem cair</small></span></button>
-    <button class="emoteAct" type="button" data-act="dash"><span class="eIco">💨</span><span>Esquiva<small>Dash com invencibilidade</small></span></button>
-    <button class="emoteAct dance" type="button" data-act="passinho"><span class="eIco">🕺</span><span><span id="emotePassinhoName">Passinho</span><small id="emotePassinhoSub">Dança própria do personagem</small></span></button>
-    <button class="emoteAct dance" type="button" data-act="floss"><span class="eIco">💃</span><span><span id="emoteFlossName">Floss</span><small id="emoteFlossSub">Floss próprio do personagem</small></span></button>
-    <button class="emoteAct stop" id="emoteStop" type="button" hidden><span class="eIco">⏹️</span><span>Parar<small>Encerra a dança</small></span></button>
-    <p class="emoteHint">Toque no boneco pra abrir · arraste pra girar 360°.</p>
+    <button class="emoteAct" type="button" data-act="atk"><span class="eIco">⚔️</span><span>Ataque</span></button>
+    <button class="emoteAct" type="button" data-act="block"><span class="eIco">🛡️</span><span>Defesa</span></button>
+    <button class="emoteAct" type="button" data-act="dash"><span class="eIco">💨</span><span>Esquiva</span></button>
+    <button class="emoteAct dance" type="button" data-act="passinho"><span class="eIco">🕺</span><span id="emotePassinhoName">Passinho</span></button>
+    <button class="emoteAct dance" type="button" data-act="floss"><span class="eIco">💃</span><span id="emoteFlossName">Floss</span></button>
+    <button class="emoteAct stop" id="emoteStop" type="button" hidden><span class="eIco">⏹️</span><span>Parar</span></button>
   </div>
 
   <!-- Engrenagem de configurações (canto direito da tela inicial) -->
@@ -4151,6 +4145,23 @@
         });
         break;
     }
+    /* PONTA DA ARMA: o ponto exato onde o elemento fica (orbe do
+       cajado, chama, cristal, gota do tridente, sol da varinha...).
+       É daqui que a magia sai — nunca da mão. Nas armas de tiro é a
+       boca do cano; no arco, a frente da flecha encaixada. */
+    var tipLocal = {
+      staff: [0, 2.25, 0], earthstaff: [0, 2.04, 0.12],
+      firestaff: [0, 2.15, 0], lightwand: [0, 1.47, 0],
+      icewand: [0, 1.74, 0], trident: [0, 1.42, 0.14],
+      mic: [0, 0.86, 0], knives: [0, 1.09, 0],
+      blaster: [0, 0.16, 1.55], blaster2: [0, 0.14, 1.05],
+      bow: [0, 0.25, 0.55], swords: [0, 1.63, 0],
+      chainblades: [0.14, 1.53, 0], spear: [0, 3.0, 0],
+      hammer: [0, 1.92, 0], gloves: [0, 0.2, 0.35], bag: [0, -0.4, 0.3]
+    }[ch.weapon] || [0, 1, 0];
+    var weaponTip = new THREE.Object3D();
+    weaponTip.position.set(tipLocal[0], tipLocal[1], tipLocal[2]);
+    (ch.weapon === "bow" ? weaponL : weapon).add(weaponTip);
     /* sombra de contato: ancora os pés no chão */
     var blob = new THREE.Mesh(new THREE.CircleGeometry(0.92, 28),
       new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.42, depthWrite: false }));
@@ -4200,6 +4211,7 @@
              armL: armL, armR: armRr, elbowL: armLObj.elbow, elbowR: armRObj.elbow,
              legL: legL, legR: legRr, kneeL: legLObj.knee, kneeR: legRObj.knee,
              weapon: weapon, weaponL: weaponL, weaponBaseZ: -0.1,
+             tip: weaponTip, abilityShield: false,
              weaponKind: ch.weapon, bowArrow: bowArrow,
              bowStrA: bowStrA, bowStrB: bowStrB,
              weaponBasePos: weapon.position.clone(),
@@ -4209,6 +4221,26 @@
              extras: extras, auraMat: auraMat, skinIdx: skinIdx || 0,
              phase: Math.random() * 6, hitT: 0, dashPoseT: 0,
              blockK: 0, exhaustK: 0, blockHitT: 0 };
+  }
+  /* cor de cada elemento: magia, barreira de defesa e faíscas */
+  var ELEMENT_COLORS = { "Fogo": 0xf97316, "Água": 0x22d3ee,
+    "Gelo": 0xbae6fd, "Raio": 0xfde047, "Terra": 0x4ade80,
+    "Luz": 0xfde68a, "Escuridão": 0xa78bfa };
+  function elementColorOf(ch) {
+    return (ch.element && ELEMENT_COLORS[ch.element]) || ch.color;
+  }
+  /* armas de mago: cajado/varinha/tridente — a magia sai da ponta */
+  function isMagicWeapon(ch) {
+    return ["staff", "earthstaff", "firestaff", "lightwand",
+      "icewand", "trident"].indexOf(ch.weapon) >= 0;
+  }
+  /* posição mundial da ponta da arma (onde o elemento está) */
+  function weaponTipWorld(model) {
+    if (!model || !model.tip) return null;
+    model.root.updateMatrixWorld(true);
+    var v = new THREE.Vector3();
+    model.tip.getWorldPosition(v);
+    return v;
   }
   function setModelOpacity(model, op) {
     model.mats.forEach(function (m) {
@@ -4629,6 +4661,8 @@
     var weaponPitch = 0, weaponYaw = 0, weaponPitchL = 0, weaponYawL = 0;
     var elbowAddL = 0, elbowAddR = 0;
     var weaponKick = 0, weaponKickL = 0;   /* recuo do tiro */
+    var weaponSpin = 0;        /* inclinação lateral da arma (X da defesa, círculo da varinha) */
+    var blockElbowL = -1.25, blockElbowR = -1.25; /* cotovelo alvo de cada defesa */
     var bowDraw = -1;  /* -1 sem flecha · 0 encaixada · 1 corda puxada */
 
     switch (ch.anim) {
@@ -4870,10 +4904,12 @@
       bob = bob * (1 - bk) + Math.abs(Math.sin(t * 3.2 + m.phase)) * 0.03 * bk;
       /* guarda com a arma: haste diagonal na frente, lâminas erguidas
          cruzando fora do peito, cano recolhido, arco vertical ao lado */
-      var guardPitch = { staff: 0.62, earthstaff: 0.62, firestaff: 0.62,
-        trident: 0.62, hammer: 0.85, spear: 0.7, lightwand: 0.8,
-        icewand: 0.8, mic: 0.4, bag: 0.9, blaster: 1.85, blaster2: 1.8,
-        knives: 1.95, swords: 1.85, chainblades: 1.9, gloves: 0.3 }[ch.weapon];
+      /* pitch da guarda: somado ao braço+cotovelo, a haste fica de
+         pé na frente do corpo e a lâmina sobe na diagonal do X */
+      var guardPitch = { staff: 1.78, earthstaff: 1.78, firestaff: 1.78,
+        trident: 1.78, hammer: 0.85, spear: 0.7, lightwand: 1.78,
+        icewand: 1.78, mic: 0.4, bag: 0.9, blaster: 1.85, blaster2: 1.8,
+        knives: 2.25, swords: 2.25, chainblades: 2.25, gloves: 0.3 }[ch.weapon];
       if (guardPitch != null) {
         weaponPitch = weaponPitch + (guardPitch - weaponPitch) * bk;
         weaponPitchL = weaponPitchL + (guardPitch - weaponPitchL) * bk;
@@ -4888,10 +4924,34 @@
         armLz = armLz + (-0.12 - armLz) * bk;
         armR = armR + (-0.85 - armR) * bk;
         elbowAddR = elbowAddR + (-0.2 - elbowAddR) * bk;
-      } else if (ch.weapon === "gloves" || ch.weapon === "knives" ||
-                 ch.weapon === "swords" || ch.weapon === "chainblades" ||
-                 ch.weapon === "blaster2") {
-        /* duas armas: parede de guarda na frente, sem cruzar no peito */
+      } else if (ch.weapon === "knives" || ch.weapon === "swords" ||
+                 ch.weapon === "chainblades") {
+        /* LÂMINAS DUPLAS EM X: braços cruzados na frente do peito,
+           mãos perto do centro e as lâminas subindo em diagonal
+           oposta, cruzando uma sobre a outra na frente do rosto */
+        armL = armL + (-1.05 - armL) * bk;
+        armR = armR + (-1.05 - armR) * bk;
+        armLz = armLz + (-0.45 - armLz) * bk;   /* cruza pra dentro */
+        armRz = armRz + (0.45 - armRz) * bk;
+        blockElbowL = -0.75; blockElbowR = -0.75;
+        weaponSpin = 0.75 * bk;  /* inclinação oposta em cada lâmina = X */
+      } else if (isMagicWeapon(ch)) {
+        /* MAGO DEFENDENDO: cajado/varinha/tridente DE PÉ na frente
+           do corpo, segurado com AS DUAS MÃOS na haste (direita em
+           cima, esquerda logo abaixo, as duas no centro), elemento
+           no alto e a barreira transparente na cor do elemento */
+        armR = armR + (-1.05 - armR) * bk;
+        armRz = armRz + (0.6 - armRz) * bk;    /* mão direita no centro */
+        armL = armL + (-1.1 - armL) * bk;
+        armLz = armLz + (-0.78 - armLz) * bk;  /* mão esquerda alcança a haste */
+        blockElbowR = -0.55; blockElbowL = -0.4;
+        weaponSpin = -0.3 * bk;  /* compensa a abertura: haste reta */
+        if (ch.weapon === "lightwand") {
+          /* Solaris: o leque de cartas abre atrás da varinha */
+          weaponPitchL = weaponPitchL + (0.55 - weaponPitchL) * bk;
+        }
+      } else if (ch.weapon === "gloves" || ch.weapon === "blaster2") {
+        /* luvas/pistolas: parede de guarda na frente, sem cruzar no peito */
         armLz = armLz + (0.58 - armLz) * bk;
         armRz = armRz + (-0.58 - armRz) * bk;
         armL = armL + (-1.02 - armL) * bk;
@@ -4939,7 +4999,6 @@
        vertical ou diagonal pra cima e pra fora, com a ponta longe
        da cabeça; no "mastro" ela fica fincada na frente e ao lado,
        com o quadril balançando em volta. */
-    var weaponSpin = 0;
     if (dance) {
       var dp = dancePose(ch, dance.id, dance.t);
       bob = dp.bob; crouch = dp.crouch; lean = dp.lean; roll = dp.roll;
@@ -4992,12 +5051,15 @@
           bob += 0.22 * w - 0.05 * slam; legL = -0.6 * k; legR = 0.55 * k;
           headTilt = -0.3 * w + 0.35 * slam;
           break;
-        case "orbcast": /* Astra: flutua, junta as mãos e empurra o orbe com as duas */
-          hover += 0.34 * k; armL = -1.35 * k; armR = -1.35 * k;
-          armLz = -0.55 * k; armRz = 0.55 * k; /* mãos se encontram no meio */
+        case "orbcast": /* Astra: flutua e empurra o CAJADO com as duas
+             mãos — a magia sai do orbe na ponta, apontado pra frente */
+          hover += 0.34 * k;
+          armR = -0.35 * w - 1.4 * strike; armRz = -0.5 * w + 0.08 * strike;
+          armL = -0.3 * w - 1.25 * strike; armLz = 0.6 * w - 0.62 * strike;
+          elbowAddR = 0.45 * strike; elbowAddL = 0.3 * strike;
+          weaponPitch = -0.45 * w + 2.9 * strike; /* ponta varre por cima e aponta */
           lean += 0.28 * strike; headTilt = -0.22 * k;
           legL = 0.55 * k; legR = -0.35 * k;
-          armRz = -0.62 * k; elbowAddR = 0.25 * k; weaponPitch = 0.95 * strike - 0.35 * w; /* cajado empurra o orbe */
           break;
         case "roundkick": /* Falcão: giro completo com chute alto */
           yaw = -at * Math.PI * 2 * 0.92;
@@ -5062,21 +5124,26 @@
           armR = -1.3 * k; armRz = -0.75 * k; elbowAddR = -0.95 * k;
           weaponPitch = -0.45 * k; /* microfone na boca no grito */
           break;
-        case "seedlob": /* Gaia: ajoelha, planta a semente e lança por baixo */
-          crouch += 0.62 * w + 0.18 * strike; headTilt = 0.5 * w - 0.3 * strike;
-          armR = -1.5 * w + 1.15 * strike; armL = -1.25 * w - 0.6 * strike;
-          armLz = 1.05 * k; armRz = -0.35 * k; lean += 0.42 * w - 0.12 * strike;
-          roll += Math.sin(at * Math.PI * 2) * 0.16 * k;
-          weaponPitch = 1.25 * w - 0.55 * strike; /* finca e lança por baixo */
+        case "seedlob": /* Gaia: agacha fincando o cajado na terra e
+             empurra com as duas mãos — a pedra sai da ponta dele */
+          crouch += 0.5 * w + 0.22 * strike; headTilt = 0.45 * w - 0.3 * strike;
+          armR = -0.55 * w - 1.35 * strike; armRz = -0.45 * w + 0.08 * strike;
+          armL = -0.5 * w - 1.2 * strike; armLz = 0.7 * w - 0.6 * strike;
+          elbowAddR = 0.42 * strike; elbowAddL = 0.28 * strike;
+          lean += 0.3 * w + 0.24 * strike;
+          roll += Math.sin(at * Math.PI * 2) * 0.13 * k;
+          weaponPitch = -0.35 * w + 2.85 * strike; /* ponta da pedra pra frente */
           break;
-        case "cardfan": /* Solaris: leque de cartas com reverência de showman */
-          armR = -0.78 * (1 - k) + 2.0 * w - 1.9 * strike;
-          armRz = -0.64 - 0.71 * k;
-          armLz = 0.72 + 1.13 * k; armL = -0.6 + 1.25 * k;
-          yaw = 0.75 * w - 0.95 * strike;
-          lean += 0.38 * strike; bob += 0.2 * k; headTilt = 0.28 * k;
+        case "cardfan": /* Solaris: reverência de showman e a varinha
+             aponta o sol pra frente — as cartas saem da ponta dela */
+          armR = 1.9 * w - 1.4 * strike;
+          armRz = -0.85 * w + 0.08 * strike;
+          armLz = 0.72 + 1.05 * k; armL = -0.6 + 1.15 * k; /* leque aberto */
+          elbowAddR = 0.45 * strike;
+          yaw = 0.7 * w - 0.55 * strike;
+          lean += 0.34 * strike; bob += 0.2 * k; headTilt = 0.28 * k;
           legL = -0.45 * k; legR = 0.95 * k;
-          weaponPitch = -0.5 * w + 0.95 * strike; /* varinha desenha o arco do show */
+          weaponPitch = -0.55 * w + 2.85 * strike; /* sol da varinha pra frente */
           weaponPitchL = 0.25 + 0.5 * strike;
           break;
         case "knives": /* Víbora: arremessa faca de cada mão */
@@ -5127,25 +5194,36 @@
           lean += 0.42 * strike; crouch += 0.2 * k; legL = -0.85 * k; legR = 0.7 * k;
           weaponPitch = weaponPitchL = 2.3 - 1.35 * strike; /* lâmina acompanha o corte */
           break;
-        case "firecast": /* Fênix: gira o cajado e lança a chama */
-          armR = 2.3 * w - 2.0 * strike; armLz = 1.25 * k; armL = -0.8 * k;
-          yaw = 0.7 * w - 0.8 * strike; lean += 0.3 * strike; bob += 0.2 * k;
-          headTilt = -0.25 * k; armRz = -0.88 * k; elbowAddR = 0.15 * k;
-          weaponPitch = -1.15 * w + 1.05 * strike; /* cajado ergue e lança a chama */
+        case "firecast": /* Fênix: ergue o cajado por cima da cabeça e
+             lança — a bola de fogo sai da chama na ponta dele */
+          armR = 2.2 * w - 1.45 * strike;
+          armRz = -0.9 * w + 0.08 * strike;
+          armLz = 1.25 * k; armL = -0.8 * k;
+          elbowAddR = 0.45 * strike;
+          yaw = 0.65 * w - 0.5 * strike; lean += 0.32 * strike; bob += 0.2 * k;
+          headTilt = -0.25 * k;
+          weaponPitch = -0.7 * w + 2.95 * strike; /* chama da ponta pra frente */
           break;
-        case "icecast": /* Nevasca: varinha desenha um círculo de gelo */
-          armR = -1.45 * k; armRz = (-0.8 - 0.4 * Math.sin(at * Math.PI * 2)) * k;
-          armLz = 1.05 * k; hover += 0.22 * k; lean += 0.18 * strike;
+        case "icecast": /* Nevasca: varinha desenha um círculo de gelo
+             e aponta — o estilhaço sai do cristal na ponta dela */
+          armR = -0.5 * w - 1.4 * strike;
+          armRz = (-0.85 - 0.35 * Math.sin(at * Math.PI * 2)) * w + 0.08 * strike;
+          armLz = 1.05 * k; armL = -0.5 * k; hover += 0.22 * k;
+          lean += 0.22 * strike;
           headTilt = Math.sin(at * Math.PI * 2) * 0.18;
-          elbowAddR = 0.3 * k; weaponPitch = 0.9 * strike - 0.3 * w;
-          weaponSpin = Math.sin(at * Math.PI * 2) * 0.4 * k; /* desenha o círculo, sem girar */
+          elbowAddR = 0.45 * strike;
+          weaponPitch = -0.4 * w + 2.9 * strike; /* cristal da ponta pra frente */
+          weaponSpin = Math.sin(at * Math.PI * 2) * 0.35 * w; /* o círculo do desenho */
           break;
-        case "watercast": /* Hydra Louco: tridente empurra a onda */
-          armR = -1.8 * strike + 0.6 * w; armL = -1.45 * strike;
-          yaw = Math.sin(at * Math.PI * 2) * 0.35 * k; roll += Math.sin(at * Math.PI * 2) * 0.16 * k;
+        case "watercast": /* Hydra Louco: empurra o tridente com as
+             duas mãos — o jato sai da gota entre as pontas dele */
+          armR = 0.55 * w - 1.45 * strike; armRz = -0.5 * w + 0.1 * strike;
+          armL = -0.3 * w - 1.25 * strike; armLz = 0.55 * w - 0.6 * strike;
+          elbowAddR = 0.42 * strike; elbowAddL = 0.28 * strike;
+          yaw = Math.sin(at * Math.PI * 2) * 0.3 * k;
+          roll += Math.sin(at * Math.PI * 2) * 0.16 * k;
           lean += 0.38 * strike; bob += 0.16 * k; legL = -0.65 * k; legR = 0.65 * k;
-          armRz = -0.5; elbowAddR = mix(0.22, 0.3, strike);
-          weaponPitch = -0.5 * w + 1.45 * strike; /* tridente empurra horizontal */
+          weaponPitch = -0.5 * w + 2.8 * strike; /* gota do tridente pra frente */
           break;
         case "chainblades": /* Abismo: correntes giram em arco */
           yaw = at * Math.PI * 2;
@@ -5197,6 +5275,7 @@
     }
 
     if (dead) {
+      if (m.shield) m.shield.visible = false;
       m.body.rotation.x = -Math.PI / 2 * 0.92;
       m.body.position.y = 0.35;
       m.body.rotation.z = 0; m.body.rotation.y = 0;
@@ -5261,7 +5340,8 @@
     if (!dance) {
       elbowL = -0.42 - clamp(armL, 0, 2) * 0.3 - clamp(-armL, 0, 1.6) * 0.16 + elbowAddL;
       elbowR = -0.42 - clamp(armR, 0, 2) * 0.3 - clamp(-armR, 0, 1.6) * 0.16 + elbowAddR;
-      if (bk > 0.01) { elbowL = elbowL + (-1.25 - elbowL) * bk; elbowR = elbowR + (-1.25 - elbowR) * bk; }
+      if (bk > 0.01) { elbowL = elbowL + (blockElbowL - elbowL) * bk;
+        elbowR = elbowR + (blockElbowR - elbowR) * bk; }
       if (ek > 0.01) { elbowL *= 1 - ek * 0.8; elbowR *= 1 - ek * 0.8; }
     }
     if (m.elbowL) m.elbowL.rotation.x = elbowL;
@@ -5336,6 +5416,31 @@
         ex.obj.rotation.z = t * 0.9;
       }
     });
+    /* BARREIRA DE DEFESA: bolha transparente na cor do elemento do
+       mago (fogo laranja, gelo azul-claro, escuridão roxa...), que
+       cresce ao levantar a guarda e pisca a cada golpe bloqueado.
+       Sem elemento, fica o azul clássico. O escudo de habilidade
+       (Berserk) continua azul-céu. */
+    if (m.shield) {
+      if (bk > 0.03) {
+        m.shield.visible = true;
+        m.shield.material.color.set(elementColorOf(ch));
+        var hitFlash = m.blockHitT > 0 ? m.blockHitT / 0.18 : 0;
+        m.shield.material.opacity = (0.13 + 0.17 * bk + 0.22 * hitFlash);
+        var bScale = 0.84 + 0.14 * bk + 0.07 * hitFlash +
+          Math.sin(t * 4.2 + m.phase) * 0.015 * bk;
+        m.shield.scale.set(bScale, bScale * 1.06, bScale);
+        m.shield.position.z = 0.22 * bk; /* barreira um palmo à frente */
+      } else if (m.abilityShield) {
+        m.shield.visible = true;
+        m.shield.material.color.set(0x38bdf8);
+        m.shield.material.opacity = 0.22;
+        m.shield.scale.set(1, 1.06, 1);
+        m.shield.position.z = 0;
+      } else {
+        m.shield.visible = false;
+      }
+    }
     m.armL.rotation.x = armL; m.armR.rotation.x = armR;
     /* SINAL DO EIXO Z: nas poses acima, armLz positivo / armRz
        negativo quer dizer "braço afastado do tronco". No Three.js,
@@ -5841,14 +5946,10 @@
       var ch = CHARS[selectedIdx];
       $("emoteName").textContent = ch.name;
       $("emoteName").style.color = hexCss(ch.color);
-      $("emoteAtkName").textContent = ch.atkName + (ch.element ? " · " + ch.element : "");
-      /* cada personagem tem passinho e floss próprios, com nome próprio */
-      var dl = DANCE_LABELS[ch.id] || ["Passinho", "Dança própria do personagem",
-        "Floss", "Floss próprio do personagem"];
+      /* só o nome de cada emote, sem detalhe embaixo */
+      var dl = DANCE_LABELS[ch.id] || ["Passinho", "", "Floss", ""];
       $("emotePassinhoName").textContent = dl[0];
-      $("emotePassinhoSub").textContent = dl[1];
       $("emoteFlossName").textContent = dl[2];
-      $("emoteFlossSub").textContent = dl[3];
       /* Parar só aparece com uma dança em loop rolando */
       $("emoteStop").hidden = !(preview && preview.dur > 9000);
       beep(760, 0.08, "triangle", 0.04, 1080);
@@ -5963,7 +6064,14 @@
       pri: 0x4ade80, leo: 0xfef08a, pyra: 0xf97316, nevia: 0xbae6fd, mare: 0x22d3ee };
     var mesh = makeElementMesh(kind, colors[ch.id] || ch.color,
       ch.id === "pyra" ? 0.42 : 0.34);
-    mesh.position.set(lobbyGroup.position.x + 0.7, 2.5 + lobbyGroup.position.y, 2.6);
+    /* nasce na ponta da arma do boneco, onde o elemento está */
+    var tipW = weaponTipWorld(lobbyModels[selectedIdx].model);
+    if (tipW) mesh.position.copy(tipW);
+    else mesh.position.set(lobbyGroup.position.x + 0.7, 2.5 + lobbyGroup.position.y, 2.6);
+    if (isMagicWeapon(ch)) {
+      lobbyFx.burst(mesh.position.x, mesh.position.y, mesh.position.z,
+        elementColorOf(ch), 12, 3.2, 0.45, 1.8);
+    }
     lobbyScene.add(mesh);
     lobbyShots.push({ mesh: mesh, t: 0, life: 0.62, color: colors[ch.id] || ch.color });
     sndShoot();
@@ -7690,14 +7798,28 @@
 
   function spawnProjectile(owner, angle, speed, dmg, color, size, life, pierce, fx) {
     /* o projétil tem a cara do elemento: chama em camadas, gota com
-       bolhas, cristal de gelo, raio, flecha de moeda, adaga... */
+       bolhas, cristal de gelo, raio, flecha de moeda, adaga...
+       E nasce na PONTA DA ARMA, onde o elemento está localizado:
+       orbe/chama/cristal/gota do cajado, boca do cano, ponta da
+       adaga — nunca da mão nem do meio do corpo. */
     var mesh = makeElementMesh(elementKindOf(owner.ch), color, size);
-    mesh.position.set(owner.x + Math.sin(angle) * 1.1, 1.85 + owner.y,
-      owner.z + Math.cos(angle) * 1.1);
+    var ox = owner.x + Math.sin(angle) * 1.1, oy = 1.85 + owner.y,
+        oz = owner.z + Math.cos(angle) * 1.1;
+    if (owner.model && owner.model.tip) {
+      owner.model.root.position.set(owner.x, owner.y, owner.z);
+      owner.model.root.rotation.y = owner.angle;
+      var tipW = weaponTipWorld(owner.model);
+      if (tipW) { ox = tipW.x; oy = tipW.y; oz = tipW.z; }
+    }
+    mesh.position.set(ox, oy, oz);
     mesh.rotation.y = angle;
     arenaScene.add(mesh);
+    if (isMagicWeapon(owner.ch)) {
+      /* faísca do elemento estourando na ponta do cajado ao lançar */
+      arenaFx.burst(ox, oy, oz, elementColorOf(owner.ch), 10, 3.4, 0.4, 1.6);
+    }
     projectiles.push({
-      mesh: mesh, owner: owner, x: mesh.position.x, z: mesh.position.z, y: 1.85 + owner.y,
+      mesh: mesh, owner: owner, x: ox, z: oz, y: oy,
       vx: Math.sin(angle) * speed, vz: Math.cos(angle) * speed,
       dmg: dmg, life: life || 1.15, r: size + 0.55, pierce: !!pierce, hit: [], color: color, trailT: 0, fx: fx || {}
     });
@@ -7734,9 +7856,12 @@
     var target = nearestEnemy(f, aimRange, true);
     if (target) f.angle = Math.atan2(target.x - f.x, target.z - f.z);
     var aimErr = f.isPlayer ? 0 : rand(-1, 1) * (f.diff || DIFFS[difficulty]).aimErr * (f.blindT > 0 ? 5 : 1);
-    /* faísca na arma na cor do personagem: cada ataque se lê de longe */
-    arenaFx.burst(f.x + Math.sin(f.angle) * 1.5, 1.9 + f.y, f.z + Math.cos(f.angle) * 1.5,
-      ch.color, ch.atkKind === "melee" ? 7 : 5, 3.2, 0.45, 2);
+    /* faísca na arma na cor do personagem: cada ataque se lê de longe
+       (mago não: a faísca dele estoura na ponta do cajado ao lançar) */
+    if (!isMagicWeapon(ch)) {
+      arenaFx.burst(f.x + Math.sin(f.angle) * 1.5, 1.9 + f.y, f.z + Math.cos(f.angle) * 1.5,
+        ch.color, ch.atkKind === "melee" ? 7 : 5, 3.2, 0.45, 2);
+    }
 
     if (ch.atkKind === "melee" || ch.atkKind === "cone") {
       /* o golpe só acerta no meio da animação: dá tempo de defender,
@@ -7772,6 +7897,13 @@
         /* a flecha só sai quando a corda é solta na animação */
         pendingStrikes.push({ owner: f, kind: "arrow", crit: crit,
           angle: ang, t: f.atkDur * 0.72 });
+      } else if (isMagicWeapon(ch)) {
+        /* a magia só sai no auge do gesto, com a ponta do cajado
+           apontada pra frente — é dela que o projétil nasce */
+        pendingStrikes.push({ owner: f, kind: "magic", crit: crit,
+          angle: ang, color: colors[ch.id] || ch.color,
+          size: ch.id === "pyra" ? 0.4 : ch.id === "luna" || ch.id === "mare" ? 0.34 : 0.24,
+          fx: projFx, t: f.atkDur * 0.6 });
       } else {
         spawnProjectile(f, ang, 34, ch.dmg * (crit ? 2 : 1), colors[ch.id] || ch.color,
           ch.id === "pyra" ? 0.4 : ch.id === "luna" || ch.id === "mare" ? 0.34 : 0.24,
@@ -7784,7 +7916,12 @@
   function executeStrike(st) {
     var f = st.owner, ch = f.ch;
     if (f.dead || f.stunT > 0 || state !== "playing") return;
-    if (st.kind === "arrow") {
+    if (st.kind === "magic") {
+      /* nasce na ponta do cajado (spawnProjectile lê o marcador) */
+      spawnProjectile(f, st.angle, 34, ch.dmg * (st.crit ? 2 : 1), st.color,
+        st.size, Math.max(0.2, ch.range / 34 - 0.04), false, st.fx);
+      sndShoot();
+    } else if (st.kind === "arrow") {
       spawnProjectile(f, st.angle, 34, ch.dmg * (st.crit ? 2 : 1), 0xfacc15,
         0.24, ch.range / 34 + 0.03, false, { knock: 3.5 });
       sndShoot();
@@ -7888,7 +8025,7 @@
         break;
       case "caio": /* Escudo + empurrão */
         f.shieldT = 4.5;
-        f.model.shield.visible = true;
+        f.model.abilityShield = true;
         arenaFx.ring(f.x, 0.3, f.z, 0x38bdf8, 8.5, 0.55);
         enemiesOf(f).forEach(function (o) {
           if (dist2(f.x, f.z, o.x, o.z) < 8.5) {
@@ -8358,7 +8495,7 @@
       }
       if (f.burnT === 0) { f.burnDps = 0; f.burnBy = null; }
     }
-    if (f.shieldT === 0 && f.model.shield.visible) { f.model.shield.visible = false; drawHpBar(f); }
+    if (f.shieldT === 0 && f.model.abilityShield) { f.model.abilityShield = false; drawHpBar(f); }
     /* regeneração de stamina e mana */
     if (!f.dead) {
       if (f.stamDelayT <= 0) f.stamina = Math.min(f.maxStamina,
@@ -8503,14 +8640,10 @@
     /* poses de defesa/exaustão entram e saem suaves */
     f.model.blockK += ((f.blocking ? 1 : 0) - f.model.blockK) * Math.min(1, dt * 14);
     f.model.exhaustK += ((f.exhaustedT > 0 ? 1 : 0) - f.model.exhaustK) * Math.min(1, dt * 8);
-    /* bolha azul = defendendo (ou escudo da habilidade do Berserk) */
-    f.model.shield.visible = f.shieldT > 0 || f.blocking;
-    if (f.model.shield.visible) {
-      f.model.shield.material.color.set(f.blocking ? 0x60a5fa : 0x38bdf8);
-      f.model.shield.material.opacity = f.blocking ? 0.3 : 0.22;
-      var shScale = f.blocking ? 0.92 : 1;
-      f.model.shield.scale.set(shScale, shScale, shScale);
-    }
+    /* a barreira (transparente, na cor do elemento) é desenhada no
+       animateCharacter a partir do blockK; aqui só o escudo de
+       habilidade fica marcado */
+    f.model.abilityShield = f.shieldT > 0;
     /* status sobre a cabeça (DEFESA/EXAUSTO) só redesenha quando muda */
     var hbState = (f.blocking ? "B" : "") + (f.exhaustedT > 0 ? "E" : "") + (f.shieldT > 0 ? "S" : "") +
       (f.inBush ? "M" + (f.bushRevealed ? "R" : "") + f.bushSeenBy.length : "") +
@@ -9170,7 +9303,7 @@
         var pt = preview.t;
         if (preview.kind === "atk") {
           pvAtkT = Math.min(1, pt / preview.dur);
-          if (!preview.fired && pt >= preview.dur * 0.45) {
+          if (!preview.fired && pt >= preview.dur * (isMagicWeapon(pvCh) ? 0.6 : 0.45)) {
             preview.fired = 1;
             if (pvCh.atkKind === "melee" || pvCh.atkKind === "cone") {
               lobbyFx.ring(lobbyGroup.position.x, 0.75 + lobbyGroup.position.y, 2.6, pvCh.color, 3.2, 0.4);
@@ -9187,8 +9320,10 @@
               preview.fired = hi + 1;
               pvLm.model.blockHitT = 0.18;
               sndBlock();
-              lobbyFx.burst(lobbyGroup.position.x, 2.5 + lobbyGroup.position.y, 3.1, 0x60a5fa, 16, 4, 0.55, 3);
-              lobbyFx.ring(lobbyGroup.position.x, 0.75 + lobbyGroup.position.y, 2.2, 0x60a5fa, 2.6, 0.4);
+              /* impacto na barreira, na cor do elemento do personagem */
+              var bCol = elementColorOf(pvCh);
+              lobbyFx.burst(lobbyGroup.position.x, 2.5 + lobbyGroup.position.y, 3.1, bCol, 16, 4, 0.55, 3);
+              lobbyFx.ring(lobbyGroup.position.x, 0.75 + lobbyGroup.position.y, 2.2, bCol, 2.6, 0.4);
             }
           });
           if (pt >= preview.dur) { pvLm.model.blockK = 0; stopPreview(); }
