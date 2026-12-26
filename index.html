@@ -245,7 +245,8 @@
   #comboPips i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.28); border: 1px solid rgba(255,255,255,.55); }
   #comboPips i.on { background: #fde047; box-shadow: 0 0 7px #fde047; }
   #comboPips i.next { background: #fff; box-shadow: 0 0 9px #fff; }
-  #fpsCounter { position: absolute; z-index: 80; left: 10px; top: 10px;
+  #fpsCounter { position: absolute; z-index: 80; left: 50%; transform: translateX(-50%);
+    bottom: calc(6px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     background: rgba(2,6,23,.72); color: #a7f3d0; border: 1px solid rgba(167,243,208,.4);
     border-radius: 9px; padding: 3px 9px; font: 800 13px "Sora", sans-serif;
     pointer-events: none; }
@@ -709,6 +710,31 @@
   }
   #menuCharName { font-family:"Luckiest Guy",cursive; font-size:clamp(28px,4.6cqw,44px); line-height:1; color:#fff; }
   #menuCharSkin { color:#fde68a; font-weight:800; font-size:13px; margin-top:4px; }
+  /* nome/características do selecionado no Cofre e na Loja:
+     placa NÃO interativa sobre a área livre do boneco */
+  #vaultHero {
+    position:absolute; z-index:11; pointer-events:none;
+    left:calc(12px + env(safe-area-inset-left,0px));
+    top:calc(10px + env(safe-area-inset-top,0px));
+    width:min(310px, 31.5cqw); padding:8px 12px 9px; border-radius:16px;
+    background:linear-gradient(180deg, rgba(13,20,44,.88), rgba(8,12,28,.92));
+    border:1.5px solid rgba(255,255,255,.22);
+    box-shadow:0 16px 38px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
+    color:#e2e8f0;
+  }
+  #vaultHero[hidden] { display:none; }
+  #vaultHeroName { font-family:"Luckiest Guy",cursive; font-size:clamp(22px,3cqw,32px);
+    line-height:1; text-shadow:0 3px 0 rgba(0,0,0,.45); }
+  #vaultHeroTitle { color:#fde68a; font-weight:800; font-size:12px; margin-top:3px; }
+  #vaultHeroStats { font-size:11.5px; font-weight:700; line-height:1.45; margin-top:5px; color:#c7d2f2; }
+  #vaultHeroStats b { color:#fff; }
+  #vaultHeroBuilds { font-size:11.5px; font-weight:700; line-height:1.5; margin-top:4px; color:#93a4c8; }
+  #vaultHeroBuilds b { color:#5eead4; }
+  @container (max-width: 640px) {
+    #vaultHero { width:min(320px, 76cqw); top:auto; bottom:calc(57cqh + 10px); padding:8px 11px 9px; }
+    #vaultHeroName { font-size:24px; }
+    #vaultHeroStats { font-size:11px; }
+  }
   #menuPatent { color:#aebadd; font-weight:700; font-size:12px; margin-top:2px; }
   #menuBtns {
     position:absolute; right:calc(22px + env(safe-area-inset-right,0px)); top:50%;
@@ -904,7 +930,7 @@
     position: absolute; z-index: 12; pointer-events: auto;
     left: calc(12px + env(safe-area-inset-left, 0px));
     bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    width: min(164px, 36cqw);
+    width: min(216px, 54cqw);
     background: linear-gradient(180deg, rgba(24,34,72,.96), rgba(10,15,34,.98));
     border: 1.5px solid rgba(255,255,255,.24); border-radius: 20px;
     box-shadow: 0 24px 55px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16);
@@ -929,7 +955,7 @@
     color: #fff; font-family: inherit; font-size: 12px; font-weight: 800;
   }
   .emoteAct {
-    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; text-align: left;
     min-height: 36px; padding: 4px 10px; margin-top: 5px; cursor: pointer;
     border-radius: 12px; color: #fff; font-family: inherit;
     background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.04));
@@ -938,7 +964,7 @@
   }
   .emoteAct .eIco { font-size: 17px; line-height: 1; flex: none; }
   .emoteAct span { font-weight: 800; font-size: 13px; display: block; line-height: 1.15;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    flex: 1; min-width: 0; overflow-wrap: break-word; }
   .emoteAct:active { transform: scale(.97); }
   .emoteAct.playing { border-color: #ffd23f;
     background: linear-gradient(180deg, rgba(255,210,63,.32), rgba(255,210,63,.1));
@@ -962,8 +988,8 @@
     .skinCard .miniSkinWrap { width: 58px; }
     .skinCard .miniSkin { height: 80px; }
     /* aba em 2 colunas pra caber na altura do celular deitado */
-    #emotePanel { width: min(238px, 40cqw); padding: 7px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    #emotePanel { width: min(322px, 48cqw); padding: 7px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px;
       bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     body.screen-menu #emotePanel { bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     .emoteHead { grid-column: 1 / -1; margin-bottom: 0; }
@@ -1298,6 +1324,13 @@
           <span><strong>LOJA</strong><small>Skins com o ouro das partidas</small></span>
         </button>
       </nav>
+    </div>
+
+    <div id="vaultHero" hidden aria-live="polite">
+      <div id="vaultHeroName">Voltaje</div>
+      <div id="vaultHeroTitle"></div>
+      <div id="vaultHeroStats"></div>
+      <div id="vaultHeroBuilds"></div>
     </div>
 
     <div id="lobbyPanel">
@@ -2212,9 +2245,9 @@
      salvos neste navegador/aparelho (localStorage). */
   var RARITIES = [
     { name:"Padrão",   price:0,    fx:"O visual clássico do lutador." },
-    { name:"Comum",    price:150,  fx:"Roupa nova de verdade: colete, lenço e estampa própria." },
-    { name:"Rara",     price:450,  fx:"Acessórios, ombreiras maiores, faixa na testa e anel duplo." },
-    { name:"Épica",    price:1000, fx:"Capa longa, cristais do elemento, aura e presença maior." },
+    { name:"Comum",    price:150,  fx:"Roupa nova: manto nos ombros, túnica, mangas bufantes e peça de cabeça própria." },
+    { name:"Rara",     price:450,  fx:"Armadura por cima: peitoral, saiote de placas, manoplas, faixa e anel duplo." },
+    { name:"Épica",    price:1000, fx:"Casaco/manto longo até o chão, cristal no peito, chifres e aura." },
     { name:"Lendária", price:2200, fx:"Visual completo: asas de cristal, auréola, arma maior e aura dourada." }
   ];
   /* temas de roupa: [nome, cor, destaque, calça, cabelo] */
@@ -3390,7 +3423,8 @@
      empunhada longe do corpo — mão e ferramenta nunca entram no tronco.
      Pivôs: quadril, joelho, ombro, cotovelo e cabeça; sola em y=0. */
   function buildCharacter(ch, skinIdx) {
-    var skin = skinIdx ? skinDef(CHARS.indexOf(ch), skinIdx) : null;
+    var charIdx0 = CHARS.indexOf(ch);
+    var skin = skinIdx ? skinDef(charIdx0, skinIdx) : null;
     if (skin) { /* mesma silhueta/arma, roupa da skin */
       var base = ch; ch = {};
       for (var k in base) ch[k] = base[k];
@@ -3474,7 +3508,7 @@
     else if (skinIdx === 3) pattern = "runes";
     else if (skinIdx >= 4) pattern = "plates";
     var clothTex = clothTexture(ch.color, ch.accent, pattern);
-    var pantsTex = clothTexture(ch.pants, ch.accent, "chevron");
+    var pantsTex = clothTexture(ch.pants, ch.accent, skinIdx ? pattern : "chevron");
     var accentTex = clothTexture(ch.accent, ch.color, pattern);
     var matCloth = MT(clothTex, 0.85);
     var matPants = MT(pantsTex, 0.88);
@@ -4268,6 +4302,118 @@
         });
       }
     }
+    /* ---------- FIGURINO FORTE DA SKIN (silhueta, não só cor) ----------
+       Cada raridade veste peças grandes e visíveis de longe, e cada
+       lutador tem uma variante própria (capuz / viseira / crista +
+       capa / caudas / estandarte), então a mesma raridade não veste
+       todo mundo igual:
+       Comum: manto nos ombros, túnica aberta, mangas bufantes,
+              peça de cabeça e peça nas costas.
+       Rara:  + peitoral de placas, saiote de placas, manoplas.
+       Épica: + casaco/manto longo, fins de cristal nos ombros.
+       Lendária mantém asas/auréola de antes por cima de tudo. */
+    if (skinIdx) {
+      var variant = ((charIdx0 % 3) + 3) % 3;
+      var elCol2 = elementColorOf(ch);
+      var matEl2 = ME(elCol2, 0.6);
+      var matTrim2 = skinIdx >= 4 ? ME(0xfacc15, 0.55) : matGold;
+      /* manto/mantle nos ombros */
+      var mantle = DEC(tw * 0.52, tw * 0.82, 0.46, matAccentCloth, 0, 1.98, 0, 10, true);
+      mantle.scale.z = td / tw + 0.12; mantle.material.side = THREE.DoubleSide;
+      body.add(mantle);
+      var mantleTrim = TOR(tw * 0.8, 0.04, matTrim2, 0, 1.76, 0);
+      mantleTrim.rotation.x = Math.PI / 2; mantleTrim.scale.set(1, td / tw + 0.12, 1);
+      body.add(mantleTrim);
+      /* túnica aberta (silhueta de saia curta) */
+      if (!(mage && skinIdx >= 3)) {
+        var tunic = DEC(0.5, 0.82, 0.66, matCloth, 0, 1.02, 0, 10, true);
+        tunic.scale.z = 0.9; tunic.material.side = THREE.DoubleSide;
+        body.add(tunic);
+        var tunicHem = TOR(0.8, 0.04, matTrim2, 0, 0.7, 0);
+        tunicHem.rotation.x = Math.PI / 2; tunicHem.scale.set(1, 0.9, 1);
+        body.add(tunicHem);
+      }
+      /* mangas bufantes */
+      [armLObj, armRObj].forEach(function (ao) {
+        ao.shoulder.add(SPH(armR * 1.55, matColor, 0, -0.16, 0, 1, 1.15, 1));
+        var sleeveBand = TOR(armR * 1.28, 0.04, matTrim2, 0, -0.4, 0);
+        sleeveBand.rotation.x = Math.PI / 2; ao.shoulder.add(sleeveBand);
+      });
+      /* peça de cabeça da variante */
+      if (variant === 0) { /* capuz caído atrás da cabeça */
+        var hood = SPH(headR * 1.12, matAccentCloth, 0, 0.08, -headR * 0.42, 1.02, 1.12, 0.92);
+        head.add(hood);
+        var hoodTrim = TOR(headR * 1.02, 0.05, matTrim2, 0, 0.1, headR * 0.18);
+        hoodTrim.rotation.x = 0.35; head.add(hoodTrim);
+      } else if (variant === 1) { /* viseira/boné de aba larga */
+        var capTop = SPH(headR * 1.05, matColor, 0, headR * 0.42, -0.03, 1, 0.62, 1);
+        head.add(capTop);
+        var brim = DEC(headR * 0.95, headR * 1.02, 0.07, matAccent, 0, headR * 0.42, headR * 0.72, 10);
+        brim.scale.z = 0.85; head.add(brim);
+        head.add(GEM(0.08, elCol2, 0, headR * 0.78, headR * 0.55));
+      } else { /* crista de cristais do elemento */
+        for (var cri = 0; cri < 5; cri++) {
+          var crest = CONE(0.1, 0.52 - Math.abs(cri - 2) * 0.09, matEl2,
+            0, headR * 0.92, -0.3 + cri * 0.16, 6);
+          crest.rotation.x = -0.25 + cri * 0.12;
+          head.add(crest);
+        }
+      }
+      /* peça nas costas da variante */
+      if (variant === 0) {
+        clothChain(body, 0, 2.08, -td / 2 - 0.14, 0.98, 1.3, matAccentCloth, 3, 0.15, elCol2);
+      } else if (variant === 1) {
+        [-1, 1].forEach(function (side) {
+          clothChain(body, tw * 0.32 * side, 1.36, -td / 2 - 0.08, 0.4, 1.05,
+            matAccentCloth, 3, 0.16, elCol2);
+        });
+      } else {
+        clothChain(body, 0, 2.14, -td / 2 - 0.18, 0.5, 1.45, matCloth, 3, 0.14, elCol2);
+        body.add(GEM(0.12, elCol2, 0, 2.22, -td / 2 - 0.2));
+      }
+      if (skinIdx >= 2) {
+        /* peitoral de placas frente e costas */
+        var cuirassF = DEC(tw * 0.58, tw * 0.46, 0.72, M(ch.accent, 0.32, 0.62),
+          0, 1.8, 0, 10, true, -1.25, 2.5);
+        cuirassF.scale.z = td / tw + 0.1; cuirassF.material.side = THREE.DoubleSide;
+        body.add(cuirassF);
+        var cuirassB = DEC(tw * 0.58, tw * 0.46, 0.72, M(ch.accent, 0.32, 0.62),
+          0, 1.8, 0, 10, true, Math.PI - 1.25, 2.5);
+        cuirassB.scale.z = td / tw + 0.1; cuirassB.material.side = THREE.DoubleSide;
+        body.add(cuirassB);
+        body.add(GEM(0.14, elCol2, 0, 1.92, td / 2 + 0.18));
+        /* saiote de placas no quadril */
+        [-1, 1].forEach(function (side) {
+          var tasset = BOX(0.34, 0.52, 0.09, M(ch.accent, 0.35, 0.6),
+            tw * 0.52 * side, 1.02, 0.08);
+          tasset.rotation.z = 0.16 * side; tasset.rotation.y = -0.35 * side;
+          body.add(tasset);
+          var tassetTrim = BOX(0.36, 0.08, 0.1, matTrim2, tw * 0.56 * side, 0.78, 0.1);
+          tassetTrim.rotation.z = 0.16 * side; tassetTrim.rotation.y = -0.35 * side;
+          body.add(tassetTrim);
+        });
+        /* manoplas grandes (luvas de boxe já são a arma) */
+        if (ch.weapon !== "gloves") [armLObj, armRObj].forEach(function (ao) {
+          ao.hand.add(SPH(0.21, matAccent, 0, -0.05, 0.02, 0.95, 1.1, 0.98));
+          var gauntTrim = TOR(0.17, 0.035, matTrim2, 0, 0.1, 0);
+          gauntTrim.rotation.x = Math.PI / 2; ao.hand.add(gauntTrim);
+        });
+      }
+      if (skinIdx >= 3) {
+        /* casaco/manto longo pra todo mundo (mago já tem o robe) */
+        if (!mage) robe(matAccentCloth, elCol2, 1.18, 0.98);
+        /* fins de cristal nos ombros */
+        [-1, 1].forEach(function (side) {
+          for (var fi = 0; fi < 2; fi++) {
+            var fin = CONE(0.13 - fi * 0.03, 0.85 - fi * 0.22, matEl2,
+              (tw / 2 + 0.34 + fi * 0.2) * side, 2.42 + fi * 0.24, -0.12, 6);
+            fin.rotation.z = (-0.8 + fi * 0.3) * side;
+            fin.scale.z = 0.45;
+            body.add(fin);
+          }
+        });
+      }
+    }
     /* partículas elementais orbitando (chama, gota, cristal, folha...) */
     var orbitKind = { pyra: "ember", mare: "bubble", nevia: "shard", luna: "spark",
       pri: "leaf", nox: "wisp", rafa: "spark", maya: "coin" }[ch.id];
@@ -4309,6 +4455,13 @@
       var wScale = skinIdx >= 4 ? 1.16 : 1.08;
       weapon.scale.setScalar(wScale);
       weaponL.scale.setScalar(wScale);
+    }
+    function fistGrip(parent, y) {
+      var fist = SPH(0.19, matSkin, 0, y, 0.01, 0.95, 1.15, 0.95);
+      parent.add(fist);
+      parent.add(SPH(0.085, matSkin, 0.13, y - 0.05, 0.12, 0.8, 1.3, 0.8));
+      var wrap = TOR(0.115, 0.045, matDark, 0, y + 0.17, 0);
+      wrap.rotation.x = Math.PI / 2; parent.add(wrap);
     }
     function gripWrap(parent, y, r, color) {
       for (var gi = 0; gi < 3; gi++) {
@@ -4374,6 +4527,7 @@
         break;
       case "hammer": { /* martelo de guerra do Berserk: cabo longo, cabeça de 10 lados */
         var topH = staffShaft(weapon, 2.3, 0x5b3a1e, 0xdc2626);
+        fistGrip(weapon, 0.02);
         var headH = DEC(0.42, 0.42, 1.15, M(0x4b5563, 0.35, 0.7), 0, topH - 0.1, 0);
         headH.rotation.z = Math.PI / 2;
         weapon.add(headH);
@@ -4430,7 +4584,7 @@
            pela empunhadura (origem = mão): lâminas pra cima e pra
            baixo, barriga pra frente, corda reta de ponta a ponta.
            A direita pega a flecha na aljava, encaixa e puxa. */
-        var bowArc = TOR(0.98, 0.065, M(0xb45309, 0.45, 0.35), 0, 0, 0, Math.PI * 0.72);
+        var bowArc = TOR(0.98, 0.088, M(0xb45309, 0.45, 0.35), 0, 0, 0, Math.PI * 0.72);
         /* arco de 130° centrado na barriga: gira pra barriga apontar
            pra frente (+Z) e achata a profundidade pra virar arco,
            não círculo — pontas em (0, ±0.89, 0.19), barriga em z=0.44 */
@@ -4438,7 +4592,7 @@
         bowArc.scale.set(0.45, 1, 1);
         weaponL.add(bowArc);
         /* empunhadura/riser: da mão até a barriga, mão segurando de verdade */
-        var riser = BOX(0.15, 0.52, 0.5, M(0x92400e, 0.6, 0.2), 0, 0, 0.2);
+        var riser = BOX(0.13, 0.44, 0.34, M(0x92400e, 0.6, 0.2), 0, 0, 0.14);
         weaponL.add(riser);
         gripWrap(weaponL, -0.14, 0.1, 0x451a03);
         weaponL.add(GEM(0.09, 0xfacc15, 0, 0, 0.47)); /* gema no centro da barriga */
@@ -4682,6 +4836,7 @@
       case "lance": { /* lança de cavaleiro do Trovão de Aço: haste longa,
            guarda em disco, ponta espiralada e flâmula */
         var topLc = staffShaft(weapon, 2.9, 0x475569, 0x38bdf8);
+        fistGrip(weapon, 0.02);
         var guardDisc = DEC(0.36, 0.2, 0.2, matGold, 0, topLc - 0.62, 0);
         weapon.add(guardDisc);
         var lanceTip = bladeMesh(1.05, 0.19, matSteel);
@@ -4706,13 +4861,14 @@
       case "axe": { /* machado de duas mãos do Machado Cego: cabo longo,
            lâminas crescentes dos dois lados e espinho no topo */
         var topAx = staffShaft(weapon, 2.35, 0x5b3a1e, 0x991b1b);
+        fistGrip(weapon, 0.02);
         [-1, 1].forEach(function (side) {
-          var crescent = TOR(0.58, 0.17, M(0x9ca3af, 0.32, 0.72),
-            0.34 * side, topAx - 0.18, 0, Math.PI * 0.95);
+          var crescent = TOR(0.5, 0.19, M(0x9ca3af, 0.32, 0.72),
+            0.3 * side, topAx - 0.18, 0, Math.PI * 0.95);
           crescent.rotation.z = side > 0 ? -Math.PI * 0.48 : Math.PI * 0.53;
           crescent.scale.z = 0.42;
           weapon.add(crescent);
-          var axeEdge = CONE(0.13, 0.5, matSteel, 0.88 * side, topAx - 0.18, 0, 6);
+          var axeEdge = CONE(0.13, 0.46, matSteel, 0.78 * side, topAx - 0.18, 0, 6);
           axeEdge.rotation.z = side > 0 ? -Math.PI / 2 : Math.PI / 2;
           axeEdge.scale.z = 0.45;
           weapon.add(axeEdge);
@@ -4725,22 +4881,23 @@
       }
       case "sickle": { /* foice acorrentada da Corrente Viva: cabo curto,
            lâmina curva e corrente com peso pendurada */
-        weapon.add(DEC(0.06, 0.07, 0.95, M(0x134e4a, 0.7), 0, 0.28, 0));
-        gripWrap(weapon, -0.1, 0.08, 0x2dd4bf);
-        var sickleBlade = TOR(0.56, 0.1, matSteel, 0.3, 1.05, 0, Math.PI * 1.15);
-        sickleBlade.rotation.z = -0.55; sickleBlade.scale.z = 0.45;
+        weapon.add(DEC(0.065, 0.075, 1.15, M(0x134e4a, 0.7), 0, 0.34, 0));
+        gripWrap(weapon, -0.08, 0.085, 0x2dd4bf);
+        fistGrip(weapon, 0.04);
+        var sickleBlade = TOR(0.52, 0.11, matSteel, 0.34, 1.02, 0, Math.PI * 1.05);
+        sickleBlade.rotation.z = -0.35; sickleBlade.scale.z = 0.45;
         weapon.add(sickleBlade);
-        var sickleTip = CONE(0.1, 0.42, matSteel, 0.78, 0.72, 0, 6);
-        sickleTip.rotation.z = 2.2; sickleTip.scale.z = 0.45;
+        var sickleTip = CONE(0.1, 0.44, matSteel, 0.84, 0.82, 0, 6);
+        sickleTip.rotation.z = 2.35; sickleTip.scale.z = 0.45;
         weapon.add(sickleTip);
-        weapon.add(GEM(0.09, 0x2dd4bf, 0, 0.72, 0.1));
-        for (var sli = 0; sli < 6; sli++) {
-          var sLink = TOR(0.095, 0.03, M(0x9ca3af, 0.35, 0.7),
-            -0.12 - sli * 0.1, -0.28 - sli * 0.13, -0.05 - sli * 0.03);
+        weapon.add(GEM(0.09, 0x2dd4bf, 0, 0.86, 0.1));
+        for (var sli = 0; sli < 5; sli++) {
+          var sLink = TOR(0.09, 0.032, M(0x9ca3af, 0.35, 0.7),
+            -0.1 - sli * 0.07, -0.26 - sli * 0.1, -0.04 - sli * 0.02);
           sLink.rotation.y = sli * 0.8;
           weapon.add(sLink);
         }
-        weapon.add(SPH(0.14, matDark, -0.78, -1.12, -0.24)); /* peso da corrente */
+        weapon.add(SPH(0.15, matDark, -0.46, -0.82, -0.14)); /* peso da corrente */
         break;
       }
     }
@@ -4781,21 +4938,21 @@
        Na arena a cor vira sinalização de time: azul = seu time,
        vermelho = inimigo (ver ringColorFor); no lobby/cofre fica
        a cor do personagem. */
-    var ringRimMat = new THREE.MeshBasicMaterial({ color: 0x050914, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
-    var ringRim = new THREE.Mesh(new THREE.RingGeometry(0.60, 1.14, segN(40)), ringRimMat);
-    ringRim.rotation.x = -Math.PI / 2; ringRim.position.y = 0.045;
+    var ringRimMat = new THREE.MeshBasicMaterial({ color: 0x050914, transparent: true, opacity: 0.68, side: THREE.DoubleSide, depthWrite: false });
+    var ringRim = new THREE.Mesh(new THREE.RingGeometry(0.56, 1.30, segN(40)), ringRimMat);
+    ringRim.rotation.x = -Math.PI / 2; ringRim.position.y = 0.045; ringRim.renderOrder = 3;
     root.add(ringRim);
-    var ringMat = new THREE.MeshBasicMaterial({ color: ch.color, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false });
-    var ring = new THREE.Mesh(new THREE.RingGeometry(0.68, 1.06, segN(40)), ringMat);
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06;
+    var ringMat = new THREE.MeshBasicMaterial({ color: ch.color, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false });
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.64, 1.20, segN(40)), ringMat);
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.065; ring.renderOrder = 4;
     root.add(ring);
     /* efeitos da skin por raridade */
-    var extras = [], auraMat = null;
+    var extras = [], auraMat = null, ring2Mat = null;
     if (skinIdx >= 2) { /* rara+: anel duplo brilhante */
-      var ring2 = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.32, segN(40)),
-        new THREE.MeshBasicMaterial({ color: ch.accent, transparent: true, opacity: 0.75,
-          side: THREE.DoubleSide, depthWrite: false }));
-      ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.05;
+      ring2Mat = new THREE.MeshBasicMaterial({ color: ch.accent, transparent: true, opacity: 0.85,
+          side: THREE.DoubleSide, depthWrite: false });
+      var ring2 = new THREE.Mesh(new THREE.RingGeometry(1.30, 1.46, segN(40)), ring2Mat);
+      ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.055; ring2.renderOrder = 4;
       root.add(ring2); extras.push({ obj: ring2, kind: "spin", baseY: 0.05, phase: 0 });
     }
     if (skinIdx >= 3) { /* épica+: capa extra com física + cristais + aura */
@@ -4846,7 +5003,7 @@
              weaponBasePos: weapon.position.clone(),
              weaponLBasePos: weaponL.position.clone(),
              cloth: cloth, fxParts: fxParts,
-             ring: ring, ringMat: ringMat, ringRimMat: ringRimMat, shield: shield, mats: mats,
+             ring: ring, ringMat: ringMat, ringRimMat: ringRimMat, ring2Mat: ring2Mat, shield: shield, mats: mats,
              extras: extras, auraMat: auraMat, skinIdx: skinIdx || 0,
              phase: Math.random() * 6, hitT: 0, dashPoseT: 0,
              blockK: 0, exhaustK: 0, blockHitT: 0 };
@@ -4880,8 +5037,9 @@
       m.transparent = op < 1 || base < 1;
       m.opacity = base * op;
     });
-    model.ringMat.opacity = 0.95 * op;
-    if (model.ringRimMat) model.ringRimMat.opacity = 0.55 * op;
+    model.ringMat.opacity = op;
+    if (model.ring2Mat) model.ring2Mat.opacity = 0.85 * op;
+    if (model.ringRimMat) model.ringRimMat.opacity = 0.68 * op;
   }
   /* ================= Danças: uma coreografia por personagem =================
      Passinho e floss PRÓPRIOS de cada um dos 20, combinando com arma,
@@ -5527,7 +5685,7 @@
       case "bow": /* arco vertical na esquerda, erguido e fora da saia,
            plano virado pra fora pra lâmina aparecer; direita livre */
         armL = -0.52 - move * 0.35 + Math.sin(t * 2 + m.phase) * 0.05;
-        armLz = 0.64; elbowAddL = 0.18; weaponYawL = 0.48;
+        armLz = 0.64; elbowAddL = 0.18; weaponYawL = 0.22;
         armR = -0.25 + wSwing; armRz = -0.52; elbowAddR = -0.25;
         break;
       case "blaster": /* escopeta nas duas mãos, cano pra frente e pra baixo */
@@ -5556,21 +5714,25 @@
         weaponPitch = weaponPitchL = 1.6 - move * 0.15;
         break;
       case "lance": /* lança de pé ao lado do corpo, eixo pra frente
-           que nem o cajado (pitch compensa braço+cotovelo) */
-        armR = -0.32 + Math.sin(t * 2 + m.phase) * 0.05 + move * 0.12;
-        armRz = -0.56; elbowAddR = 0.22;
-        weaponPitch = 0.52 - move * 0.2; /* compensa a inclinacao de investida */
-        armLz = clamp(armLz, 0.45, 1.1);
+           que nem o cajado; mão esquerda também na haste */
+        armR = -0.34 + Math.sin(t * 2 + m.phase) * 0.05 + move * 0.12;
+        armRz = -0.58; elbowAddR = 0.2;
+        weaponPitch = 0.74 - move * 0.3;
+        armL = -0.62 + Math.sin(p * 0.9) * 0.05 * move; armLz = -0.12;
+        elbowAddL = -0.3;
         break;
-      case "axe": /* machado descansando no ombro, lâminas atrás */
-        armR = -0.5 + Math.sin(p * 0.75) * 0.05; armRz = -0.6;
-        elbowAddR = -1.15; weaponPitch = -0.85; weaponYaw = 0.25;
-        armL = Math.sin(p * 0.75 + Math.PI) * (0.3 + move * 0.3); armLz = 0.5;
+      case "axe": /* machado de duas mãos de pé ao lado do corpo,
+           lâminas pra cima — nada de flutuar no ombro */
+        armR = -0.42 + Math.sin(p * 0.75) * 0.05; armRz = -0.62;
+        elbowAddR = 0.16; weaponPitch = 0.72 - move * 0.25; weaponYaw = 0;
+        armL = -0.66 + Math.sin(p * 0.75 + Math.PI) * 0.06 * move; armLz = -0.14;
+        elbowAddL = -0.32;
         break;
-      case "sickle": /* foice erguida ao lado, corrente pendurada fora da perna */
-        armR = -0.55 + Math.sin(p * 1.1) * 0.08; armRz = -0.68;
-        elbowAddR = -0.35; weaponPitch = 1.45;
-        armLz = clamp(armLz, 0.5, 1.15);
+      case "sickle": /* foice erguida na frente-lado, lâmina pra cima
+           e pra frente, corrente curta fora da perna */
+        armR = -0.74 + Math.sin(p * 1.1) * 0.07; armRz = -0.72;
+        elbowAddR = -0.18; weaponPitch = 1.82 - move * 0.15;
+        armL = -0.5; armLz = 0.55; elbowAddL = -0.45;
         break;
       case "mic": /* megafone perto da boca, boca pra cima e pra frente */
         armR = -0.95 + Math.sin(p * 1.25) * 0.1; armRz = -0.62;
@@ -6199,10 +6361,10 @@
             crouch += 0.45 * k;
             yaw = Math.sin(at * Math.PI * 1.5) * 0.8 * k;
             armR = mix(0.4, -1.35, hit); armRz = mix(-0.7, 0.05, hit);
-            armL = -0.9 * hit; armLz = 0.7 * k;
+            armL = -0.95 * hit; armLz = -0.2 * k;
             elbowAddR = 0.35 * hit; elbowAddL = 0.2 * hit;
             lean += 0.45 * hit; legL = -0.9 * hit; legR = 0.7 * hit;
-            weaponPitch = mix(mix(0.52, -0.2, wind), 2.55, hit);
+            weaponPitch = mix(mix(0.74, -0.2, wind), 2.55, hit);
           } else {
             var deep = step === 2 ? 1.3 : 1;
             armR = mix(0.55, -1.55 * deep, hit); armRz = mix(-0.55, 0.08, hit);
@@ -6212,21 +6374,21 @@
             yaw = 0.35 * wind - 0.2 * hit;
             legL = -0.95 * hit; legR = 0.75 * hit; bob += 0.12 * hit;
             crouch += 0.18 * hit;
-            weaponPitch = mix(mix(0.52, -0.5, wind), 2.62, hit);
+            weaponPitch = mix(mix(0.74, -0.5, wind), 2.62, hit);
           }
           break;
         case "axechop": /* Machado Cego: vertical · varredura · giro do carrasco */
           if (step === 1) {
             yaw = mix(-1.25, 1.35, seg(0.25, 0.55, at)) * (1 - seg(0.85, 1, at) * 0.4);
-            armR = -1.3 * k; armL = -1.05 * k; armRz = -1.1 * k; armLz = 0.35 * k;
+            armR = -1.3 * k; armL = -1.18 * k; armRz = -1.1 * k; armLz = -0.18 * k;
             elbowAddR = -0.2; elbowAddL = -0.25;
-            weaponPitch = mix(-0.85, 1.3, hit); weaponYaw = 0.25 * (1 - k);
+            weaponPitch = mix(0.72, 1.3, hit); weaponYaw = 0;
             lean += 0.32 * k; crouch += 0.2 * k; legL = -0.7 * k; legR = 0.65 * k;
           } else if (step === 2) {
             yaw = at * Math.PI * 2;
-            armR = -0.85 * k; armL = -0.7 * k; armRz = -1.85 * k; armLz = 1.25 * k;
+            armR = -0.85 * k; armL = -0.78 * k; armRz = -1.85 * k; armLz = 0.25 * k;
             elbowAddR = -0.25;
-            weaponPitch = mix(-0.85, 1.45, k); weaponYaw = 0.25 * (1 - k);
+            weaponPitch = mix(0.72, 1.45, k); weaponYaw = 0;
             lean += 0.3 * k; crouch += 0.22 * k; bob += 0.16 * k;
             legL = -0.7 * k; legR = 0.7 * k;
           } else {
@@ -6236,7 +6398,7 @@
             lean += -0.3 * wind + 0.58 * hit; crouch += 0.32 * hit;
             legL = -0.68 * hit; legR = 0.58 * hit;
             headTilt = -0.25 * wind + 0.3 * hit;
-            weaponPitch = mix(mix(-0.85, -1.45, wind), 2.25, hit);
+            weaponPitch = mix(mix(0.72, -1.45, wind), 2.25, hit);
             weaponYaw = 0.25 * (1 - k);
           }
           break;
@@ -6247,8 +6409,8 @@
             armL = -0.8 * k; armLz = 1.05 * k;
             elbowAddR = 0.35 * hit;
             lean += 0.34 * hit; crouch += 0.28 * k; bob += 0.14 * k;
-            weaponPitch = mix(mix(1.45, 0.2, wind), 2.6, hit);
-            weaponSpin = Math.sin(at * Math.PI * 2) * 0.55 * wind;
+            weaponPitch = mix(mix(1.82, 0.2, wind), 2.6, hit);
+            weaponSpin = Math.sin(at * Math.PI * 2) * 0.3 * wind;
             legL = -0.65 * k; legR = 0.55 * k;
           } else {
             armR = mix(1.85, step === 2 ? -2.0 : -1.75, hit);
@@ -6258,7 +6420,7 @@
             yaw = 0.7 * wind - 0.65 * hit; lean += 0.34 * hit;
             legL = -0.65 * hit; legR = 0.55 * hit; bob += 0.16 * hit;
             crouch += 0.2 * k;
-            weaponPitch = mix(mix(1.45, -0.4, wind), 2.65, hit);
+            weaponPitch = mix(mix(1.82, -0.4, wind), 2.65, hit);
             weaponSpin = Math.sin(at * Math.PI * 2) * 0.3 * wind;
           }
           break;
@@ -6331,8 +6493,7 @@
     /* haste/varinha: contra-inclinação compensa a abertura do braço,
        a ponta fica pra cima e pra fora, nunca sobre a cabeça/tronco */
     if (!dance && ["staff", "earthstaff", "firestaff", "trident", "hammer",
-        "spear", "lightwand", "icewand", "mic", "lance", "axe",
-        "sickle"].indexOf(ch.weapon) >= 0) {
+        "spear", "lightwand", "icewand", "mic"].indexOf(ch.weapon) >= 0) {
       weaponSpin += armRz * 0.8;
     }
     /* arco sempre vertical na mão esquerda (compensa o braço) */
@@ -7318,6 +7479,7 @@
     $("screenChar").hidden = name !== "char";
     $("screenDraft").hidden = name !== "draft";
     $("screenVault").hidden = name !== "vault";
+    $("vaultHero").hidden = !(name === "vault" || name === "shop");
     $("screenShop").hidden = name !== "shop";
     $("btnToChar").hidden = name !== "mode";
     $("btnPlay").hidden = name !== "char";
@@ -7338,15 +7500,31 @@
     previewSkinIdx = skinIdx;
     setLobbySkin(selectedIdx, skinIdx);
     var lm = lobbyModels[selectedIdx];
-    lm.abiT = 0;
+    lm.abiT = -1; /* sem pose de habilidade: dá pra ver nome, roupa e arma */
     var sk = skinDef(selectedIdx, skinIdx);
     lobbyFx.burst(lobbyGroup.position.x, 2.3 + lobbyGroup.position.y, 1.4, sk.color, 26, 5.5, 0.6, 5.5);
     lobbyFx.ring(lobbyGroup.position.x, 0.62 + lobbyGroup.position.y, 1.4, sk.accent, 3.8, 0.55);
     beep(660 + skinIdx * 90, 0.1, "triangle", 0.045, 990 + skinIdx * 90);
     renderSkinScreen(kind);
   }
+  function updateVaultHero() {
+    var ch = CHARS[selectedIdx];
+    var sk = skinDef(selectedIdx, previewSkinIdx);
+    $("vaultHeroName").textContent = ch.name;
+    $("vaultHeroName").style.color = hexCss(ch.color);
+    $("vaultHeroTitle").textContent = ch.title + " · " + roleOf(ch).label +
+      (ch.element ? " · " + ch.element : "") + " · " + ch.type;
+    $("vaultHeroStats").innerHTML =
+      "Vida <b>" + ch.hp + "</b> · Dano <b>" + ch.dmg + "</b>/golpe · Alcance <b>" +
+      String(ch.range).replace(".", ",") + "</b> · Velocidade <b>" +
+      String(ch.speed).replace(".", ",") + "</b><br>" +
+      "Provando: <b>" + sk.name + "</b>" + (sk.rarity ? " (" + RARITIES[sk.rarity].name + ")" : "");
+    $("vaultHeroBuilds").innerHTML = "Builds recomendadas: <b>" +
+      buildNames(recommendedBuildsFor(ch)) + "</b>";
+  }
   function renderSkinScreen(kind) {
     var ch = CHARS[selectedIdx];
+    updateVaultHero();
     var row = $(kind === "vault" ? "vaultCharRow" : "shopCharRow");
     row.innerHTML = "";
     CHARS.forEach(function (c, i) {
@@ -8150,81 +8328,38 @@
     grad.addColorStop(0, theme.floor[0]); grad.addColorStop(0.55, theme.floor[1]);
     grad.addColorStop(1, theme.floor[2]);
     g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024);
-    /* lajotas em losango, bem discretas */
-    g.strokeStyle = "rgba(255,255,255,.045)"; g.lineWidth = 2;
-    for (var d = -16; d <= 16; d++) {
-      g.beginPath(); g.moveTo(512 + d * 64 - 512, 0); g.lineTo(512 + d * 64 + 512, 1024); g.stroke();
-      g.beginPath(); g.moveTo(512 + d * 64 + 512, 0); g.lineTo(512 + d * 64 - 512, 1024); g.stroke();
-    }
-    /* rotas: faixa horizontal (base a base) e vertical (cima/baixo),
-       com borda tracejada — é por aqui que o time avança */
+    /* PISO LIMPO (pedido do Daniel: "que tanto de linha no chão?"):
+       sem grade, sem tracejado, sem anel em volta de tudo. Só o
+       degradê, a faixa suave das rotas e os tingimentos de base/mato. */
     function lane(x1, z1, x2, z2, w) {
       g.strokeStyle = theme.lane; g.lineWidth = SX(w);
       g.lineCap = "round";
       g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
-      g.strokeStyle = theme.laneEdge; g.lineWidth = 3;
-      g.setLineDash([14, 12]);
-      var dx = x2 - x1, dz = z2 - z1, len = Math.sqrt(dx * dx + dz * dz);
-      var nx = -dz / len * w / 2, nz = dx / len * w / 2;
-      [[nx, nz], [-nx, -nz]].forEach(function (o) {
-        g.beginPath(); g.moveTo(X(x1 + o[0]), Y(z1 + o[1]));
-        g.lineTo(X(x2 + o[0]), Y(z2 + o[1])); g.stroke();
-      });
-      g.setLineDash([]);
     }
     theme.lanes.forEach(function (L) { lane(L[0], L[1], L[2], L[3], L[4]); });
-    /* anel de disputa ao redor do cristal + paredes curvas */
-    g.strokeStyle = theme.accentCss; g.globalAlpha = 0.55; g.lineWidth = 4;
-    g.setLineDash([18, 13]);
-    g.beginPath(); g.ellipse(512, 512, SX(13.5), SY(13.5), 0, 0, Math.PI * 2); g.stroke();
-    g.setLineDash([]); g.globalAlpha = 1;
-    /* bases do 3v3: azul à esquerda, vermelha à direita */
-    [[-32, "rgba(56,189,248,.16)", "rgba(56,189,248,.75)"],
-     [32, "rgba(248,113,113,.16)", "rgba(248,113,113,.75)"]].forEach(function (b) {
+    /* bases do 3v3: só o tingimento azul/vermelho, sem contorno */
+    [[-32, "rgba(56,189,248,.14)"], [32, "rgba(248,113,113,.14)"]].forEach(function (b) {
       g.fillStyle = b[1];
       g.beginPath(); g.ellipse(X(b[0]), Y(0), SX(5.6), SY(13), 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = b[2]; g.lineWidth = 4;
-      g.beginPath(); g.ellipse(X(b[0]), Y(0), SX(5.6), SY(13), 0, 0, Math.PI * 2); g.stroke();
     });
-    /* zona de emboscada sob cada mato */
+    /* sombra suave sob cada mato e sob os pilares (sem anel) */
     BUSH_SPOTS.forEach(function (b) {
       g.fillStyle = theme.bushCss[0];
       g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(b[2] + 0.7), SY(b[3] + 0.7), 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = theme.bushCss[1]; g.lineWidth = 3; g.setLineDash([10, 9]);
-      g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(b[2] + 0.7), SY(b[3] + 0.7), 0, 0, Math.PI * 2); g.stroke();
-      g.setLineDash([]);
     });
-    /* base de pedra sob os pilares dos quadrantes */
     PILLAR_SPOTS.forEach(function (pt) {
-      g.fillStyle = "rgba(10,15,38,.55)";
+      g.fillStyle = "rgba(10,15,38,.45)";
       g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(3.1), SY(3.1), 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = theme.accentCss; g.globalAlpha = 0.6; g.lineWidth = 4;
-      g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(3.1), SY(3.1), 0, 0, Math.PI * 2); g.stroke();
-      g.globalAlpha = 1; g.strokeStyle = theme.laneEdge; g.lineWidth = 2.5;
-      g.beginPath(); g.ellipse(X(pt[0]), Y(pt[1]), SX(2.45), SY(2.45), 0, 0, Math.PI * 2); g.stroke();
     });
     /* anéis principais e estrela central */
     function ring(r, color, w) {
       g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2);
       g.strokeStyle = color; g.lineWidth = w; g.stroke();
     }
-    ring(492, theme.accentCss, 14);
-    ring(462, theme.laneEdge, 6);
-    ring(300, "rgba(255,255,255,.13)", 5);
-    ring(120, theme.accentCss, 9);
-    /* runas ao redor da borda, como as do pódio do lobby */
-    g.fillStyle = theme.accentCss; g.globalAlpha = 0.7;
-    for (var ri = 0; ri < 48; ri++) {
-      var ra = ri / 48 * Math.PI * 2;
-      g.save();
-      g.translate(512 + Math.cos(ra) * 477, 512 + Math.sin(ra) * 477);
-      g.rotate(ra + Math.PI / 2);
-      g.fillRect(-2.5, -9, 5, ri % 4 === 0 ? 18 : 11);
-      g.restore();
-    }
-    g.globalAlpha = 1;
+    g.globalAlpha = 0.75; ring(492, theme.accentCss, 10); g.globalAlpha = 1;
+    g.globalAlpha = 0.4; ring(120, theme.accentCss, 6); g.globalAlpha = 1;
     g.save(); g.translate(512, 512);
-    g.fillStyle = theme.accentCss; g.globalAlpha = 0.32;
+    g.fillStyle = theme.accentCss; g.globalAlpha = 0.16;
     g.beginPath();
     for (var k = 0; k < 10; k++) {
       var a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? 42 : 104;
@@ -8232,14 +8367,6 @@
       if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
     }
     g.closePath(); g.fill(); g.restore();
-    /* marcas nos pontos de nascimento */
-    for (var sp = 0; sp < 6; sp++) {
-      var sa = sp * Math.PI / 3 + Math.PI / 6;
-      g.strokeStyle = theme.laneEdge; g.lineWidth = 6;
-      g.beginPath();
-      g.ellipse(X(Math.cos(sa) * 31), Y(Math.sin(sa) * 21), SX(2.2), SY(2.2), 0, 0, Math.PI * 2);
-      g.stroke();
-    }
     /* DROP DE VIDA: base verde com cruz branca desenhada no piso —
        o ponto é fixo e todo mundo sabe onde o drop sempre nasce */
     DROP_SPOTS.forEach(function (d) {
@@ -8247,8 +8374,6 @@
       g.beginPath(); g.ellipse(X(d[0]), Y(d[1]), SX(2.3), SY(2.3), 0, 0, Math.PI * 2); g.fill();
       g.strokeStyle = "rgba(74,222,128,.95)"; g.lineWidth = 6;
       g.beginPath(); g.ellipse(X(d[0]), Y(d[1]), SX(2.3), SY(2.3), 0, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(220,252,231,.8)"; g.lineWidth = 3;
-      g.beginPath(); g.ellipse(X(d[0]), Y(d[1]), SX(1.75), SY(1.75), 0, 0, Math.PI * 2); g.stroke();
       g.fillStyle = "rgba(255,255,255,.95)";
       var cw = SX(0.42), cl = SX(1.15), chh = SY(0.42), chl = SY(1.15);
       g.fillRect(X(d[0]) - cw / 2, Y(d[1]) - chl / 2, cw, chl);
@@ -8963,7 +9088,7 @@
      mais claro pra se achar no meio), inimigo VERMELHO — em todos
      os modos: no Todos x Todos e no ranqueado, todo mundo que não
      é você é inimigo, então todo anel alheio é vermelho. */
-  var RING_BLUE = 0x2f7bff, RING_BLUE_ME = 0x35b6ff, RING_RED = 0xff2e2e;
+  var RING_BLUE = 0x1e6bff, RING_BLUE_ME = 0x00b7ff, RING_RED = 0xff1a1a;
   function ringColorFor(f) {
     return f.isPlayer ? RING_BLUE_ME : f.team === 0 ? RING_BLUE : RING_RED;
   }
@@ -9063,6 +9188,7 @@
     var model = buildCharacter(ch, skinIdx);
     model.ringMat.color.set(isPlayer ? RING_BLUE_ME
       : team === 0 ? RING_BLUE : RING_RED);
+    if (model.ring2Mat) model.ring2Mat.color.copy(model.ringMat.color);
     if (opts.scale) model.root.scale.set(opts.scale, opts.scale, opts.scale);
     arenaScene.add(model.root);
     var f = {
@@ -9668,20 +9794,20 @@
   function ensureLockRing() {
     if (lockRing) return lockRing;
     lockRing = new THREE.Group();
-    var rim = new THREE.Mesh(new THREE.RingGeometry(1.10, 1.60, segN(44)),
+    var rim = new THREE.Mesh(new THREE.RingGeometry(1.42, 2.02, segN(44)),
       new THREE.MeshBasicMaterial({ color: 0x050914, transparent: true,
-        opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
-    rim.rotation.x = -Math.PI / 2; rim.position.y = 0.075;
+        opacity: 0.62, side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
+    rim.rotation.x = -Math.PI / 2; rim.position.y = 0.075; rim.renderOrder = 9;
     lockRing.add(rim);
-    var ring = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.52, segN(44)),
+    var ring = new THREE.Mesh(new THREE.RingGeometry(1.52, 1.92, segN(44)),
       new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true,
-        opacity: 0.98, side: THREE.DoubleSide, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09;
+        opacity: 1, side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09; ring.renderOrder = 10;
     lockRing.add(ring);
-    var arc = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.07, 8, segN(48), Math.PI * 1.35),
+    var arc = new THREE.Mesh(new THREE.TorusGeometry(2.16, 0.10, 8, segN(48), Math.PI * 1.35),
       new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true,
-        opacity: 0.95, depthWrite: false }));
-    arc.rotation.x = Math.PI / 2; arc.position.y = 0.1;
+        opacity: 0.98, depthWrite: false, depthTest: false }));
+    arc.rotation.x = Math.PI / 2; arc.position.y = 0.1; arc.renderOrder = 11;
     arc.name = "lockArc";
     lockRing.add(arc);
     lockRing.visible = false;
@@ -9701,25 +9827,25 @@
   function ensureLockCord() {
     if (lockCord) return lockCord;
     var group = new THREE.Group();
-    var coreMat = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true,
-      opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
-    var glowMat = new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true,
-      opacity: 0.20, depthWrite: false, blending: THREE.AdditiveBlending });
+    var coreMat = new THREE.MeshBasicMaterial({ color: 0xffb300, transparent: true,
+      opacity: 0.98, depthWrite: false, depthTest: false });
+    var glowMat = new THREE.MeshBasicMaterial({ color: 0xff9500, transparent: true,
+      opacity: 0.34, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
     var pulseMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true,
-      opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+      opacity: 1, depthWrite: false, depthTest: false });
     var segGeo = new THREE.CylinderGeometry(1, 1, 1, segN(8), 1, true);
     var core = [], glow = [], pulses = [], i, m;
     for (i = 0; i < LOCK_CORD_SEGS; i++) {
-      m = new THREE.Mesh(segGeo, glowMat); m.renderOrder = 6; group.add(m); glow.push(m);
-      m = new THREE.Mesh(segGeo, coreMat); m.renderOrder = 7; group.add(m); core.push(m);
+      m = new THREE.Mesh(segGeo, glowMat); m.renderOrder = 12; group.add(m); glow.push(m);
+      m = new THREE.Mesh(segGeo, coreMat); m.renderOrder = 13; group.add(m); core.push(m);
     }
     var pulseGeo = new THREE.SphereGeometry(0.14, segN(10), segN(8));
     for (i = 0; i < LOCK_CORD_PULSES; i++) {
-      m = new THREE.Mesh(pulseGeo, pulseMat); m.renderOrder = 8; group.add(m); pulses.push(m);
+      m = new THREE.Mesh(pulseGeo, pulseMat); m.renderOrder = 14; group.add(m); pulses.push(m);
     }
     var endGeo = new THREE.SphereGeometry(1, segN(12), segN(10));
-    var endA = new THREE.Mesh(endGeo, glowMat); endA.renderOrder = 6; group.add(endA);
-    var endB = new THREE.Mesh(endGeo, glowMat); endB.renderOrder = 6; group.add(endB);
+    var endA = new THREE.Mesh(endGeo, coreMat); endA.renderOrder = 13; group.add(endA);
+    var endB = new THREE.Mesh(endGeo, pulseMat); endB.renderOrder = 14; group.add(endB);
     group.visible = false;
     arenaScene.add(group);
     lockCord = { group: group, core: core, glow: glow, pulses: pulses,
@@ -9748,7 +9874,7 @@
     var cx = (ax + bx) / 2 + px * sway;
     var cy = Math.max(0.55, (ay + by) / 2 - sag);
     var cz = (az + bz) / 2 + pz * sway;
-    cord.coreMat.opacity = 0.82 + Math.sin(elapsed * 9) * 0.16;
+    cord.coreMat.opacity = 0.92 + Math.sin(elapsed * 9) * 0.08;
     for (var i = 0; i < LOCK_CORD_SEGS; i++) {
       lockCordPoint(i / LOCK_CORD_SEGS, ax, ay, az, cx, cy, cz, bx, by, bz, lockTmpA);
       lockCordPoint((i + 1) / LOCK_CORD_SEGS, ax, ay, az, cx, cy, cz, bx, by, bz, lockTmpB);
@@ -9760,8 +9886,8 @@
       core.position.copy(lockTmpC); glow.position.copy(lockTmpC);
       core.quaternion.setFromUnitVectors(lockUp, lockTmpD);
       glow.quaternion.copy(core.quaternion);
-      core.scale.set(0.055, len * 1.06, 0.055);
-      glow.scale.set(0.14, len * 1.06, 0.14);
+      core.scale.set(0.12, len * 1.06, 0.12);
+      glow.scale.set(0.27, len * 1.06, 0.27);
     }
     /* pulsos correndo de você pro focado: o sentido do ataque */
     for (var j = 0; j < LOCK_CORD_PULSES; j++) {
@@ -9769,13 +9895,13 @@
       lockCordPoint(t, ax, ay, az, cx, cy, cz, bx, by, bz, lockTmpA);
       var pulse = cord.pulses[j];
       pulse.position.copy(lockTmpA);
-      var ps = 0.45 + Math.sin(t * Math.PI) * 0.85;
+      var ps = 0.85 + Math.sin(t * Math.PI) * 1.15;
       pulse.scale.set(ps, ps, ps);
     }
     cord.endA.position.set(ax, ay, az);
-    cord.endA.scale.set(0.30, 0.30, 0.30);
+    cord.endA.scale.set(0.40, 0.40, 0.40);
     cord.endB.position.set(bx, by, bz);
-    var bs = 0.42 + Math.sin(elapsed * 6) * 0.07;
+    var bs = 0.56 + Math.sin(elapsed * 6) * 0.09;
     cord.endB.scale.set(bs, bs, bs);
     cord.group.visible = true;
   }
@@ -9796,7 +9922,7 @@
     var ring = ensureLockRing();
     ring.visible = true;
     ring.position.set(lockedTarget.x, lockedTarget.y, lockedTarget.z);
-    var pulse = 1 + Math.sin(elapsed * 6) * 0.06;
+    var pulse = 1 + Math.sin(elapsed * 6) * 0.08;
     ring.scale.set(pulse, 1, pulse);
     var arc = ring.getObjectByName("lockArc");
     if (arc) arc.rotation.z = elapsed * 2.6;
@@ -11261,8 +11387,10 @@
        invencibilidade da esquiva pisca branco (dourado fica
        reservado pro inimigo focado na trava) */
     f.model.ringMat.color.set(f.dashIFrameT > 0 ? 0xffffff : ringColorFor(f));
+    if (f.model.ring2Mat) f.model.ring2Mat.color.copy(f.model.ringMat.color);
     f.model.ringMat.opacity = (f.invulnT > 0 || f.dashIFrameT > 0 ?
-        0.6 + Math.sin(elapsed * 16) * 0.35 : 0.95) * (f.invisT > 0 ? 0.25 : 1);
+        0.65 + Math.sin(elapsed * 16) * 0.35 : 1) * (f.invisT > 0 ? 0.25 : 1);
+    if (f.model.ring2Mat) f.model.ring2Mat.opacity = f.model.ringMat.opacity * 0.85;
     updateFighterVisibility(f);
     animateCharacter(f.model, f.ch, dt, elapsed, f.moveAmt, f.atkT, f.abiT, false);
   }
