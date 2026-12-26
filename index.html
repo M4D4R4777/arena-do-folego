@@ -8,7 +8,10 @@
 <title>Arena do Fôlego — defesa, esquiva, stamina e mana</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!-- fonte sem bloquear a abertura do jogo: baixa em paralelo e
+     troca quando chega (display=swap); sem rede, vale a fonte do sistema -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Sora:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; height: 100dvh; }
@@ -4773,15 +4776,23 @@
       new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.42, depthWrite: false }));
     blob.rotation.x = -Math.PI / 2; blob.position.y = 0.025;
     root.add(blob);
-    /* anel no chão */
-    var ringMat = new THREE.MeshBasicMaterial({ color: ch.color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
-    var ring = new THREE.Mesh(new THREE.RingGeometry(0.74, 0.95, segN(40)), ringMat);
+    /* anel no chão: GROSSO e bem visível, com contorno escuro por
+       baixo pra ler em qualquer mapa (lava, grama, pedra clara).
+       Na arena a cor vira sinalização de time: azul = seu time,
+       vermelho = inimigo (ver ringColorFor); no lobby/cofre fica
+       a cor do personagem. */
+    var ringRimMat = new THREE.MeshBasicMaterial({ color: 0x050914, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+    var ringRim = new THREE.Mesh(new THREE.RingGeometry(0.60, 1.14, segN(40)), ringRimMat);
+    ringRim.rotation.x = -Math.PI / 2; ringRim.position.y = 0.045;
+    root.add(ringRim);
+    var ringMat = new THREE.MeshBasicMaterial({ color: ch.color, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false });
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.68, 1.06, segN(40)), ringMat);
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06;
     root.add(ring);
     /* efeitos da skin por raridade */
     var extras = [], auraMat = null;
     if (skinIdx >= 2) { /* rara+: anel duplo brilhante */
-      var ring2 = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.13, segN(40)),
+      var ring2 = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.32, segN(40)),
         new THREE.MeshBasicMaterial({ color: ch.accent, transparent: true, opacity: 0.75,
           side: THREE.DoubleSide, depthWrite: false }));
       ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.05;
@@ -4835,7 +4846,7 @@
              weaponBasePos: weapon.position.clone(),
              weaponLBasePos: weaponL.position.clone(),
              cloth: cloth, fxParts: fxParts,
-             ring: ring, ringMat: ringMat, shield: shield, mats: mats,
+             ring: ring, ringMat: ringMat, ringRimMat: ringRimMat, shield: shield, mats: mats,
              extras: extras, auraMat: auraMat, skinIdx: skinIdx || 0,
              phase: Math.random() * 6, hitT: 0, dashPoseT: 0,
              blockK: 0, exhaustK: 0, blockHitT: 0 };
@@ -4869,7 +4880,8 @@
       m.transparent = op < 1 || base < 1;
       m.opacity = base * op;
     });
-    model.ringMat.opacity = 0.85 * op;
+    model.ringMat.opacity = 0.95 * op;
+    if (model.ringRimMat) model.ringRimMat.opacity = 0.55 * op;
   }
   /* ================= Danças: uma coreografia por personagem =================
      Passinho e floss PRÓPRIOS de cada um dos 20, combinando com arma,
@@ -8946,7 +8958,15 @@
     [{ x: 31, z: 10 }, { x: 33, z: 0 }, { x: 31, z: -10 }]
   ];
   var TEAM_NAMES = ["Seu time", "Time inimigo"];
-  var TEAM_COLORS = ["#38bdf8", "#f87171"];
+  var TEAM_COLORS = ["#4da3ff", "#ff5252"];
+  /* sinalização dos anéis no chão: seu time AZUL (você num azul
+     mais claro pra se achar no meio), inimigo VERMELHO — em todos
+     os modos: no Todos x Todos e no ranqueado, todo mundo que não
+     é você é inimigo, então todo anel alheio é vermelho. */
+  var RING_BLUE = 0x2f7bff, RING_BLUE_ME = 0x35b6ff, RING_RED = 0xff2e2e;
+  function ringColorFor(f) {
+    return f.isPlayer ? RING_BLUE_ME : f.team === 0 ? RING_BLUE : RING_RED;
+  }
   /* ================= LUTADORES =================
      Estrutura genérica: jogador, aliados e inimigos usam o mesmo
      tipo de lutador (com time e dificuldade próprios) — é essa
@@ -8975,12 +8995,11 @@
   function drawHpBar(f) {
     var g = f.hpCanvas.getContext("2d");
     g.clearRect(0, 0, 176, 92);
-    var teamMode = f.team === 0 || f.team === 1;
     g.textAlign = "center";
     g.font = "800 16px Sora, sans-serif";
     g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 5;
     g.fillStyle = f === lockedTarget ? "#ffd23f"
-      : f.isPlayer ? "#5eead4" : teamMode ? TEAM_COLORS[f.team] : "#ffffff";
+      : f.isPlayer ? "#35b6ff" : f.team === 0 ? "#6aa8ff" : "#ff5a5a";
     g.fillText(f.isPlayer ? "VOCÊ · " + f.ch.name : f.ch.name, 88, 16);
     g.shadowBlur = 0;
     function bar(y, h, pct, color, border) {
@@ -9042,9 +9061,8 @@
       : (function () { var r = Math.random();
           return r < 0.45 ? 0 : r < 0.7 ? 1 : r < 0.87 ? 2 : r < 0.96 ? 3 : 4; })();
     var model = buildCharacter(ch, skinIdx);
-    if (isPlayer) model.ringMat.color.set(0x2dd4bf);
-    else if (team === 0) model.ringMat.color.set(0x38bdf8);
-    else if (team === 1) model.ringMat.color.set(0xef4444);
+    model.ringMat.color.set(isPlayer ? RING_BLUE_ME
+      : team === 0 ? RING_BLUE : RING_RED);
     if (opts.scale) model.root.scale.set(opts.scale, opts.scale, opts.scale);
     arenaScene.add(model.root);
     var f = {
@@ -9082,6 +9100,7 @@
     lockedTarget = null;
     $("lockChip").hidden = true;
     if (lockRing) lockRing.visible = false;
+    if (lockCord) lockCord.group.visible = false;
     arenaFx.clear();
     hudCache = {}; comboPipState = "";
     $("dmgLayer").innerHTML = "";
@@ -9591,7 +9610,7 @@
      da margem, morreu ou sumiu (mato/invisível) = trava some sozinha.
      Tocar de novo no mesmo remove; tocar em outro troca. Sem trava,
      vale o comportamento de sempre: o mais perto no alcance. */
-  var lockedTarget = null, lockRing = null;
+  var lockedTarget = null, lockRing = null, lockCord = null;
   var LOCK_MARGIN = 3.5; /* alcance de ataque + esta margem mantém a trava */
   function lockRange() { return player ? player.ch.range + LOCK_MARGIN : 0; }
   function lockValid() {
@@ -9606,6 +9625,7 @@
       chip.textContent = "🎯 " + lockedTarget.ch.name + " travado";
     } else chip.hidden = true;
     if (lockRing) lockRing.visible = !!lockedTarget;
+    if (lockCord && !lockedTarget) lockCord.group.visible = false;
     updateTopIcons();
   }
   function clearLock(msg) {
@@ -9635,30 +9655,129 @@
     refreshLockUI();
     setCombatStatus("🎯 Alvo travado: " + f.ch.name + " — seus ataques focam nele", "gold", 2);
     beep(880, 0.09, "triangle", 0.05, 1320);
-    arenaFx.ring(f.x, 0.25, f.z, 0xffd23f, 2.2, 0.45);
+    arenaFx.ring(f.x, 0.25, f.z, 0xffd23f, 2.7, 0.45);
   }
   /* alvo da mira: travado válido ganha de qualquer um; senão o mais perto */
   function aimTarget(f, maxDist) {
     if (f.isPlayer && lockValid()) return lockedTarget;
     return nearestEnemy(f, maxDist, true);
   }
+  /* anel DOURADO do focado: outro anel, grosso e bem visível, por
+     fora do anel vermelho dele, com contorno escuro e um arco
+     girando — é a sinalização de "meu ataque vai pra esse aqui" */
   function ensureLockRing() {
     if (lockRing) return lockRing;
     lockRing = new THREE.Group();
-    var ring = new THREE.Mesh(new THREE.RingGeometry(1.02, 1.24, 40),
+    var rim = new THREE.Mesh(new THREE.RingGeometry(1.10, 1.60, segN(44)),
+      new THREE.MeshBasicMaterial({ color: 0x050914, transparent: true,
+        opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+    rim.rotation.x = -Math.PI / 2; rim.position.y = 0.075;
+    lockRing.add(rim);
+    var ring = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.52, segN(44)),
       new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true,
-        opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }));
+        opacity: 0.98, side: THREE.DoubleSide, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09;
     lockRing.add(ring);
-    var arc = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.055, 8, 44, Math.PI * 1.35),
+    var arc = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.07, 8, segN(48), Math.PI * 1.35),
       new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true,
-        opacity: 0.9, depthWrite: false }));
+        opacity: 0.95, depthWrite: false }));
     arc.rotation.x = Math.PI / 2; arc.position.y = 0.1;
     arc.name = "lockArc";
     lockRing.add(arc);
     lockRing.visible = false;
     arenaScene.add(lockRing);
     return lockRing;
+  }
+  /* CORDÃO DE LUZ da trava: um fio dourado brilhante ligando o seu
+     personagem até o inimigo focado, com uma leve barriga (como um
+     cordão mesmo) e pulsos de luz correndo de você pra ele — dá
+     pra ver de longe pra quem o ataque está indo. São 10 trechos
+     reaproveitados (núcleo + brilho) e 4 pulsos: nenhum objeto é
+     criado por frame, pra não pesar no celular. */
+  var LOCK_CORD_SEGS = 10, LOCK_CORD_PULSES = 4;
+  var lockTmpA = new THREE.Vector3(), lockTmpB = new THREE.Vector3(),
+      lockTmpC = new THREE.Vector3(), lockTmpD = new THREE.Vector3(),
+      lockUp = new THREE.Vector3(0, 1, 0);
+  function ensureLockCord() {
+    if (lockCord) return lockCord;
+    var group = new THREE.Group();
+    var coreMat = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true,
+      opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+    var glowMat = new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true,
+      opacity: 0.20, depthWrite: false, blending: THREE.AdditiveBlending });
+    var pulseMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true,
+      opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+    var segGeo = new THREE.CylinderGeometry(1, 1, 1, segN(8), 1, true);
+    var core = [], glow = [], pulses = [], i, m;
+    for (i = 0; i < LOCK_CORD_SEGS; i++) {
+      m = new THREE.Mesh(segGeo, glowMat); m.renderOrder = 6; group.add(m); glow.push(m);
+      m = new THREE.Mesh(segGeo, coreMat); m.renderOrder = 7; group.add(m); core.push(m);
+    }
+    var pulseGeo = new THREE.SphereGeometry(0.14, segN(10), segN(8));
+    for (i = 0; i < LOCK_CORD_PULSES; i++) {
+      m = new THREE.Mesh(pulseGeo, pulseMat); m.renderOrder = 8; group.add(m); pulses.push(m);
+    }
+    var endGeo = new THREE.SphereGeometry(1, segN(12), segN(10));
+    var endA = new THREE.Mesh(endGeo, glowMat); endA.renderOrder = 6; group.add(endA);
+    var endB = new THREE.Mesh(endGeo, glowMat); endB.renderOrder = 6; group.add(endB);
+    group.visible = false;
+    arenaScene.add(group);
+    lockCord = { group: group, core: core, glow: glow, pulses: pulses,
+      endA: endA, endB: endB, coreMat: coreMat };
+    return lockCord;
+  }
+  /* ponto t (0..1) do cordão: curva quadrática com barriga pra baixo
+     e um balanço leve de lado, pra parecer um cordão vivo */
+  function lockCordPoint(t, ax, ay, az, cx, cy, cz, bx, by, bz, out) {
+    var u = 1 - t;
+    out.set(u * u * ax + 2 * u * t * cx + t * t * bx,
+            u * u * ay + 2 * u * t * cy + t * t * by,
+            u * u * az + 2 * u * t * cz + t * t * bz);
+    return out;
+  }
+  function updateLockCord() {
+    var cord = ensureLockCord();
+    var ax = player.x, ay = player.y + 1.35, az = player.z;
+    var bx = lockedTarget.x, by = lockedTarget.y + 1.35, bz = lockedTarget.z;
+    var dist = dist2(ax, az, bx, bz);
+    var sag = Math.min(1.15, dist * 0.11);
+    /* balanço perpendicular à linha, suave */
+    var px = dist > 0.01 ? -(bz - az) / dist : 0;
+    var pz = dist > 0.01 ? (bx - ax) / dist : 0;
+    var sway = Math.sin(elapsed * 3.1) * 0.09;
+    var cx = (ax + bx) / 2 + px * sway;
+    var cy = Math.max(0.55, (ay + by) / 2 - sag);
+    var cz = (az + bz) / 2 + pz * sway;
+    cord.coreMat.opacity = 0.82 + Math.sin(elapsed * 9) * 0.16;
+    for (var i = 0; i < LOCK_CORD_SEGS; i++) {
+      lockCordPoint(i / LOCK_CORD_SEGS, ax, ay, az, cx, cy, cz, bx, by, bz, lockTmpA);
+      lockCordPoint((i + 1) / LOCK_CORD_SEGS, ax, ay, az, cx, cy, cz, bx, by, bz, lockTmpB);
+      lockTmpC.addVectors(lockTmpA, lockTmpB).multiplyScalar(0.5);
+      lockTmpD.subVectors(lockTmpB, lockTmpA);
+      var len = Math.max(0.001, lockTmpD.length());
+      lockTmpD.multiplyScalar(1 / len);
+      var core = cord.core[i], glow = cord.glow[i];
+      core.position.copy(lockTmpC); glow.position.copy(lockTmpC);
+      core.quaternion.setFromUnitVectors(lockUp, lockTmpD);
+      glow.quaternion.copy(core.quaternion);
+      core.scale.set(0.055, len * 1.06, 0.055);
+      glow.scale.set(0.14, len * 1.06, 0.14);
+    }
+    /* pulsos correndo de você pro focado: o sentido do ataque */
+    for (var j = 0; j < LOCK_CORD_PULSES; j++) {
+      var t = (elapsed * 0.55 + j / LOCK_CORD_PULSES) % 1;
+      lockCordPoint(t, ax, ay, az, cx, cy, cz, bx, by, bz, lockTmpA);
+      var pulse = cord.pulses[j];
+      pulse.position.copy(lockTmpA);
+      var ps = 0.45 + Math.sin(t * Math.PI) * 0.85;
+      pulse.scale.set(ps, ps, ps);
+    }
+    cord.endA.position.set(ax, ay, az);
+    cord.endA.scale.set(0.30, 0.30, 0.30);
+    cord.endB.position.set(bx, by, bz);
+    var bs = 0.42 + Math.sin(elapsed * 6) * 0.07;
+    cord.endB.scale.set(bs, bs, bs);
+    cord.group.visible = true;
   }
   function updateLock(dt) {
     if (!lockedTarget) return;
@@ -9676,11 +9795,12 @@
     }
     var ring = ensureLockRing();
     ring.visible = true;
-    ring.position.set(lockedTarget.x, 0, lockedTarget.z);
-    var pulse = 1 + Math.sin(elapsed * 6) * 0.07;
+    ring.position.set(lockedTarget.x, lockedTarget.y, lockedTarget.z);
+    var pulse = 1 + Math.sin(elapsed * 6) * 0.06;
     ring.scale.set(pulse, 1, pulse);
     var arc = ring.getObjectByName("lockArc");
     if (arc) arc.rotation.z = elapsed * 2.6;
+    updateLockCord();
     var chip = $("lockChip");
     var dNow = Math.round(dist2(player.x, player.z, lockedTarget.x, lockedTarget.z));
     var txt = "🎯 " + lockedTarget.ch.name + " travado · " + dNow + "m";
@@ -10972,7 +11092,7 @@
           f.damagedBy.forEach(function (d) { if (d.f === f.burnBy) bSeen = d; });
           if (bSeen) bSeen.t = elapsed; else f.damagedBy.push({ f: f.burnBy, t: elapsed });
         }
-        floatText(f.x, 3.1, f.z, "QUEIMANDO −" + burnDmg, "#fb923c");
+        dmgNumber(f.x, 3.1, f.z, "QUEIMANDO −" + burnDmg, "brk");
         drawHpBar(f);
         if (f.isPlayer) updateHUD();
         if (f.hp <= 0) killFighter(f, f.burnBy && !f.burnBy.dead ? f.burnBy : null);
@@ -11137,13 +11257,12 @@
       "|" + Math.round(clamp(f.stamina / f.maxStamina, 0, 1) * 24) +
       "|" + Math.round(clamp(f.mana / f.maxMana, 0, 1) * 24);
     if (hbState !== f.hpBarState) { f.hpBarState = hbState; drawHpBar(f); }
-    /* anel dourado durante a invencibilidade da esquiva */
-    f.model.ringMat.color.set(f.dashIFrameT > 0 ? 0xfde047 :
-      f.isPlayer ? 0x2dd4bf :
-      matchMode === "team" && f.team === 0 ? 0x38bdf8 :
-      matchMode === "team" && f.team === 1 ? 0xef4444 : f.ch.color);
+    /* anel de time: azul = seu time, vermelho = inimigo; na
+       invencibilidade da esquiva pisca branco (dourado fica
+       reservado pro inimigo focado na trava) */
+    f.model.ringMat.color.set(f.dashIFrameT > 0 ? 0xffffff : ringColorFor(f));
     f.model.ringMat.opacity = (f.invulnT > 0 || f.dashIFrameT > 0 ?
-        0.55 + Math.sin(elapsed * 16) * 0.35 : 0.85) * (f.invisT > 0 ? 0.25 : 1);
+        0.6 + Math.sin(elapsed * 16) * 0.35 : 0.95) * (f.invisT > 0 ? 0.25 : 1);
     updateFighterVisibility(f);
     animateCharacter(f.model, f.ch, dt, elapsed, f.moveAmt, f.atkT, f.abiT, false);
   }
