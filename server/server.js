@@ -49,6 +49,29 @@ function pruneAppAuth() {
  * não passa: 5 erros em 10 min = trava 10 min). */
 const redeemAttempts = new Map(); // chave -> {fails, windowStart, lockedUntil}
 const adminAttempts = new Map(); // idem, só pra senha admin errada
+/* Conta adm (dono): reconhecida SÓ no servidor, por ambiente —
+ * ADMIN_ACCOUNT_NAMES (nomes exatos no jogo, separados por vírgula,
+ * ex.: Madara00) e/ou ADMIN_GOOGLE_SUBS (subs do Google). Nada disso
+ * vai pro cliente: ele só recebe isAdmin true/false da própria sessão.
+ * Sem nenhum nome/sub configurado, ninguém é adm e o painel some pra
+ * todos. Só conta Google pode ser adm (visitante com o mesmo nome não
+ * vira dono); gerar código ainda exige também o ADMIN_SECRET. */
+function adminEnvList(name) {
+  return new Set(String(process.env[name] || '')
+    .split(/[,;\n]+/).map(v => v.trim()).filter(Boolean));
+}
+function adminIdentitiesConfigured() {
+  return adminEnvList('ADMIN_ACCOUNT_NAMES').size > 0 ||
+    adminEnvList('ADMIN_GOOGLE_SUBS').size > 0;
+}
+function isAdminAccount(a) {
+  if (!a || a.kind !== 'google') return false;
+  if (adminEnvList('ADMIN_ACCOUNT_NAMES').has(a.name)) return true;
+  return !!(a.googleSub && adminEnvList('ADMIN_GOOGLE_SUBS').has(a.googleSub));
+}
+function accountForClient(a) {
+  return { ...store.publicAccount(a), isAdmin: isAdminAccount(a) };
+}
 function redeemRateCheck(key, map = redeemAttempts) {
   const now = Date.now();
   const e = map.get(key);
@@ -551,7 +574,7 @@ function handleMessage(conn, msg) {
       if (!acc) return conn.send({ type: 'error', error: 'invalid_token' });
       conn.account = acc;
       const list = onlineListFor(acc);
-      conn.send({ type: 'authed', account: store.publicAccount(acc),
+      conn.send({ type: 'authed', account: accountForClient(acc),
         online: list.online, players: list.players });
       return broadcastPresence();
     }
@@ -613,7 +636,7 @@ function verifyGoogleIdToken(idToken) {
 const server = http.createServer((req, res) => {
   const sendJson = (code, obj) => {
     res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8',
-      'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Secret',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS' });
     res.end(JSON.stringify(obj));
   };
@@ -647,6 +670,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'POST' && url.pathname === '/auth/guest') {
       const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
       const r = store.createAccount({ name: b.name, kind: 'guest', termsAccepted: !!b.termsAccepted });
+      if (!r.error) r.account = accountForClient(store.byToken(r.token));
       return sendJson(r.error ? 400 : 201, r);
     }
     /* Núcleo do login Google, compartilhado entre navegador (GIS direto)
@@ -661,7 +685,7 @@ const server = http.createServer((req, res) => {
       }
       const existing = Object.values(store._db().accounts).find(a => a.googleSub === g.sub);
       if (existing) return { code: 200, accountObj: existing, migrated: false,
-        json: { account: store.publicAccount(existing) } };
+        json: { account: accountForClient(existing) } };
       const r = store.createAccount({ name, kind: 'google', googleSub: g.sub,
         termsAccepted: !!termsAccepted });
       if (r.error) return { code: 400, json: r };
@@ -680,7 +704,8 @@ const server = http.createServer((req, res) => {
       /* conta nova já nasce com token; nas outras, rotaciona (sessão
        * antiga de outro aparelho cai, como já era) */
       const token = r.createdToken || store.rotateToken(r.accountObj);
-      return sendJson(r.code, { ...r.json, token });
+      return sendJson(r.code, { ...r.json,
+        account: accountForClient(r.accountObj), token });
     }
     /* ---- login Google pelo APK (navegador do sistema + deep link) ---- */
     if (req.method === 'POST' && url.pathname === '/auth/app/start') {
@@ -741,12 +766,21 @@ const server = http.createServer((req, res) => {
       appAuthCodes.delete(key); // uso único, mesmo se algo falhar depois
       const account = store.byId(entry.accountId);
       if (!account) return sendJson(400, { error: 'app_auth_code_invalid' });
-      return sendJson(200, { account: store.publicAccount(account),
+      return sendJson(200, { account: accountForClient(account),
         migrated: entry.migrated, token: store.rotateToken(account) });
     }
     if (url.pathname === '/me' && req.method === 'GET') {
       const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
-      return sendJson(200, { account: store.publicAccount(a), progress: a.progress, gems: a.gems });
+      return sendJson(200, { account: accountForClient(a),
+        isAdmin: isAdminAccount(a), progress: a.progress, gems: a.gems });
+    }
+    /* status da própria sessão pro cliente decidir se mostra a Área
+     * do dono — só true/false, nunca a lista de adms do servidor */
+    if (url.pathname === '/admin/status' && req.method === 'GET') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      return sendJson(200, { isAdmin: isAdminAccount(a),
+        adminConfigured: !!(process.env.ADMIN_SECRET &&
+          adminIdentitiesConfigured()) });
     }
     if (url.pathname === '/me/progress' && req.method === 'PUT') {
       const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
@@ -920,10 +954,11 @@ const server = http.createServer((req, res) => {
         orderId: r.order.id, gems: r.gems });
     }
     /* -------- códigos de resgate (presente) + admin --------
-     * Gerar código é só do Daniel: segredo de ambiente ADMIN_SECRET
-     * no header X-Admin-Secret (nunca no cliente). Sem o segredo
-     * configurado, admin desligado. Resgate só logado com Google,
-     * com limite de tentativas. */
+     * Gerar código é só do dono, defesa dupla: sessão da conta adm
+     * (ADMIN_ACCOUNT_NAMES/ADMIN_GOOGLE_SUBS) E segredo de ambiente
+     * ADMIN_SECRET no header X-Admin-Secret (nunca no cliente).
+     * Sem segredo ou sem conta adm configurada, admin desligado.
+     * Resgate só logado com Google, com limite de tentativas. */
     const adminOk = () => {
       const expected = process.env.ADMIN_SECRET || '';
       const got = String(req.headers['x-admin-secret'] || '');
@@ -934,9 +969,26 @@ const server = http.createServer((req, res) => {
     /* trava contra chute de senha admin: 5 erros/10 min por IP
      * bloqueiam 10 min (429), mesmo com a senha certa depois. */
     const adminGate = () => {
+      if (!process.env.ADMIN_SECRET || !adminIdentitiesConfigured()) {
+        sendJson(501, { error: 'admin_not_configured',
+          hint: 'defina ADMIN_SECRET e ADMIN_ACCOUNT_NAMES no servidor' });
+        return false;
+      }
+      const a = authAcc();
+      if (!a) {
+        sendJson(401, { error: 'admin_session_required',
+          hint: 'entra com a conta adm pra gerar códigos' });
+        return false;
+      }
+      if (!isAdminAccount(a)) {
+        sendJson(403, { error: 'not_admin',
+          hint: 'esta conta não é a conta adm' });
+        return false;
+      }
       const ip = String(req.headers['x-forwarded-for'] ||
         req.socket.remoteAddress || '').split(',')[0].trim();
-      const gate = redeemRateCheck(ip, adminAttempts);
+      const key = a.id + '|' + ip;
+      const gate = redeemRateCheck(key, adminAttempts);
       if (gate.locked) {
         sendJson(429, { error: 'too_many_attempts',
           retryInSec: gate.retryInSec,
@@ -944,17 +996,14 @@ const server = http.createServer((req, res) => {
         return false;
       }
       if (!adminOk()) {
-        redeemRateFail(ip, adminAttempts);
+        redeemRateFail(key, adminAttempts);
         sendJson(401, { error: 'invalid_admin_secret' });
         return false;
       }
-      adminAttempts.delete(ip);
+      adminAttempts.delete(key);
       return true;
     };
     if (url.pathname === '/admin/redeem-codes' && req.method === 'POST') {
-      if (!process.env.ADMIN_SECRET)
-        return sendJson(501, { error: 'admin_not_configured',
-          hint: 'defina ADMIN_SECRET no servidor pra gerar códigos' });
       if (!adminGate()) return;
       const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
       const qty = Math.min(50, Math.max(1, Math.round(Number(b.quantity) || 1)));
@@ -971,8 +1020,6 @@ const server = http.createServer((req, res) => {
       return sendJson(201, { codes });
     }
     if (url.pathname === '/admin/redeem-codes' && req.method === 'GET') {
-      if (!process.env.ADMIN_SECRET)
-        return sendJson(501, { error: 'admin_not_configured' });
       if (!adminGate()) return;
       return sendJson(200, { codes: store.listRedeemCodes(200) });
     }

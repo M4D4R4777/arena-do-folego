@@ -1,7 +1,7 @@
 'use strict';
 /* Teste dos códigos de resgate: gerados no servidor, só hash guardado,
  * uso único, expiração, vínculo skin/gemas, rate-limit, resgate só
- * Google, admin por segredo de ambiente e extrato/ledger.
+ * Google, admin por sessao da conta adm + segredo e extrato/ledger.
  * Rodar: node test-redeem-codes.js */
 const http = require('http');
 const path = require('path');
@@ -24,6 +24,8 @@ const mock = http.createServer((req, res) => {
   process.env.GOOGLE_CLIENT_ID = 'test-client';
   process.env.GOOGLE_TOKENINFO_URL = 'http://127.0.0.1:18793/tokeninfo';
   delete process.env.ADMIN_SECRET;
+  process.env.ADMIN_ACCOUNT_NAMES = 'DonoResgate';
+  delete process.env.ADMIN_GOOGLE_SUBS;
   const { server, store } = require('./server');
   await new Promise(r => server.listen(18792, '127.0.0.1', r));
   const req = (method, p, body, token, headers = {}) => new Promise((resolve) => {
@@ -42,14 +44,18 @@ const mock = http.createServer((req, res) => {
   ok('sem ADMIN_SECRET: admin desligado', r.code === 501 &&
     r.json.error === 'admin_not_configured');
   process.env.ADMIN_SECRET = 'segredo-de-teste';
+  const dono = store.createAccount({ name: 'DonoResgate', kind: 'google',
+    googleSub: 'sub-dono-resgate', termsAccepted: true });
   r = await req('POST', '/admin/redeem-codes',
-    { rewardType: 'gems', gems: 100 }, null, { 'X-Admin-Secret': 'errado' });
+    { rewardType: 'gems', gems: 100 }, dono.token,
+    { 'X-Admin-Secret': 'errado' });
   ok('segredo admin errado recusado', r.code === 401);
   const admin = { 'X-Admin-Secret': 'segredo-de-teste' };
+  const adminToken = dono.token;
 
   r = await req('POST', '/admin/redeem-codes',
     { rewardType: 'skin', charId: 'rafa', skinIdx: 4, quantity: 2,
-      expiresInDays: 30, note: 'presente' }, null, admin);
+      expiresInDays: 30, note: 'presente' }, adminToken, admin);
   ok('admin gera 2 codigos de skin lendaria', r.code === 201 &&
     r.json.codes.length === 2 &&
     /^ARENA-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(r.json.codes[0].code));
@@ -59,16 +65,16 @@ const mock = http.createServer((req, res) => {
   ok('banco guarda so hash, nunca o codigo', !rawDb.includes(skinCode) &&
     !rawDb.includes(skinCode.replace(/-/g, '')));
   r = await req('POST', '/admin/redeem-codes',
-    { rewardType: 'gems', gems: 250 }, null, admin);
+    { rewardType: 'gems', gems: 250 }, adminToken, admin);
   const gemsCode = r.json.codes[0].code;
   r = await req('POST', '/admin/redeem-codes',
-    { rewardType: 'gems', gems: 10, expiresInDays: 0.0000001 }, null, admin);
+    { rewardType: 'gems', gems: 10, expiresInDays: 0.0000001 }, adminToken, admin);
   const expiredCode = r.json.codes[0].code;
   await new Promise(res => setTimeout(res, 30));
   r = await req('POST', '/admin/redeem-codes',
-    { rewardType: 'skin', charId: 'inexistente', skinIdx: 4 }, null, admin);
+    { rewardType: 'skin', charId: 'inexistente', skinIdx: 4 }, adminToken, admin);
   ok('recompensa invalida recusada', r.code === 400);
-  r = await req('GET', '/admin/redeem-codes', null, null, admin);
+  r = await req('GET', '/admin/redeem-codes', null, adminToken, admin);
   ok('admin lista codigos sem expor codigo/hash inteiro', r.code === 200 &&
     r.json.codes.length === 4 && r.json.codes.every(c => !c.code && c.id.length === 8));
 
@@ -111,7 +117,7 @@ const mock = http.createServer((req, res) => {
     r = await req('POST', '/redeem', { code: 'ARENA-XXXX-XXXX-XXX' + i }, token);
   ok('codigo invalido recusado', r.code === 400 && r.json.error === 'invalid_code');
   r = await req('POST', '/admin/redeem-codes',
-    { rewardType: 'gems', gems: 5 }, null, admin);
+    { rewardType: 'gems', gems: 5 }, adminToken, admin);
   const validAfterLock = r.json.codes[0].code;
   r = await req('POST', '/redeem', { code: validAfterLock }, token);
   ok('rate-limit trava apos 5 erros', r.code === 429 &&
