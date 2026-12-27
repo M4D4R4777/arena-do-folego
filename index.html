@@ -14799,14 +14799,17 @@
      vale o comportamento de sempre: o mais perto no alcance. */
   var lockedTarget = null, lockRing = null, lockCord = null;
   var LOCK_MARGIN = 3.5; /* alcance de ataque + esta margem mantém a trava */
-  /* No Cerco dá pra MARCAR de longe (adversário, torre ou monstro):
-     anel dourado + corda visíveis até 24m; o ataque automático só
-     foca no marcado quando ele entra no alcance do golpe. Era por
-     isso que clicar na torre/monstro não mostrava anel nenhum. */
+  /* Dá pra MARCAR de longe em TODOS os modos (3v3, 3v3 online com
+     bots, 1v1, ranked e Cerco): anel dourado + corda visíveis até
+     24m; o ataque automático só foca no marcado quando ele entra
+     no alcance do golpe. Antes o 24m era só do Cerco e nos outros
+     modos a marcação só pegava dentro do alcance de ataque +
+     margem (melee ~6,5m) — tocar no adversário visível mais longe
+     não mostrava anel nem cordão. */
+  var LOCK_MARK_RANGE = 24;
   function lockRangeFor(t) {
     if (!player) return 0;
-    var base = player.ch.range + LOCK_MARGIN;
-    if (matchMode === "moba") base = Math.max(base, 24);
+    var base = Math.max(player.ch.range + LOCK_MARGIN, LOCK_MARK_RANGE);
     return base + (t && t.r ? t.r : 0);
   }
   function lockRange() { return lockRangeFor(lockedTarget); }
@@ -15022,7 +15025,7 @@
     if (state !== "playing" || !player || player.dead) return;
     var gx = clientX, gy = clientY;
     if (forceLandscape) { gx = clientY; gy = rawViewport().w - clientX; }
-    var vs = viewportSize(), best = null, bd = 72;
+    var vs = viewportSize(), best = null, bd = 96;
     function consider(o, py3, bonus) {
       if (!o || o.dead || !canTarget(player, o)) return;
       projV.set(o.x, (o.y || 0) + py3, o.z).project(camera);
@@ -15031,7 +15034,10 @@
       var d = dist2(gx, gy, px, py) - (bonus || 0);
       if (d < bd) { bd = d; best = o; }
     }
-    enemiesOf(player).forEach(function (o) { consider(o, 1.7, 0); });
+    enemiesOf(player).forEach(function (o) {
+      /* peito e pés: tocar em qualquer parte do boneco marca */
+      consider(o, 1.7, 0); consider(o, 0.35, 0);
+    });
     if (matchMode === "moba") {
       /* torre/núcleo inimigos e criaturas (soldado, lobo, golem,
          dragão) também são marcáveis com anel + corda */
@@ -17819,7 +17825,10 @@
     if (!prev) return;
     var gd = toGameDelta(e.clientX - prev.x, e.clientY - prev.y);
     var dx = gd.x, dy = gd.y;
-    camPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    /* preserva sx/sy/t do início do toque: sem isso o pointermove
+       apagava o ponto inicial e o toque curto nunca era reconhecido
+       como marcação (start.t/sx viravam undefined) */
+    prev.x = e.clientX; prev.y = e.clientY;
     if (matchMode === "moba") return; /* câmera fixa no Cerco */
     if (camPointerCount() === 2) {
       var pts = Object.keys(camPointers).map(function (id) { return camPointers[id]; });
@@ -17841,8 +17850,8 @@
     }
     var start = camPointers[e.pointerId];
     if (start && camPointerCount() === 1 &&
-        performance.now() - start.t < 400 &&
-        dist2(e.clientX, e.clientY, start.sx, start.sy) < 14)
+        performance.now() - start.t < 450 &&
+        dist2(e.clientX, e.clientY, start.sx, start.sy) < 22)
       pickLockAt(e.clientX, e.clientY); /* toque curto = travar; arrasto = câmera */
     delete camPointers[e.pointerId];
     if (camPointerCount() < 2) pinchDist = 0;
