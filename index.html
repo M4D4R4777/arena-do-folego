@@ -19435,6 +19435,8 @@
     });
   }
   function renderGemShop(info) {
+    if (info && info.suspended) { $("gemShop").hidden = true; return; }
+    $("gemShop").hidden = false;
     var notice = $("gemNotice");
     var loggedGoogle = !!(session && session.account &&
       session.account.kind === "google");
@@ -19519,6 +19521,8 @@
     });
   }
   function gemErrorText(err, hint) {
+    if (err === "pix_shop_suspended")
+      return "Loja de gemas suspensa por enquanto. Nada foi cobrado.";
     if (err === "pix_not_configured")
       return "Loja de gemas ainda não ligada no servidor. Nenhuma cobrança foi gerada.";
     if (err === "google_login_required_to_buy" || err === "login_required_to_buy")
