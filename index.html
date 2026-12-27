@@ -131,6 +131,11 @@
     font-size: 14px; font-family: inherit;
   }
   #matchShop .shopNote { font-size: 11px; opacity: .8; margin: 0 0 8px; line-height: 1.35; }
+  /* legenda das siglas de atributo (D.A, VDA, VDM…) */
+  #matchShop .shopLegend { font-size: 10.5px; line-height: 1.45; margin: 0 0 2px;
+    background: rgba(94,234,212,.08); border: 1px solid rgba(94,234,212,.3);
+    border-radius: 9px; padding: 5px 8px; color: #cbd5e1; }
+  #matchShop .shopLegend b { color: #5eead4; }
   #matchShop .shopCat { margin: 10px 0 5px; font-size: 12px; font-weight: 800;
     letter-spacing: .05em; text-transform: uppercase; }
   #matchShop .shopGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -140,7 +145,15 @@
     color: #e8ecf8; padding: 7px 8px; cursor: pointer; font-family: inherit;
   }
   #matchShop .shopItem:disabled { opacity: .45; cursor: default; }
-  #matchShop .shopItem .itName { display: block; font-size: 12.5px; font-weight: 800; }
+  /* atributo + valor do buff em destaque (D.A +10%, VDA +12%…) */
+  #matchShop .shopItem .itAttr {
+    display: inline-block; font-size: 13px; font-weight: 900; letter-spacing: .02em;
+    border: 1px solid; border-radius: 99px; padding: 1px 8px; margin-bottom: 3px;
+    background: rgba(255,255,255,.06); white-space: nowrap;
+  }
+  #matchShop .shopItem .itAttr b { color: #fff; }
+  #matchShop .shopItem .itAttr.itLong { font-size: 11px; padding: 1px 6px; }
+  #matchShop .shopItem .itName { display: block; font-size: 12px; font-weight: 800; opacity: .92; }
   #matchShop .shopItem .itDesc { display: block; font-size: 10.5px; opacity: .85; line-height: 1.3; margin: 2px 0; }
   #matchShop .shopItem .itCost { font-size: 11.5px; font-weight: 800; color: #ffd23f; }
   #matchShop .shopItem .itStacks { font-size: 10.5px; opacity: .8; margin-left: 5px; }
@@ -157,6 +170,13 @@
     font-size: 11px; font-weight: 800; line-height: 1.25;
     box-shadow: 0 6px 16px rgba(0,0,0,.45);
   }
+  /* compra rápida mostra o ATRIBUTO e o buff, não o nome do item:
+     D.A +10% / VDA +12% / VDM +6% / VAMP +6% / C-CURA 40%… */
+  #quickBuy .qItem .qAttr { display: block; font-size: 12.5px; font-weight: 900;
+    letter-spacing: .02em; color: #fff; white-space: nowrap; }
+  #quickBuy .qItem.qLong .qAttr { font-size: 10.5px; }
+  #quickBuy .qItem .qBuff { display: block; font-size: 11.5px; font-weight: 900; color: #5eead4; }
+  #quickBuy .qItem .qBuff2 { display: block; font-size: 9px; font-weight: 800; color: #5eead4; white-space: nowrap; }
   #quickBuy .qItem small { display: block; font-size: 9.5px; color: #ffd23f; }
   #quickBuy .qItem.foraBase { opacity: .55; border-color: rgba(255,255,255,.3); }
   /* recall/TP pra base, com cronômetro da canalização */
@@ -1691,6 +1711,7 @@
       <button class="shopClose" id="btnShopClose" type="button" aria-label="Fechar a loja">✕</button>
     </div>
     <p class="shopNote">Ouro <b>da partida</b> (separado do ouro da conta): ganha matando soldado, monstro da selva, torre, dragão e lutador — e um pouquinho por segundo. Item vale até o fim da partida. Só dá pra comprar <b>dentro da base</b> (na fonte, antes do cristal — lá você também se cura). Fora dela, usa o <b>RECALL</b> pra voltar. O jogo pausa enquanto a loja está aberta.</p>
+    <p class="shopLegend"><b>D.A</b> dano de ataque · <b>D.M</b> dano de magia · <b>VDA</b> velocidade de ataque · <b>VDM</b> velocidade de movimento · <b>VAMP</b> vampirismo · <b>C-CURA</b> corta-cura · <b>DEF</b> defesa · <b>VIDA</b> vida/cura · <b>REC</b> recarga da habilidade</p>
     <div id="shopBody"></div>
   </div>
   <div id="killfeed"></div>
@@ -13295,37 +13316,54 @@
      corta-cura, defesa, vida, mana e velocidade. Bots compram
      também, com o ouro que eles mesmos ganham — ninguém fica
      forte de graça. */
+  /* attr/buff = o que a compra rápida e a loja mostram em destaque:
+     a sigla do ATRIBUTO com o valor do buff (não a sigla do item).
+     D.A dano de ataque · D.M dano de magia · VDA velocidade de
+     ataque · VDM velocidade de movimento · VAMP vampirismo ·
+     C-CURA corta-cura · DEF defesa · VIDA vida/cura · REC recarga */
   var MATCH_ITEMS = [
-    { id: "espada", abbr: "ESP", cat: "fisico", name: "⚔️ Espada Longa", cost: 400, max: 5,
-      desc: "+10% de dano físico", fx: { phys: 1.10 } },
-    { id: "machado", abbr: "MAC", cat: "fisico", name: "🪓 Machado Pesado", cost: 750, max: 3,
-      desc: "+18% de dano físico", fx: { phys: 1.18 } },
-    { id: "cajado", abbr: "CAJ", cat: "magia", name: "🪄 Cajado Arcano", cost: 400, max: 5,
-      desc: "+12% de dano mágico", fx: { magic: 1.12 } },
-    { id: "tomo", abbr: "TOM", cat: "magia", name: "📖 Tomo do Vazio", cost: 750, max: 3,
-      desc: "+18% de dano mágico, habilidade recarrega 10% mais rápido",
+    { id: "espada", attr: "D.A", buff: "+10%", attrName: "dano de ataque",
+      cat: "fisico", name: "⚔️ Espada Longa", cost: 400, max: 5,
+      desc: "Dano de ataque (físico) em todos os golpes", fx: { phys: 1.10 } },
+    { id: "machado", attr: "D.A", buff: "+18%", attrName: "dano de ataque",
+      cat: "fisico", name: "🪓 Machado Pesado", cost: 750, max: 3,
+      desc: "Dano de ataque (físico) — pancada maior", fx: { phys: 1.18 } },
+    { id: "cajado", attr: "D.M", buff: "+12%", attrName: "dano de magia",
+      cat: "magia", name: "🪄 Cajado Arcano", cost: 400, max: 5,
+      desc: "Dano de magia", fx: { magic: 1.12 } },
+    { id: "tomo", attr: "D.M", buff: "+18%", buff2: "REC −10%",
+      attrName: "dano de magia e recarga da habilidade",
+      cat: "magia", name: "📖 Tomo do Vazio", cost: 750, max: 3,
+      desc: "Dano de magia + habilidade recarrega 10% mais rápido (REC)",
       fx: { magic: 1.18, abiCd: 0.90 } },
-    { id: "cristal", abbr: "CRI", cat: "magia", name: "🔷 Cristal de Mana", cost: 300, max: 3,
-      desc: "+30 de mana máxima na hora", fx: {}, instant: "mana" },
-    { id: "vampiro", abbr: "VAM", cat: "cura", name: "🩸 Vampirismo", cost: 450, max: 4,
-      desc: "rouba 6% do dano causado como vida", fx: { lifesteal: 0.06 } },
-    { id: "cortacura", abbr: "C-CURA", cat: "cura", name: "🗡️ Lâmina Mortal", cost: 600, max: 2,
-      desc: "CORTA-CURA: seus golpes cortam 40% da cura do alvo por 3s (2ª compra: 55%)",
+    { id: "cristal", attr: "MANA", buff: "+30", attrName: "mana máxima",
+      cat: "magia", name: "🔷 Cristal de Mana", cost: 300, max: 3,
+      desc: "Mana máxima, na hora", fx: {}, instant: "mana" },
+    { id: "vampiro", attr: "VAMP", buff: "+6%", attrName: "vampirismo",
+      cat: "cura", name: "🩸 Vampirismo", cost: 450, max: 4,
+      desc: "Vampirismo: rouba 6% do dano causado como vida", fx: { lifesteal: 0.06 } },
+    { id: "cortacura", attr: "C-CURA", buff: "40%", attrName: "corta-cura",
+      cat: "cura", name: "🗡️ Lâmina Mortal", cost: 600, max: 2,
+      desc: "Corta-cura: seus golpes cortam 40% da cura do alvo por 3s (2ª compra: 55%)",
       fx: { antiHeal: 0.40 } },
-    { id: "armadura", abbr: "ARM", cat: "cura", name: "🛡️ Armadura de Placas", cost: 450, max: 4,
-      desc: "−8% de dano recebido", fx: { taken: 0.92 } },
-    { id: "coracao", abbr: "COR", cat: "cura", name: "❤️ Coração do Vale", cost: 500, max: 4,
-      desc: "+15% de vida máxima (e cura esse tanto na hora)", fx: {}, instant: "hp" },
-    { id: "luvas", abbr: "LUV", cat: "velocidade", name: "🧤 Luvas de Fúria", cost: 350, max: 5,
-      desc: "+12% de velocidade de ataque", fx: { atkSpd: 1.12 } },
-    { id: "botas", abbr: "BOT", cat: "velocidade", name: "👟 Botas do Cerco", cost: 300, max: 4,
-      desc: "+6% de velocidade de movimento", fx: { move: 1.06 } }
+    { id: "armadura", attr: "DEF", buff: "−8%", attrName: "defesa",
+      cat: "cura", name: "🛡️ Armadura de Placas", cost: 450, max: 4,
+      desc: "Defesa: −8% de dano recebido", fx: { taken: 0.92 } },
+    { id: "coracao", attr: "VIDA", buff: "+15%", attrName: "vida máxima e cura",
+      cat: "cura", name: "❤️ Coração do Vale", cost: 500, max: 4,
+      desc: "Vida máxima +15% (e cura esse tanto na hora)", fx: {}, instant: "hp" },
+    { id: "luvas", attr: "VDA", buff: "+12%", attrName: "velocidade de ataque",
+      cat: "velocidade", name: "🧤 Luvas de Fúria", cost: 350, max: 5,
+      desc: "Velocidade de ataque (bate mais rápido)", fx: { atkSpd: 1.12 } },
+    { id: "botas", attr: "VDM", buff: "+6%", attrName: "velocidade de movimento",
+      cat: "velocidade", name: "👟 Botas do Cerco", cost: 300, max: 4,
+      desc: "Velocidade de movimento (corre mais rápido)", fx: { move: 1.06 } }
   ];
   var MATCH_ITEM_CATS = [
-    ["fisico", "⚔️ Dano Físico", "#fb7185"],
-    ["magia", "🔮 Magia", "#a78bfa"],
-    ["cura", "❤️ Cura / Defesa", "#4ade80"],
-    ["velocidade", "⚡ Velocidade", "#5eead4"]
+    ["fisico", "⚔️ D.A — Dano de Ataque", "#fb7185"],
+    ["magia", "🔮 D.M — Dano de Magia", "#a78bfa"],
+    ["cura", "❤️ VAMP · C-CURA · DEF · VIDA", "#4ade80"],
+    ["velocidade", "⚡ VDA / VDM — Velocidade", "#5eead4"]
   ];
   function matchItemById(id) {
     for (var i = 0; i < MATCH_ITEMS.length; i++)
@@ -13367,7 +13405,8 @@
     }
     if (f.isPlayer) {
       sndPickup();
-      toast(item.name + " comprado!", "teal");
+      toast(item.attr + " " + item.buff + (item.buff2 ? " · " + item.buff2 : "") +
+        " — " + item.name + " comprado!", "teal");
       refreshShopUI(); refreshMatchGoldUI();
     }
     return true;
@@ -13399,7 +13438,14 @@
           var maxed = have >= item.max;
           var afford = player.matchGold >= item.cost;
           return '<button type="button" class="shopItem" data-item="' + item.id + '"' +
-            (maxed || !afford ? " disabled" : "") + '>' +
+            (maxed || !afford ? " disabled" : "") +
+            ' aria-label="Comprar ' + item.attr + " " + item.buff +
+            (item.buff2 ? " e " + item.buff2 : "") + " (" + item.attrName + ") — " +
+            item.name + ", " + fmtGold(item.cost) + ' ouro">' +
+            '<span class="itAttr' + (item.buff2 ? " itLong" : "") +
+            '" style="color:' + cat[2] + ';border-color:' + cat[2] + '">' +
+            item.attr + " <b>" + item.buff +
+            (item.buff2 ? " · " + item.buff2 : "") + "</b></span>" +
             '<span class="itName">' + item.name + '</span>' +
             '<span class="itDesc">' + item.desc + '</span>' +
             '<span class="itCost">' + (maxed ? "MÁXIMO" : fmtGold(item.cost) + " ouro") + '</span>' +
@@ -13464,10 +13510,17 @@
     }
     var naBase = inMobaBase(player);
     box.innerHTML = recs.map(function (item) {
-      var icon = item.name.split(" ")[0];
+      /* atributo + buff em destaque (D.A +10%, VDA +12%…), nome só no título */
+      var rotulo = item.attr + " " + item.buff + (item.buff2 ? " · " + item.buff2 : "") +
+        " (" + item.attrName + ") — " + item.name;
       return '<button type="button" class="qItem' + (naBase ? "" : " foraBase") +
-        '" data-quick="' + item.id + '" title="' + item.name + " — " + item.desc +
-        (naBase ? "" : " (compra só na base)") + '">' + icon + " " + item.abbr +
+        (item.attr.length > 4 ? " qLong" : "") +
+        '" data-quick="' + item.id + '" title="' + rotulo + ": " + item.desc +
+        (naBase ? "" : " (compra só na base)") + '" aria-label="Compra rápida: ' +
+        rotulo + ", " + fmtGold(item.cost) + ' ouro">' +
+        '<span class="qAttr">' + item.attr + "</span>" +
+        '<span class="qBuff">' + item.buff + "</span>" +
+        (item.buff2 ? '<span class="qBuff2">' + item.buff2 + "</span>" : "") +
         "<small>" + fmtGold(item.cost) + (naBase ? " ouro" : " · na base") + "</small></button>";
     }).join("");
     box.hidden = false;
