@@ -1,8 +1,9 @@
 'use strict';
-/* Teste da loja de gemas PicPay com PicPay MOCKADO (sem conta, sem
- * segredo real, sem rede externa): OAuth client_credentials, cobrança
- * Pix com QR/copia-e-cola, webhook com token creditando 1x só, modo
- * desligado sem credenciais e skin premium por gemas só no Google.
+/* Sem gemas, sem Pix (decisao do Daniel: "volta pro ouro", skin
+ * mais cara 5.000): catalogo Pix suspenso e compra de skin no
+ * servidor recusada — skin compra com ouro no cliente
+ * (150/450/2.000/5.000) ou resgata por codigo. Unitarios de
+ * BR Code ficam como regressao do codigo dormente.
  * Rodar: node test-picpay-shop.js */
 const http = require('http');
 const path = require('path');
@@ -142,134 +143,55 @@ const mock = http.createServer((req, res) => {
     document: '529.982.247-25', phone: '(11) 98765-4321' };
 
   let r = await req('GET', '/shop/gems');
-  ok('catalogo com 3 pacotes placeholder', r.code === 200 &&
-    r.json.packages.length === 3 && r.json.packages[0].gems === 100 &&
-    r.json.packages[0].amountCents === 299 &&
-    r.json.packages[2].amountCents === 1799);
-  ok('sem credenciais: loja desligada com aviso', r.json.enabled === false &&
-    /não ligada/.test(r.json.notice || ''));
+  ok('loja de gemas suspensa no catalogo', r.code === 200 &&
+    r.json.enabled === false && r.json.suspended === true &&
+    /suspensa/.test(r.json.notice || ''));
   r = await req('GET', '/health');
   ok('health mostra pixShop desligado', r.json.pixShop === false);
 
   r = await req('POST', '/auth/guest', { name: 'VisitanteGema', termsAccepted: true });
   const guestToken = r.json.token;
-  r = await req('POST', '/shop/gems/order',
-    { packageId: 'gems100', buyer, idempotencyKey: 'tentativa-1' }, guestToken);
-  ok('visitante nao compra gemas', r.code === 403 &&
-    r.json.error === 'google_login_required_to_buy');
   r = await req('POST', '/shop/skin', { charId: 'rafa', skinIdx: 4 }, guestToken);
-  ok('visitante nao compra skin premium', r.code === 403);
+  ok('visitante nao compra skin: 503', r.code === 503 &&
+    r.json.error === 'skin_purchase_suspended');
 
   r = await req('POST', '/auth/google',
     { idToken: 'mock', name: 'JogadorGema', termsAccepted: true });
   const token = r.json.token;
   ok('conta google criada pro teste', !!token && r.json.account.kind === 'google');
   await req('PUT', '/me/progress',
-    { progress: { profile: { gold: 350, owned: {}, equipped: {}, unlocked: [] } } }, token);
+    { progress: { profile: { gold: 5000, owned: {}, equipped: {}, unlocked: [] } } }, token);
 
-  r = await req('POST', '/shop/gems/order',
-    { packageId: 'gems100', buyer, idempotencyKey: 'tentativa-1' }, token);
-  ok('google sem credenciais PicPay: 501 sem cobrar', r.code === 501 &&
-    r.json.error === 'pix_not_configured' && picpayCalls.length === 0);
-
-  /* liga o PicPay (credenciais de teste, só no ambiente do processo) */
+  /* mesmo com credenciais, compra continua suspensa no codigo */
   process.env.PICPAY_CLIENT_ID = 'test-id';
   process.env.PICPAY_CLIENT_SECRET = 'test-secret';
   process.env.PICPAY_WEBHOOK_TOKEN = 'webhook-test-token';
   r = await req('GET', '/shop/gems', null, token);
-  ok('com credenciais: loja ligada, saldo 0', r.json.enabled === true &&
-    r.json.balance === 0 && r.json.canBuy === true);
-
-  process.env.PIX_SHOP_SUSPENDED = '1';
-  r = await req('GET', '/shop/gems', null, token);
-  ok('loja suspensa: catalogo desligado e marcado', r.json.enabled === false &&
+  ok('com credenciais: loja continua suspensa', r.json.enabled === false &&
     r.json.suspended === true);
   r = await req('POST', '/shop/gems/order',
     { packageId: 'gems100', buyer, idempotencyKey: 'suspensa-1' }, token);
-  ok('loja suspensa: pedido recusado sem cobrar', r.code === 503 &&
+  ok('pedido de gemas recusado sem cobrar', r.code === 503 &&
     r.json.error === 'pix_shop_suspended' && picpayCalls.length === 0);
-  delete process.env.PIX_SHOP_SUSPENDED;
-
-  r = await req('POST', '/shop/gems/order',
-    { packageId: 'gems350', buyer: { ...buyer, document: '111.111.111-11' },
-      idempotencyKey: 'compra-1' }, token);
-  ok('CPF invalido recusado antes do PicPay', r.code === 400 &&
-    r.json.error === 'invalid_buyer_document' && picpayCalls.length === 0);
-
-  r = await req('POST', '/shop/gems/order',
-    { packageId: 'gems350', buyer, idempotencyKey: 'compra-1' }, token);
-  const order = r.json.order;
-  ok('cobrança criada com QR e copia-e-cola', r.code === 201 &&
-    order.status === 'pending' && order.gems === 350 &&
-    order.amountCents === 899 && !!order.qrCode);
-  ok('copia-e-cola estatico sai com valor 8.99 e CRC valido',
-    order.qrCode.includes('54048.99') && crcOk(order.qrCode) &&
-    order.qrCodeBase64 === null);
-  const oauth = picpayCalls.find(c => c.url === '/oauth2/token');
-  const charge = picpayCalls.find(c => c.url === '/charge/pix');
-  ok('OAuth client_credentials no servidor', !!oauth &&
-    oauth.body.grant_type === 'client_credentials');
-  ok('cobrança GATEWAY Pix com dados do comprador', !!charge &&
-    charge.body.paymentSource === 'GATEWAY' &&
-    charge.body.transactions[0].paymentType === 'PIX' &&
-    charge.body.transactions[0].amount === 899 &&
-    charge.body.customer.document === '52998224725' &&
-    charge.body.customer.phone.areaCode === '11');
-  const merchantChargeId = charge.body.merchantChargeId;
-
-  r = await req('POST', '/shop/gems/order',
-    { packageId: 'gems350', buyer, idempotencyKey: 'compra-1' }, token);
-  ok('retry com mesma chave nao gera outra cobrança', r.code === 200 &&
-    r.json.duplicated === true && r.json.order.orderId === order.orderId &&
-    picpayCalls.filter(c => c.url === '/charge/pix').length === 1);
-
-  r = await req('GET', '/shop/gems/order/' + order.orderId, null, token);
-  ok('status pendente consultavel', r.json.order.status === 'pending');
-  r = await req('GET', '/shop/gems/order/' + order.orderId, null, guestToken);
-  ok('pedido de outro nao vaza', r.code === 404);
-
-  const hook = (headers, body) => req('POST', '/webhooks/picpay', body, null, headers);
-  const paidBody = { data: { status: 'PAID', merchantChargeId, id: 'charge-1',
-    amount: 899, transactions: [{ paymentType: 'PIX', amount: 899,
-      pix: { endToEndId: 'E123' } }] } };
-  r = await hook({ Authorization: 'token-errado' }, paidBody);
-  ok('webhook com token errado recusado', r.code === 401);
-  r = await req('GET', '/shop/gems', null, token);
-  ok('token errado nao creditou', r.json.balance === 0);
-  r = await hook({ Authorization: 'webhook-test-token' },
-    { data: { ...paidBody.data, amount: 1 } });
-  ok('webhook com valor divergente nao credita', r.code === 400);
-  r = await hook({ Authorization: 'webhook-test-token' },
-    { data: { status: 'PRE_AUTHORIZED', merchantChargeId } });
-  ok('webhook nao-pago ignorado', r.code === 200 && r.json.ignored === 'PRE_AUTHORIZED');
-  r = await hook({ Authorization: 'webhook-test-token' }, paidBody);
-  ok('webhook PAID credita 350', r.code === 200 && r.json.gems === 350 &&
-    r.json.duplicated === false);
-  r = await hook({ Authorization: 'webhook-test-token' }, paidBody);
-  ok('webhook repetido credita 1x so', r.code === 200 &&
-    r.json.duplicated === true && r.json.gems === 350);
-  r = await req('GET', '/shop/gems/order/' + order.orderId, null, token);
-  ok('pedido pago, saldo 350, QR some', r.json.order.status === 'paid' &&
-    r.json.order.balance === 350 && r.json.order.qrCode === null);
-
-  /* skin premium: Lendária 600 > 350 recusa; Épica 300 compra e entrega */
-  r = await req('POST', '/shop/skin', { charId: 'rafa', skinIdx: 4 }, token);
-  ok('sem gemas pra lendaria: 402', r.code === 402 &&
-    r.json.error === 'insufficient_gems' && r.json.priceGems === 600);
-  r = await req('POST', '/shop/skin', { charId: 'rafa', skinIdx: 3 }, token);
-  ok('epica comprada com gemas e entregue', r.code === 200 &&
-    r.json.gems === 50 &&
-    r.json.progress.profile.owned.rafa.includes(3) &&
-    r.json.progress.profile.equipped.rafa === 3);
-  r = await req('POST', '/shop/skin', { charId: 'rafa', skinIdx: 3 }, token);
-  ok('comprar de novo nao cobra', r.code === 200 && r.json.alreadyOwned === true &&
-    r.json.gems === 50);
-  /* sync velho do aparelho nao apaga a skin comprada */
-  await req('PUT', '/me/progress',
-    { progress: { profile: { gold: 999, owned: {}, equipped: {}, unlocked: [] } } }, token);
+  for (const skinIdx of [1, 2, 3, 4]) {
+    r = await req('POST', '/shop/skin', { charId: 'rafa', skinIdx }, token);
+    ok('compra de skin ' + skinIdx + ' recusada', r.code === 503 &&
+      r.json.error === 'skin_purchase_suspended');
+  }
   r = await req('GET', '/me', null, token);
-  ok('sync antigo nao apaga skin premium', r.json.gems === 50 &&
-    r.json.progress.profile.owned.rafa.includes(3));
+  ok('nada debitado nem entregue', r.json.progress.profile.gold === 5000 &&
+    !((r.json.progress.profile.owned.rafa || []).length) &&
+    picpayCalls.length === 0);
+
+  const game = fs.readFileSync(path.join(__dirname, '..', 'game.html'), 'utf8');
+  ok('cliente: precos em ouro 150/450/2000/5000',
+    game.includes('price:150') && game.includes('price:450') &&
+    game.includes('price:2000') && game.includes('price:5000') &&
+    game.includes('Lendária · 5.000 de ouro'));
+  ok('cliente: loja de ouro sem gemas/Pix',
+    game.includes('Comprar e equipar') && game.includes('Dá pra comprar') &&
+    !game.includes('id="gemShop"') && !game.includes('id="gemChipMenu"') &&
+    !game.includes('GERAR PIX') && !game.includes('gemBalance'));
 
   console.log(`\n${pass} passaram, ${fail} falharam`);
   server.close(); mock.close();

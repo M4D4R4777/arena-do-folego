@@ -925,14 +925,9 @@ const server = http.createServer((req, res) => {
       return sendJson(200, { order: publicOrder(order, a) });
     }
     if (url.pathname === '/shop/skin' && req.method === 'POST') {
-      const a = authAcc(); if (!a) return sendJson(401, { error: 'login_required_to_buy' });
-      if (a.kind === 'guest') return sendJson(403, { error: 'google_login_required_to_buy',
-        hint: 'skin premium é com gemas e só na conta Google, pra não perder' });
-      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
-      const skinIdx = Number(b.skinIdx);
-      const r = store.buyPremiumSkin(a, { charId: String(b.charId || ''),
-        skinIdx, priceGems: PREMIUM_SKIN_GEMS[skinIdx], validCharIds: CHAR_IDS });
-      return sendJson(r.error ? (r.error === 'insufficient_gems' ? 402 : 400) : 200, r);
+      /* Nenhuma skin e comprada (ouro ou gemas): so resgate por codigo. */
+      return sendJson(503, { error: 'skin_purchase_suspended',
+        hint: 'Skin só por código de presente — resgate na tela Resgatar skin.' });
     }
     /* Webhook do PicPay: token do painel no header Authorization.
      * Crédito idempotente no store — aviso repetido credita 1x só.
@@ -1009,6 +1004,9 @@ const server = http.createServer((req, res) => {
     if (url.pathname === '/admin/redeem-codes' && req.method === 'POST') {
       if (!adminGate()) return;
       const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      if (b.rewardType !== 'skin')
+        return sendJson(400, { error: 'gems_reward_suspended',
+          hint: 'Código de presente agora é só de skin.' });
       const qty = Math.min(50, Math.max(1, Math.round(Number(b.quantity) || 1)));
       const codes = [];
       for (let i = 0; i < qty; i++) {
@@ -1042,7 +1040,8 @@ const server = http.createServer((req, res) => {
       if (r.error) {
         if (r.error === 'invalid_code') redeemRateFail(key);
         return sendJson(r.error === 'code_already_redeemed' ||
-          r.error === 'code_expired' ? 409 : 400, r);
+          r.error === 'code_expired' ||
+          r.error === 'skin_already_owned' ? 409 : 400, r);
       }
       redeemAttempts.delete(key);
       return sendJson(200, r);

@@ -1,6 +1,6 @@
 'use strict';
 /* Teste dos códigos de resgate: gerados no servidor, só hash guardado,
- * uso único, expiração, vínculo skin/gemas, rate-limit, resgate só
+ * uso único, expiração, vínculo só skin (gemas recusado), rate-limit, resgate só
  * Google, admin por sessao da conta adm + segredo e extrato/ledger.
  * Rodar: node test-redeem-codes.js */
 const http = require('http');
@@ -66,9 +66,10 @@ const mock = http.createServer((req, res) => {
     !rawDb.includes(skinCode.replace(/-/g, '')));
   r = await req('POST', '/admin/redeem-codes',
     { rewardType: 'gems', gems: 250 }, adminToken, admin);
-  const gemsCode = r.json.codes[0].code;
+  ok('admin nao gera codigo de gemas', r.code === 400 &&
+    r.json.error === 'gems_reward_suspended');
   r = await req('POST', '/admin/redeem-codes',
-    { rewardType: 'gems', gems: 10, expiresInDays: 0.0000001 }, adminToken, admin);
+    { rewardType: 'skin', charId: 'rafa', skinIdx: 3, expiresInDays: 0.0000001 }, adminToken, admin);
   const expiredCode = r.json.codes[0].code;
   await new Promise(res => setTimeout(res, 30));
   r = await req('POST', '/admin/redeem-codes',
@@ -76,7 +77,57 @@ const mock = http.createServer((req, res) => {
   ok('recompensa invalida recusada', r.code === 400);
   r = await req('GET', '/admin/redeem-codes', null, adminToken, admin);
   ok('admin lista codigos sem expor codigo/hash inteiro', r.code === 200 &&
-    r.json.codes.length === 4 && r.json.codes.every(c => !c.code && c.id.length === 8));
+    r.json.codes.length === 3 && r.json.codes.every(c => !c.code && c.id.length === 8));
+
+  /* atalho do dono: 6 chamadas quantity:1, 3 lendarias + 3 epicas,
+   * lutadores diferentes */
+  const sixPlan = [['rafa', 4], ['bia', 4], ['caio', 4],
+    ['luna', 3], ['theo', 3], ['maya', 3]];
+  const sixCodes = [];
+  for (const [charId, skinIdx] of sixPlan) {
+    r = await req('POST', '/admin/redeem-codes',
+      { rewardType: 'skin', charId, skinIdx, quantity: 1,
+        note: 'presente' }, adminToken, admin);
+    if (r.code === 201 && r.json.codes.length === 1)
+      sixCodes.push(r.json.codes[0]);
+  }
+  ok('atalho gera 6 codigos distintos 3 lendarias + 3 epicas',
+    sixCodes.length === 6 &&
+    new Set(sixCodes.map(c => c.code)).size === 6 &&
+    new Set(sixCodes.map(c => c.redeem.charId)).size === 6 &&
+    sixCodes.filter(c => c.redeem.skinIdx === 4).length === 3 &&
+    sixCodes.filter(c => c.redeem.skinIdx === 3).length === 3);
+
+  /* ponta a ponta do seletor: conta nova resgata 1 dos 6 colando a
+   * linha inteira do "Copiar todos" (codigo minusculo + rotulo) e a
+   * skin cai entregue, equipada e com o lutador liberado */
+  const novato = store.createAccount({ name: 'NovatoResgate', kind: 'google',
+    googleSub: 'sub-novato', termsAccepted: true });
+  await req('PUT', '/me/progress',
+    { progress: { profile: { gold: 350, owned: {}, equipped: {}, unlocked: [] } } },
+    novato.token);
+  const chosen = sixCodes[3]; // luna, epica (skinIdx 3)
+  r = await req('POST', '/redeem',
+    { code: '  ' + chosen.code.toLowerCase() + ' — skin Luna (Épica)  ' },
+    novato.token);
+  ok('colar linha com rotulo resgata e entrega equipada + lutador liberado',
+    r.code === 200 && r.json.charId === 'luna' && r.json.skinIdx === 3 &&
+    r.json.rarity === 3 &&
+    r.json.progress.profile.owned.luna.includes(3) &&
+    r.json.progress.profile.equipped.luna === 3 &&
+    r.json.progress.profile.unlocked.includes('luna'));
+  r = await req('POST', '/redeem', { code: chosen.code }, novato.token);
+  ok('resgatar o mesmo codigo de novo falha', r.code === 409 &&
+    r.json.error === 'code_already_redeemed');
+  /* sync antigo (owned vazio) nao apaga a skin resgatada no servidor */
+  await req('PUT', '/me/progress',
+    { progress: { profile: { gold: 10, owned: {}, equipped: {}, unlocked: [] } } },
+    novato.token);
+  r = await req('GET', '/me', null, novato.token);
+  ok('sync antigo nao apaga skin resgatada nem lutador liberado',
+    r.code === 200 &&
+    r.json.progress.profile.owned.luna.includes(3) &&
+    r.json.progress.profile.unlocked.includes('luna'));
 
   r = await req('POST', '/auth/guest', { name: 'VisitanteResgate', termsAccepted: true });
   const guest = r.json.token;
@@ -101,23 +152,29 @@ const mock = http.createServer((req, res) => {
   r = await req('POST', '/redeem', { code: skinCode }, token);
   ok('uso unico: segundo resgate recusado', r.code === 409 &&
     r.json.error === 'code_already_redeemed');
-  r = await req('POST', '/redeem', { code: gemsCode }, token);
-  ok('resgata gemas', r.code === 200 && r.json.gems === 250 && r.json.balance === 250);
   r = await req('GET', '/me/ledger', null, token);
-  ok('extrato registra resgates', r.code === 200 && r.json.balance === 250 &&
-    r.json.entries.some(e => e.reason === 'redeem_code' && e.delta === 250) &&
+  ok('extrato registra resgate de skin', r.code === 200 && r.json.balance === 0 &&
     r.json.entries.some(e => e.reason === 'redeem_skin:rafa:4'));
-  /* segundo código da mesma skin: resgata mas nao duplica a skin */
+  /* ja tem a skin: NAO queima o codigo (vale pra outra pessoa) */
   r = await req('POST', '/redeem', { code: skinCode2 }, token);
-  ok('skin repetida nao duplica', r.code === 200 && r.json.alreadyOwned === true &&
-    r.json.progress.profile.owned.rafa.filter(x => x === 4).length === 1);
+  ok('ja possui a skin: recusa sem queimar o codigo',
+    r.code === 409 && r.json.error === 'skin_already_owned' &&
+    r.json.charId === 'rafa' && r.json.skinIdx === 4);
+  const outro = store.createAccount({ name: 'OutroResgate', kind: 'google',
+    googleSub: 'sub-outro-resgate', termsAccepted: true });
+  r = await req('POST', '/redeem',
+    { code: skinCode2.replace(/-/g, ' ').toLowerCase() }, outro.token);
+  ok('codigo nao queimado resgata pra outra conta (espacos/minusculas)',
+    r.code === 200 && r.json.charId === 'rafa' && r.json.skinIdx === 4 &&
+    r.json.progress.profile.owned.rafa.includes(4) &&
+    r.json.progress.profile.equipped.rafa === 4);
 
   /* rate-limit: 5 errados travam a 6a tentativa (mesmo valida) */
   for (let i = 0; i < 5; i++)
     r = await req('POST', '/redeem', { code: 'ARENA-XXXX-XXXX-XXX' + i }, token);
   ok('codigo invalido recusado', r.code === 400 && r.json.error === 'invalid_code');
   r = await req('POST', '/admin/redeem-codes',
-    { rewardType: 'gems', gems: 5 }, adminToken, admin);
+    { rewardType: 'skin', charId: 'rafa', skinIdx: 1 }, adminToken, admin);
   const validAfterLock = r.json.codes[0].code;
   r = await req('POST', '/redeem', { code: validAfterLock }, token);
   ok('rate-limit trava apos 5 erros', r.code === 429 &&

@@ -428,7 +428,15 @@ function buyPremiumSkin(a, { charId, skinIdx, priceGems, validCharIds } = {}) {
  * precisa estar logado com Google. Rate-limit fica no server.js. */
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sem confusões
 function normalizeCode(code) {
-  return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  /* aceita o código colado do jeito que a pessoa recebeu: minúsculas,
+     espaços, sem hífens, só os 12 caracteres, ou a linha inteira do
+     "Copiar todos" com o rótulo da skin depois do código */
+  const up = String(code || '').toUpperCase();
+  const m = up.match(/ARENA[^A-Z0-9]*([A-Z0-9]{4})[^A-Z0-9]*([A-Z0-9]{4})[^A-Z0-9]*([A-Z0-9]{4})/);
+  if (m) return 'ARENA' + m[1] + m[2] + m[3];
+  const bare = up.replace(/[^A-Z0-9]/g, '');
+  if (/^[A-Z0-9]{12}$/.test(bare)) return 'ARENA' + bare;
+  return bare;
 }
 function hashCode(code) {
   const pepper = process.env.REDEEM_CODE_PEPPER || '';
@@ -490,6 +498,17 @@ function redeemCode(a, code) {
   if (entry.redeemedBy) return { error: 'code_already_redeemed' };
   if (entry.expiresAt && Date.now() > entry.expiresAt)
     return { error: 'code_expired' };
+  /* já tem a skin? NÃO queima o código: ele continua valendo pra
+     presentear outra pessoa */
+  if (entry.rewardType === 'skin') {
+    const prof0 = a.progress && a.progress.profile;
+    const owned0 = prof0 && prof0.owned &&
+      Array.isArray(prof0.owned[entry.charId])
+      ? prof0.owned[entry.charId] : [];
+    if (owned0.includes(entry.skinIdx))
+      return { error: 'skin_already_owned', alreadyOwned: true,
+        charId: entry.charId, skinIdx: entry.skinIdx };
+  }
   /* marca usado ANTES de entregar: uso único mesmo em corrida */
   entry.redeemedBy = a.id; entry.redeemedAt = Date.now();
   if (backend === 'postgres') enqueue(() => pgUpsertRedeem(entry));
@@ -516,8 +535,8 @@ function redeemCode(a, code) {
   recordLedger(a.id, 0, 'redeem_skin:' + entry.charId + ':' + entry.skinIdx,
     'redeem_' + entry.hash.slice(0, 16));
   return { ok: true, rewardType: 'skin', charId: entry.charId,
-    skinIdx: entry.skinIdx, alreadyOwned, balance: a.gems | 0,
-    progress: a.progress };
+    skinIdx: entry.skinIdx, rarity: entry.skinIdx, alreadyOwned,
+    balance: a.gems | 0, progress: a.progress };
 }
 
 /* ---------------- amigos ----------------

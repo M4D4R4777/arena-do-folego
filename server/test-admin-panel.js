@@ -114,12 +114,12 @@ const ok = (name, cond, extra = '') => { cond ? pass++ : fail++;
   r = await req('POST', '/admin/redeem-codes',
     { rewardType: 'gems', gems: 300, quantity: 2 },
     { ...bearer(admSub.token), ...secret });
-  ok('adm por sub gera codigos de gemas', r.code === 201 &&
-    r.json.codes.length === 2 && r.json.codes[0].redeem.gems === 300);
+  ok('adm nao gera codigos de gemas', r.code === 400 &&
+    r.json.error === 'gems_reward_suspended');
 
   r = await req('GET', '/admin/redeem-codes', null, adm);
   ok('lista status sem expor codigo', r.code === 200 &&
-    r.json.codes.length === 8 &&
+    r.json.codes.length === 6 &&
     r.json.codes.every(c => !c.code && c.status === 'active'));
 
   /* sem nome/sub configurado: painel some pra todos, admin desligado */
@@ -147,7 +147,7 @@ const ok = (name, cond, extra = '') => { cond ? pass++ : fail++;
     r.json.error === 'too_many_attempts' && r.json.retryInSec > 0,
     'retryInSec=' + r.json.retryInSec);
   r = await req('POST', '/admin/redeem-codes',
-    { rewardType: 'gems', gems: 10 }, adm);
+    { rewardType: 'skin', charId: 'rafa', skinIdx: 1 }, adm);
   ok('gerar tambem trava durante o bloqueio', r.code === 429);
 
   /* cliente: area escondida por padrao, so isAdmin mostra */
@@ -175,6 +175,49 @@ const ok = (name, cond, extra = '') => { cond ? pass++ : fail++;
     game.includes('Senha admin errada') &&
     game.includes('Muitas senhas erradas') &&
     game.includes('não é a conta adm'));
+
+  ok('cliente sem compra de gemas nem chip de gemas',
+    !game.includes('id="gemShop"') && !game.includes('id="gemChipMenu"') &&
+    !game.includes('GERAR PIX'));
+  ok('cliente sem opcao de codigo de gemas no admin',
+    !game.includes('id="adminRewardGems"') && !game.includes('id="adminGemsField"'));
+  ok('cliente: loja de ouro 150/450/2000/5000 com comprar',
+    game.includes('price:150') && game.includes('price:450') &&
+    game.includes('price:2000') && game.includes('price:5000') &&
+    game.includes('Comprar e equipar') && game.includes('Dá pra comprar') &&
+    game.includes('Faltam ') && !game.includes('🎁 Só por código'));
+  ok('cliente: atalho 6 codigos 3 lendarias + 3 epicas',
+    game.includes('id="btnAdminGenerateSix"') &&
+    game.includes('Gerar 6 códigos (3 Lendárias + 3 Épicas)') &&
+    game.includes('generateAdminSixCodes') &&
+    game.includes('skinIdx: k < 3 ? 4 : 3') &&
+    game.includes('btnAdminCopyAll'));
+  ok('cliente: seletor escolher codigos com linhas lutador+raridade',
+    game.includes('id="btnAdminChooseCodes"') &&
+    game.includes('Escolher códigos pra gerar') &&
+    game.includes('id="adminCodeChooser" hidden') &&
+    game.includes('id="adminCodeRows"') &&
+    game.includes('Código ') && game.includes('data-pick-char') &&
+    game.includes('data-pick-skin') && game.includes('data-pick-remove') &&
+    game.includes('id="btnAdminAddCodeRow"') &&
+    game.includes('Adicionar código') &&
+    game.includes('ADMIN_CODE_PICK_MAX = 12') &&
+    game.includes('id="btnAdminGenerateChosen"') &&
+    game.includes('GERAR ESSES CÓDIGOS') &&
+    game.includes('generateAdminChosenCodes') &&
+    game.includes('defaultAdminCodePicks') &&
+    game.includes('generateAdminPlanCodes'));
+  ok('cliente: resgate extrai codigo de linha com rotulo/minusculas',
+    game.includes('function extractGiftCode') &&
+    game.includes('ARENA[^A-Z0-9]*') &&
+    game.includes('extractGiftCode(input.value)'));
+  ok('cliente: ja possui nao queima, erro claro',
+    game.includes('skin_already_owned') &&
+    game.includes('o código NÃO foi gasto, pode presentear outra pessoa'));
+  ok('cliente: copiar individual copia so o codigo',
+    game.includes('copyText(adminLastCodes[Number(btn.getAttribute("data-copy-idx"))]'));
+  ok('cliente: colecao une nuvem+aparelho (sync antigo nao apaga)',
+    game.includes('coleção só cresce'));
 
   console.log('\n' + pass + '/' + (pass + fail) + ' passaram');
   server.close();

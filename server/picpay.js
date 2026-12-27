@@ -50,7 +50,9 @@ const cfg = () => ({
   base: (process.env.PICPAY_API_BASE || 'https://ecommerce-api.svcp.picpay.com')
     .replace(/\/+$/, ''),
 });
-const suspended = () => process.env.PIX_SHOP_SUSPENDED === '1';
+/* Daniel removeu gemas/compra: loja Pix suspensa no codigo,
+ * independente de variavel de ambiente. */
+const suspended = () => true;
 const enabled = () => { const c = cfg(); return !suspended() && !!(c.clientId && c.clientSecret && c.webhookToken); };
 
 /* ---- validação dos dados que o PicPay exige do comprador ---- */
