@@ -1927,6 +1927,7 @@
         <div class="modeHead"><span id="patentChip">Patente Bronze · 0 pts</span></div>
         <div id="modeSeg" role="group" aria-label="Escolha o modo">
           <button type="button" data-mode="duel"><strong>1v1</strong><small>Você x 1 bot · primeiro a 5</small></button>
+          <button type="button" data-mode="duelOnline"><strong>1v1 Online</strong><small>Você x outra pessoa · primeiro a 5</small></button>
           <button type="button" data-mode="team"><strong>3v3</strong><small>Escolha em turnos · sem repetir</small></button>
           <button type="button" data-mode="ranked"><strong>Ranqueada</strong><small>10 lutadores · top 3 sobem</small></button>
           <button type="button" data-mode="moba" class="sel"><strong>Cerco às Torres</strong><small>3v3 · torres, soldados e dragão</small></button>
@@ -2193,13 +2194,13 @@
   <!-- Sala de espera online -->
   <div class="overlay" id="queueOverlay" hidden>
     <div class="card socialCard">
-      <h2 class="panelTitle good">SALA DE ESPERA</h2>
+      <h2 class="panelTitle good" id="queueTitle">SALA DE ESPERA</h2>
       <p class="socialSub" id="queueSub">Procurando jogadores no servidor…</p>
       <div class="queueStats">
         <div class="queueStat"><b id="qOnline">–</b><span>online</span></div>
         <div class="queueStat"><b id="qInQueue">–</b><span>na sala</span></div>
         <div class="queueStat"><b id="qWaited">0s</b><span>esperando</span></div>
-        <div class="queueStat"><b id="qBots">–</b><span>bots completam em</span></div>
+        <div class="queueStat"><b id="qBots">–</b><span id="qBotsLabel">bots completam em</span></div>
       </div>
       <p class="socialSub" id="queueHint">Se não encher de gente, <b>bots que jogam certo</b>
         completam os times e a partida começa.</p>
@@ -3308,6 +3309,11 @@
   }
   function equippedSkinIdx(charId) {
     var v = profile.equipped[charId] || 0;
+    /* skin de lutador bloqueado fica no Cofre, mas só equipa/joga
+       depois de desbloquear o lutador (comprar skin NÃO libera;
+       só código de presente libera lutador + skin juntos) */
+    var ch = CHARS.filter(function (c) { return c.id === charId; })[0];
+    if (ch && !isFighterUnlocked(ch)) return 0;
     return ownsSkin(charId, v) ? v : 0;
   }
   function ownedSkinCount() {
@@ -9187,7 +9193,10 @@
     var info = rankForPoints(rankedProgress.points);
     var fd = floorDiff(floor);
     var desc = "";
-    if (gameMode === "duel") {
+    if (gameMode === "duelOnline") {
+      desc = "<b>1v1 Online sincronizado</b>: você contra <b>outra pessoa</b>, na mesma luta, cada um no seu aparelho. Primeiro a <b>5 eliminações</b> ou quem estiver na frente em <b>3 minutos</b>. O <b>servidor</b> decide posição, dano e ouro — ninguém trapaceia. Se o rival cair, a luta <b>pausa 30s</b> esperando ele voltar. Mapa fixo: <b>Arena do Fôlego</b>. Vale ouro na conta, então é <b>só com login Google</b>. Suas <b>3 builds</b> e skin equipada valem aqui. Dá pra entrar pela fila ou <b>desafiar um amigo online</b> na tela de Amigos.";
+      $("btnPlay").textContent = "PROCURAR OPONENTE ONLINE";
+    } else if (gameMode === "duel") {
       desc = "<b>Duelo 1v1</b>: só você e um bot, frente a frente, sem ninguém pra te salvar. Primeiro a <b>" + DUEL_KILLS_TO_WIN + " eliminações</b> vence — leitura de defesa, esquiva e fôlego decide. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO DUELO 1V1";
     } else if (gameMode === "team") {
@@ -9219,9 +9228,11 @@
     $("rankedCard").style.display = ranked ? "grid" : "none";
     /* o cerco tem mapa próprio (Vale do Cerco): some o seletor */
     var mobaMode = gameMode === "moba";
-    $("mapLabel").style.display = mobaMode ? "none" : "";
-    $("mapSeg").style.display = mobaMode ? "none" : "grid";
-    $("mapDesc").style.display = mobaMode ? "none" : "";
+    var fixedMap = mobaMode || gameMode === "duelOnline";
+    $("mapLabel").style.display = fixedMap ? "none" : "";
+    $("mapSeg").style.display = fixedMap ? "none" : "grid";
+    $("mapDesc").style.display = fixedMap ? "none" : "";
+    $("diffRow").style.display = gameMode === "duelOnline" ? "none" : "";
     $("menuPatent").textContent = "Patente " + info.rank.name + " · Andar " + floor + "/10";
     /* patente */
     $("patentChip").textContent = "Patente " + info.rank.name + " · " + rankedProgress.points + " pts · Andar " + floor + "/10";
@@ -9403,7 +9414,8 @@
       var missing = total - ownedTotal, affordable = 0;
       CHARS.forEach(function (c, ci) {
         for (var si2 = 1; si2 <= 4; si2++)
-          if (!ownsSkin(c.id, si2) && profile.gold >= skinDef(ci, si2).price)
+          if (!ownsSkin(c.id, si2) && isFighterUnlocked(c) &&
+              profile.gold >= skinDef(ci, si2).price)
             affordable++;
       });
       $("shopMissing").innerHTML = missing <= 0
@@ -9433,7 +9445,7 @@
         (fighterLocked ? '<span class="chipLock" title="Lutador bloqueado">🔒</span>' : "");
       b.title = c.name + " — " + c.title +
         (fighterLocked ? " · lutador bloqueado (" + fmtGold(fighterPrice(c)) +
-          " de ouro; comprar ou resgatar uma skin dele libera o lutador)" : "") + (kind === "vault"
+          " de ouro; comprar skin não libera o lutador — só código de presente libera lutador + skin)" : "") + (kind === "vault"
         ? " · você tem " + have + " de 4 skins"
         : have >= 4 ? " · coleção completa" : " · faltam " + (4 - have) + " skins");
       b.setAttribute("aria-label", (kind === "vault" ? "Ver suas skins de " : "Comprar skins de ") + c.name);
@@ -9451,7 +9463,9 @@
         if (kind === "vault" && !owned) return;
         shown++;
         var equipped = equippedSkinIdx(ch.id) === skinIdx;
-        var afford = !owned && skinIdx > 0 && profile.gold >= sk.price;
+        var fighterLockedCard = !isFighterUnlocked(ch);
+        var afford = !owned && skinIdx > 0 && !fighterLockedCard &&
+          profile.gold >= sk.price;
         var card = document.createElement("div");
         card.className = "skinCard r" + skinIdx + "c" +
           (previewSkinIdx === skinIdx ? " preview" : "") +
@@ -9463,7 +9477,10 @@
             : skinIdx ? '<span class="cardBadge own">Sua</span>' : "";
           actionHtml = equipped
             ? '<button class="skinAction done" type="button">✓ Equipada</button>'
-            : '<button class="skinAction equip" type="button">Equipar</button>';
+            : fighterLockedCard && skinIdx > 0
+              ? '<button class="skinAction poor" type="button">🔒 Desbloqueie o lutador pra equipar — ' +
+                fmtGold(fighterPrice(ch)) + " de ouro</button>"
+              : '<button class="skinAction equip" type="button">Equipar</button>';
         } else if (owned) {
           badgeHtml = '<span class="cardBadge own">✓ Já é sua</span>';
           actionHtml = '<button class="skinAction done" type="button">Ver no Cofre ›</button>';
@@ -9471,10 +9488,13 @@
           badgeHtml = afford ? '<span class="cardBadge afford">Dá pra comprar</span>' : "";
           priceHtml = '<span class="priceTag"><span class="coin"></span>' +
             fmtGold(sk.price) + "<small>ouro</small></span>";
-          actionHtml = afford
-            ? '<button class="skinAction" type="button">Comprar e equipar</button>'
-            : '<button class="skinAction poor" type="button">Faltam ' +
-              fmtGold(sk.price - profile.gold) + " de ouro</button>";
+          actionHtml = fighterLockedCard
+            ? '<button class="skinAction poor" type="button">🔒 Desbloqueie o lutador primeiro — ' +
+              fmtGold(fighterPrice(ch)) + " de ouro</button>"
+            : afford
+              ? '<button class="skinAction" type="button">Comprar e equipar</button>'
+              : '<button class="skinAction poor" type="button">Faltam ' +
+                fmtGold(sk.price - profile.gold) + " de ouro</button>";
         }
         card.style.setProperty("--skin", hexCss(sk.color));
         card.innerHTML =
@@ -9492,6 +9512,14 @@
           var msg = $(kind === "vault" ? "vaultMsg" : "shopMsg");
           if (kind === "vault") {
             if (equipped) return;
+            if (fighterLockedCard && skinIdx > 0) {
+              msg.textContent = "Essa skin já é sua e fica guardada no Cofre — " +
+                "mas só equipa depois de desbloquear " + ch.name + " (" +
+                fmtGold(fighterPrice(ch)) + " de ouro).";
+              beep(220, 0.12, "square", 0.04);
+              previewSkin(skinIdx, kind);
+              return;
+            }
             profile.equipped[ch.id] = skinIdx; saveProfile();
             previewSkinIdx = skinIdx; setLobbySkin(selectedIdx, skinIdx);
             updateMenuHero(); updateCharSkinLine(); refreshGoldUI();
@@ -9499,12 +9527,22 @@
             sndPickup(); refreshCharCardThumb(selectedIdx); renderSkinScreen(kind);
           } else if (owned) {
             showScreen("vault"); previewSkin(skinIdx, "vault");
+          } else if (fighterLockedCard) {
+            /* comprar skin NÃO libera o lutador: recusa sem debitar */
+            msg.textContent = "🔒 Desbloqueie o lutador primeiro — " +
+              ch.name + " custa " + fmtGold(fighterPrice(ch)) +
+              " de ouro. Comprar a skin não libera o lutador " +
+              "(só código de presente libera lutador + skin juntos). " +
+              "Nenhum ouro foi gasto.";
+            beep(220, 0.12, "square", 0.04);
+            previewSkin(skinIdx, kind);
           } else if (profile.gold >= sk.price) {
             profile.gold -= sk.price;
             if (!profile.owned[ch.id]) profile.owned[ch.id] = [];
             if (profile.owned[ch.id].indexOf(skinIdx) < 0)
               profile.owned[ch.id].push(skinIdx);
-            unlockFighter(ch); /* comprou skin dele: lutador vem junto */
+            /* comprar skin NÃO libera lutador (a trava acima garante
+               que ele já é seu); só código de presente libera junto */
             renderCharGrid(); refreshUnlockBar();
             profile.equipped[ch.id] = skinIdx; saveProfile();
             previewSkinIdx = skinIdx; setLobbySkin(selectedIdx, skinIdx);
@@ -14540,6 +14578,7 @@
     updateHUD();
   }
   function backToLobby() {
+    if (onlineDuel) { onlineDuel = null; clearDuelMeshes(); }
     attackHeld = false; blockHeld = false; slowMoT = 0;
     $("scoreboard").classList.remove("ranked");
     setScoreOpen(false);
@@ -17822,6 +17861,14 @@
     beep(520, 0.1, "triangle", 0.045, 780);
   });
   function setPaused(p) {
+    if (onlineDuel && !onlineDuel.ended) {
+      /* online não pausa: o menu abre, mas a luta continua no servidor */
+      $("pauseOverlay").hidden = !p;
+      $("btnSurrender").hidden = true;
+      if (p) { updateScoreboard(); setCombatStatus(
+        "Menu aberto — a luta online CONTINUA! Volta rápido.", "bad", 2.4); }
+      return;
+    }
     if (p && state === "playing") {
       state = "paused"; $("pauseOverlay").hidden = false; attackHeld = false; blockHeld = false;
       $("btnSurrender").hidden = matchMode !== "moba";
@@ -17853,7 +17900,14 @@
   $("recallBtn").addEventListener("click", startRecall);
   $("btnResume").addEventListener("click", function () { setPaused(false); });
   $("btnSurrender").addEventListener("click", startSurrenderVote);
-  $("btnQuitMatch").addEventListener("click", backToLobby);
+  $("btnQuitMatch").addEventListener("click", function () {
+    if (onlineDuel && !onlineDuel.ended) {
+      if (!confirm("Desistir do 1v1 online? Isso conta como derrota e o rival recebe o ouro da vitória."))
+        return;
+      quitOnlineDuel();
+    } else if (onlineDuel) quitOnlineDuel();
+    else backToLobby();
+  });
   function playFromButton() {
     /* lutador bloqueado não entra em partida (no 3v3 a escolha é
        no draft, então a trava é lá) */
@@ -17881,11 +17935,24 @@
       state = "lobby";
       updateMusic();
       openDraft();
+    } else if (gameMode === "duelOnline") {
+      $("endOverlay").hidden = true;
+      document.body.classList.add("inLobby");
+      $("lobby").hidden = false;
+      state = "lobby";
+      updateMusic();
+      joinDuelQueue();
     } else startMatch();
   }
   $("btnPlay").addEventListener("click", playFromButton);
-  $("btnRematch").addEventListener("click", playFromButton);
-  $("btnToLobby").addEventListener("click", backToLobby);
+  $("btnRematch").addEventListener("click", function () {
+    if (onlineDuel && onlineDuel.ended) requestDuelRematch();
+    else playFromButton();
+  });
+  $("btnToLobby").addEventListener("click", function () {
+    if (onlineDuel) quitOnlineDuel();
+    else backToLobby();
+  });
 
   if ("ontouchstart" in window || navigator.maxTouchPoints > 0) document.body.classList.add("touch");
 
@@ -17943,12 +18010,14 @@
     if (k === settings.keys.attack) attackHeld = true;
     if (k === settings.keys.block) blockHeld = true;
     if (k === settings.keys.dodge && !e.repeat && state === "playing" && player) {
-      doDash(player, player.lastMoveX, player.lastMoveZ);
+      if (onlineDuel && !onlineDuel.ended) duelWantDodge = true;
+      else doDash(player, player.lastMoveX, player.lastMoveZ);
     }
     if (k === "b" && !e.repeat && state === "playing" && player &&
         matchMode === "moba") startRecall();
     if (k === settings.keys.ability && !e.repeat && state === "playing" && player)
-      doAbility(player);
+      if (onlineDuel && !onlineDuel.ended) duelWantAbility = true;
+      else doAbility(player);
     if (k === "c" && state === "playing") resetCamera();
     if (k === "p" || k === "escape") setPaused(state === "playing");
     if (k === "tab" && state === "playing") { e.preventDefault(); setScoreOpen(!scoreOpen); }
@@ -18131,10 +18200,15 @@
   holdButton($("btnAttack"), function () { attackHeld = true; }, function () { attackHeld = false; });
   holdButton($("btnBlock"), function () { blockHeld = true; }, function () { blockHeld = false; });
   holdButton($("btnDash"), function () {
-    if (state === "playing" && player) doDash(player, player.lastMoveX, player.lastMoveZ);
+    if (state === "playing" && player) {
+      if (onlineDuel && !onlineDuel.ended) duelWantDodge = true;
+      else doDash(player, player.lastMoveX, player.lastMoveZ);
+    }
   }, null);
   holdButton($("btnAbility"), function () {
-    if (state === "playing" && player && !doAbility(player) && player.abiCd > 0) {
+    if (state === "playing" && player && onlineDuel && !onlineDuel.ended) {
+      duelWantAbility = true;
+    } else if (state === "playing" && player && !doAbility(player) && player.abiCd > 0) {
       beep(220, 0.09, "square", 0.03);
     }
   }, null);
@@ -18408,6 +18482,9 @@
           }
         }
       });
+      if (onlineDuel) {
+        updateOnlineDuel(dt);
+      } else {
       if (matchMode !== "moba" && matchTime <= 0) { matchTime = 0; endMatch(null); }
       fighters.forEach(function (f) { updateFighter(f, dt); });
       updateLock(dt);
@@ -18422,6 +18499,7 @@
       updateProjectiles(dt);
       if (matchMode === "moba") updateMoba(dt);
       updateHUD();
+      }
     } else if (state === "ended") {
       fighters.forEach(function (f) {
         if (f.abiT >= 0) { f.abiT += dt / 0.62; if (f.abiT >= 1) f.abiT = -1; }
@@ -19170,6 +19248,9 @@
       lastPresenceState = "";
       ws.send(JSON.stringify({ type: "auth", token: session.token }));
       ws.send(JSON.stringify({ type: "status" }));
+      if (onlineDuel && !onlineDuel.ended)
+        ws.send(JSON.stringify({ type: "rejoin_duel",
+          matchId: onlineDuel.matchId }));
       startPingLoop(); refreshProfileChip();
     };
     ws.onmessage = function (ev) {
@@ -19184,7 +19265,7 @@
       if (session && !wsReconnectT) {
         wsReconnectT = setTimeout(function () {
           wsReconnectT = null; connectOnlineWs();
-        }, 6000);
+        }, onlineDuel && !onlineDuel.ended ? 1200 : 6000);
       }
     };
     ws.onerror = function () { try { ws.close(); } catch (e) {} };
@@ -19231,7 +19312,582 @@
     sendPing();
     pingTimer = setInterval(sendPing, 3000);
   }
+  /* ================= 1v1 ONLINE SINCRONIZADO =================
+     Servidor autoritativo a 20 ticks/s: aqui a gente só manda
+     comandos (joystick/atacar/defender/esquivar/habilidade) com
+     seq e desenha o que o servidor manda nos snapshots (ack).
+     Previsão do próprio lutador + reconciliação suave; oponente
+     interpolado entre snapshots. Vida/dano/placar/ouro: servidor. */
+  var onlineDuel = null;      /* partida 1v1 online em andamento */
+  var duelQueueActive = false;
+  var pendingDuelChallenge = null;
+  var duelSeq = 0, duelWantDodge = false, duelWantAbility = false;
+  var duelProjMeshes = {}, duelBombMeshes = {};
+  var duelProjGeo = null;
+
+  function duelPick() {
+    var ch = CHARS[selectedIdx];
+    return { character: ch.id, skin: equippedSkinIdx(ch.id),
+      builds: (profile.builds || []).slice() };
+  }
+  function duelGoogleGate() {
+    if (!session) { openLoginOverlay(); return false; }
+    if (session.account.kind === "guest") {
+      toast("O 1v1 online vale ouro na conta: entra com Google pra jogar. Contra bot continua liberado!", "red");
+      openLoginOverlay();
+      return false;
+    }
+    return true;
+  }
+  /* sobe o progresso antes: o servidor valida lutador/skin/builds
+     contra a conta, então a nuvem precisa estar atual */
+  function duelSendWhenReady(msg, onFail) {
+    connectOnlineWs();
+    var send = function () {
+      apiFetch("/me/progress", { method: "PUT",
+        body: { progress: cloudProgressPayload() } })
+        .catch(function () {})
+        .then(function () { wsSend(msg); });
+    };
+    if (onlineWsReady) { send(); return; }
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (onlineWsReady) { clearInterval(iv); send(); }
+      else if (tries > 40) { clearInterval(iv); if (onFail) onFail(); }
+    }, 500);
+  }
+  function joinDuelQueue() {
+    if (!duelGoogleGate()) return;
+    duelQueueActive = true;
+    $("queueOverlay").hidden = false;
+    $("queueTitle").textContent = "1V1 ONLINE";
+    $("queueSub").textContent = "Procurando um oponente de verdade…";
+    $("qOnline").textContent = serverInfo ? serverInfo.online : "–";
+    $("qInQueue").textContent = "–";
+    $("qWaited").textContent = "0s";
+    $("qBots").textContent = "2 humanos";
+    $("qBotsLabel").textContent = "sem bot: só gente";
+    $("queueHint").innerHTML = "Duelo sincronizado contra <b>outra pessoa</b>: " +
+      "primeiro a <b>5 eliminações</b> ou quem estiver na frente em <b>3 minutos</b>. " +
+      "Sem oponente, você espera aqui — nada de bot fingindo ser gente.";
+    $("btnLeaveQueue").textContent = "Cancelar e sair da fila";
+    setMsg("queueMsg", "");
+    duelSendWhenReady(Object.assign({ type: "join_duel_queue" }, duelPick()),
+      function () {
+        setMsg("queueMsg", "Servidor não respondeu (ele pode estar acordando). Fecha e tenta de novo.");
+      });
+  }
+  function leaveDuelQueue() {
+    duelQueueActive = false;
+    wsSend({ type: "leave_duel_queue" });
+    $("queueOverlay").hidden = true;
+  }
+  function challengeDuel(accountId) {
+    if (!duelGoogleGate()) return;
+    if (!isFighterUnlocked(CHARS[selectedIdx])) {
+      setMsg("friendsMsg", "🔒 " + CHARS[selectedIdx].name +
+        " ainda está bloqueado (" + fmtGold(fighterPrice(CHARS[selectedIdx])) +
+        " de ouro) — escolhe um lutador seu pra desafiar.");
+      return;
+    }
+    duelSendWhenReady(Object.assign(
+      { type: "duel_challenge", accountId: accountId }, duelPick()),
+      function () {
+        setMsg("friendsMsg", "Servidor não respondeu. Tenta de novo em instantes.");
+      });
+    setMsg("friendsMsg", "Desafiando… (com " + CHARS[selectedIdx].name + ")", true);
+  }
+  function charById(id) {
+    for (var i = 0; i < CHARS.length; i++)
+      if (CHARS[i].id === id) return CHARS[i];
+    return CHARS[0];
+  }
+  function startOnlineDuel(m) {
+    if (onlineDuel && onlineDuel.matchId === m.matchId && player &&
+        state !== "lobby") {
+      /* reconexão na mesma partida: mantém a cena, snapshot corrige */
+      onlineDuel.ended = false;
+      toast("Você voltou pro duelo!", "teal");
+      return;
+    }
+    duelQueueActive = false;
+    $("queueOverlay").hidden = true;
+    $("inviteBanner").hidden = true;
+    pendingDuelChallenge = null;
+    buildArena(0); /* mapa fixo do 1v1 online: Arena do Fôlego */
+    clearMatch();
+    matchMode = "duel";
+    teamKills = [0, 0];
+    goldApplied = true; /* ouro vem do servidor no duel_end */
+    rankedApplied = true;
+    var myCh = charById(m.you.character), foeCh = charById(m.opponent.character);
+    var spawns = [{ x: -33, z: 0 }, { x: 33, z: 0 }];
+    player = createFighter(myCh, true, 0,
+      { team: 0, spawn: spawns[m.side], skin: m.you.skin, builds: m.you.builds });
+    var foe = createFighter(foeCh, false, 1,
+      { team: 1, spawn: spawns[1 - m.side], skin: m.opponent.skin,
+        builds: m.opponent.builds });
+    fighters.push(player, foe);
+    onlineDuel = { matchId: m.matchId, side: m.side,
+      oppName: m.opponent.name, myName: m.you.name,
+      phase: "countdown", snaps: [], lastEventId: 0, ended: false,
+      rematchAsked: false, inputAcc: 0, serverPos: null,
+      pauseEndsInMs: 0, resumeInMs: 0, startsInMs: m.startsInMs || 0 };
+    duelSeq = 0; duelWantDodge = false; duelWantAbility = false;
+    matchTime = 180;
+    state = "playing";
+    updateMusic();
+    document.body.classList.remove("inLobby");
+    $("lobby").hidden = true;
+    $("endOverlay").hidden = true;
+    $("pauseOverlay").hidden = true;
+    buildTopIcons();
+    setScoreOpen(false);
+    $("scoreTitle").textContent = "1v1 Online — placar";
+    $("scoreSub").textContent = "Você × " + m.opponent.name +
+      " · primeiro a 5 · 3 minutos";
+    camYaw = camYawTarget = 0; camDist = camDistTarget = 24.5;
+    camPos.set(player.x, 31, player.z + 24.5);
+    attackHeld = false; blockHeld = false; slowMoT = 0;
+    setCombatStatus("1v1 ONLINE contra " + m.opponent.name + " (" +
+      foeCh.name + ") · primeiro a 5 eliminações · boa luta!", "gold", 3.6);
+    toast("DUELO ONLINE!", "teal");
+    beep(523, 0.16, "triangle", 0.07);
+    setTimeout(function () { beep(784, 0.22, "triangle", 0.07); }, 150);
+    updateScoreboard();
+    updateHUD();
+  }
+  function duelFighterBySide(side) {
+    if (!onlineDuel) return null;
+    return side === onlineDuel.side ? player : fighters[1];
+  }
+  function applyDuelSnapshot(m) {
+    if (!onlineDuel || m.matchId !== onlineDuel.matchId) return;
+    onlineDuel.phase = m.phase;
+    onlineDuel.pauseEndsInMs = m.pauseEndsInMs || 0;
+    onlineDuel.resumeInMs = m.resumeInMs || 0;
+    onlineDuel.startsInMs = m.startsInMs || 0;
+    matchTime = m.timeLeft;
+    onlineDuel.snaps.push({ t: performance.now(), fighters: m.fighters,
+      projectiles: m.projectiles || [], bombs: m.bombs || [] });
+    if (onlineDuel.snaps.length > 12) onlineDuel.snaps.shift();
+    /* estado autoritativo nos dois (vida/stamina/mana/placar) */
+    m.fighters.forEach(function (sf) {
+      var f = duelFighterBySide(sf.side);
+      if (!f) return;
+      f.hp = sf.hp; f.maxHp = sf.maxHp;
+      f.stamina = sf.stamina; f.maxStamina = sf.maxStamina;
+      f.mana = sf.mana; f.maxMana = sf.maxMana;
+      f.blocking = sf.blocking; f.dead = sf.dead;
+      f.respawnT = sf.respawnT;
+      f.atkT = sf.atkT; f.atkStep = sf.atkStep; f.comboStep = sf.comboStep;
+      f.abiT = sf.abiT; f.abiCd = sf.abiCd;
+      f.kills = sf.kills; f.deaths = sf.deaths;
+      f.exhaustedT = sf.exhausted ? 1 : 0;
+      f.shieldT = sf.shield ? 1 : 0;
+      f.invisT = sf.invis ? 1 : 0;
+      f.bladeOut = sf.bladeOut;
+      if (f.model.weapon) f.model.weapon.visible = !sf.bladeOut;
+      if (sf.side === onlineDuel.side) {
+        onlineDuel.serverPos = { x: sf.x, z: sf.z, y: sf.y, angle: sf.angle };
+        var err = dist2(player.x, player.z, sf.x, sf.z);
+        if (err > 3.2 || sf.dead) { /* correção dura só se longe/morto */
+          player.x = sf.x; player.z = sf.z;
+        }
+        player.y = sf.y;
+      }
+    });
+    teamKills = [m.score[onlineDuel.side], m.score[1 - onlineDuel.side]];
+    /* drops de cura do servidor */
+    (m.drops || []).forEach(function (d, i) {
+      var drop = healDrops[i];
+      if (!drop) return;
+      drop.active = d.active;
+      if (drop.orbGroup) drop.orbGroup.visible = d.active;
+      if (drop.beam) drop.beam.visible = d.active;
+      if (drop.padDisc) drop.padDisc.material.opacity = d.active ? 0.3 : 0.08;
+    });
+    (m.events || []).forEach(handleDuelEvent);
+    if (player.dead) {
+      $("respawnMsg").hidden = false;
+      $("respawnTxt").textContent = "Voltando em " +
+        Math.max(1, Math.ceil(player.respawnT)) + "… · " +
+        player.kills + "K · " + player.deaths + "M";
+    } else $("respawnMsg").hidden = true;
+    updateScoreboard();
+    updateHUD();
+  }
+  function handleDuelEvent(ev) {
+    if (!onlineDuel || ev.id <= onlineDuel.lastEventId) return;
+    onlineDuel.lastEventId = ev.id;
+    var f = ev.side != null ? duelFighterBySide(ev.side) : null;
+    var mine = ev.side === onlineDuel.side;
+    if (ev.kind === "attack" && f) {
+      sndAtk(f.ch, ev.step || 0, mine ? 1 : 0.55);
+    } else if (ev.kind === "damage" && f) {
+      dmgNumber(ev.x, 3.1, ev.z,
+        (ev.blocked ? "🛡 −" : "−") + ev.amount, ev.blocked ? "blk" : "");
+      arenaFx.burst(ev.x, 1.8, ev.z, f.ch.color, 10, 3.4, 0.4, 4);
+      if (ev.blocked) sndBlock();
+      if (mine) shake = Math.min(0.55, shake + 0.22);
+    } else if (ev.kind === "kill") {
+      var killer = ev.by != null && ev.by >= 0
+        ? duelFighterBySide(ev.by) : null;
+      feed("<b>" + (mine ? "Você" : onlineDuel.oppName) + "</b> caiu" +
+        (killer ? " pra <b>" +
+          (ev.by === onlineDuel.side ? "você" : onlineDuel.oppName) +
+          "</b>" : "") + " · " + (ev.score
+          ? ev.score[onlineDuel.side] + " × " + ev.score[1 - onlineDuel.side]
+          : ""));
+      arenaFx.burst(ev.x, 2, ev.z, 0xffd23f, 34, 6, 0.7, 7);
+      if (mine) { shake = 0.7; sndLose(); }
+      else { sndKO(); toast("ELIMINAÇÃO!", "teal"); }
+    } else if (ev.kind === "respawn" && f) {
+      arenaFx.ring(ev.x, 0.3, ev.z, f.ch.color, 3.4, 0.5);
+      if (mine) toast("DE VOLTA!", "teal");
+    } else if (ev.kind === "guard_break" && f) {
+      dmgNumber(ev.x, 3.3, ev.z, "DEFESA QUEBRADA!", "brk");
+      beep(180, 0.2, "square", 0.06, 90);
+      if (mine) toast("EXAUSTO! Recua pra recuperar o fôlego!", "red");
+    } else if (ev.kind === "perfect_dodge" && f) {
+      dmgNumber(ev.x, 3.3, ev.z, "ESQUIVA PERFEITA!", "brk");
+      arenaFx.ring(ev.x, 0.4, ev.z, 0xfde047, 3.6, 0.45);
+      if (mine) { slowMoT = 0.45; sndPickup(); }
+    } else if (ev.kind === "dodged" && mine) {
+      dmgNumber(ev.x, 3.2, ev.z, "ESQUIVOU!", "blk");
+    } else if (ev.kind === "heal" && f) {
+      dmgNumber(ev.x, 3.2, ev.z, "+" + ev.amount + " VIDA", "heal");
+      arenaFx.ring(ev.x, 0.3, ev.z, 0x4ade80, 3.4, 0.5);
+      if (mine) sndPickup();
+    } else if (ev.kind === "ability" && f) {
+      arenaFx.burst(ev.x, 2.2, ev.z, f.ch.color, 26, 5, 0.6, 6);
+      beep(mine ? 880 : 660, 0.16, "triangle", 0.05, 1320);
+    } else if (ev.kind === "dodge" && f) {
+      arenaFx.burst(ev.x, 1, ev.z, 0xfde047, 8, 2.4, 0.35, 2);
+    } else if (ev.kind === "drop_taken") {
+      arenaFx.ring(ev.x, 0.3, ev.z, 0x4ade80, 3.4, 0.5);
+    }
+  }
+  function duelInputVector() {
+    var mx = 0, mz = 0;
+    if (keys.left) mx -= 1;
+    if (keys.right) mx += 1;
+    if (keys.up) mz -= 1;
+    if (keys.down) mz += 1;
+    if (joy.active && (Math.abs(joy.dx) > 0.12 || Math.abs(joy.dy) > 0.12)) {
+      mx = joy.dx; mz = joy.dy;
+    }
+    var mm = Math.sqrt(mx * mx + mz * mz);
+    if (mm > 1) { mx /= mm; mz /= mm; }
+    var sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
+    return { mx: cosY * mx + sinY * mz, mz: -sinY * mx + cosY * mz };
+  }
+  function updateOnlineDuel(dt) {
+    if (!onlineDuel || !player) return;
+    var foe = fighters[1];
+    /* comandos 20x/s com seq (servidor responde ack no snapshot) */
+    onlineDuel.inputAcc += dt;
+    var iv = duelInputVector();
+    if (onlineDuel.inputAcc >= 0.05 && !onlineDuel.ended) {
+      onlineDuel.inputAcc = 0;
+      wsSend({ type: "duel_input", matchId: onlineDuel.matchId,
+        seq: ++duelSeq, mx: iv.mx, mz: iv.mz,
+        atk: !!attackHeld, blk: !!blockHeld,
+        dodge: duelWantDodge, ability: duelWantAbility });
+      duelWantDodge = false; duelWantAbility = false;
+    }
+    var fighting = onlineDuel.phase === "fighting";
+    /* previsão do próprio lutador (só movimento; dano é do servidor) */
+    if (fighting && !player.dead) {
+      var speed = fighterSpeed(player) *
+        (player.blocking ? roleOf(player.ch).blockMove : 1) *
+        (player.exhaustedT > 0 ? 0.55 : 1);
+      player.vx += (iv.mx * speed - player.vx) * Math.min(1, 10 * dt);
+      player.vz += (iv.mz * speed - player.vz) * Math.min(1, 10 * dt);
+      player.x += player.vx * dt;
+      player.z += player.vz * dt;
+      clampToArena(player);
+      /* reconciliação suave pro ponto do servidor */
+      if (onlineDuel.serverPos) {
+        var k = Math.min(1, dt * 3.2);
+        player.x += (onlineDuel.serverPos.x - player.x) * k * 0.35;
+        player.z += (onlineDuel.serverPos.z - player.z) * k * 0.35;
+      }
+      if (Math.abs(iv.mx) > 0.12 || Math.abs(iv.mz) > 0.12) {
+        player.lastMoveX = iv.mx; player.lastMoveZ = iv.mz;
+        if (player.atkT < 0)
+          player.angle = angLerp(player.angle,
+            Math.atan2(iv.mx, iv.mz), Math.min(1, dt * 12));
+      }
+    } else { player.vx = 0; player.vz = 0; }
+    player.moveAmt = clamp(
+      Math.sqrt(player.vx * player.vx + player.vz * player.vz) / 10, 0, 1.25);
+    /* oponente interpolado ~120ms atrás entre snapshots */
+    var snaps = onlineDuel.snaps;
+    if (foe && snaps.length) {
+      var renderT = performance.now() - 120;
+      var a = snaps[0], b = snaps[snaps.length - 1];
+      for (var i = 0; i < snaps.length - 1; i++) {
+        if (snaps[i].t <= renderT && snaps[i + 1].t >= renderT) {
+          a = snaps[i]; b = snaps[i + 1]; break;
+        }
+      }
+      if (renderT >= b.t) a = b;
+      var fa = a.fighters[1 - onlineDuel.side];
+      var fb = b.fighters[1 - onlineDuel.side];
+      var span = Math.max(1, b.t - a.t);
+      var t = a === b ? 1 : clamp((renderT - a.t) / span, 0, 1);
+      var nx = lerp(fa.x, fb.x, t), nz = lerp(fa.z, fb.z, t);
+      foe.vx = dt > 0 ? (nx - foe.x) / dt : 0;
+      foe.vz = dt > 0 ? (nz - foe.z) / dt : 0;
+      foe.x = nx; foe.z = nz; foe.y = lerp(fa.y, fb.y, t);
+      foe.angle = angLerp(foe.angle, fb.angle, Math.min(1, dt * 14));
+      foe.moveAmt = clamp(
+        Math.sqrt(foe.vx * foe.vx + foe.vz * foe.vz) / 10, 0, 1.25);
+      updateDuelProjectiles(b);
+    }
+    /* contagens na tela (largada / pausa / retomada) */
+    if (onlineDuel.phase === "countdown") {
+      setCombatStatus("Preparando… " +
+        Math.max(1, Math.ceil(onlineDuel.startsInMs / 1000)) +
+        " — você × " + onlineDuel.oppName, "gold", 0.3);
+    } else if (onlineDuel.phase === "paused") {
+      setCombatStatus("⏸ " + onlineDuel.oppName +
+        " caiu — esperando voltar: " +
+        Math.max(0, Math.ceil(onlineDuel.pauseEndsInMs / 1000)) +
+        "s (se não voltar, você vence)", "bad", 0.3);
+    } else if (onlineDuel.phase === "resume") {
+      setCombatStatus("Ele voltou! Retomando em " +
+        Math.max(1, Math.ceil(onlineDuel.resumeInMs / 1000)) + "…",
+        "good", 0.3);
+    }
+    [player, foe].forEach(function (f) {
+      if (!f) return;
+      f.model.root.position.set(f.x, f.y, f.z);
+      f.model.root.rotation.y = f.angle;
+      f.model.blockK += ((f.blocking ? 1 : 0) - f.model.blockK) *
+        Math.min(1, dt * 14);
+      f.model.exhaustK += ((f.exhaustedT > 0 ? 1 : 0) - f.model.exhaustK) *
+        Math.min(1, dt * 8);
+      f.model.abilityShield = f.shieldT > 0;
+      f.model.root.visible = !(f.invisT > 0 && !f.isPlayer);
+      drawHpBar(f);
+      animateCharacter(f.model, f.ch, dt, elapsed, f.moveAmt,
+        f.atkT, f.abiT, f.dead);
+    });
+    updateHUD();
+  }
+  function updateDuelProjectiles(snap) {
+    if (!duelProjGeo)
+      duelProjGeo = new THREE.SphereGeometry(0.22, 10, 8);
+    var seen = {};
+    (snap.projectiles || []).forEach(function (p) {
+      seen[p.id] = 1;
+      var mesh = duelProjMeshes[p.id];
+      if (!mesh) {
+        var owner = duelFighterBySide(p.owner);
+        mesh = new THREE.Mesh(duelProjGeo, new THREE.MeshBasicMaterial({
+          color: owner ? owner.ch.color : 0xffffff }));
+        arenaScene.add(mesh);
+        duelProjMeshes[p.id] = mesh;
+      }
+      mesh.position.set(p.x, Math.max(0.7, p.y || 1.6), p.z);
+    });
+    Object.keys(duelProjMeshes).forEach(function (id) {
+      if (!seen[id]) {
+        arenaScene.remove(duelProjMeshes[id]);
+        delete duelProjMeshes[id];
+      }
+    });
+    var seenB = {};
+    (snap.bombs || []).forEach(function (b, i) {
+      var key = b.owner + ":" + i + ":" + b.x + ":" + b.z;
+      seenB[key] = 1;
+      var mesh = duelBombMeshes[key];
+      if (!mesh) {
+        mesh = new THREE.Mesh(duelProjGeo, new THREE.MeshBasicMaterial({
+          color: 0x1f2937 }));
+        mesh.scale.set(1.8, 1.8, 1.8);
+        arenaScene.add(mesh);
+        duelBombMeshes[key] = mesh;
+      }
+      var arc = Math.sin(Math.min(1, b.progress) * Math.PI) * 5;
+      mesh.position.set(
+        lerp(b.fromX, b.x, b.progress), 1 + arc,
+        lerp(b.fromZ, b.z, b.progress));
+    });
+    Object.keys(duelBombMeshes).forEach(function (key) {
+      if (!seenB[key]) {
+        arenaScene.remove(duelBombMeshes[key]);
+        delete duelBombMeshes[key];
+      }
+    });
+  }
+  function clearDuelMeshes() {
+    Object.keys(duelProjMeshes).forEach(function (id) {
+      arenaScene.remove(duelProjMeshes[id]);
+    });
+    Object.keys(duelBombMeshes).forEach(function (key) {
+      arenaScene.remove(duelBombMeshes[key]);
+    });
+    duelProjMeshes = {}; duelBombMeshes = {};
+  }
+  function endOnlineDuel(m) {
+    if (!onlineDuel) return;
+    onlineDuel.ended = true;
+    onlineDuel.phase = "finished";
+    state = "ended";
+    attackHeld = false; blockHeld = false; slowMoT = 0;
+    clearDuelMeshes();
+    var foe = fighters[1];
+    var myScore = m.score[onlineDuel.side];
+    var foeScore = m.score[1 - onlineDuel.side];
+    var title = $("endTitle");
+    var reasonTxt = m.reason === "abandoned"
+      ? onlineDuel.oppName + " caiu e não voltou em 30s — vitória sua por abandono."
+      : m.reason === "quit"
+        ? (m.youWon ? onlineDuel.oppName + " desistiu do duelo."
+                    : "Você desistiu do duelo.")
+        : m.reason === "time" ? "O tempo acabou (3 minutos)."
+        : "Primeiro a 5 eliminações.";
+    title.textContent = m.draw ? "EMPATE NO 1V1 ONLINE!"
+      : m.youWon ? "VITÓRIA NO 1V1 ONLINE!" : "DERROTA NO 1V1 ONLINE";
+    title.className = "panelTitle " + (m.youWon ? "good" : m.draw ? "" : "bad");
+    if (m.draw) {
+      title.style.color = "#ffd23f";
+      title.style.textShadow = "0 3px 0 #92400e";
+    } else { title.style.color = ""; title.style.textShadow = ""; }
+    $("endText").innerHTML = reasonTxt + " Placar <b>" + myScore +
+      " × " + foeScore + "</b> contra <b>" + escHtml(onlineDuel.oppName) +
+      "</b> (" + (foe ? foe.ch.name : "") + "). Você jogou de " +
+      player.ch.name + ".";
+    $("rankResult").hidden = true;
+    /* ouro: calculado e creditado pelo servidor, saldo oficial */
+    if (typeof m.balance === "number") {
+      profile.gold = Math.max(0, Math.round(m.balance));
+      saveProfile();
+      refreshGoldUI();
+    }
+    $("goldResult").innerHTML =
+      '<div class="gTotal"><span class="coin"></span>+' +
+      fmtGold(m.gold.total) + " de ouro</div>" +
+      m.gold.lines.map(function (l) {
+        return '<div class="gLine"><span>' + l[0] + "</span><b>" +
+          (l[1] > 0 ? "+" : "") + fmtGold(l[1]) + "</b></div>";
+      }).join("") +
+      '<div class="gLine"><span>Saldo na conta</span><b>' +
+      fmtGold(profile.gold) + "</b></div>";
+    $("goldResult").hidden = false;
+    $("ranking").innerHTML = (m.stats || []).map(function (s, i) {
+      var isMe = i === onlineDuel.side;
+      return '<div class="rankRow' + (isMe ? " me" : "") +
+        '"><span class="pos">' + (isMe ? "VOCÊ" : "RIVAL") + "</span>" +
+        escHtml(s.name) + " (" + escHtml(charById(s.character).name) + ")" +
+        '<span class="kd"><b>' + s.kills + "</b> kills · " +
+        s.deaths + " mortes</span></div>";
+    }).join("");
+    $("btnRematch").textContent = "PEDIR REVANCHE";
+    $("respawnMsg").hidden = true;
+    setTimeout(function () {
+      if (state === "ended") $("endOverlay").hidden = false;
+    }, 700);
+    if (m.youWon) {
+      sndWin();
+      arenaFx.burst(player.x, 3, player.z, 0xffd23f, 70, 10, 0.8, 11);
+    } else if (!m.draw) sndLose();
+  }
+  function requestDuelRematch() {
+    if (!onlineDuel || !onlineDuel.ended) return;
+    onlineDuel.rematchAsked = true;
+    $("btnRematch").textContent = "ESPERANDO O RIVAL ACEITAR…";
+    wsSend({ type: "duel_rematch", matchId: onlineDuel.matchId });
+  }
+  function quitOnlineDuel() {
+    if (!onlineDuel) return;
+    if (!onlineDuel.ended)
+      wsSend({ type: "duel_quit", matchId: onlineDuel.matchId });
+    else wsSend({ type: "duel_quit", matchId: onlineDuel.matchId });
+    onlineDuel = null;
+    clearDuelMeshes();
+    backToLobby();
+  }
+  function handleDuelMsg(m) {
+    if (m.type === "duel_queue_status") {
+      duelQueueActive = true;
+      $("qOnline").textContent = m.online;
+      $("qInQueue").textContent = m.inQueue;
+      $("qWaited").textContent = m.waitedSec + "s";
+      $("queueSub").textContent =
+        "Procurando oponente… servidor arena-do-folego-online";
+    } else if (m.type === "duel_found") {
+      startOnlineDuel(m);
+    } else if (m.type === "duel_snapshot") {
+      applyDuelSnapshot(m);
+    } else if (m.type === "duel_end") {
+      endOnlineDuel(m);
+    } else if (m.type === "duel_opponent_gone") {
+      toast((onlineDuel ? onlineDuel.oppName : "Oponente") +
+        " caiu! Esperando voltar (" + m.secondsLeft + "s)…", "red");
+      beep(330, 0.18, "square", 0.05, 220);
+    } else if (m.type === "duel_opponent_back") {
+      toast((onlineDuel ? onlineDuel.oppName : "Oponente") +
+        " voltou! Retomando…", "teal");
+    } else if (m.type === "duel_challenge_received") {
+      pendingDuelChallenge = m;
+      $("inviteTxt").innerHTML = "<b>" + escHtml(m.from.name) +
+        "</b> te desafiou pro <b>1v1 ONLINE</b> de " +
+        escHtml(charById(m.from.character).name) +
+        "! Você entra de " + CHARS[selectedIdx].name +
+        " (troca de lutador antes se quiser).";
+      $("btnInviteAccept").textContent = "Aceitar duelo";
+      $("btnInviteDecline").textContent = "Recusar";
+      $("inviteBanner").hidden = false;
+      beep(880, 0.14, "triangle", 0.06, 1175);
+    } else if (m.type === "duel_challenge_sent") {
+      setMsg("friendsMsg", "Desafio enviado pra " + m.to.name +
+        "! Esperando ele aceitar (30s)…", true);
+      toast("Desafio enviado pra " + m.to.name + "!", "teal");
+    } else if (m.type === "duel_challenge_declined") {
+      setMsg("friendsMsg", m.by.name + " recusou o duelo. Sem mágoa — chama outro!");
+      toast(m.by.name + " recusou o duelo.", "red");
+    } else if (m.type === "duel_challenge_expired") {
+      if (pendingDuelChallenge &&
+          pendingDuelChallenge.challengeId === m.challengeId) {
+        pendingDuelChallenge = null;
+        $("inviteBanner").hidden = true;
+      }
+      setMsg("friendsMsg", "O desafio venceu (30s). Desafia de novo se quiser.");
+    } else if (m.type === "duel_rematch_offer") {
+      toast(m.fromName + " quer revanche! Toca em PEDIR REVANCHE pra aceitar.",
+        "teal");
+      beep(880, 0.14, "triangle", 0.06, 1175);
+    } else if (m.type === "duel_rematch_waiting") {
+      toast("Pedido de revanche enviado…", "teal");
+    } else if (m.type === "duel_rematch_declined") {
+      toast("O rival saiu — sem revanche desta vez.", "red");
+      if (onlineDuel) $("btnRematch").textContent = "RIVAL SAIU";
+    } else if (m.type === "duel_error") {
+      var hint = m.hint || "Não deu pra entrar no 1v1 online agora.";
+      if (duelQueueActive) {
+        setMsg("queueMsg", hint);
+        if (m.error === "duel_google_required" ||
+            m.error === "duel_fighter_locked" ||
+            m.error === "duel_skin_not_owned") {
+          duelQueueActive = false;
+          $("queueOverlay").hidden = true;
+          toast(hint, "red");
+          if (m.error === "duel_google_required") openLoginOverlay();
+        }
+      } else {
+        setMsg("friendsMsg", hint);
+        toast(hint, "red");
+      }
+      beep(220, 0.12, "square", 0.04);
+    }
+  }
   function handleOnlineMsg(m) {
+    if (m.type && m.type.indexOf("duel_") === 0) { handleDuelMsg(m); return; }
     if (m.type === "pong") {
       if (typeof m.echo === "number")
         pingMs = Math.max(1, Math.round(performance.now() - m.echo));
@@ -19251,6 +19907,8 @@
       pendingInvite = m;
       $("inviteTxt").innerHTML = "<b>" + escHtml(m.from && m.from.name) +
         "</b> te convidou pro grupo <b>" + escHtml(m.roomCode) + "</b>.";
+      $("btnInviteAccept").textContent = "Entrar no grupo";
+      $("btnInviteDecline").textContent = "Agora não";
       $("inviteBanner").hidden = false;
       beep(880, 0.14, "triangle", 0.06, 1175);
     } else if (m.type === "friend_update") {
@@ -19328,7 +19986,9 @@
         (pl.state === "friends" ? " · amigo" : "") + '</span></div>' +
         '<span class="fState on">ONLINE</span>' + add +
         '<button class="miniBtn" data-friend-invite="' +
-        escHtml(pl.accountId) + '">Chamar</button></div>';
+        escHtml(pl.accountId) + '">Chamar</button>' +
+        '<button class="miniBtn" data-duel-challenge="' +
+        escHtml(pl.accountId) + '">Desafiar 1v1</button></div>';
     }).join("");
     wireFriendButtons();
   }
@@ -19906,7 +20566,8 @@
       $("friendsList").innerHTML = friends.length ? friends.map(function (p) {
         return friendRowHtml(p,
           (p.online
-            ? '<button class="miniBtn" data-friend-invite="' + escHtml(p.accountId) + '">Convidar</button>'
+            ? '<button class="miniBtn" data-friend-invite="' + escHtml(p.accountId) + '">Convidar</button>' +
+              '<button class="miniBtn" data-duel-challenge="' + escHtml(p.accountId) + '">Desafiar 1v1</button>'
             : '') +
           '<button class="miniBtn danger" data-friend-remove="' + escHtml(p.accountId) + '">Remover</button>');
       }).join("") : '<p class="emptyLine">Nenhum amigo ainda. Procure pelo nome exato ou ID do perfil aqui em cima.</p>';
@@ -19936,6 +20597,9 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-friend-invite]"), function (b) {
       b.onclick = function () { inviteFriend(b.getAttribute("data-friend-invite")); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-duel-challenge]"), function (b) {
+      b.onclick = function () { challengeDuel(b.getAttribute("data-duel-challenge")); };
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-friend-add]"), function (b) {
       b.onclick = function () { friendAction("request", b.getAttribute("data-friend-add"), "Pedido de amizade enviado!"); };
@@ -20021,6 +20685,10 @@
   function joinQueue() {
     if (!session) { openLoginOverlay(); return; }
     connectOnlineWs();
+    $("queueTitle").textContent = "SALA DE ESPERA";
+    $("qBotsLabel").textContent = "bots completam em";
+    $("queueHint").innerHTML = "Se não encher de gente, <b>bots que jogam certo</b> completam os times e a partida começa.";
+    $("btnLeaveQueue").textContent = "Sair da sala de espera";
     $("queueOverlay").hidden = false;
     setMsg("queueMsg", "");
     $("qOnline").textContent = serverInfo ? serverInfo.online : "–";
@@ -20047,6 +20715,7 @@
     }
   }
   function leaveQueue() {
+    if (duelQueueActive) { leaveDuelQueue(); return; }
     queueActive = false;
     wsSend({ type: "leave_queue" });
     $("queueOverlay").hidden = true;
@@ -20140,6 +20809,21 @@
     $("btnLogout").addEventListener("click", doLogout);
     $("btnInviteAccept").addEventListener("click", function () {
       $("inviteBanner").hidden = true;
+      if (pendingDuelChallenge) {
+        var chal = pendingDuelChallenge;
+        pendingDuelChallenge = null;
+        if (!duelGoogleGate()) return;
+        if (!isFighterUnlocked(CHARS[selectedIdx])) {
+          toast("🔒 " + CHARS[selectedIdx].name + " está bloqueado — escolhe um lutador seu e pede pra desafiar de novo.", "red");
+          wsSend({ type: "duel_decline", challengeId: chal.challengeId });
+          return;
+        }
+        duelSendWhenReady(Object.assign(
+          { type: "duel_accept", challengeId: chal.challengeId }, duelPick()),
+          function () { toast("Servidor não respondeu. Pede pra desafiar de novo.", "red"); });
+        toast("Aceitando o duelo…", "teal");
+        return;
+      }
       if (!pendingInvite) return;
       showScreen("friends");
       wsSend({ type: "join_room", roomCode: pendingInvite.roomCode,
@@ -20148,6 +20832,11 @@
     });
     $("btnInviteDecline").addEventListener("click", function () {
       $("inviteBanner").hidden = true;
+      if (pendingDuelChallenge) {
+        wsSend({ type: "duel_decline",
+          challengeId: pendingDuelChallenge.challengeId });
+        pendingDuelChallenge = null;
+      }
       pendingInvite = null;
     });
     var onlineBtn = $("btnOnlineQueue");
