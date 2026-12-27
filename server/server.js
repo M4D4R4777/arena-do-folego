@@ -48,21 +48,22 @@ function pruneAppAuth() {
 /* Resgate de código: limite de tentativas por conta+IP (força bruta
  * não passa: 5 erros em 10 min = trava 10 min). */
 const redeemAttempts = new Map(); // chave -> {fails, windowStart, lockedUntil}
-function redeemRateCheck(key) {
+const adminAttempts = new Map(); // idem, só pra senha admin errada
+function redeemRateCheck(key, map = redeemAttempts) {
   const now = Date.now();
-  const e = redeemAttempts.get(key);
+  const e = map.get(key);
   if (e && e.lockedUntil > now)
     return { locked: true, retryInSec: Math.ceil((e.lockedUntil - now) / 1000) };
   return { locked: false };
 }
-function redeemRateFail(key) {
+function redeemRateFail(key, map = redeemAttempts) {
   const now = Date.now();
-  let e = redeemAttempts.get(key);
+  let e = map.get(key);
   if (!e || now - e.windowStart > 10 * 60 * 1000)
     e = { fails: 0, windowStart: now, lockedUntil: 0 };
   e.fails++;
   if (e.fails >= 5) e.lockedUntil = now + 10 * 60 * 1000;
-  redeemAttempts.set(key, e);
+  map.set(key, e);
   return e;
 }
 const conns = new Set();            // presença: conexões WS vivas
@@ -930,11 +931,31 @@ const server = http.createServer((req, res) => {
       const a = Buffer.from(got), b = Buffer.from(expected);
       return a.length === b.length && crypto.timingSafeEqual(a, b);
     };
+    /* trava contra chute de senha admin: 5 erros/10 min por IP
+     * bloqueiam 10 min (429), mesmo com a senha certa depois. */
+    const adminGate = () => {
+      const ip = String(req.headers['x-forwarded-for'] ||
+        req.socket.remoteAddress || '').split(',')[0].trim();
+      const gate = redeemRateCheck(ip, adminAttempts);
+      if (gate.locked) {
+        sendJson(429, { error: 'too_many_attempts',
+          retryInSec: gate.retryInSec,
+          hint: 'muitas senhas admin erradas; espera um pouco' });
+        return false;
+      }
+      if (!adminOk()) {
+        redeemRateFail(ip, adminAttempts);
+        sendJson(401, { error: 'invalid_admin_secret' });
+        return false;
+      }
+      adminAttempts.delete(ip);
+      return true;
+    };
     if (url.pathname === '/admin/redeem-codes' && req.method === 'POST') {
       if (!process.env.ADMIN_SECRET)
         return sendJson(501, { error: 'admin_not_configured',
           hint: 'defina ADMIN_SECRET no servidor pra gerar códigos' });
-      if (!adminOk()) return sendJson(401, { error: 'invalid_admin_secret' });
+      if (!adminGate()) return;
       const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
       const qty = Math.min(50, Math.max(1, Math.round(Number(b.quantity) || 1)));
       const codes = [];
@@ -952,7 +973,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === '/admin/redeem-codes' && req.method === 'GET') {
       if (!process.env.ADMIN_SECRET)
         return sendJson(501, { error: 'admin_not_configured' });
-      if (!adminOk()) return sendJson(401, { error: 'invalid_admin_secret' });
+      if (!adminGate()) return;
       return sendJson(200, { codes: store.listRedeemCodes(200) });
     }
     if (url.pathname === '/redeem' && req.method === 'POST') {
