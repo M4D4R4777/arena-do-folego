@@ -19541,6 +19541,7 @@
       img.hidden = false;
     } else img.hidden = true;
     $("gemCopyPaste").value = order.qrCode || "";
+    $("gemCopyPaste").hidden = !order.qrCode;
     $("btnCopyPix").hidden = !order.qrCode;
     if (order.status === "paid") {
       setGemStatus("✅ Pagamento confirmado! +" + fmtGold(order.gems) +
@@ -19553,7 +19554,9 @@
       gemShopState.attemptKey = null;
     } else {
       setGemStatus("⏳ Aguardando pagamento de " + fmtBRL(order.amountCents) +
-        " — escaneia o QR ou usa o copia-e-cola. As gemas caem sozinhas.");
+        (order.qrCode ? " — escaneia o QR ou usa o copia-e-cola."
+          : " — escaneia o QR Code com o app do banco.") +
+        " As gemas caem sozinhas.");
     }
   }
   function pollGemOrder() {
