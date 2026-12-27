@@ -876,6 +876,167 @@
   .menuBtn.play .mIcon { background:rgba(67,20,7,.16); border-color:rgba(67,20,7,.3); width:60px; height:60px; }
   .menuBtn.vault { background:linear-gradient(160deg,#0f766e,#134e4a 75%); }
   .menuBtn.shop { background:linear-gradient(160deg,#7c3aed,#4c1d95 75%); }
+  .menuBtn.friends { background:linear-gradient(160deg,#0284c7,#0c2a4a 78%); }
+  #profileChip {
+    position:absolute; top:calc(118px + env(safe-area-inset-top,0px));
+    left:calc(16px + env(safe-area-inset-left,0px)); pointer-events:auto;
+    display:flex; align-items:center; gap:9px; max-width:min(340px,52cqw);
+    background:rgba(9,13,26,.82); border:1.5px solid rgba(94,234,212,.5);
+    border-radius:999px; padding:7px 8px 7px 14px; color:#e2e8f0;
+    font-size:13px; font-weight:800; box-shadow:0 10px 26px rgba(0,0,0,.45);
+  }
+  #profileChip .pName { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #profileChip .pId { color:#7dd3fc; font-size:11px; font-weight:700; white-space:nowrap; }
+  #profileChip button {
+    border:0; cursor:pointer; font-family:inherit; font-weight:800; font-size:11px;
+    background:rgba(94,234,212,.18); color:#5eead4; border-radius:999px; padding:6px 10px;
+  }
+  .presenceDot { width:10px; height:10px; border-radius:50%; flex:none;
+    background:#64748b; border:2px solid rgba(255,255,255,.65); }
+  .presenceDot.on { background:#4ade80; box-shadow:0 0 9px rgba(74,222,128,.9); }
+  /* ---------- login / amigos / sala de espera ---------- */
+  #loginOverlay, #queueOverlay { z-index:16; }
+  .socialCard { text-align:left; }
+  .socialCard h2 { text-align:center; }
+  .socialSub { color:#b8c4e4; font-size:13.5px; line-height:1.55; text-align:center; margin:9px 0 14px; }
+  .socialSub b { color:#fde68a; }
+  .fieldLabel { display:block; color:#93a4c8; font-size:11px; font-weight:800;
+    letter-spacing:.07em; text-transform:uppercase; margin:12px 0 6px; }
+  .textInput {
+    width:100%; box-sizing:border-box; min-height:50px; border-radius:14px;
+    border:1.5px solid rgba(255,255,255,.25); background:rgba(5,8,16,.65);
+    color:#fff; font-family:inherit; font-size:16px; font-weight:700; padding:0 14px;
+    outline:none;
+  }
+  .textInput:focus { border-color:#5eead4; }
+  .termsBox {
+    margin-top:12px; border:1px solid rgba(255,255,255,.16); border-radius:14px;
+    background:rgba(255,255,255,.045); padding:11px 13px; color:#c7d2f2;
+    font-size:12.5px; line-height:1.55; max-height:132px; overflow-y:auto;
+  }
+  .termsBox b { color:#fff; }
+  .termsCheck { display:flex; gap:10px; align-items:flex-start; margin-top:12px;
+    color:#e2e8f0; font-size:13.5px; font-weight:700; line-height:1.45; cursor:pointer; }
+  .termsCheck input { width:21px; height:21px; flex:none; accent-color:#14b8a6; margin-top:1px; }
+  .socialBtn {
+    width:100%; min-height:52px; margin-top:11px; border:0; cursor:pointer;
+    border-radius:16px; font-family:inherit; font-size:15.5px; font-weight:900;
+    color:#042f2e; background:linear-gradient(160deg,#5eead4,#14b8a6 75%);
+    box-shadow:0 12px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .socialBtn:active { transform:scale(.98); }
+  .socialBtn:disabled { opacity:.45; cursor:not-allowed; }
+  .socialBtn.google { background:#fff; color:#1f2937; }
+  .socialBtn.ghost { background:rgba(255,255,255,.08); color:#cbd5e1;
+    border:1.5px solid rgba(255,255,255,.22); box-shadow:none; }
+  .socialMsg { min-height:20px; margin-top:11px; font-size:13px; font-weight:700;
+    line-height:1.5; color:#fca5a5; text-align:center; }
+  .socialMsg.good { color:#5eead4; }
+  .serverLine { display:flex; align-items:center; justify-content:center; gap:8px;
+    color:#93a4c8; font-size:12.5px; font-weight:700; margin-top:12px; text-align:center; }
+  .idCard {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    border:1.5px solid rgba(56,189,248,.5); border-radius:16px;
+    background:rgba(56,189,248,.08); padding:11px 13px; margin-bottom:13px;
+  }
+  .idCard .who { min-width:0; flex:1; }
+  .idCard .who b { display:block; color:#fff; font-size:16px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .idCard .who span { color:#7dd3fc; font-size:12.5px; font-weight:800; word-break:break-all; }
+  .miniBtn {
+    border:0; cursor:pointer; font-family:inherit; font-weight:900; font-size:12.5px;
+    border-radius:11px; padding:10px 13px; min-height:42px;
+    background:linear-gradient(160deg,#38bdf8,#0369a1); color:#fff;
+  }
+  .miniBtn:active { transform:scale(.96); }
+  .miniBtn:disabled { opacity:.45; cursor:not-allowed; }
+  .miniBtn.soft { background:rgba(255,255,255,.1); color:#cbd5e1;
+    border:1px solid rgba(255,255,255,.22); }
+  .miniBtn.danger { background:rgba(239,68,68,.16); color:#fca5a5;
+    border:1px solid rgba(248,113,113,.45); }
+  .searchRow { display:flex; gap:9px; }
+  .searchRow .textInput { flex:1; min-width:0; }
+  .friendRow {
+    display:flex; align-items:center; gap:11px; padding:10px 12px; margin-top:8px;
+    border-radius:15px; background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.11);
+  }
+  .friendRow .fWho { flex:1; min-width:0; }
+  .friendRow .fWho b { display:block; color:#fff; font-size:15px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .friendRow .fWho span { color:#93a4c8; font-size:11.5px; font-weight:700; word-break:break-all; }
+  .friendRow .fState { font-size:11px; font-weight:900; letter-spacing:.04em; }
+  .friendRow .fState.on { color:#4ade80; }
+  .friendRow .fState.off { color:#7d8fb8; }
+  .socialSectionTitle { color:#93a4c8; font-size:11px; font-weight:800;
+    letter-spacing:.09em; text-transform:uppercase; margin:17px 0 2px; }
+  .emptyLine { color:#7d8fb8; font-size:13px; font-weight:600; line-height:1.55; margin-top:8px; }
+  .groupCard {
+    margin-top:13px; border:1.5px dashed rgba(250,204,21,.55); border-radius:16px;
+    background:rgba(250,204,21,.06); padding:12px 13px;
+  }
+  .groupCard .gCode { font-family:"Luckiest Guy",cursive; font-size:27px; color:#ffd23f;
+    letter-spacing:.14em; line-height:1.1; }
+  .queueStats { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:14px; }
+  .queueStat { border-radius:15px; background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.12); padding:12px; text-align:center; }
+  .queueStat b { display:block; font-family:"Luckiest Guy",cursive; font-weight:400;
+    font-size:30px; color:#5eead4; line-height:1; }
+  .queueStat span { color:#93a4c8; font-size:11px; font-weight:800;
+    letter-spacing:.06em; text-transform:uppercase; }
+  #inviteBanner {
+    position:absolute; z-index:17; left:50%; transform:translateX(-50%);
+    top:calc(14px + env(safe-area-inset-top,0px)); width:min(480px,92%);
+    background:linear-gradient(180deg, rgba(23,32,58,.97), rgba(13,19,38,.97));
+    border:1.5px solid rgba(94,234,212,.65); border-radius:18px; padding:13px 15px;
+    box-shadow:0 24px 55px rgba(0,0,0,.6); color:#e2e8f0;
+  }
+  #inviteBanner[hidden] { display:none; }
+  #inviteBanner b { color:#5eead4; }
+  #inviteBanner .invBtns { display:flex; gap:9px; margin-top:11px; }
+  #inviteBanner .invBtns button { flex:1; }
+  @container (min-aspect-ratio: 1/1) and (max-height: 620px) and (max-width: 1100px) {
+    #menuBtns { gap:8px; }
+    .menuBtn { padding:8px 13px; }
+    .menuBtn .mIcon { width:38px; height:38px; }
+    .menuBtn strong { font-size:20px; }
+    .menuBtn.play { padding:11px 14px; }
+    .menuBtn.play strong { font-size:29px; }
+    .menuBtn.play .mIcon { width:44px; height:44px; }
+    .menuBtn small { font-size:10.5px; }
+    #profileChip { top:86px; left:12px; font-size:12px; padding:5px 6px 5px 11px; }
+  }
+  /* login/fila cabem na horizontal curta do celular, sem rolar */
+  #loginOverlay .card, #queueOverlay .card {
+    max-height:calc(100cqh - 24px); overflow-y:auto;
+  }
+  @container (max-height: 620px) {
+    #loginOverlay .card {
+      display:grid; grid-template-columns:1.12fr .88fr; column-gap:18px;
+      align-items:start; width:min(680px,100%); padding:15px 20px;
+    }
+    #loginOverlay h2.panelTitle { grid-column:1 / -1; font-size:29px; }
+    #loginOverlay .socialSub { grid-column:1 / -1; font-size:12px;
+      line-height:1.4; margin:5px 0 4px; }
+    #loginOverlay .fieldLabel { grid-column:1; grid-row:3; margin:7px 0 5px; }
+    #loginOverlay #loginName { grid-column:1; grid-row:4; min-height:43px; }
+    #loginOverlay .termsBox { grid-column:1; grid-row:5; margin-top:9px;
+      max-height:64px; font-size:11.5px; padding:8px 11px; }
+    #loginOverlay .termsCheck { grid-column:1; grid-row:6; margin-top:9px; font-size:12.5px; }
+    #loginOverlay #btnGuestLogin { grid-column:2; grid-row:3; margin-top:7px; }
+    #loginOverlay #btnGoogleLogin { grid-column:2; grid-row:4; }
+    #loginOverlay #btnOfflinePlay { grid-column:2; grid-row:5; }
+    #loginOverlay .socialBtn { min-height:45px; margin-top:9px; font-size:14px; }
+    #loginOverlay .socialMsg { grid-column:1 / -1; grid-row:7; min-height:0; margin-top:7px; }
+    #loginOverlay .serverLine { grid-column:1 / -1; grid-row:8; margin-top:5px; }
+    #queueOverlay .card { padding:16px 20px; }
+    #queueOverlay h2.panelTitle { font-size:29px; }
+    #queueOverlay .socialSub { font-size:12.5px; margin:6px 0 8px; }
+    #queueOverlay .queueStats { margin-top:9px; }
+    #queueOverlay .queueStat { padding:8px; }
+    #queueOverlay .queueStat b { font-size:24px; }
+    #queueOverlay .socialBtn { min-height:45px; margin-top:9px; }
+  }
   .screenSection[hidden] { display:none; }
   .panelHead { display:flex; align-items:center; gap:11px; margin-bottom:12px; }
   .panelHead h2 { margin:0; font-family:"Luckiest Guy",cursive; font-weight:400; font-size:clamp(22px,3.4cqw,30px); letter-spacing:.03em; line-height:1; }
@@ -1569,6 +1730,11 @@
     <!-- Tela inicial limpa: personagem em destaque + 3 botões -->
     <div id="mainMenu">
       <span class="goldChip" id="goldChipMenu"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span>
+      <button id="profileChip" type="button" aria-label="Sua conta e amigos">
+        <span class="presenceDot" id="profileChipDot"></span>
+        <span class="pName" id="profileChipName">Offline</span>
+        <span class="pId" id="profileChipId">toque pra entrar</span>
+      </button>
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
@@ -1586,6 +1752,10 @@
         <button class="menuBtn shop" id="btnMenuShop" type="button">
           <span class="mIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l1.2-3.5h13.6L20 8c0 1.7-1.3 3-3 3-1.2 0-2.2-.7-2.7-1.7C13.8 10.3 12.9 11 12 11s-1.8-.7-2.3-1.7C9.2 10.3 8.2 11 7 11 5.3 11 4 9.7 4 8z"/><path d="M5.5 11.5V20h13v-8.5M9.5 20v-5h5v5"/></svg></span>
           <span><strong>LOJA</strong><small>Skins com o ouro das partidas</small></span>
+        </button>
+        <button class="menuBtn friends" id="btnMenuFriends" type="button">
+          <span class="mIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.2 2.8-4.8 5.5-4.8s4.8 1.6 5.5 4.8"/><circle cx="17.2" cy="9.2" r="2.6"/><path d="M16.4 14.9c2.3.2 3.7 1.7 4.2 4.1"/></svg></span>
+          <span><strong>AMIGOS</strong><small id="friendsOnlineTxt">Buscar por nome ou ID do perfil</small></span>
         </button>
       </nav>
     </div>
@@ -1638,6 +1808,8 @@
             <button data-diff="2">Difícil</button>
           </div>
         </div>
+        <button class="socialBtn" id="btnOnlineQueue" type="button">JOGAR ONLINE · SALA DE ESPERA</button>
+        <p class="screenHint" style="margin-top:9px">Mostra o servidor, quantas pessoas estão online e os segundos até os <b>bots completarem</b> os times.</p>
       </section>
 
       <!-- Passo 2: personagem -->
@@ -1719,6 +1891,53 @@
         <p class="skinMsg" id="shopMsg"></p>
       </section>
 
+      <!-- Amigos / grupo -->
+      <section id="screenFriends" class="screenSection" hidden aria-label="Amigos e grupo">
+        <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Amigos</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
+        <div id="friendsLoggedOut">
+          <p class="screenHint">Entre com sua conta pra <b>adicionar amigos</b>, ver quem tá <b>online</b> e chamar pra jogar no mesmo grupo.</p>
+          <button class="socialBtn" id="btnFriendsLogin" type="button">ENTRAR NA CONTA</button>
+        </div>
+        <div id="friendsLoggedIn" hidden>
+          <div class="idCard">
+            <span class="presenceDot on" aria-hidden="true"></span>
+            <div class="who"><b id="myProfileName">Jogador</b><span id="myProfileId">acc_…</span></div>
+            <button class="miniBtn" id="btnCopyMyId" type="button">Copiar meu ID</button>
+          </div>
+          <p class="screenHint">Passe seu <b>ID do perfil</b> pra quem quiser te adicionar — ou procure a pessoa pelo <b>nome exato</b> ou pelo <b>ID dela</b>.</p>
+          <label class="fieldLabel" for="friendSearchInput">Procurar jogador</label>
+          <div class="searchRow">
+            <input class="textInput" id="friendSearchInput" type="text" autocomplete="off"
+              autocapitalize="none" spellcheck="false" maxlength="40"
+              placeholder="Nome exato ou acc_…">
+            <button class="miniBtn" id="btnFriendSearch" type="button">Buscar</button>
+          </div>
+          <div id="friendSearchResult"></div>
+          <p class="socialMsg" id="friendsMsg" role="status"></p>
+          <div id="friendRequestsWrap" hidden>
+            <div class="socialSectionTitle">Pedidos recebidos</div>
+            <div id="friendRequests"></div>
+          </div>
+          <div class="socialSectionTitle">Meus amigos</div>
+          <div id="friendsList"></div>
+          <div class="groupCard">
+            <div class="socialSectionTitle" style="margin-top:0">Grupo pra jogar junto</div>
+            <p class="emptyLine" id="groupHint">Crie um grupo e convide um amigo online, ou entre com o código que ele te passar.</p>
+            <div class="gCode" id="groupCode" hidden></div>
+            <div id="groupMembers"></div>
+            <div class="searchRow" style="margin-top:11px">
+              <button class="miniBtn" id="btnCreateGroup" type="button">Criar grupo</button>
+              <input class="textInput" id="groupJoinInput" type="text" autocomplete="off"
+                autocapitalize="characters" spellcheck="false" maxlength="6"
+                placeholder="Código" aria-label="Código do grupo">
+              <button class="miniBtn soft" id="btnJoinGroup" type="button">Entrar</button>
+            </div>
+            <button class="socialBtn" id="btnGroupQueue" type="button">JOGAR ONLINE · SALA DE ESPERA</button>
+          </div>
+          <button class="socialBtn ghost" id="btnLogout" type="button">Sair da conta neste aparelho</button>
+        </div>
+      </section>
+
       </div>
       <div id="lobbyActions">
         <button class="bigBtn" id="btnToChar" type="button" hidden>ESCOLHER PERSONAGEM →</button>
@@ -1751,6 +1970,68 @@
   </button>
 
   <!-- Configurações -->
+  <!-- Login inicial: visitante ou Google, com termos -->
+  <div class="overlay" id="loginOverlay" hidden>
+    <div class="card socialCard">
+      <h2 class="panelTitle good">SUA CONTA</h2>
+      <p class="socialSub">Entre pra salvar seu progresso, ter <b>nome único</b>,
+        adicionar <b>amigos</b> e jogar online. Visitante joga na hora;
+        com Google, seu progresso te acompanha em qualquer aparelho.</p>
+      <label class="fieldLabel" for="loginName">Nome de jogador (único)</label>
+      <input class="textInput" id="loginName" type="text" autocomplete="username"
+        autocapitalize="none" spellcheck="false" maxlength="20"
+        placeholder="Ex.: DanielPro">
+      <div class="termsBox" id="termsBox">
+        <b>Termos e diretrizes da comunidade (v1.0)</b><br>
+        • Respeite os outros jogadores: sem xingamento, assédio ou discurso de ódio no nome e no chat.<br>
+        • Nada de trapaça, modificação do jogo ou abuso de bug; a conta pode ser suspensa.<br>
+        • Nome de jogador apropriado; nomes ofensivos podem ser alterados pela moderação.<br>
+        • Gemas são itens virtuais do jogo, sem valor fora dele; compra só com conta Google vinculada, pra você não perder nada ao trocar de aparelho.<br>
+        • Progresso de visitante fica neste aparelho até vincular uma conta Google.<br>
+        • Guardamos só o necessário: nome de jogador, progresso e identificador da conta Google — nunca sua senha.
+      </div>
+      <label class="termsCheck">
+        <input type="checkbox" id="termsCheck">
+        <span>Li e aceito os termos e as diretrizes da comunidade.</span>
+      </label>
+      <button class="socialBtn" id="btnGuestLogin" type="button">JOGAR COMO VISITANTE</button>
+      <button class="socialBtn google" id="btnGoogleLogin" type="button">Entrar com Google</button>
+      <button class="socialBtn ghost" id="btnOfflinePlay" type="button">Agora não · jogar offline</button>
+      <p class="socialMsg" id="loginMsg" role="status"></p>
+      <div class="serverLine"><span class="presenceDot" id="loginServerDot"></span>
+        <span id="loginServerTxt">Servidor: verificando…</span></div>
+    </div>
+  </div>
+
+  <!-- Sala de espera online -->
+  <div class="overlay" id="queueOverlay" hidden>
+    <div class="card socialCard">
+      <h2 class="panelTitle good">SALA DE ESPERA</h2>
+      <p class="socialSub" id="queueSub">Procurando jogadores no servidor…</p>
+      <div class="queueStats">
+        <div class="queueStat"><b id="qOnline">–</b><span>online</span></div>
+        <div class="queueStat"><b id="qInQueue">–</b><span>na sala</span></div>
+        <div class="queueStat"><b id="qWaited">0s</b><span>esperando</span></div>
+        <div class="queueStat"><b id="qBots">–</b><span>bots completam em</span></div>
+      </div>
+      <p class="socialSub" id="queueHint">Se não encher de gente, <b>bots que jogam certo</b>
+        completam os times e a partida começa.</p>
+      <button class="socialBtn ghost" id="btnLeaveQueue" type="button">Sair da sala de espera</button>
+      <p class="socialMsg" id="queueMsg" role="status"></p>
+      <div class="serverLine"><span class="presenceDot on"></span>
+        <span>Servidor arena-do-folego-online (Render)</span></div>
+    </div>
+  </div>
+
+  <!-- Convite de grupo recebido -->
+  <div id="inviteBanner" hidden role="alertdialog" aria-label="Convite de grupo">
+    <div id="inviteTxt"><b>Amigo</b> te convidou pro grupo.</div>
+    <div class="invBtns">
+      <button class="miniBtn" id="btnInviteAccept" type="button">Entrar no grupo</button>
+      <button class="miniBtn soft" id="btnInviteDecline" type="button">Agora não</button>
+    </div>
+  </div>
+
   <div class="overlay" id="settingsOverlay" hidden>
     <div class="card" id="settingsCard" role="dialog" aria-label="Configurações">
       <h2 class="panelTitle" style="color:#fff;text-shadow:0 3px 0 #334155">CONFIGURAÇÕES</h2>
@@ -1865,9 +2146,10 @@
     <div class="card">
       <h2 class="panelTitle" style="color:#fff;text-shadow:0 3px 0 #334155">PAUSADO</h2>
       <div id="pauseStats"></div>
-      <p class="tagline">Os bots estão esperando…<br>WASD move · <b id="pkAtk">Espaço</b> ataca (segurar, gasta stamina) · segure <b id="pkBlock">Q</b> ou o botão <b>Defesa</b> pra bloquear 50% do dano (gasta stamina; sem stamina a defesa quebra e você fica exausto) · <b id="pkDodge">Shift</b> esquiva com invencibilidade (esquiva perfeita recupera stamina e mana) · <b id="pkAbi">E</b> habilidade gasta mana · clique esquerdo trava o alvo · arraste com o botão direito ou o dedo na tela pra girar a câmera · rodinha ou pinça dá zoom · <b>C</b> reseta a câmera.</p>
+      <p class="tagline">Os bots estão esperando…<br>WASD move · <b id="pkAtk">Espaço</b> ataca (segurar, gasta stamina) · segure <b id="pkBlock">Q</b> ou o botão <b>Defesa</b> pra bloquear 50% do dano (gasta stamina; sem stamina a defesa quebra e você fica exausto) · <b id="pkDodge">Shift</b> esquiva com invencibilidade (esquiva perfeita recupera stamina e mana) · <b id="pkAbi">E</b> habilidade gasta mana · clique esquerdo trava o alvo · arraste com o botão direito ou o dedo na tela pra girar a câmera · rodinha ou pinça dá zoom · <b>C</b> reseta a câmera (no Cerco a câmera é fixa, igual pra todos).</p>
       <button class="bigBtn" id="btnResume">CONTINUAR</button>
       <button class="ghostBtn" id="btnPauseSettings" type="button">⚙️ Configurações</button>
+      <button class="ghostBtn" id="btnSurrender" hidden>🏳 Votar rendição do time</button>
       <button class="ghostBtn" id="btnQuitMatch">Sair pro lobby</button>
     </div>
   </div>
@@ -1912,7 +2194,13 @@
                       núcleo protegido até abrir uma rota, selva com
                       lobos/golem de território próprio dando buff,
                       drops dos soldados e dragão no fosso do rio a
-                      cada 1 minuto — código na seção CERCO ÀS TORRES),
+                      cada 1 minuto; BOTS COM ESTRATÉGIA: avançam
+                      com a onda, focam a torre com soldados
+                      tankando, recuam quando a torre mira neles,
+                      rotacionam pra defender, agrupam na rota
+                      mais fraca, contestam o dragão e progridem
+                      sozinhos até o núcleo — código na seção
+                      CERCO ÀS TORRES, mobaBotGoal),
                       3v3 (você + 2 aliados bots x 3 inimigos bots,
                       primeiro time a 10, sem fogo amigo) e a
                       ESCOLHA DE TIMES em turnos:
@@ -1981,13 +2269,14 @@
                       giradas (toGameDelta); os breakpoints de CSS
                       sao container queries sobre #game, entao o
                       layout horizontal vale nos dois casos.
-   9. Online ........ AINDA NÃO EXISTE nesta versão: a página roda
-                      só no aparelho, sem servidor de partidas, então
-                      não dá pra jogar com amigos pela internet por
-                      enquanto. Os bots ocupam os lugares de aliados
-                      e inimigos com a mesma estrutura de lutador
-                      (time, posição, dificuldade) que pessoas
-                      usariam quando houver um servidor online.
+   9. Online ........ Login (visitante/Google) com termos, nome
+                      único e ID público do perfil, amigos por nome
+                      exato ou ID, grupo por sala e sala de espera
+                      com presença e bots completando — servidor
+                      arena-do-folego-online no Render (seção CONTA,
+                      AMIGOS E ONLINE). A partida em si ainda roda
+                      no aparelho com bots; a sincronização jogada
+                      a jogada entre pessoas é a próxima etapa.
    ============================================================ */
 (function () {
   "use strict";
@@ -2028,7 +2317,7 @@
     { id:"bia", name:"Víbora", title:"Lâmina Invisível", type:"Distância", role:"assassino",
       color:0x334155, accent:0xa78bfa, skin:0xe8b48c, pants:0x111827, hair:0x1f2937,
       accessory:"hood", weapon:"knives", anim:"creep", animLabel:"Agachada, deslizando como uma sombra",
-      hp:92, speed:11.0, dmg:15, range:17, atkRate:0.52, atkKind:"ranged", atkAnim:"knives",
+      hp:92, speed:11.0, dmg:15, range:13.5, atkRate:0.52, atkKind:"ranged", atkAnim:"knives",
       atkName:"Facas sombrias", atkDesc:"arremessa facas e shurikens de longe.",
       abiName:"Manto Invisível", abiCd:13, abiAnim:"crouch",
       abiDesc:"fica invisível por 4s e o próximo ataque causa o dobro de dano.",
@@ -2044,7 +2333,7 @@
     { id:"luna", name:"Astra", title:"Rainha da Tempestade", element:"Raio", type:"Distância", role:"mago",
       color:0x0ea5e9, accent:0xec4899, skin:0xf6d7b8, pants:0x312e81, hair:0xec4899,
       accessory:"headphones", weapon:"staff", anim:"float", animLabel:"Flutuando, sem tocar o chão",
-      hp:98, speed:9.0, dmg:16, range:13.5, atkRate:0.62, atkKind:"ranged", atkAnim:"orbcast",
+      hp:98, speed:9.0, dmg:16, range:12.5, atkRate:0.62, atkKind:"ranged", atkAnim:"orbcast",
       atkName:"Raio do cajado", atkDesc:"descargas elétricas do cajado que podem atordoar rapidinho.",
       abiName:"Tempestade Elétrica", abiCd:14, abiAnim:"armsup",
       abiDesc:"raios caem nos inimigos ao redor, causando dano e atordoando.",
@@ -2060,7 +2349,7 @@
     { id:"maya", name:"Medusa", title:"Rainha do Ouro", type:"Distância", role:"atirador",
       color:0xf59e0b, accent:0x7c2d12, skin:0x8a5a36, pants:0x713f12, hair:0x111827,
       accessory:"afro", weapon:"bow", anim:"sway", animLabel:"Balançando os quadris no ritmo",
-      hp:108, speed:10.0, dmg:14, range:16, atkRate:0.5, atkKind:"ranged", atkAnim:"bow",
+      hp:108, speed:10.0, dmg:14, range:13, atkRate:0.5, atkKind:"ranged", atkAnim:"bow",
       atkName:"Arco de moedas", atkDesc:"flechas douradas disparadas do arco magnético.",
       abiName:"Campo Magnético", abiCd:11, abiAnim:"pull",
       abiDesc:"puxa todos os inimigos próximos pra perto dela, causando dano.",
@@ -2076,7 +2365,7 @@
     { id:"nina", name:"Rajada Louca", title:"Dedo no Gatilho", type:"Distância", role:"atirador",
       color:0xec4899, accent:0x06b6d4, skin:0xf2c79b, pants:0x831843, hair:0x06b6d4,
       accessory:"ponytail", weapon:"blaster2", anim:"wiggle", animLabel:"Agitadíssima, tremendo de energia",
-      hp:96, speed:11.4, dmg:8, range:16, atkRate:0.26, atkKind:"ranged", atkAnim:"rapidfire",
+      hp:96, speed:11.4, dmg:8, range:13, atkRate:0.26, atkKind:"ranged", atkAnim:"rapidfire",
       atkName:"Rajada turbo", atkDesc:"tiros fracos, mas sem parar.",
       abiName:"Modo Turbo", abiCd:11, abiAnim:"lean",
       abiDesc:"corre e atira muito mais rápido por 5 segundos.",
@@ -2253,7 +2542,7 @@
     /* Vale do Cerco (mapa 3) é QUADRADO, bases nos cantos opostos:
        fora do quadrado = q > 1, igual à elipse dos outros mapas */
     if (typeof currentMapIdx !== "undefined" && currentMapIdx === 3) {
-      var qm = Math.max(Math.abs(x), Math.abs(z)) / 34;
+      var qm = Math.max(Math.abs(x), Math.abs(z)) / (34 * 1.75);
       return qm * qm;
     }
     var qx = x / ARENA_RX, qz = z / ARENA_RZ;
@@ -2741,20 +3030,21 @@
      demais pra segurar 60 — se o aparelho aguentar, ele sobe sozinho. */
   var PERF_MAX_TIER = 5;
   var perfTier = 0, perfGoodWindows = 0, perfCooldown = 0;
-  if (settings.mode60 && IS_MOBILE) perfTier = 1;
+  if (settings.mode60 && IS_MOBILE) perfTier = 2;
   function perfParticleScale() {
-    return settings.mode60 ? [1, 0.72, 0.52, 0.38, 0.27, 0.18][perfTier] : 1;
+    return settings.mode60 ? [1, 0.6, 0.42, 0.3, 0.2, 0.12][perfTier] : 1;
   }
   function perfResScale() {
-    return settings.mode60 ? [1, 0.9, 0.8, 0.7, 0.62, 0.55][perfTier] : 1;
+    return settings.mode60 ? [1, 0.85, 0.72, 0.6, 0.5, 0.42][perfTier] : 1;
   }
-  function perfStartTier() { return IS_MOBILE ? 1 : 0; }
+  function perfStartTier() { return IS_MOBILE ? 2 : 0; }
   function fxLevelMult() { return [0.35, 0.7, 1][settings.fxLevel]; }
   gameMode = profile.mode;
   selectedMap = profile.map || 0;
   function saveProfile() {
     try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
     catch (e) { /* sem armazenamento disponível */ }
+    if (typeof syncProgressSoon === "function") syncProgressSoon();
   }
   /* ===== LUTADORES: 6 GRÁTIS + DESBLOQUEIO COM OURO =====
      Grátis pra todo mundo (um de cada estilo, equilibrados):
@@ -3371,9 +3661,9 @@
        Numa tela 1440p isso corta ~44% dos pixels desenhados sem
        borrar a imagem — é o maior ganho de FPS que existe aqui.
        O Modo 60 ainda multiplica pelo degrau de alívio atual. */
-    var prCap = (IS_MOBILE ? [0.85, 1.15, 1.5] : [1, 1.5, 2])[settings.quality] *
+    var prCap = (IS_MOBILE ? [0.75, 1.0, 1.25] : [1, 1.5, 2])[settings.quality] *
       perfResScale();
-    renderer.setPixelRatio(Math.max(0.45, Math.min(prCap, window.devicePixelRatio || 1)));
+    renderer.setPixelRatio(Math.max(0.4, Math.min(prCap, window.devicePixelRatio || 1)));
     renderer.setSize(v.w, v.h, false);
     canvas.style.width = v.w + "px";
     canvas.style.height = v.h + "px";
@@ -8661,13 +8951,13 @@
     var fd = floorDiff(floor);
     var desc = "";
     if (gameMode === "duel") {
-      desc = "<b>Duelo 1v1</b>: só você e um bot, frente a frente, sem ninguém pra te salvar. Primeiro a <b>" + DUEL_KILLS_TO_WIN + " eliminações</b> vence — leitura de defesa, esquiva e fôlego decide. Suas <b>3 builds</b> valem aqui também.";
+      desc = "<b>Duelo 1v1</b>: só você e um bot, frente a frente, sem ninguém pra te salvar. Primeiro a <b>" + DUEL_KILLS_TO_WIN + " eliminações</b> vence — leitura de defesa, esquiva e fôlego decide. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO DUELO 1V1";
     } else if (gameMode === "team") {
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else if (gameMode === "moba") {
-      desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: mapa <b>quadrado</b>, sua base num canto e a inimiga no oposto. <b>Rota de cima e de baixo</b> contornam as bordas, o <b>meio</b> corta a diagonal e o <b>rio</b> cruza a selva. Soldados intercalados marcham pela estrada <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma rota pra expor o <b>núcleo</b>. Mato só em canto estratégico pra emboscada. <b>Lobos e golem</b> da selva dão buff, mas têm território: saiu da região deles, eles voltam e se regeneram. O <b>dragão</b> do fosso do rio nasce aos 55s e <b>volta a cada 1 minuto</b>. Matando soldado, monstro, torre e dragão você ganha <b>ouro da partida</b> — toque no ouro junto do minimapa e compre itens (dano, magia, vampirismo, corta-cura, velocidade) na <b>mini-loja</b>. Suas <b>3 builds</b> valem aqui também.";
+      desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: mapa <b>quadrado</b>, sua base num canto e a inimiga no oposto. <b>Rota de cima e de baixo</b> contornam as bordas, o <b>meio</b> corta a diagonal e o <b>rio</b> cruza a selva. Soldados intercalados marcham pela estrada <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma rota pra expor o <b>núcleo</b>. Estradas largas de areia, rio só dentro da selva e mato em canto estratégico pra emboscada. <b>Níveis 1 a 10</b>: farmando onda, monstro, torre e dragão você sobe devagar — nível + itens da loja dão a força pra derrubar tropas, torres e, em trio, o dragão. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. <b>Lobos e golem</b> da selva dão buff, mas têm território: saiu da região deles, eles voltam e se regeneram. O <b>dragão</b> do fosso do rio nasce aos 55s e <b>volta a cada 1 minuto</b>. Matando soldado, monstro, torre e dragão você ganha <b>ouro da partida</b> — toque no ouro junto do minimapa e compre itens (dano, magia, vampirismo, corta-cura, velocidade) na <b>mini-loja</b>. Os <b>bots jogam com estratégia</b>: avançam com a onda, focam a torre quando os soldados tankam, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam o dragão — a partida progride mesmo sem você. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO CERCO 3V3";
     } else {
       desc = "<b>10 lutadores</b> por 3 minutos no andar " + floor + ". Só o <b>top 3 sobe</b> de andar.";
@@ -8793,6 +9083,7 @@
     $("screenDraft").hidden = name !== "draft";
     $("screenVault").hidden = name !== "vault";
     $("screenShop").hidden = name !== "shop";
+    $("screenFriends").hidden = name !== "friends";
     /* placa de informações mora no painel da direita (Cofre/Loja),
        logo abaixo do título, dividindo espaço com ícones/skins na
        rolagem — boneco livre à esquerda */
@@ -9598,6 +9889,8 @@
   arenaSun.shadow.camera.top = 46; arenaSun.shadow.camera.bottom = -46;
   arenaSun.shadow.camera.far = 130;
   arenaScene.add(arenaSun);
+  arenaScene.add(arenaSun.target);
+  var shadowCenter = { x: 0, z: 0 };
   var arenaFx = makeFx(arenaScene);
   var obstacles = []; /* círculos {x,z,r}: cristal e pilares */
   var walls = [];     /* segmentos {x1,z1,x2,z2,r}: paredes retas/curvadas */
@@ -9711,7 +10004,7 @@
       drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }    ,
     { name: "Vale do Cerco", decor: "sky", square: true,
       desc: "Mapa do <b>Cerco às Torres</b>: quadrado com as bases nos cantos opostos, rota de cima e de baixo pelas bordas, meio na diagonal, rio cruzando a selva e o fosso do dragão no rio de baixo.",
-      skyBg: 0x14261f, fog: [0x1d3a2c, 80, 175], hemi: [0xffe0b3, 0x1e3328], sun: 0xffd9a0,
+      skyBg: 0x14261f, fog: [0x1d3a2c, 130, 310], hemi: [0xffe0b3, 0x1e3328], sun: 0xffd9a0,
       floor: ["#2e4a3a", "#27402f", "#1a2c22"], lane: "rgba(214,199,160,.17)",
       laneEdge: "rgba(245,197,66,.5)", accentCss: "rgba(245,197,66,.9)",
       bushCss: ["rgba(34,197,94,.18)", "rgba(74,222,128,.5)"],
@@ -9749,6 +10042,26 @@
         [-20,14,-16.5,17.5,2.1,1],[20,-14,16.5,-17.5,2.1,1]],
       drops: [[0,-18],[0,18]] }
   ];
+  /* Vale do Cerco ~1,75x maior no linear (área ~3x): rotas com
+     espaço pra onda + lutadores, selva de verdade entre elas.
+     As coordenadas do tema acima são a planta antiga; aqui elas
+     são escaladas uma vez, e as estradas nascem bem mais largas. */
+  var MOBA_SCALE = 1.75;
+  (function scaleMobaMap() {
+    var t = MAPS[3], S = MOBA_SCALE;
+    t.trees = t.trees.map(function (a) { return [a[0] * S, a[1] * S]; });
+    t.lanes = t.lanes.map(function (L) {
+      return [L[0] * S, L[1] * S, L[2] * S, L[3] * S, 11.5];
+    });
+    t.bushes = t.bushes.map(function (b) {
+      return [b[0] * S, b[1] * S, b[2] * 1.3, b[3] * 1.3];
+    });
+    t.pillars = t.pillars.map(function (a) { return [a[0] * S, a[1] * S]; });
+    t.walls = t.walls.map(function (w) {
+      return [w[0] * S, w[1] * S, w[2] * S, w[3] * S, w[4], w[5]];
+    });
+    t.drops = t.drops.map(function (a) { return [a[0] * S, a[1] * S]; });
+  })();
   var currentMapIdx = -1, mapGroup = null;
   var BUSH_SPOTS = MAPS[0].bushes, PILLAR_SPOTS = MAPS[0].pillars;
   var DROP_SPOTS = MAPS[0].drops;
@@ -9971,8 +10284,8 @@
   function arenaFloorTexture(theme) {
     var c = document.createElement("canvas"); c.width = c.height = 1024;
     var g = c.getContext("2d");
-    var RX = theme.square ? 35.6 : ARENA_RX + 1.6;
-    var RZ = theme.square ? 35.6 : ARENA_RZ + 1.6;
+    var RX = theme.square ? 35.6 * MOBA_SCALE : ARENA_RX + 1.6;
+    var RZ = theme.square ? 35.6 * MOBA_SCALE : ARENA_RZ + 1.6;
     function X(wx) { return 512 + wx / RX * 512; }
     function Y(wz) { return 512 + wz / RZ * 512; }
     function SX(w) { return w / RX * 512; }
@@ -10002,32 +10315,54 @@
       jgrad.addColorStop(1, "rgba(10,26,18,.55)");
       g.fillStyle = jgrad; g.fillRect(0, 0, 1024, 1024);
       /* clareiras dos acampamentos e fosso do dragão */
-      [[-15,-2,7.5],[15,2,7.5],[-2,15,8],[2,-15,8]].forEach(function (cp) {
+      [[-15,-2,9.5],[15,2,9.5],[-2,15,10],[2,-15,10]].forEach(function (cp) {
+        cp = [cp[0] * MOBA_SCALE, cp[1] * MOBA_SCALE, cp[2]];
         g.fillStyle = "rgba(58,44,30,.55)";
         g.beginPath(); g.ellipse(X(cp[0]), Y(cp[1]), SX(cp[2]), SY(cp[2]), 0, 0, Math.PI * 2); g.fill();
       });
       g.fillStyle = "rgba(67,20,7,.6)";
-      g.beginPath(); g.ellipse(X(13), Y(13), SX(8.6), SY(8.6), 0, 0, Math.PI * 2); g.fill();
-      /* rio: faixa azul de um canto ao outro, cruzando o meio */
+      g.beginPath(); g.ellipse(X(13 * MOBA_SCALE), Y(13 * MOBA_SCALE), SX(9.5), SY(9.5), 0, 0, Math.PI * 2); g.fill();
+      /* RIO SÓ DENTRO DA SELVA: dois trechos entre as rotas, sem
+         atravessar estrada nenhuma (gap no meio e nos cantos) */
       g.lineCap = "round";
-      g.strokeStyle = "rgba(14,90,130,.85)"; g.lineWidth = SX(8.6);
-      g.beginPath(); g.moveTo(X(-33), Y(-33)); g.lineTo(X(33), Y(33)); g.stroke();
-      g.strokeStyle = "rgba(56,150,200,.75)"; g.lineWidth = SX(6.4);
-      g.beginPath(); g.moveTo(X(-33), Y(-33)); g.lineTo(X(33), Y(33)); g.stroke();
-      g.strokeStyle = "rgba(165,220,250,.35)"; g.lineWidth = SX(1.6);
-      g.beginPath(); g.moveTo(X(-33), Y(-33)); g.lineTo(X(33), Y(33)); g.stroke();
-      /* estradas: borda escura, pedra clara e faixa central */
+      [[-21, -21, -8, -8], [8, 8, 21, 21]].forEach(function (rv) {
+        var x1 = rv[0] * MOBA_SCALE, z1 = rv[1] * MOBA_SCALE;
+        var x2 = rv[2] * MOBA_SCALE, z2 = rv[3] * MOBA_SCALE;
+        g.strokeStyle = "rgba(14,90,130,.85)"; g.lineWidth = SX(8.2);
+        g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
+        g.strokeStyle = "rgba(56,150,200,.78)"; g.lineWidth = SX(6.0);
+        g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
+        g.strokeStyle = "rgba(165,220,250,.38)"; g.lineWidth = SX(1.5);
+        g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
+      });
+      /* ESTRADAS DE AREIA bem largas: borda de terra, areia clara,
+         miolo mais claro e grão de areia espalhado */
       theme.lanes.forEach(function (L) {
-        g.strokeStyle = "rgba(52,42,28,.9)"; g.lineWidth = SX(L[4] + 1.5);
+        g.strokeStyle = "rgba(122,94,58,.95)"; g.lineWidth = SX(L[4] + 1.8);
         g.beginPath(); g.moveTo(X(L[0]), Y(L[1])); g.lineTo(X(L[2]), Y(L[3])); g.stroke();
       });
       theme.lanes.forEach(function (L) {
-        g.strokeStyle = "#b3a284"; g.lineWidth = SX(L[4]);
+        g.strokeStyle = "#dec79f"; g.lineWidth = SX(L[4]);
         g.beginPath(); g.moveTo(X(L[0]), Y(L[1])); g.lineTo(X(L[2]), Y(L[3])); g.stroke();
       });
       theme.lanes.forEach(function (L) {
-        g.strokeStyle = "rgba(214,199,160,.55)"; g.lineWidth = SX(L[4] * 0.55);
+        g.strokeStyle = "rgba(243,226,184,.65)"; g.lineWidth = SX(L[4] * 0.6);
         g.beginPath(); g.moveTo(X(L[0]), Y(L[1])); g.lineTo(X(L[2]), Y(L[3])); g.stroke();
+      });
+      var sandRnd = seededRand(777);
+      theme.lanes.forEach(function (L) {
+        var dx = L[2] - L[0], dz = L[3] - L[1];
+        var len = Math.sqrt(dx * dx + dz * dz) || 1;
+        var px = -dz / len, pz = dx / len;
+        for (var si = 0; si < 150; si++) {
+          var tt = sandRnd(), off = (sandRnd() * 2 - 1) * (L[4] / 2 - 0.7);
+          var sx2 = L[0] + dx * tt + px * off, sz2 = L[1] + dz * tt + pz * off;
+          g.fillStyle = sandRnd() < 0.5 ? "rgba(160,128,84,.4)" : "rgba(255,244,214,.45)";
+          g.beginPath();
+          g.ellipse(X(sx2), Y(sz2), SX(0.16 + sandRnd() * 0.3),
+            SY(0.16 + sandRnd() * 0.3), 0, 0, Math.PI * 2);
+          g.fill();
+        }
       });
       /* SINALIZAÇÃO da estrada: setas douradas apontando pro lado
          inimigo em cada rota + nome da rota pintado perto da base */
@@ -10042,35 +10377,35 @@
         g.closePath(); g.fill();
       }
       /* rota de cima: sobe pela esquerda, atravessa o topo */
-      roadArrow(-27, 14, 0, -1); roadArrow(-27, -14, 0, -1);
-      roadArrow(-14, -27, 1, 0); roadArrow(14, -27, 1, 0);
+      roadArrow(-27 * MOBA_SCALE, 14 * MOBA_SCALE, 0, -1); roadArrow(-27 * MOBA_SCALE, -14 * MOBA_SCALE, 0, -1);
+      roadArrow(-14 * MOBA_SCALE, -27 * MOBA_SCALE, 1, 0); roadArrow(14 * MOBA_SCALE, -27 * MOBA_SCALE, 1, 0);
       /* rota do meio: diagonal */
-      roadArrow(-13.5, 13.5, 0.707, -0.707); roadArrow(13.5, -13.5, 0.707, -0.707);
+      roadArrow(-13.5 * MOBA_SCALE, 13.5 * MOBA_SCALE, 0.707, -0.707); roadArrow(13.5 * MOBA_SCALE, -13.5 * MOBA_SCALE, 0.707, -0.707);
       /* rota de baixo: atravessa embaixo, sobe pela direita */
-      roadArrow(-14, 27, 1, 0); roadArrow(14, 27, 1, 0);
-      roadArrow(27, 14, 0, -1); roadArrow(27, -14, 0, -1);
+      roadArrow(-14 * MOBA_SCALE, 27 * MOBA_SCALE, 1, 0); roadArrow(14 * MOBA_SCALE, 27 * MOBA_SCALE, 1, 0);
+      roadArrow(27 * MOBA_SCALE, 14 * MOBA_SCALE, 0, -1); roadArrow(27 * MOBA_SCALE, -14 * MOBA_SCALE, 0, -1);
       g.textAlign = "center";
       g.font = "800 30px Sora, sans-serif";
       g.shadowColor = "rgba(0,0,0,.75)"; g.shadowBlur = 5;
       g.fillStyle = "rgba(255,243,196,.95)";
-      g.save(); g.translate(X(-27), Y(18)); g.rotate(-Math.PI / 2);
+      g.save(); g.translate(X(-27 * MOBA_SCALE), Y(18 * MOBA_SCALE)); g.rotate(-Math.PI / 2);
       g.fillText("ROTA DE CIMA", 0, 10); g.restore();
-      g.save(); g.translate(X(-16), Y(16)); g.rotate(-Math.PI / 4);
+      g.save(); g.translate(X(-16 * MOBA_SCALE), Y(16 * MOBA_SCALE)); g.rotate(-Math.PI / 4);
       g.fillText("ROTA DO MEIO", 0, 10); g.restore();
-      g.fillText("ROTA DE BAIXO", X(-16), Y(27) + 10);
+      g.fillText("ROTA DE BAIXO", X(-16 * MOBA_SCALE), Y(27 * MOBA_SCALE) + 10);
       g.fillStyle = "rgba(165,220,250,.95)";
-      g.save(); g.translate(X(-14), Y(-14)); g.rotate(Math.PI / 4);
+      g.save(); g.translate(X(-14.5 * MOBA_SCALE), Y(-14.5 * MOBA_SCALE)); g.rotate(Math.PI / 4);
       g.fillText("RIO", 0, 10); g.restore();
       g.shadowBlur = 0;
       /* plataformas das bases nos cantos (azul embaixo-esquerda,
          vermelha em cima-direita), com anel da fonte */
-      [[-27, 27, "rgba(56,189,248,"], [27, -27, "rgba(248,113,113,"]].forEach(function (b) {
+      [[-27 * MOBA_SCALE, 27 * MOBA_SCALE, "rgba(56,189,248,"], [27 * MOBA_SCALE, -27 * MOBA_SCALE, "rgba(248,113,113,"]].forEach(function (b) {
         g.fillStyle = b[2] + ".30)";
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(8.6), SY(8.6), 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(10.5), SY(10.5), 0, 0, Math.PI * 2); g.fill();
         g.strokeStyle = b[2] + ".85)"; g.lineWidth = 7;
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(8.6), SY(8.6), 0, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(10.5), SY(10.5), 0, 0, Math.PI * 2); g.stroke();
         g.strokeStyle = "rgba(74,222,128,.8)"; g.lineWidth = 5;
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(6.4), SY(6.4), 0, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(7.8), SY(7.8), 0, 0, Math.PI * 2); g.stroke();
       });
     } else {
       theme.lanes.forEach(function (L) { lane(L[0], L[1], L[2], L[3], L[4]); });
@@ -10239,14 +10574,14 @@
     var dummy = new THREE.Object3D();
 
     /* céu em degradê combinando com o lobby */
-    var sky = new THREE.Mesh(new THREE.SphereGeometry(165, segN(28), segN(16)),
+    var sky = new THREE.Mesh(new THREE.SphereGeometry(270, segN(28), segN(16)),
       new THREE.MeshBasicMaterial({ map: arenaSkyTexture(theme),
         side: THREE.BackSide, fog: false, depthWrite: false }));
     sky.renderOrder = -1;
     mapGroup.add(sky);
 
     var floor = theme.square
-      ? new THREE.Mesh(new THREE.PlaneGeometry(71.2, 71.2),
+      ? new THREE.Mesh(new THREE.PlaneGeometry(71.2 * MOBA_SCALE, 71.2 * MOBA_SCALE),
           new THREE.MeshStandardMaterial({ map: arenaFloorTexture(theme), roughness: 0.92 }))
       : new THREE.Mesh(new THREE.CircleGeometry(1, segN(72)),
           new THREE.MeshStandardMaterial({ map: arenaFloorTexture(theme), roughness: 0.92 }));
@@ -10257,7 +10592,7 @@
     /* plataforma / ilha flutuante: oval nos mapas de arena,
        QUADRADA no Vale do Cerco (bases nos cantos opostos) */
     var base = theme.square
-      ? new THREE.Mesh(new THREE.BoxGeometry(72.4, 7, 72.4), mat(theme.base, 0.95))
+      ? new THREE.Mesh(new THREE.BoxGeometry(72.4 * MOBA_SCALE, 7, 72.4 * MOBA_SCALE), mat(theme.base, 0.95))
       : new THREE.Mesh(new THREE.CylinderGeometry(1, 0.82, 7, segN(56)), mat(theme.base, 0.95));
     if (!theme.square) base.scale.set(ARENA_RX + 2.2, 1, ARENA_RZ + 2.2);
     base.position.y = -3.55;
@@ -10265,7 +10600,7 @@
     var under = theme.square
       ? new THREE.Mesh(new THREE.ConeGeometry(1, 17, 4), mat(theme.under, 0.95))
       : new THREE.Mesh(new THREE.ConeGeometry(1, 17, segN(44)), mat(theme.under, 0.95));
-    if (theme.square) { under.scale.set(47, 1, 47); under.rotation.y = Math.PI / 4; }
+    if (theme.square) { under.scale.set(47 * MOBA_SCALE, 1, 47 * MOBA_SCALE); under.rotation.y = Math.PI / 4; }
     else under.scale.set(ARENA_RX - 7, 1, ARENA_RZ - 5);
     under.rotation.x = Math.PI;
     under.position.y = -15.5;
@@ -10274,16 +10609,17 @@
     /* Muro da borda: 48 segmentos de pedra com acabamento, num
        desenho só (instancing), alternando dois tons de azul. */
     var borderGeo = new THREE.BoxGeometry(5.4, 1.5, 0.9);
-    var border = new THREE.InstancedMesh(borderGeo, wallMat, theme.square ? 56 : 48);
+    var border = new THREE.InstancedMesh(borderGeo, wallMat, theme.square ? 96 : 48);
     var toneA = new THREE.Color(0xffffff), toneB = new THREE.Color(0xb9c6ee);
     if (theme.square) {
       /* muro reto nos 4 lados do quadrado */
       var bi3 = 0;
       for (var side = 0; side < 4; side++) {
-        for (var bs = 0; bs < 14; bs++) {
-          var tPos = -33.8 + bs * 5.2;
-          var bx = side === 0 ? tPos : side === 1 ? 35.1 : side === 2 ? -tPos : -35.1;
-          var bz = side === 0 ? -35.1 : side === 1 ? tPos : side === 2 ? 35.1 : -tPos;
+        for (var bs = 0; bs < 24; bs++) {
+          var tPos = (-33.8 + bs * (67.6 / 23)) * MOBA_SCALE;
+          var edgePos = 35.1 * MOBA_SCALE;
+          var bx = side === 0 ? tPos : side === 1 ? edgePos : side === 2 ? -tPos : -edgePos;
+          var bz = side === 0 ? -edgePos : side === 1 ? tPos : side === 2 ? edgePos : -tPos;
           dummy.position.set(bx, 0.75, bz);
           dummy.rotation.set(0, side % 2 ? Math.PI / 2 : 0, 0);
           dummy.scale.set(1, 1, 1);
@@ -10309,7 +10645,7 @@
     /* filete dourado contínuo no topo do muro + brilho turquesa no piso */
     if (theme.square) {
       /* filete dourado e brilho retos, acompanhando o quadrado */
-      [[0,-35.1,71.2,0.55],[0,35.1,71.2,0.55],[-35.1,0,0.55,71.2],[35.1,0,0.55,71.2]]
+      [[0,-35.1 * MOBA_SCALE,71.2 * MOBA_SCALE,0.55],[0,35.1 * MOBA_SCALE,71.2 * MOBA_SCALE,0.55],[-35.1 * MOBA_SCALE,0,0.55,71.2 * MOBA_SCALE],[35.1 * MOBA_SCALE,0,0.55,71.2 * MOBA_SCALE]]
         .forEach(function (r) {
           var trimBar = new THREE.Mesh(new THREE.BoxGeometry(r[2], 0.14, r[3]),
             new THREE.MeshBasicMaterial({ color: theme.trim, transparent: true, opacity: 0.9 }));
@@ -10347,8 +10683,9 @@
       var ta = ti / 8 * Math.PI * 2;
       var px = Math.cos(ta) * (ARENA_RX + 1.1), pz = Math.sin(ta) * (ARENA_RZ + 1.1);
       if (theme.square) {
-        var sqT = [[-35.1,-35.1],[0,-35.1],[35.1,-35.1],[35.1,0],
-                   [35.1,35.1],[0,35.1],[-35.1,35.1],[-35.1,0]][ti];
+        var sqE = 35.1 * MOBA_SCALE;
+        var sqT = [[-sqE,-sqE],[0,-sqE],[sqE,-sqE],[sqE,0],
+                   [sqE,sqE],[0,sqE],[-sqE,sqE],[-sqE,0]][ti];
         px = sqT[0]; pz = sqT[1];
       }
       dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
@@ -10547,7 +10884,7 @@
         blob.position.set(Math.cos(ba2) * rx * br, 0.85 + (bi2 % 3) * 0.45,
           Math.sin(ba2) * rz * br);
         blob.scale.set(bs, bs * 0.8, bs);
-        if (bi2 % 3 === 0) blob.castShadow = true;
+        if (!IS_MOBILE && bi2 % 3 === 0) blob.castShadow = true;
         group.add(blob);
       }
       var flowerMats = theme.flowers.map(function (fc2) {
@@ -10637,7 +10974,7 @@
               if (canopies.setColorAt) canopies.setColorAt(idx, canopyCols[ci4 % 3]);
             });
         });
-        trunks.castShadow = true; canopies.castShadow = true;
+        trunks.castShadow = !IS_MOBILE; canopies.castShadow = !IS_MOBILE;
         mapGroup.add(trunks); mapGroup.add(planters); mapGroup.add(planterGrass);
         mapGroup.add(planterRings); mapGroup.add(canopies);
       }
@@ -10915,6 +11252,14 @@
     drawHpBar(f);
   }
   function drawHpBar(f) {
+    var hpKey = [Math.round(clamp(f.hp / f.maxHp, 0, 1) * 100),
+      Math.round(clamp(f.stamina / f.maxStamina, 0, 1) * 50),
+      Math.round(clamp(f.mana / f.maxMana, 0, 1) * 50),
+      f === lockedTarget ? 1 : 0, f.level || 1,
+      f.exhaustedT > 0 ? 1 : 0, f.blocking ? 1 : 0,
+      f.inBush ? 1 : 0, f.shieldT > 0 ? 1 : 0].join("|");
+    if (f._hpKey === hpKey) return;
+    f._hpKey = hpKey;
     var g = f.hpCanvas.getContext("2d");
     g.clearRect(0, 0, 176, 92);
     g.textAlign = "center";
@@ -10922,7 +11267,8 @@
     g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 5;
     g.fillStyle = f === lockedTarget ? "#ffd23f"
       : f.isPlayer ? "#35b6ff" : f.team === 0 ? "#6aa8ff" : "#ff5a5a";
-    g.fillText(f.isPlayer ? "VOCÊ · " + f.ch.name : f.ch.name, 88, 16);
+    g.fillText((matchMode === "moba" ? "Nv " + (f.level || 1) + " · " : "") +
+      (f.isPlayer ? "VOCÊ · " + f.ch.name : f.ch.name), 88, 16);
     g.shadowBlur = 0;
     function bar(y, h, pct, color, border) {
       g.fillStyle = "rgba(5,8,16,.78)";
@@ -10993,7 +11339,8 @@
       builds: builds, bs: bs, lifeAcc: 0,
       x: spawn.x, z: spawn.z, y: 0, vy: 0,
       vx: 0, vz: 0, angle: Math.atan2(-spawn.x, -spawn.z),
-      hp: maxHp, maxHp: maxHp, kills: 0, deaths: 0, assists: 0, damagedBy: [], lastKillAt: null,
+      hp: maxHp, maxHp: maxHp, baseMaxHp: maxHp, level: 1, xp: 0, xpAcc: 0,
+      kills: 0, deaths: 0, assists: 0, damagedBy: [], lastKillAt: null,
       stamina: maxStam, maxStamina: maxStam, stamDelayT: 0,
       mana: maxMana, maxMana: maxMana,
       atkCd: 0, abiCd: 0, atkT: -1, abiT: -1, atkDur: 0.3,
@@ -11054,8 +11401,9 @@
      granada, habilidade) pelos ganchos mobaArcHit/mobaAoE/
      mobaProjectileHit, e batem nos lutadores pelo dealDamage de
      sempre — defesa, esquiva e builds valem contra torre e dragão. */
-  var MOBA_TIME = 540;                 /* teto de 9 minutos */
-  var MOBA_HALF = 34;                  /* meio-lado do quadrado */
+  /* Cerco SEM teto de tempo: relógio em contagem crescente e a
+     partida só acaba derrubando o núcleo ou por rendição votada */
+  var MOBA_HALF = 34 * MOBA_SCALE;     /* meio-lado do quadrado (mapa maior) */
   var MOBA_WAVE_EVERY = 25;            /* onda padrão: a cada 25s, sempre */
   var MOBA_LANE_NAMES = ["rota de cima", "rota do meio", "rota de baixo"];
   /* caminho de cada rota, da base azul pra vermelha */
@@ -11063,14 +11411,23 @@
     [{ x: -27, z: 27 }, { x: -27, z: -27 }, { x: 27, z: -27 }],   /* cima */
     [{ x: -27, z: 27 }, { x: 27, z: -27 }],                        /* meio */
     [{ x: -27, z: 27 }, { x: 27, z: 27 }, { x: 27, z: -27 }]     /* baixo */
-  ];
-  var MOBA_NEXUS = [{ x: -27, z: 27 }, { x: 27, z: -27 }];
+  ].map(function (pts) {
+    return pts.map(function (pt) {
+      return { x: pt.x * MOBA_SCALE, z: pt.z * MOBA_SCALE };
+    });
+  });
+  var MOBA_NEXUS = [{ x: -27 * MOBA_SCALE, z: 27 * MOBA_SCALE },
+                    { x: 27 * MOBA_SCALE, z: -27 * MOBA_SCALE }];
   /* nascimento por time e rota: cada um sai pela sua estrada */
   var MOBA_SPAWNS = [
     [{ x: -27, z: 20 }, { x: -22.5, z: 22.5 }, { x: -20, z: 27 }],
     [{ x: 20, z: -27 }, { x: 22.5, z: -22.5 }, { x: 27, z: -20 }]
-  ];
-  var DRAGON_POS = { x: 13, z: 13 };   /* fosso no rio, lado de baixo */
+  ].map(function (row) {
+    return row.map(function (pt) {
+      return { x: pt.x * MOBA_SCALE, z: pt.z * MOBA_SCALE };
+    });
+  });
+  var DRAGON_POS = { x: 13 * MOBA_SCALE, z: 13 * MOBA_SCALE }; /* fosso no rio da selva */
   /* comprimento de cada rota e ponto a X metros da base do time */
   var MOBA_PATH_LEN = MOBA_PATHS.map(function (pts) {
     var L = 0;
@@ -11112,11 +11469,11 @@
       mobaDragonAliveSince = 0, mobaDragonWarned = false;
   var mobaStats = { towers: [0, 0], dragons: [0, 0] }; /* destruídos POR time */
   var mobaTeamBuffUntil = [0, 0], mobaGoldBonus = 0, mobaResult = null;
-  var mobaMapT = 0, mobaObjT = 0, mobaPassiveT = 0, mobaBotShopT = 6, mobaShieldMsgAt = -9, mobaTowerWarnAt = -9;
+  var mobaMapT = 0, mobaObjT = 0, mobaCullT = 0, mobaPassiveT = 0, mobaBotShopT = 6, mobaShieldMsgAt = -9, mobaTowerWarnAt = -9;
   var MOBA_TEAM_HEX = [0x38bdf8, 0xef4444];
   var MOBA_TEAM_CSS = ["#38bdf8", "#f87171"];
 
-  function mobaElapsed() { return MOBA_TIME - matchTime; }
+  function mobaElapsed() { return matchMode === "moba" ? matchTime : 0; }
   function mobaTeamBuffActive(team) {
     return team >= 0 && elapsed < mobaTeamBuffUntil[team];
   }
@@ -11145,6 +11502,10 @@
   }
   function drawEntBar(ent) {
     if (!ent.barCanvas) return;
+    var barKey = Math.round(clamp(ent.hp / ent.maxHp, 0, 1) * 100) +
+      (ent.shielded ? "s" : "");
+    if (ent._barKey === barKey) return;
+    ent._barKey = barKey;
     var g = ent.barCanvas.getContext("2d");
     var W = ent.barCanvas.width, H = ent.barCanvas.height;
     g.clearRect(0, 0, W, H);
@@ -11263,7 +11624,7 @@
     ent.orbitRing.position.y = 4.6; ent.orbitRing.rotation.x = Math.PI / 2.6;
     g.add(ent.orbitRing);
     g.add(mobaRing(3.9, teamHex, 0.9));
-    var fountain = mobaRing(8.6, 0x4ade80, 0.22);
+    var fountain = mobaRing(10.5, 0x4ade80, 0.22);
     fountain.position.y = 0.05; g.add(fountain);
     if (ent.team === 1) {
       var range = mobaRing(11, 0xef4444, 0.1);
@@ -11560,12 +11921,12 @@
     });
   }
   var MOBA_UNIT_STATS = {
-    melee:  { hp: 235, dmg: 7,  speed: 3.5, range: 2.0, rate: 1.05, r: 0.62, name: "Soldado" },
-    ranged: { hp: 155, dmg: 9,  speed: 3.5, range: 6.4, rate: 1.15, r: 0.58, name: "Arqueiro" },
-    siege:  { hp: 560, dmg: 15, speed: 2.9, range: 2.6, rate: 1.5,  r: 1.05, name: "Aríete" },
-    wolf:   { hp: 190, dmg: 8,  speed: 4.6, range: 1.9, rate: 0.95, r: 0.75, name: "Lobo da Selva" },
-    golem:  { hp: 680, dmg: 13, speed: 3.1, range: 2.4, rate: 1.35, r: 1.25, name: "Golem Ancestral" },
-    dragon: { hp: 1550, dmg: 17, speed: 3.4, range: 3.6, rate: 1.5, r: 2.5, name: "Dragão do Fosso" }
+    melee:  { hp: 215, dmg: 3,  speed: 5.0, range: 2.0, rate: 1.05, r: 0.62, name: "Soldado" },
+    ranged: { hp: 140, dmg: 4,  speed: 5.0, range: 6.4, rate: 1.15, r: 0.58, name: "Arqueiro" },
+    siege:  { hp: 540, dmg: 7,  speed: 4.1, range: 2.6, rate: 1.5,  r: 1.05, name: "Aríete" },
+    wolf:   { hp: 150, dmg: 5,  speed: 4.2, range: 1.9, rate: 1.05, r: 0.75, name: "Lobo da Selva" },
+    golem:  { hp: 680, dmg: 11, speed: 3.1, range: 2.4, rate: 1.35, r: 1.25, name: "Golem Ancestral" },
+    dragon: { hp: 1550, dmg: 14, speed: 3.4, range: 3.6, rate: 1.5, r: 2.5, name: "Dragão do Fosso" }
   };
   function spawnUnit(kind, team, lane, x, z) {
     var st = MOBA_UNIT_STATS[kind];
@@ -11580,7 +11941,7 @@
     ent.speed = st.speed; ent.range = st.range; ent.rate = st.rate; ent.r = st.r;
     ent.homeX = x; ent.homeZ = z; ent.wpIdx = 0;
     /* território do monstro da selva: região dele + folga de perseguição */
-    ent.territory = kind === "dragon" ? 8 : kind === "golem" ? 7.5 : kind === "wolf" ? 7 : 0;
+    ent.territory = kind === "dragon" ? 10.5 : kind === "golem" ? 9.5 : kind === "wolf" ? 9 : 0;
     ent.returning = false; ent.regenFxT = 0;
     ent.ch.name = st.name;
     ent.ch.color = team >= 0 ? MOBA_TEAM_HEX[team] : 0xf97316;
@@ -11689,12 +12050,12 @@
       tip.rotation.z = -Math.PI / 2; tip.rotation.y = ry;
       mobaGroup.add(tip);
     }
-    signpost(-20.5, 13.5, Math.PI / 4, 0xf59e0b);      /* saída da base azul */
-    signpost(20.5, -13.5, -Math.PI * 0.75, 0xef4444);  /* saída da base vermelha */
-    signpost(-4.5, -4.5, Math.PI / 4, 0x38bdf8);       /* boca do rio (cima) */
-    signpost(4.5, 4.5, Math.PI / 4, 0x38bdf8);         /* boca do rio (baixo/dragão) */
-    signpost(-19, -11, -Math.PI / 2, 0xfacc15);         /* lobos azuis */
-    signpost(19, 11, Math.PI / 2, 0xfacc15);            /* lobos vermelhos */
+    signpost(-20.5 * MOBA_SCALE, 13.5 * MOBA_SCALE, Math.PI / 4, 0xf59e0b);      /* saída da base azul */
+    signpost(20.5 * MOBA_SCALE, -13.5 * MOBA_SCALE, -Math.PI * 0.75, 0xef4444);  /* saída da base vermelha */
+    signpost(-6 * MOBA_SCALE, -6 * MOBA_SCALE, Math.PI / 4, 0x38bdf8);       /* boca do rio (cima) */
+    signpost(6 * MOBA_SCALE, 6 * MOBA_SCALE, Math.PI / 4, 0x38bdf8);         /* boca do rio (baixo/dragão) */
+    signpost(-19 * MOBA_SCALE, -11 * MOBA_SCALE, -Math.PI / 2, 0xfacc15);         /* lobos azuis */
+    signpost(19 * MOBA_SCALE, 11 * MOBA_SCALE, Math.PI / 2, 0xfacc15);            /* lobos vermelhos */
     /* clareira = TERRITÓRIO do acampamento, com anel no limite:
        dentro dele o monstro luta; saiu, ele persegue um pouco,
        volta pra casa e se regenera */
@@ -11743,7 +12104,7 @@
       { kind: "golem", x: -2, z: 15, alive: false, respawnT: 0, units: [], respawnEvery: 60 },
       { kind: "wolf", x: 15, z: 2, alive: false, respawnT: 0, units: [], respawnEvery: 50 },
       { kind: "golem", x: 2, z: -15, alive: false, respawnT: 0, units: [], respawnEvery: 60 }
-    ];
+    ].map(function (c) { c.x *= MOBA_SCALE; c.z *= MOBA_SCALE; return c; });
     mobaCamps.forEach(spawnCamp);
     mobaDecor();
     refreshMobaShields();
@@ -11751,6 +12112,8 @@
     $("mobaObj").hidden = false;
     $("mobaGoldBtn").hidden = false;
     $("recallBtn").hidden = false;
+    $("btnCamReset").hidden = true; /* câmera fixa no Cerco */
+    camYaw = camYawTarget = 0; camDist = camDistTarget = 28;
     refreshMatchGoldUI(); refreshQuickBuy();
     drawMinimap();
   }
@@ -11774,8 +12137,46 @@
     ["quickBuy", "recallBtn", "recallBar"].forEach(function (id) {
       var el = $(id); if (el) el.hidden = true;
     });
+    var camBtn = $("btnCamReset"); if (camBtn) camBtn.hidden = false;
   }
   /* ---------- dano em estrutura/criatura ---------- */
+  /* ===== NÍVEIS DO CERCO (1 a 10, subida lenta) =====
+     XP: último golpe em soldado/monstro, presença perto da onda,
+     abate/assistência, torre e dragão pro time inteiro e um fio
+     passivo. Cada nível: +5,5% de dano, +7% de vida máxima e um
+     tiquinho de velocidade. Nível + itens da loja = força pra
+     derrubar tropa, torre e, em trio (ex.: 3+6+3), o dragão. */
+  function xpForLevel(l) { return 90 * (l - 1) + 30 * (l - 1) * (l - 2); }
+  function levelDmgMult(f) {
+    return f && f.level ? 1 + 0.055 * (f.level - 1) : 1;
+  }
+  function gainXp(f, amt) {
+    if (!f || f.isUnit || f.isStruct || matchMode !== "moba" || amt <= 0) return;
+    if (f.level >= 10) { f.xp = xpForLevel(10); return; }
+    f.xp += amt;
+    while (f.level < 10 && f.xp >= xpForLevel(f.level + 1)) {
+      f.level++;
+      var newMax = Math.round((f.baseMaxHp || f.maxHp) *
+        (1 + 0.07 * (f.level - 1)));
+      var gained = Math.max(0, newMax - f.maxHp);
+      f.maxHp = newMax;
+      if (!f.dead) f.hp = Math.min(f.maxHp, f.hp + gained);
+      arenaFx.ring(f.x, 0.3, f.z, 0xfacc15, 3.4, 0.7);
+      arenaFx.burst(f.x, 2.2, f.z, 0xfacc15, 22, 6, 0.7, 7);
+      dmgNumber(f.x, 4.1, f.z, "NÍVEL " + f.level + "!", "perfect");
+      drawHpBar(f);
+      if (f.isPlayer) {
+        toast("NÍVEL " + f.level + "!", "teal");
+        setCombatStatus("Nível " + f.level + ": +dano, +vida máxima" +
+          (f.level >= 10 ? " — nível máximo!" : ""), "good", 2.2);
+        beep(660, 0.16, "triangle", 0.06, 990);
+        updateHUD(); updateScoreboard();
+      }
+    }
+  }
+  function teamXp(team, amt) {
+    fighters.forEach(function (f) { if (f.team === team) gainXp(f, amt); });
+  }
   function damageMoba(ent, amount, attacker, opts) {
     opts = opts || {};
     if (!ent || ent.dead || state !== "playing") return false;
@@ -11791,17 +12192,23 @@
       }
       return false;
     }
-    var dmg = amount * mobaAtkMult(attacker);
+    var dmg = amount * mobaAtkMult(attacker) * levelDmgMult(attacker);
     if (opts.crit) dmg *= 2;
     if (ent.isStruct && opts.structMult) dmg *= opts.structMult;
-    /* blindagem: atirador de longe demais não derrete torre de graça */
+    /* REGRA DA TORRE: nenhum ataque de lutador alcança a torre de
+       fora do alcance dela. Pra bater, tem que entrar onde ela
+       acerta de volta — atirador de longe não derrete de graça. */
     if (ent.isStruct && attacker && !attacker.isUnit && !attacker.isStruct &&
-        dist2(attacker.x, attacker.z, ent.x, ent.z) > 10.8) {
-      dmg *= 0.3;
-      if (attacker.isPlayer && elapsed - mobaShieldMsgAt > 3) {
-        mobaShieldMsgAt = elapsed;
-        setCombatStatus("Blindagem da torre: de longe o dano cai 70% — chega mais perto!", "gold", 2);
+        dist2(attacker.x, attacker.z, ent.x, ent.z) > (ent.range || 11)) {
+      arenaFx.burst(ent.x, 3.6, ent.z, 0x94a3b8, 8, 4, 0.4, 3);
+      if (attacker.isPlayer) {
+        dmgNumber(ent.x, 6.4, ent.z, "FORA DO ALCANCE", "block");
+        if (elapsed - mobaShieldMsgAt > 3) {
+          mobaShieldMsgAt = elapsed;
+          setCombatStatus("A torre só cai de dentro do alcance dela — entra com os soldados tankando!", "gold", 2.4);
+        }
       }
+      return false;
     }
     dmg = Math.max(1, Math.round(dmg));
     ent.hp -= dmg;
@@ -11881,6 +12288,7 @@
         if (killerTeam >= 0) fighters.forEach(function (f) {
           if (f.team === killerTeam) grantMatchGold(f, 150);
         });
+        if (killerTeam >= 0) teamXp(killerTeam, 100);
         if (attacker && !attacker.isUnit) grantMatchGold(attacker, 50);
         refreshMobaShields();
         var nexus = mobaStructs.filter(function (s) {
@@ -11922,6 +12330,7 @@
         fighters.forEach(function (f) {
           if (f.team === killerTeam) grantMatchGold(f, 150);
         });
+        teamXp(killerTeam, 130);
         if (killerTeam === 0) {
           mobaGoldBonus += 40;
           toast("BUFF DO DRAGÃO!", "teal");
@@ -11942,11 +12351,14 @@
       return;
     }
     if (ent.camp) {
+      if (attacker && !attacker.isUnit && !attacker.isStruct)
+        gainXp(attacker, ent.kind === "wolf" ? 50 : 85);
       var camp = ent.camp;
       if (camp.units.every(function (u) { return u.dead; })) {
         camp.alive = false; camp.respawnT = camp.respawnEvery || 50; /* tempo padrão, sempre volta */
         if (attacker && !attacker.isUnit && !attacker.isStruct) {
           mobaGrantCampBuff(attacker, camp.kind);
+          gainXp(attacker, camp.kind === "wolf" ? 170 : 240);
           grantMatchGold(attacker, camp.kind === "wolf" ? 70 : 90);
           if (attacker.isPlayer) mobaGoldBonus += 20;
         }
@@ -11956,9 +12368,17 @@
       }
       return;
     }
-    /* soldado: ouro do último golpe (da partida) + chance de drop */
-    if (attacker && !attacker.isUnit && !attacker.isStruct)
+    /* soldado: ouro + XP do último golpe; aliado perto também
+       aprende um pouco (presença na rota sobe de nível junto) */
+    if (attacker && !attacker.isUnit && !attacker.isStruct) {
       grantMatchGold(attacker, ent.kind === "siege" ? 45 : 22);
+      gainXp(attacker, ent.kind === "siege" ? 55 : 26);
+    }
+    if (ent.team >= 0) fighters.forEach(function (f) {
+      if (f.team === 1 - ent.team && !f.dead && f !== attacker &&
+          dist2(f.x, f.z, ent.x, ent.z) < 17)
+        gainXp(f, ent.kind === "siege" ? 18 : 8);
+    });
     if (attacker && attacker.isPlayer) {
       mobaGoldBonus += ent.kind === "siege" ? 14 : 6;
       dmgNumber(ent.x, 2.6, ent.z, "+" + (ent.kind === "siege" ? 14 : 6) + " ouro", "heal");
@@ -12335,6 +12755,9 @@
       var pd = dist2(player.x, player.z, s.x, s.z);
       s.rangeRing.material.opacity = pd < s.range + 4 ? 0.34 : 0.1;
     }
+    if (s.curTarget && (s.curTarget.dead ||
+        dist2(s.x, s.z, s.curTarget.x, s.curTarget.z) > s.range + 1.6))
+      s.curTarget = null;
     if (s.atkCd > 0) return;
     /* alvo: quem bateu em aliado embaixo dela > soldados > lutador */
     var target = null;
@@ -12358,7 +12781,8 @@
         if (d < bd2) { bd2 = d; target = f; }
       });
     }
-    if (!target) { s.rampTarget = null; s.rampStacks = 0; return; }
+    if (!target) { s.rampTarget = null; s.rampStacks = 0; s.curTarget = null; return; }
+    s.curTarget = target; /* bots leem o foco da torre e recuam */
     s.atkCd = 1.12;
     s.boltY = s.kind === "nexus" ? 5.4 : 8.4;
     var dmg;
@@ -12423,112 +12847,330 @@
       }
     }
   }
-  /* ---------- objetivo dos bots no cerco ---------- */
-  function mobaBotGoal(f) {
-    var ai = f.ai, team = f.team, lane = f.mobaLane == null ? 1 : f.mobaLane;
-    var nexus = MOBA_NEXUS[team];
-    if (f.hp < f.maxHp * 0.38) ai.healing = true;
-    if (ai.healing) {
-      if (f.hp > f.maxHp * 0.8) ai.healing = false;
-      else return { x: nexus.x + (team === 0 ? 3.2 : -3.2),
-                    z: nexus.z + (team === 0 ? -3.2 : 3.2), range: 0.5, retreat: true };
-    }
-    /* dragão: aliado ajuda o jogador; inimigo contesta ou faz sozinho */
-    if (mobaDragon && !mobaDragon.dead && f.hp > f.maxHp * 0.52 && lane >= 1) {
-      var playerNearDragon = player && !player.dead &&
-        dist2(player.x, player.z, DRAGON_POS.x, DRAGON_POS.z) < 16;
-      var blueNearDragon = fighters.some(function (o) {
-        return o.team === 0 && !o.dead &&
-          dist2(o.x, o.z, DRAGON_POS.x, DRAGON_POS.z) < 16;
-      });
-      var dragonIdleLong = elapsed - mobaDragonAliveSince > 26;
-      var mateNearDragon = fighters.some(function (o) {
-        return o !== f && o.team === team && !o.dead &&
-          dist2(o.x, o.z, DRAGON_POS.x, DRAGON_POS.z) < 18;
-      });
-      var soloOk = dragonIdleLong && f.hp > f.maxHp * 0.88 &&
-        (mateNearDragon || mobaDragon.hp < mobaDragon.maxHp * 0.55);
-      var wantsDragon = team === 0
-        ? (playerNearDragon || (soloOk && lane === 1))
-        : (blueNearDragon || soloOk);
-      if (wantsDragon) {
-        return { x: DRAGON_POS.x, z: DRAGON_POS.z, range: f.ch.atkKind === "melee" ? 4.6 : 8.5,
-                 ent: mobaDragon };
-      }
-    }
-    /* lutador inimigo colado: briga (sem mergulhar em torre sozinho) */
-    var foe = ai.target;
-    if (foe && !foe.dead && dist2(f.x, f.z, foe.x, foe.z) < 8.5 &&
-        (f.hp > f.maxHp * 0.48 || foe.hp < foe.maxHp * 0.42)) {
-      var foeTower = mobaStructs.some(function (s) {
-        return !s.dead && s.team !== team &&
-          dist2(f.x, f.z, s.x, s.z) < s.range - 1;
-      });
-      var alliedMinionsNear = mobaUnits.some(function (u) {
-        return !u.dead && u.team === team && dist2(f.x, f.z, u.x, u.z) < 9;
-      });
-      if (!foeTower || alliedMinionsNear || f.hp > f.maxHp * 0.85) {
-        return { x: foe.x, z: foe.z, range: f.ch.atkKind === "melee" ? 2.1 : f.ch.range * 0.62,
-                 fighter: foe };
-      }
-    }
-    /* frente das ondas na rota dele, medida AO LONGO da estrada */
-    var laneLen = MOBA_PATH_LEN[lane];
-    var allyFront = null, enemyFront = null;
+  /* ---------- ESTRATÉGIA DOS BOTS NO CERCO ----------
+     O bot lê o mapa como um jogador de MOBA, nesta ordem:
+     1. vida baixa / ouro sobrando -> volta pra base (cura + compra);
+     2. a torre MIROU nele -> recua pra fora do alcance na hora
+        (só fica se a torre está pra cair e ele está inteiro);
+     3. dragão vivo -> os 2 bots mais perto do fosso contestam;
+        focam o dragão quando têm número ou ele está fraco, e
+        saem do fosso se a vida apertar (nada de suicídio solo);
+     4. torre aliada ameaçada por onda/heróis -> o bot mais perto
+        rotaciona pra defender (2 se o núcleo está em perigo);
+     5. fase de grupo (2min30+, torre caiu ou buff do dragão):
+        o time agrupa na rota mais fraca e empurra junto;
+     6. rota: acompanha a própria onda por trás, limpa a onda
+        inimiga, briga quando tem vantagem e NÃO mergulha na
+        torre sem soldados tankando — com a onda dentro do
+        alcance, FOCA a torre/núcleo até cair ou a onda acabar.
+     Assim a partida progride sozinha: onda -> torre -> rota
+     aberta -> núcleo, mesmo se o jogador ficar parado na base.
+     (Correção importante: a frente da onda inimiga é o soldado
+     mais PERTO da nossa base; medir pelo mais longe fazia todo
+     bot achar que a própria torre estava sempre ameaçada e
+     ficar plantado defendendo, sem nunca avançar.) */
+  function mobaLaneInfo(team, lane) {
+    var info = { lane: lane, len: MOBA_PATH_LEN[lane],
+      allyFront: null, enemyFront: null,
+      allyWaveHp: 0, enemyWaveHp: 0, allyWaveN: 0, enemyWaveN: 0,
+      myTower: null, foeTower: null, myTowerProg: null, foeTowerProg: null };
     mobaUnits.forEach(function (u) {
-      if (u.dead || u.lane !== lane) return;
+      if (u.dead || u.lane !== lane || u.team < 0) return;
       var prog = mobaPathProgress(lane, team, u.x, u.z);
-      if (u.team === team) { if (allyFront == null || prog > allyFront) allyFront = prog; }
-      else if (enemyFront == null || prog > enemyFront) enemyFront = prog;
+      if (u.team === team) {
+        info.allyWaveHp += u.hp; info.allyWaveN++;
+        if (info.allyFront == null || prog > info.allyFront) info.allyFront = prog;
+      } else {
+        info.enemyWaveHp += u.hp; info.enemyWaveN++;
+        if (info.enemyFront == null || prog < info.enemyFront) info.enemyFront = prog;
+      }
     });
-    var myTower = null, foeTowerEnt = null;
     mobaStructs.forEach(function (st) {
       if (st.dead || st.kind !== "tower" || st.lane !== lane) return;
-      if (st.team === team) { if (!myTower || st.tier < myTower.tier) myTower = st; }
-      else if (!foeTowerEnt || st.tier < foeTowerEnt.tier) foeTowerEnt = st;
+      if (st.team === team) {
+        if (!info.myTower || st.tier < info.myTower.tier) info.myTower = st;
+      } else if (!info.foeTower || st.tier < info.foeTower.tier) info.foeTower = st;
     });
-    function laneGoal(prog, range, extra) {
+    if (info.myTower)
+      info.myTowerProg = mobaPathProgress(lane, team, info.myTower.x, info.myTower.z);
+    if (info.foeTower)
+      info.foeTowerProg = mobaPathProgress(lane, team, info.foeTower.x, info.foeTower.z);
+    return info;
+  }
+  function mobaCountNear(team, x, z, r) {
+    var n = 0;
+    fighters.forEach(function (o) {
+      if (!o.dead && o.team === team && dist2(o.x, o.z, x, z) <= r) n++;
+    });
+    return n;
+  }
+  function mobaMinionsNear(team, x, z, r) {
+    var n = 0, hp = 0;
+    mobaUnits.forEach(function (u) {
+      if (!u.dead && u.team === team && dist2(u.x, u.z, x, z) <= r) { n++; hp += u.hp; }
+    });
+    return { n: n, hp: hp };
+  }
+  function mobaPushLane(team, infos) {
+    /* rota mais fraca do inimigo: aberta > torre de trás > torre
+       machucada; onda nossa avançada ajuda, defensor esperando atrapalha */
+    var best = 1, bestScore = 1e18;
+    for (var lane = 0; lane < 3; lane++) {
+      var info = infos[lane], score;
+      if (!info.foeTower) score = -4000 - (info.allyFront || 0) * 2;
+      else {
+        score = info.foeTower.tier * 700 + info.foeTower.hp
+          - (info.allyFront || 0) * 2 - info.allyWaveHp * 0.04
+          + mobaCountNear(1 - team, info.foeTower.x, info.foeTower.z, 17) * 130;
+      }
+      if (score < bestScore) { bestScore = score; best = lane; }
+    }
+    return best;
+  }
+  function mobaBotGoal(f) {
+    var ai = f.ai, team = f.team, hpFrac = f.hp / f.maxHp;
+    var homeLane = f.mobaLane == null ? 1 : f.mobaLane;
+    var curLane = ai.curLane == null ? homeLane : ai.curLane;
+    var nexusPos = MOBA_NEXUS[team];
+    var matchT = mobaElapsed();
+    var infos = [mobaLaneInfo(team, 0), mobaLaneInfo(team, 1), mobaLaneInfo(team, 2)];
+    var foeNexus = null, myNexus = null;
+    mobaStructs.forEach(function (st) {
+      if (st.kind !== "nexus") return;
+      if (st.team === team) myNexus = st; else foeNexus = st;
+    });
+    function laneGoal(lane, prog, extra) {
       var pp = mobaPathPoint(lane, team, prog);
-      var g = { x: pp.x, z: pp.z, range: range, lane: lane, prog: prog };
-      if (extra) for (var k in extra) g[k] = extra[k];
+      var lat = (extra && extra.lat) || 0;
+      var g = { x: pp.x - pp.dz * lat, z: pp.z + pp.dx * lat,
+                range: 1.1, lane: lane, prog: prog };
+      if (extra) for (var k in extra) if (k !== "lat") g[k] = extra[k];
+      ai.curLane = lane;
       return g;
     }
-    /* onda inimiga chegando na torre dele: defende na estrada */
-    if (myTower && enemyFront != null) {
-      var myTowerProg = mobaPathProgress(lane, team, myTower.x, myTower.z);
-      if (enemyFront > myTowerProg - 9) {
-        return laneGoal(myTowerProg + 4.6, 1.2, { defend: true });
+    var latSlot = ((f.spawnIdx % 3) - 1) * 2.1; /* cada um no seu ladinho */
+    /* ----- 1. base: curar e comprar ----- */
+    if (hpFrac < 0.36) ai.healing = true;
+    if (!ai.shopping && matchT > 65 && hpFrac < 0.74 &&
+        f.matchGold >= 900 + (f.spawnIdx % 3) * 300) ai.shopping = true;
+    if (ai.healing || ai.shopping) {
+      if (inMobaBase(f)) {
+        botBuyItems(f);
+        if (ai.shopping && !ai.shopSince) ai.shopSince = elapsed;
+        if (hpFrac > 0.86) ai.healing = false;
+        if (ai.shopping && (f.matchGold < 480 ||
+            (ai.shopSince && elapsed - ai.shopSince > 5))) {
+          ai.shopping = false; ai.shopSince = 0;
+        }
+      }
+      if (ai.healing || ai.shopping) {
+        return { x: nexusPos.x + (team === 0 ? 4.8 : -4.8),
+                 z: nexusPos.z + (team === 0 ? -4.8 : 4.8),
+                 range: 1.2, lane: curLane, prog: 6,
+                 retreat: true, noFight: true };
       }
     }
-    if (foeTowerEnt && !foeTowerEnt.shielded) {
-      var towerProg = mobaPathProgress(lane, team, foeTowerEnt.x, foeTowerEnt.z);
-      var waveAtTower = allyFront != null && allyFront > towerProg - 9;
-      if (waveAtTower) {
-        return laneGoal(towerProg,
-          f.ch.atkKind === "melee" ? 3.4 : Math.min(9.8, f.ch.range * 0.8),
-          { ent: foeTowerEnt });
+    /* ----- 2. a torre mirou em mim: recua já ----- */
+    var threat = null;
+    mobaStructs.forEach(function (s) {
+      if (s.dead || s.team === team) return;
+      if (dist2(f.x, f.z, s.x, s.z) > s.range + 0.6) return;
+      if (s.curTarget === f || (s.aggroFighter === f && s.aggroT > 0)) threat = s;
+    });
+    if (threat) {
+      var finishable = threat.hp < 95 && hpFrac > 0.72;
+      var tankingNow = mobaMinionsNear(team, threat.x, threat.z, threat.range).n >= 2;
+      if (!finishable && ((threat.rampStacks || 0) >= 1 || hpFrac < 0.8 || !tankingNow)) {
+        ai.towerRetreatUntil = elapsed + 1.5;
+        ai.towerRetreatStruct = threat;
       }
-      /* espera a onda chegar, sem entrar no alcance da torre */
-      var waitProg = Math.min(allyFront == null ? laneLen * 0.3 : allyFront - 2.6,
-        towerProg - 14.5);
-      return laneGoal(Math.max(6, waitProg), 1.4);
     }
-    /* rota aberta: avança com a onda pro núcleo */
-    var foeNexus = mobaStructs.filter(function (st) {
-      return st.kind === "nexus" && st.team !== team;
-    })[0];
-    if (foeNexus && !foeNexus.dead && !foeNexus.shielded) {
-      var waveNear = allyFront != null && allyFront > laneLen - 11;
-      if (waveNear) {
-        return laneGoal(laneLen,
-          f.ch.atkKind === "melee" ? 4.4 : Math.min(9.8, f.ch.range * 0.8),
-          { ent: foeNexus });
+    if (ai.towerRetreatStruct && !ai.towerRetreatStruct.dead &&
+        elapsed < (ai.towerRetreatUntil || 0)) {
+      var ts = ai.towerRetreatStruct;
+      var tl = ts.lane >= 0 ? ts.lane : curLane;
+      var tProg = mobaPathProgress(tl, team, ts.x, ts.z);
+      return laneGoal(tl, Math.max(4, tProg - (ts.range + 4.6)),
+        { lat: latSlot, retreat: true, noFight: true, towerRetreat: true });
+    }
+    /* ----- defesa urgente (calculada antes do dragão) ----- */
+    var defendLane = -1, defendNeed = 0, defendThreat = 0;
+    for (var dl = 0; dl < 3; dl++) {
+      var dinfo = infos[dl], dThreat = 0, dNeed = 1;
+      if (dinfo.myTower && dinfo.enemyFront != null &&
+          dinfo.enemyFront < dinfo.myTowerProg + 8) {
+        var waveStronger = dinfo.enemyWaveHp > dinfo.allyWaveHp * 1.2 + 60;
+        var heroesAtTower = mobaCountNear(1 - team,
+          dinfo.myTower.x, dinfo.myTower.z, 15);
+        if (waveStronger || heroesAtTower > 0 ||
+            dinfo.enemyFront < dinfo.myTowerProg + 2.5) {
+          dThreat = (dinfo.myTowerProg + 8 - dinfo.enemyFront)
+            + heroesAtTower * 9 + (dinfo.myTower.hp < 380 ? 7 : 0);
+          if (heroesAtTower >= 2) dNeed = 2;
+        }
       }
-      var wait2 = Math.min(allyFront == null ? laneLen * 0.4 : allyFront - 2.6,
-        laneLen - 16);
-      return laneGoal(Math.max(6, wait2), 1.6);
+      if (!dinfo.myTower && myNexus && !myNexus.shielded) {
+        var nexusDanger = mobaCountNear(1 - team, myNexus.x, myNexus.z, 17) * 10
+          + mobaMinionsNear(1 - team, myNexus.x, myNexus.z, 15).n * 3;
+        if (nexusDanger > 0) { dThreat = 26 + nexusDanger; dNeed = 2; }
+      }
+      if (dThreat > defendThreat) {
+        defendThreat = dThreat; defendLane = dl; defendNeed = dNeed;
+      }
     }
-    return laneGoal(laneLen * 0.42, 3);
+    var iDefend = false;
+    if (defendLane >= 0) {
+      var dTower = infos[defendLane].myTower || myNexus;
+      var defendersHere = mobaCountNear(team, dTower.x, dTower.z, 17);
+      var botsByDist = fighters.filter(function (o) {
+        return !o.dead && !o.isPlayer && o.team === team && o.hp > o.maxHp * 0.4;
+      }).sort(function (a, b) {
+        return dist2(a.x, a.z, dTower.x, dTower.z) -
+               dist2(b.x, b.z, dTower.x, dTower.z);
+      });
+      var myRank = botsByDist.indexOf(f);
+      /* jogador já defendendo lá conta como defensor */
+      var playerDefending = team === 0 && player && !player.dead &&
+        dist2(player.x, player.z, dTower.x, dTower.z) < 17;
+      iDefend = myRank >= 0 && myRank < defendNeed &&
+        !(playerDefending && defendNeed === 1 && defendersHere >= 2);
+    }
+    /* ----- 3. dragão: contestar e fazer com número ----- */
+    if (mobaDragon && !mobaDragon.dead && hpFrac > 0.5 &&
+        !(iDefend && defendThreat > 16)) {
+      var dHpFrac = mobaDragon.hp / mobaDragon.maxHp;
+      var alliesPit = mobaCountNear(team, DRAGON_POS.x, DRAGON_POS.z, 19);
+      var foesPit = mobaCountNear(1 - team, DRAGON_POS.x, DRAGON_POS.z, 19);
+      var playerPit = team === 0 && player && !player.dead &&
+        dist2(player.x, player.z, DRAGON_POS.x, DRAGON_POS.z) < 17;
+      var botsByPit = fighters.filter(function (o) {
+        return !o.dead && !o.isPlayer && o.team === team && o.hp > o.maxHp * 0.5;
+      }).sort(function (a, b) {
+        return dist2(a.x, a.z, DRAGON_POS.x, DRAGON_POS.z) -
+               dist2(b.x, b.z, DRAGON_POS.x, DRAGON_POS.z);
+      });
+      var pitRank = botsByPit.indexOf(f);
+      var idleLong = elapsed - mobaDragonAliveSince > 18;
+      var contesting = foesPit > 0;
+      var pitLimit = (matchT > 150 || foesPit >= 2) ? 3 : 2;
+      var wantsDragon = pitRank >= 0 && pitRank < pitLimit &&
+        (contesting || idleLong || dHpFrac < 0.75 || playerPit);
+      if (wantsDragon) {
+        /* dragão focando em mim e vida apertando: sai e troca o tanque */
+        var pitAngle = Math.atan2(f.x - DRAGON_POS.x, f.z - DRAGON_POS.z);
+        if (mobaDragon.targetEnt === f && hpFrac < 0.6 && dHpFrac > 0.18) {
+          return { x: DRAGON_POS.x + Math.sin(pitAngle) * 11,
+                   z: DRAGON_POS.z + Math.cos(pitAngle) * 11,
+                   range: 1.2, ent: mobaDragon, focus: false, dragon: true };
+        }
+        var canFocus = alliesPit >= 2 || playerPit || dHpFrac < 0.45 ||
+          (alliesPit >= 1 && dHpFrac < 0.65 && foesPit === 0);
+        var focusDragon = canFocus &&
+          (foesPit === 0 || dHpFrac < 0.55 || alliesPit > foesPit);
+        var pitR = (f.ch.atkKind === "melee" ? 4.9 : 8.4) + (focusDragon ? 0 : 2.6);
+        return { x: DRAGON_POS.x + Math.sin(pitAngle) * pitR,
+                 z: DRAGON_POS.z + Math.cos(pitAngle) * pitR,
+                 range: 1.1, ent: mobaDragon, focus: focusDragon, dragon: true };
+      }
+    }
+    /* ----- 4. defender a torre/núcleo ameaçado ----- */
+    if (iDefend) {
+      var dinfo2 = infos[defendLane];
+      if (dinfo2.myTower) {
+        var standProg = dinfo2.enemyFront != null
+          ? clamp(dinfo2.enemyFront + 3.6,
+              dinfo2.myTowerProg + 1.5, dinfo2.myTowerProg + 7)
+          : dinfo2.myTowerProg + 5;
+        return laneGoal(defendLane, standProg,
+          { lat: latSlot, defend: true, farm: true });
+      }
+      return laneGoal(defendLane, 9, { lat: latSlot, defend: true, farm: true });
+    }
+    /* ----- 5/6. empurrar: agrupado na rota fraca ou na sua rota ----- */
+    var towersDown = mobaStats.towers[0] + mobaStats.towers[1];
+    var groupPhase = matchT > 150 || towersDown > 0 ||
+      mobaTeamBuffActive(team);
+    var assigned = groupPhase ? mobaPushLane(team, infos) : homeLane;
+    /* aliado acompanha o jogador quando ele está mergulhado numa rota */
+    if (team === 0 && player && !player.dead) {
+      for (var pl = 0; pl < 3; pl++) {
+        var pTower = infos[pl].foeTower;
+        if (pTower && dist2(player.x, player.z, pTower.x, pTower.z) < 16) {
+          assigned = pl; break;
+        }
+      }
+    }
+    var info = infos[assigned], len = info.len;
+    var target = info.foeTower ||
+      (foeNexus && !foeNexus.dead && !foeNexus.shielded ? foeNexus : null);
+    var targetProg = info.foeTower ? info.foeTowerProg : len;
+    var waveTank = target
+      ? mobaMinionsNear(team, target.x, target.z, target.range + 1.6)
+      : { n: 0, hp: 0 };
+    var matesAtTarget = target
+      ? mobaCountNear(team, target.x, target.z, 19) : 0;
+    var foesAtTarget = target
+      ? mobaCountNear(1 - team, target.x, target.z, 17) : 0;
+    var latePush = matchT > 400;
+    var canSiege = !!target && hpFrac > 0.42 && (
+      waveTank.n >= 2 || waveTank.hp >= 430 ||
+      (matesAtTarget >= 2 && waveTank.n >= 1) ||
+      (latePush && waveTank.n >= 1) ||
+      (target.hp < 170 && hpFrac > 0.55));
+    if (canSiege && foesAtTarget > matesAtTarget + 1 &&
+        target.hp >= 220 && hpFrac < 0.72) canSiege = false;
+    if (canSiege) {
+      /* vida apertando com defensor colado: sai do cerco, mantém a rota */
+      var foeClose = ai.target && !ai.target.dead &&
+        dist2(f.x, f.z, ai.target.x, ai.target.z) < 10;
+      if (hpFrac < 0.5 && foeClose && target.hp > 130) {
+        return laneGoal(assigned, Math.max(6, targetProg - 13.5),
+          { lat: latSlot, farm: true });
+      }
+      var standOff = f.ch.atkKind === "melee" ? 3.7
+        : f.ch.atkKind === "cone" || f.ch.atkKind === "lance"
+          ? clamp(f.ch.range * 0.72, 4.6, 7.6)
+        : f.ch.atkKind === "spread" ? 6.8
+        : f.ch.atkKind === "grenade" ? 8.6
+        : clamp(f.ch.range * 0.62, 6.6, 9.7);
+      return laneGoal(assigned, targetProg - standOff,
+        { lat: latSlot, ent: target, focus: true, siege: true });
+    }
+    /* briga com herói: só com vantagem e sem mergulhar na torre */
+    var foe = ai.target;
+    if (foe && !foe.dead && hpFrac > 0.42) {
+      var foeDist = dist2(f.x, f.z, foe.x, foe.z);
+      var foeProg = mobaPathProgress(assigned, team, foe.x, foe.z);
+      var alliesAround = mobaCountNear(team, f.x, f.z, 16);
+      var foesAround = mobaCountNear(1 - team, f.x, f.z, 16);
+      var foeUnderTower = target && target.kind === "tower" &&
+        dist2(foe.x, foe.z, target.x, target.z) < target.range;
+      var hasAdvantage = alliesAround >= foesAround ||
+        foe.hp / foe.maxHp < hpFrac - 0.04 || foe.hp < foe.maxHp * 0.4 ||
+        mobaTeamBuffActive(team);
+      var chaseTooDeep = foeProg > targetProg - 11 && waveTank.n < 2 &&
+        foe.hp > foe.maxHp * 0.25;
+      if (foeDist < 12.5 && hasAdvantage && !chaseTooDeep &&
+          !(foeUnderTower && waveTank.n < 2)) {
+        return { x: foe.x, z: foe.z, lane: assigned, prog: foeProg,
+                 range: f.ch.atkKind === "melee" ? 2.1 : f.ch.range * 0.6,
+                 fighter: foe, farm: false };
+      }
+      /* inimigo mais forte colado: dá espaço, volta pra onda/torre */
+      if (foeDist < 8 && !hasAdvantage && hpFrac < 0.66) {
+        var myProgNow = mobaPathProgress(assigned, team, f.x, f.z);
+        return laneGoal(assigned, Math.max(6, myProgNow - 7),
+          { lat: latSlot, farm: true });
+      }
+    }
+    /* acompanhar a onda por trás, sem entrar na torre antes dela */
+    var escortProg;
+    if (info.allyFront != null) escortProg = info.allyFront - 2.7;
+    else if (info.enemyFront != null && info.enemyFront < len * 0.55)
+      escortProg = info.enemyFront + 4.2;
+    else escortProg = len * 0.44;
+    escortProg = clamp(escortProg, 6, Math.max(7, targetProg - 12.8));
+    return laneGoal(assigned, escortProg, { lat: latSlot, farm: true });
   }
   /* ---------- minimapa + chip de objetivo ---------- */
   function drawMinimap() {
@@ -12546,9 +13188,14 @@
     g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1.5; g.stroke();
     /* rio na diagonal + as 3 estradas do quadrado */
     g.lineCap = "round"; g.lineJoin = "round";
-    g.strokeStyle = "rgba(56,150,200,.55)"; g.lineWidth = 9;
-    g.beginPath(); g.moveTo(mx(-33), mz(-33)); g.lineTo(mx(33), mz(33)); g.stroke();
-    g.strokeStyle = "rgba(214,199,160,.75)"; g.lineWidth = 7;
+    g.strokeStyle = "rgba(56,150,200,.55)"; g.lineWidth = 7; g.lineCap = "round";
+    [[-21, -21, -8, -8], [8, 8, 21, 21]].forEach(function (rv) {
+      g.beginPath();
+      g.moveTo(mx(rv[0] * MOBA_SCALE), mz(rv[1] * MOBA_SCALE));
+      g.lineTo(mx(rv[2] * MOBA_SCALE), mz(rv[3] * MOBA_SCALE));
+      g.stroke();
+    });
+    g.strokeStyle = "rgba(222,199,159,.85)"; g.lineWidth = 8;
     MOBA_PATHS.forEach(function (pts) {
       g.beginPath();
       pts.forEach(function (p, pi) {
@@ -12559,6 +13206,7 @@
     /* mato estratégico */
     g.fillStyle = "rgba(34,197,94,.8)";
     [[-21,8],[21,-8],[-8,21],[8,-21],[-7,-7],[7,7]].forEach(function (b) {
+      b = [b[0] * MOBA_SCALE, b[1] * MOBA_SCALE];
       g.beginPath(); g.ellipse(mx(b[0]), mz(b[1]), 5, 4, 0, 0, Math.PI * 2); g.fill();
     });
     mobaCamps.forEach(function (camp) {
@@ -12618,6 +13266,13 @@
   }
   function mobaObjectiveText() {
     var parts = ["Onda em " + Math.ceil(mobaWaveT) + "s"];
+    if (player) {
+      var lv = player.level || 1;
+      parts.push(lv >= 10 ? "Nv 10 (máx)"
+        : "Nv " + lv + " · XP " +
+          Math.round(clamp((player.xp - xpForLevel(lv)) /
+            Math.max(1, xpForLevel(lv + 1) - xpForLevel(lv)), 0, 1) * 100) + "%");
+    }
     if (mobaDragon && !mobaDragon.dead) {
       parts.push("🐉 Dragão VIVO no fosso do rio (baixo)");
     } else if (mobaDragonT > 0) {
@@ -12782,7 +13437,7 @@
   }
   /* área da base: a plataforma da fonte, antes do cristal (núcleo).
      É lá que se cura e é SÓ lá que a loja vende. */
-  var MOBA_BASE_R = 8.6;
+  var MOBA_BASE_R = 10.5;
   function inMobaBase(f) {
     if (!f || f.team < 0) return false;
     var n = MOBA_NEXUS[f.team];
@@ -12887,12 +13542,115 @@
     }
   }
   /* ---------- update geral do modo ---------- */
+  /* CULLING: fora da visão da câmera fixa, não renderiza — unidade,
+     torre, lutador, mato e chama longe somem do desenho (a lógica
+     e o minimapa continuam enxergando tudo). É o que permite o
+     mapa maior sem pedir 100% do celular o tempo todo. */
+  function mobaCull() {
+    if (!player) return;
+    var cx = camPos.x, cz = camPos.z;
+    mobaUnits.forEach(function (u) {
+      u.group.visible = !u.dead && dist2(u.x, u.z, cx, cz) < 52;
+    });
+    mobaStructs.forEach(function (s) {
+      s.group.visible = dist2(s.x, s.z, cx, cz) < 58;
+    });
+    fighters.forEach(function (f) {
+      if (f.isPlayer) { f.model.root.visible = !f.dead; return; }
+      f.model.root.visible = !f.dead &&
+        (f === lockedTarget || dist2(f.x, f.z, cx, cz) < 54);
+    });
+    bushes.forEach(function (b) {
+      if (b.group) b.group.visible = dist2(b.x, b.z, cx, cz) < 60;
+    });
+    torchFlames.forEach(function (fl) {
+      fl.visible = dist2(fl.position.x, fl.position.z, cx, cz) < 56;
+    });
+  }
+  /* ===== RENDIÇÃO POR VOTAÇÃO =====
+     O Cerco só acaba no núcleo ou se um time desistir votando:
+     2 de 3 votos encerram. Bot vota sim quando o jogo está
+     muito perdido (torres/kills/níveis); o time inimigo também
+     pode desistir sozinho se estiver sendo massacrado. */
+  var surrenderCooldownUntil = 0, enemySurrenderCheckT = 20;
+  function teamLosingScore(team) {
+    var foe = 1 - team;
+    var myLv = 0, foeLv = 0;
+    fighters.forEach(function (f) {
+      if (f.team === team) myLv += f.level || 1;
+      else if (f.team === foe) foeLv += f.level || 1;
+    });
+    return (mobaStats.towers[foe] - mobaStats.towers[team]) * 2 +
+      (teamKills[foe] - teamKills[team]) * 0.7 +
+      (foeLv - myLv) * 0.8 +
+      (mobaStats.dragons[foe] - mobaStats.dragons[team]) * 1.5;
+  }
+  function botSurrenderVote(f) {
+    var score = teamLosingScore(f.team);
+    return score >= 7 || (score >= 4.5 && Math.random() < 0.65) ||
+      (score >= 3 && Math.random() < 0.3);
+  }
+  function startSurrenderVote() {
+    if (matchMode !== "moba" || (state !== "playing" && state !== "paused")) return;
+    if (elapsed < surrenderCooldownUntil) {
+      toast("Votação em espera — joga mais um pouco!", "gold");
+      return;
+    }
+    surrenderCooldownUntil = elapsed + 90;
+    var votes = [{ name: "Você", yes: true }];
+    fighters.forEach(function (f) {
+      if (f.team === 0 && !f.isPlayer)
+        votes.push({ name: f.ch.name, yes: botSurrenderVote(f) });
+    });
+    var yes = votes.filter(function (v) { return v.yes; }).length;
+    var line = votes.map(function (v) {
+      return v.name + (v.yes ? " 🏳" : " ✊");
+    }).join(" · ");
+    feed("<b>Votação de rendição:</b> " + line + " (" + yes + "/3)",
+      "rgba(245,197,66,.8)");
+    if (yes >= 2) {
+      mobaResult = { winnerTeam: 1, reason: "surrender" };
+      toast("SEU TIME SE RENDEU", "red");
+      state = "playing"; $("pauseOverlay").hidden = true;
+      endMatch(null);
+    } else {
+      toast("RENDIÇÃO RECUSADA " + yes + "/3 — o time quer lutar!", "teal");
+      setCombatStatus("Votação: " + line + " — precisa de 2 de 3 pra desistir.", "gold", 3);
+      setPaused(false);
+    }
+  }
   function updateMoba(dt) {
+    /* time inimigo desiste se estiver sendo massacrado */
+    enemySurrenderCheckT -= dt;
+    if (enemySurrenderCheckT <= 0) {
+      enemySurrenderCheckT = 25;
+      if (mobaElapsed() > 360 && teamLosingScore(1) >= 11) {
+        mobaResult = { winnerTeam: 0, reason: "surrender" };
+        toast("O TIME INIMIGO SE RENDEU!", "teal");
+        feed("<b>Time inimigo</b> votou e desistiu do cerco 🏳",
+          "rgba(56,189,248,.8)");
+        endMatch(null);
+        return;
+      }
+    }
+    mobaCullT -= dt;
+    if (mobaCullT <= 0) { mobaCullT = 0.25; mobaCull(); }
+    /* sombra acompanha o jogador no mapa grande */
+    if (player && arenaSun.castShadow &&
+        dist2(player.x, player.z, shadowCenter.x, shadowCenter.z) > 7) {
+      shadowCenter.x = player.x; shadowCenter.z = player.z;
+      arenaSun.position.set(player.x + 28, 46, player.z + 18);
+      arenaSun.target.position.set(player.x, 0, player.z);
+      renderer.shadowMap.needsUpdate = true;
+    }
     /* ouro passivo da partida + bots passando na loja */
     mobaPassiveT -= dt;
     if (mobaPassiveT <= 0) {
       mobaPassiveT = 1;
-      fighters.forEach(function (f) { grantMatchGold(f, 2); });
+      fighters.forEach(function (f) {
+        grantMatchGold(f, 2);
+        gainXp(f, 1); /* fio de XP: ninguém fica nível 1 pra sempre */
+      });
     }
     mobaBotShopT -= dt;
     if (mobaBotShopT <= 0) {
@@ -13035,7 +13793,7 @@
         foe2.mobaLane = e2;
         fighters.push(foe2);
       }
-      matchTime = MOBA_TIME;
+      matchTime = 0;
       spawnMoba();
     } else {
       /* 3v3: você + 2 aliados bots x 3 inimigos bots. Os times vêm
@@ -13080,7 +13838,7 @@
       }
     }
     matchTime = matchMode === "ranked" ? RANKED_TIME :
-      matchMode === "moba" ? MOBA_TIME : MATCH_TIME;
+      matchMode === "moba" ? 0 : MATCH_TIME;
     state = "playing";
     updateMusic(); /* a música é do lobby: some na partida */
     document.body.classList.remove("inLobby");
@@ -13248,6 +14006,7 @@
       (pos != null ? '<span class="posN">' + (pos + 1) + 'º</span>' : "") +
       '<span class="who"><span class="dot" style="background:' + hex + '"></span>' +
       (f.isPlayer ? "Você (" + f.ch.name + ")" : f.ch.name) +
+      (matchMode === "moba" ? " · Nv " + (f.level || 1) : "") +
       (f.builds && f.builds.length
         ? ' <span class="bIco" title="Builds: ' + buildNames(f.builds) + '">' +
           buildIcons(f.builds) + "</span>" : "") +
@@ -13330,7 +14089,8 @@
   function updateHUD() {
     if (!player) return;
     updateComboPips();
-    var t = Math.max(0, Math.ceil(matchTime));
+    var t = matchMode === "moba" ? Math.floor(matchTime)
+      : Math.max(0, Math.ceil(matchTime));
     hudSet("timer", function (v) { $("hudTimer").textContent = v; },
       Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
     hudSet("score", function (v) { $("hudScore").textContent = v; },
@@ -13812,6 +14572,7 @@
     var dmg = amount;
     if (attacker && !attacker.isPlayer) dmg *= (attacker.diff || DIFFS[difficulty]).dmg;
     if (attacker && attacker.bs) dmg *= attacker.bs.dmg;   /* build de ofensa */
+    if (matchMode === "moba") dmg *= levelDmgMult(attacker); /* nível */
     var magicDmg = opts.magic != null ? opts.magic
       : !!(attacker && attacker.ch && attacker.ch.role === "mago" &&
            attacker.ch.dmgKind !== "fisico");
@@ -13938,7 +14699,7 @@
     /* cerco: respawn curto no começo, longo no fim — morrer tarde
        custa caro (4s no início, ~8s aos 3min, ~16s no fim) */
     victim.respawnT = matchMode === "moba"
-      ? Math.min(16, 4 + mobaElapsed() / 45) : 3;
+      ? Math.min(20, 4 + mobaElapsed() / 40) : 3;
     victim.respawnTotal = victim.respawnT;
     victim.hp = 0;
     victim.model.hpSprite.visible = false;
@@ -13958,6 +14719,8 @@
       if (matchMode === "moba") {
         grantMatchGold(attacker, 200);
         assisters.forEach(function (a) { grantMatchGold(a, 80); });
+        gainXp(attacker, 130 + 25 * ((victim.level || 1) - 1));
+        assisters.forEach(function (a) { gainXp(a, 65); });
       }
       attacker.kills++;
       attacker.lastKillAt = elapsed;
@@ -14031,6 +14794,13 @@
       enemiesOf(f).forEach(function (o) { d = Math.min(d, dist2(s.x, s.z, o.x, o.z)); });
       if (d > bd) { bd = d; best = s; }
     });
+    if (matchMode === "moba" && f.team >= 0 && f.mobaLane != null) {
+      var laneSpawn = MOBA_SPAWNS[f.team][f.mobaLane];
+      var foeNearSpawn = enemiesOf(f).some(function (o) {
+        return dist2(o.x, o.z, laneSpawn.x, laneSpawn.z) < 15;
+      });
+      if (!foeNearSpawn) best = laneSpawn; /* volta pra sua rota */
+    }
     f.x = best.x; f.z = best.z; f.y = 0; f.vx = 0; f.vz = 0;
     f.hp = f.maxHp; f.dead = false; f.invulnT = 1.6;
     f.stamina = f.maxStamina; f.mana = f.maxMana; f.uDashT = 0; f.dashCdT = 0;
@@ -14359,6 +15129,12 @@
       if (mAim && (!target ||
           dist2(f.x, f.z, mAim.x, mAim.z) - mAim.r < dist2(f.x, f.z, target.x, target.z))) {
         target = mAim;
+      }
+      /* bot em cerco FOCA a torre/núcleo/dragão, sem trocar pro soldado */
+      var focusEnt = f.ai && f.ai.focusEnt;
+      if (focusEnt && !focusEnt.dead && focusEnt.team !== f.team &&
+          dist2(f.x, f.z, focusEnt.x, focusEnt.z) - focusEnt.r <= aimRange) {
+        target = focusEnt;
       }
     }
     if (target) f.angle = Math.atan2(target.x - f.x, target.z - f.z);
@@ -15075,7 +15851,16 @@
       }
     }
     if (ai.target && !canTarget(f, ai.target)) ai.target = null;
-    if (matchMode === "moba" && ai.thinkT >= 0.2) ai.mobaGoal = mobaBotGoal(f);
+    if (matchMode === "moba") {
+      if (ai.mobaThinkT == null) ai.mobaThinkT = Math.random() * 0.2;
+      ai.mobaThinkT -= dt;
+      if (ai.mobaThinkT <= 0 || !ai.mobaGoal) {
+        ai.mobaThinkT = 0.25;
+        ai.mobaGoal = mobaBotGoal(f);
+      }
+      ai.focusEnt = ai.mobaGoal && ai.mobaGoal.focus && ai.mobaGoal.ent &&
+        !ai.mobaGoal.ent.dead ? ai.mobaGoal.ent : null;
+    }
     var tx, tz, wantRange;
     if (ai.goalPickup) {
       tx = ai.goalPickup.x; tz = ai.goalPickup.z; wantRange = 0;
@@ -15086,11 +15871,14 @@
       if (ai.mobaGoal.lane != null && ai.mobaGoal.prog != null &&
           dist2(f.x, f.z, tx, tz) > wantRange + 3) {
         var myProg = mobaPathProgress(ai.mobaGoal.lane, f.team, f.x, f.z);
-        var steerProg = ai.mobaGoal.prog > myProg
-          ? Math.min(ai.mobaGoal.prog, myProg + 9)
-          : Math.max(ai.mobaGoal.prog, myProg - 9);
-        var steerPt = mobaPathPoint(ai.mobaGoal.lane, f.team, steerProg);
-        tx = steerPt.x; tz = steerPt.z; wantRange = 0.6;
+        var myPathPt = mobaPathPoint(ai.mobaGoal.lane, f.team, myProg);
+        if (dist2(f.x, f.z, myPathPt.x, myPathPt.z) < 10) {
+          var steerProg = ai.mobaGoal.prog > myProg
+            ? Math.min(ai.mobaGoal.prog, myProg + 9)
+            : Math.max(ai.mobaGoal.prog, myProg - 9);
+          var steerPt = mobaPathPoint(ai.mobaGoal.lane, f.team, steerProg);
+          tx = steerPt.x; tz = steerPt.z; wantRange = 0.6;
+        }
       }
     } else if (ai.goalBush && !f.inBush &&
                !(ai.target && dist2(f.x, f.z, ai.target.x, ai.target.z) < 6)) {
@@ -15136,7 +15924,29 @@
       mx += -f.x / edge * 1.25; mz += -f.z / edge * 1.25;
     }
     var mm = Math.sqrt(mx * mx + mz * mz);
-    if (mm > 1) { mx /= mm; mz /= mm; }
+    if (mm > 1) { mx /= mm; mz /= mm; mm = 1; }
+    /* anti-travamento no cerco: quer andar e não sai do lugar
+       (pedra, parede, torre) -> desvia de lado por um instante */
+    if (matchMode === "moba") {
+      if (ai.stuckX == null) {
+        ai.stuckX = f.x; ai.stuckZ = f.z; ai.stuckT = 0; ai.unstickT = 0;
+      }
+      ai.stuckT += dt;
+      ai.unstickT = Math.max(0, (ai.unstickT || 0) - dt);
+      if (ai.stuckT > 1.1) {
+        if (dist2(f.x, f.z, ai.stuckX, ai.stuckZ) < 0.55 &&
+            d > wantRange + 2.5 && mm > 0.3) {
+          ai.unstickT = 0.75;
+          ai.unstickSide = (ai.unstickSide || 1) * -1;
+        }
+        ai.stuckX = f.x; ai.stuckZ = f.z; ai.stuckT = 0;
+      }
+      if (ai.unstickT > 0 && mm > 0.1) {
+        var sideX = -mz / mm * ai.unstickSide;
+        var sideZ = mx / mm * ai.unstickSide;
+        mx = sideX; mz = sideZ;
+      }
+    }
     ai.mx = mx; ai.mz = mz;
     if (matchMode === "moba" && ai.mobaGoal && ai.mobaGoal.ent &&
         dist2(f.x, f.z, ai.mobaGoal.ent.x, ai.mobaGoal.ent.z) < 15) {
@@ -15207,9 +16017,20 @@
       }
     }
     if (ai.defending) { ai.mx *= 0.2; ai.mz *= 0.2; } /* segura a posição defendendo */
+    /* torre mirou nele: esquiva pra fora do alcance */
+    if (matchMode === "moba" && ai.mobaGoal && ai.mobaGoal.towerRetreat &&
+        f.stamina >= dashCostOf(f.ch, f) && f.exhaustedT <= 0 &&
+        elapsed > (ai.dashOutAt || 0)) {
+      ai.dashOutAt = elapsed + 2.2;
+      doDash(f, tx - f.x, tz - f.z);
+    }
     /* atacar (guardando uma reserva de stamina pra defender/esquivar) */
     ai.reactT -= dt;
-    if (ai.target && canTarget(f, ai.target) && f.atkCd <= 0 && ai.reactT <= 0 &&
+    var mobaNoFight = matchMode === "moba" && ai.mobaGoal && ai.mobaGoal.noFight;
+    var focusingStruct = matchMode === "moba" && ai.focusEnt && ai.focusEnt.isStruct;
+    if (!mobaNoFight && ai.target && canTarget(f, ai.target) &&
+        f.atkCd <= 0 && ai.reactT <= 0 &&
+        !(focusingStruct && ai.target.hp > ai.target.maxHp * 0.28) &&
         !ai.defending && f.exhaustedT <= 0 &&
         f.stamina >= atkStaminaCost(f.ch, f) + (f.hp < f.maxHp * 0.3 ? 0 : 10)) {
       var td = dist2(f.x, f.z, ai.target.x, ai.target.z);
@@ -15220,24 +16041,28 @@
         ai.reactT = diff.react * rand(0.6, 1.5);
       }
     }
-    /* cerco: bate em torre/soldado/dragão quando está no alcance */
-    if (matchMode === "moba" && f.atkCd <= 0 && !ai.defending && f.exhaustedT <= 0 &&
+    /* cerco: FOCA torre/núcleo/dragão quando o objetivo manda;
+       fora isso limpa a onda inimiga pra empurrar a rota */
+    if (matchMode === "moba" && f.atkCd <= 0 && !ai.defending &&
+        f.exhaustedT <= 0 && !mobaNoFight &&
         f.stamina >= atkStaminaCost(f.ch, f) + 6) {
-      var mEnt2 = ai.mobaGoal && ai.mobaGoal.ent;
+      var goalEnt = ai.mobaGoal && ai.mobaGoal.ent;
       var effR2 = f.ch.range * comboFx(f.ch, comboStepOf(f)).range;
       var mTarget = null;
-      if (mEnt2 && !mEnt2.dead &&
-          dist2(f.x, f.z, mEnt2.x, mEnt2.z) - mEnt2.r <= effR2 + 0.4) mTarget = mEnt2;
-      if (!mTarget) {
-        var bdU = effR2 + 0.4;
+      if (goalEnt && !goalEnt.dead && ai.mobaGoal.focus &&
+          dist2(f.x, f.z, goalEnt.x, goalEnt.z) - goalEnt.r <= effR2 + 0.4)
+        mTarget = goalEnt;
+      if (!mTarget && ai.mobaGoal && ai.mobaGoal.farm !== false) {
+        var bdU = Math.min(effR2, 11) + 0.4;
         mobaUnits.forEach(function (u) {
-          if (u.dead || u.team === f.team) return;
+          if (u.dead || u.team < 0 || u.team === f.team) return;
           var du = dist2(f.x, f.z, u.x, u.z) - u.r;
           if (du < bdU) { bdU = du; mTarget = u; }
         });
       }
       if (mTarget && !(ai.target && canTarget(f, ai.target) &&
-          dist2(f.x, f.z, ai.target.x, ai.target.z) <= effR2 + 0.5)) {
+          dist2(f.x, f.z, ai.target.x, ai.target.z) <= effR2 + 0.5 &&
+          !(ai.mobaGoal && ai.mobaGoal.focus))) {
         doAttack(f);
       }
     }
@@ -15254,6 +16079,15 @@
       else if (id === "rafa" || id === "theo") use = td2 > 4 && td2 < 14;
       else use = td2 < 13;
       if (use) doAbility(f);
+    }
+    /* habilidade no objetivo focado: derrete torre/dragão junto */
+    if (matchMode === "moba" && f.abiCd <= 0 && ai.focusEnt && !ai.defending &&
+        (f.ch.atkKind === "ranged" || f.ch.atkKind === "cone" ||
+         f.ch.atkKind === "spread" || f.ch.atkKind === "grenade") &&
+        dist2(f.x, f.z, ai.focusEnt.x, ai.focusEnt.z) < 11.5 &&
+        Math.random() < dt * 0.55 * diff.abiChance) {
+      f.angle = Math.atan2(ai.focusEnt.x - f.x, ai.focusEnt.z - f.z);
+      doAbility(f);
     }
     /* dash universal dos bots (mesmos custos por função do jogador) */
     if (ai.target && !ai.defending && f.stamina >= dashCostOf(f.ch, f) && Math.random() < dt * 0.55 * diff.abiChance) {
@@ -15282,6 +16116,7 @@
     if (matchMode === "moba" && mobaTeamBuffActive(f.team)) s *= 1.12; /* dragão */
     if (f.invisT > 0) s *= 1.12;
     if (f.it) s *= f.it.move; /* botas da loja */
+    if (matchMode === "moba") s *= 1.16 * (1 + 0.008 * ((f.level || 1) - 1));
     return s;
   }
   function updateFighter(f, dt) {
@@ -15819,23 +16654,22 @@
     $("ranking").classList.toggle("compact", matchMode === "ranked");
     if (matchMode === "moba") {
       var mWinner = mobaResult ? mobaResult.winnerTeam : -1;
-      if (mWinner < 0) { /* tempo esgotado: quem derrubou mais torres, depois kills */
-        if (mobaStats.towers[0] !== mobaStats.towers[1]) {
-          mWinner = mobaStats.towers[0] > mobaStats.towers[1] ? 0 : 1;
-        } else if (teamKills[0] !== teamKills[1]) {
-          mWinner = teamKills[0] > teamKills[1] ? 0 : 1;
-        }
-      }
+      if (mWinner < 0) mWinner = 1; /* sem teto de tempo: só núcleo/rendição */
       draw = mWinner < 0;
       playerWon = mWinner === 0;
       var mScore = "torres <b>" + mobaStats.towers[0] + " × " + mobaStats.towers[1] +
         "</b> · dragões <b>" + mobaStats.dragons[0] + " × " + mobaStats.dragons[1] +
         "</b> · eliminações <b>" + teamKills[0] + " × " + teamKills[1] + "</b>";
-      title.textContent = draw ? "EMPATE NO CERCO!" :
-        playerWon ? "NÚCLEO DESTRUÍDO!" : "SEU NÚCLEO CAIU";
-      $("endText").innerHTML = draw
-        ? "Tempo esgotado e ninguém abriu vantagem: " + mScore + ". Você fez <b>" +
-          player.kills + " eliminações</b> de " + player.ch.name + "."
+      var surrendered = mobaResult && mobaResult.reason === "surrender";
+      title.textContent = surrendered
+        ? (playerWon ? "ELES SE RENDERAM!" : "SEU TIME SE RENDEU")
+        : playerWon ? "NÚCLEO DESTRUÍDO!" : "SEU NÚCLEO CAIU";
+      $("endText").innerHTML = surrendered
+        ? (playerWon
+            ? "O time inimigo votou e desistiu do cerco! Placar: " + mScore +
+              ". Você fez <b>" + player.kills + " eliminações</b> de " + player.ch.name + "."
+            : "Seu time votou e desistiu do cerco. Placar: " + mScore +
+              ". Você fez <b>" + player.kills + " eliminações</b>. Na próxima, defenda as torres e pegue o dragão antes de desistir.")
         : playerWon
           ? "Seu time destruiu o núcleo inimigo! Placar do cerco: " + mScore +
             ". Você fez <b>" + player.kills + " eliminações</b> de " + player.ch.name + "."
@@ -16009,14 +16843,14 @@
     /* Sombra real só cai no último degrau do Modo 60 — e mesmo aí
        fica a sombra de contato redonda sob os pés de cada lutador,
        então ninguém flutua. Antes disso ela só encolhe. */
-    var shadows = q > 0 && !(settings.mode60 && perfTier >= PERF_MAX_TIER);
+    var shadows = q > 0 && !(settings.mode60 && perfTier >= 4);
     lobbySun.castShadow = shadows;
     arenaSun.castShadow = shadows;
     var lobbyMap = (IS_MOBILE ? [512, 640, 768] : [512, 1024, 1024])[q];
-    var arenaMap = (IS_MOBILE ? [512, 768, 1024] : [512, 1024, 1536])[q];
-    if (settings.mode60 && perfTier >= 3) {
+    var arenaMap = (IS_MOBILE ? [512, 640, 768] : [512, 1024, 1536])[q];
+    if (settings.mode60 && perfTier >= 2) {
       lobbyMap = Math.min(lobbyMap, 512);
-      arenaMap = Math.min(arenaMap, 640);
+      arenaMap = Math.min(arenaMap, 512);
     }
     /* No celular a sombra atualiza em frames alternados: a 60 FPS
        ela anda a 30 Hz, imperceptível, e custa metade. */
@@ -16203,6 +17037,7 @@
   function setPaused(p) {
     if (p && state === "playing") {
       state = "paused"; $("pauseOverlay").hidden = false; attackHeld = false; blockHeld = false;
+      $("btnSurrender").hidden = matchMode !== "moba";
       setScoreOpen(false); updateScoreboard(); /* K/M/A de todos na pausa */
     }
     else if (!p && state === "paused") { state = "playing"; $("pauseOverlay").hidden = true; }
@@ -16230,6 +17065,7 @@
   $("btnShopClose").addEventListener("click", function () { setShopOpen(false); });
   $("recallBtn").addEventListener("click", startRecall);
   $("btnResume").addEventListener("click", function () { setPaused(false); });
+  $("btnSurrender").addEventListener("click", startSurrenderVote);
   $("btnQuitMatch").addEventListener("click", backToLobby);
   function playFromButton() {
     /* lutador bloqueado não entra em partida (no 3v3 a escolha é
@@ -16385,6 +17221,7 @@
     var gd = toGameDelta(e.clientX - prev.x, e.clientY - prev.y);
     var dx = gd.x, dy = gd.y;
     camPointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (matchMode === "moba") return; /* câmera fixa no Cerco */
     if (camPointerCount() === 2) {
       var pts = Object.keys(camPointers).map(function (id) { return camPointers[id]; });
       var nd = dist2(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
@@ -16414,7 +17251,7 @@
   canvas.addEventListener("pointerup", camPointerEnd);
   canvas.addEventListener("pointercancel", camPointerEnd);
   canvas.addEventListener("wheel", function (e) {
-    if (state !== "playing") return;
+    if (state !== "playing" || matchMode === "moba") return;
     e.preventDefault();
     camDistTarget = clamp(camDistTarget + e.deltaY * 0.02, 15, 38);
   }, { passive: false });
@@ -16539,7 +17376,7 @@
         if (settings.mode60 && !document.hidden) {
           if (perfCooldown > 0) perfCooldown--;
           if (fpsShown < 57 && perfTier < PERF_MAX_TIER) {
-            var jump = fpsShown <= 34 ? 3 : fpsShown <= 44 ? 2 : 1;
+            var jump = fpsShown <= 30 ? 4 : fpsShown <= 40 ? 3 : fpsShown <= 50 ? 2 : 1;
             perfTier = Math.min(PERF_MAX_TIER, perfTier + jump);
             perfGoodWindows = 0; perfCooldown = 3; /* ~1,2s pra assentar */
             applyGraphics();
@@ -16766,7 +17603,7 @@
     /* partida */
     if (state === "playing") {
       var prevMatchTime = matchTime;
-      matchTime -= dt;
+      matchTime += matchMode === "moba" ? dt : -dt; /* Cerco: crescente */
       [60, 30, 10].forEach(function (mark) {
         if (prevMatchTime > mark && matchTime <= mark) {
           if (matchMode === "ranked") {
@@ -16781,7 +17618,7 @@
           }
         }
       });
-      if (matchTime <= 0) { matchTime = 0; endMatch(null); }
+      if (matchMode !== "moba" && matchTime <= 0) { matchTime = 0; endMatch(null); }
       fighters.forEach(function (f) { updateFighter(f, dt); });
       updateLock(dt);
       for (var si = pendingStrikes.length - 1; si >= 0; si--) {
@@ -16806,6 +17643,7 @@
     }
     updateHealDrops(dt);
     torchFlames.forEach(function (fl, i) {
+      if (!fl.visible) return; /* chama fora da visão não anima */
       var bs = fl.userData.baseScale || 0.72;
       var flick = 1 + Math.sin(elapsed * 11 + i * 1.7) * 0.17 +
         Math.sin(elapsed * 19 + i) * 0.06;
@@ -16818,6 +17656,8 @@
         Math.sin(elapsed * 1.6) * 0.35;
     }
     arenaCrystals.forEach(function (cr, ci) {
+      if (matchMode === "moba" &&
+          dist2(cr.position.x, cr.position.z, camPos.x, camPos.z) > 58) return;
       cr.rotation.y += dt * (0.7 + ci * 0.05);
       cr.position.y = cr.userData.baseY + Math.sin(elapsed * 1.4 + ci * 1.1) * 0.55;
     });
@@ -16826,9 +17666,13 @@
     });
     arenaFx.update(dt);
     updateDmgNumbers(dt);
-    /* câmera inclinada estilo MOBA, movimentável:
-       gira ao redor do jogador (camYaw) e dá zoom (camDist) */
+    /* Câmera: nos modos de arena gira e dá zoom; no CERCO é FIXA
+       pra todo mundo — mesmo ângulo e mesma distância, sem câmera
+       livre pesando nem vantagem de visão. O minimapa conta o resto. */
     if (player) {
+      if (matchMode === "moba" && state === "playing") {
+        camYawTarget = 0; camDistTarget = 28;
+      }
       var vs2 = viewportSize();
       var aspect = vs2.w / vs2.h;
       var f2 = aspect < 0.75 ? 0.92 : aspect < 1.15 ? 1.0 : 0.94;
@@ -16851,6 +17695,543 @@
     renderer.render(arenaScene, camera);
   }
 
+  /* ================= CONTA, AMIGOS E ONLINE =================
+     Servidor: arena-do-folego-online (Render). Login visitante/Google
+     com termos, nome único e ID público do perfil (acc_...), presença,
+     amigos (busca por nome exato ou ID), grupo por sala e sala de
+     espera com bots completando. Sem servidor, o jogo segue offline
+     com o perfil do aparelho — nada aqui finge estar online. */
+  var ONLINE_API = "https://arena-do-folego-online.onrender.com";
+  var ONLINE_WS = "wss://arena-do-folego-online.onrender.com/ws";
+  var SESSION_KEY = "arenaFolegoSessionV1";
+  var session = null;          /* {token, account:{accountId,name,kind}} */
+  var serverInfo = null;       /* /health: online, googleLogin, termsVersion */
+  var onlineWs = null, onlineWsReady = false, wsReconnectT = null;
+  var groupRoom = null;        /* {code, players:[...]} */
+  var pendingInvite = null;    /* {from, roomCode} */
+  var queueActive = false;
+  var progressSyncT = null;
+
+  function loadSession() {
+    try {
+      var raw = window.localStorage.getItem(SESSION_KEY);
+      if (raw) { var d = JSON.parse(raw); if (d && d.token && d.account) session = d; }
+    } catch (e) { /* sem armazenamento */ }
+  }
+  function saveSession() {
+    try {
+      if (session) window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else window.localStorage.removeItem(SESSION_KEY);
+    } catch (e) { /* sem armazenamento */ }
+  }
+  function apiFetch(path, opts) {
+    opts = opts || {};
+    var headers = { "Content-Type": "application/json" };
+    if (session && session.token) headers.Authorization = "Bearer " + session.token;
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, opts.timeout || 20000) : null;
+    return fetch(ONLINE_API + path, {
+      method: opts.method || "GET", headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        return { code: r.status, json: j };
+      });
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function setMsg(id, text, good) {
+    var el = $(id); if (!el) return;
+    el.textContent = text || "";
+    el.className = "socialMsg" + (good ? " good" : "");
+  }
+  function refreshProfileChip() {
+    var chip = $("profileChip");
+    if (!chip) return;
+    $("profileChipDot").className =
+      "presenceDot" + (session && onlineWsReady ? " on" : "");
+    if (session && session.account) {
+      chip.hidden = false;
+      $("profileChipName").textContent = session.account.name;
+      $("profileChipId").textContent = session.account.accountId;
+    } else {
+      chip.hidden = false;
+      $("profileChipName").textContent = "Offline";
+      $("profileChipId").textContent = "toque pra entrar";
+    }
+    var logged = !!(session && session.account);
+    $("friendsLoggedOut").hidden = logged;
+    $("friendsLoggedIn").hidden = !logged;
+    if (logged) {
+      $("myProfileName").textContent = session.account.name +
+        (session.account.kind === "google" ? " · Google" : " · visitante");
+      $("myProfileId").textContent = "ID do perfil: " + session.account.accountId;
+    }
+  }
+  function refreshServerLine() {
+    var dot = $("loginServerDot"), txt = $("loginServerTxt");
+    if (serverInfo) {
+      dot.className = "presenceDot on";
+      txt.textContent = "Servidor no ar · " + serverInfo.online + " online agora";
+      $("friendsOnlineTxt").textContent =
+        serverInfo.online + " online · buscar por nome ou ID";
+      var gBtn = $("btnGoogleLogin");
+      if (!serverInfo.googleLogin) {
+        gBtn.textContent = "Entrar com Google (em breve)";
+      } else gBtn.textContent = "Entrar com Google";
+    } else {
+      dot.className = "presenceDot";
+      txt.textContent = "Servidor acordando ou sem conexão — dá pra jogar offline";
+      $("friendsOnlineTxt").textContent = "Buscar por nome ou ID do perfil";
+    }
+  }
+  function pollServer() {
+    apiFetch("/health", { timeout: 25000 }).then(function (r) {
+      if (r.code === 200 && r.json.ok) serverInfo = r.json;
+      else serverInfo = null;
+      refreshServerLine();
+    }).catch(function () { serverInfo = null; refreshServerLine(); });
+  }
+  /* ---------- progresso na nuvem ---------- */
+  function cloudProgressPayload() {
+    return { profile: {
+        gold: profile.gold, owned: profile.owned, equipped: profile.equipped,
+        selected: profile.selected, unlocked: profile.unlocked,
+        builds: profile.builds, buildsCustom: profile.buildsCustom,
+        teamForm: profile.teamForm },
+      ranked: rankedProgress };
+  }
+  function applyCloudProgress(p) {
+    if (!p || !p.profile) return false;
+    var cp = p.profile;
+    if (typeof cp.gold === "number") profile.gold = Math.max(0, Math.round(cp.gold));
+    if (cp.owned && typeof cp.owned === "object") profile.owned = cp.owned;
+    if (cp.equipped && typeof cp.equipped === "object") profile.equipped = cp.equipped;
+    if (Array.isArray(cp.unlocked)) profile.unlocked = cp.unlocked;
+    if (Array.isArray(cp.builds)) profile.builds = sanitizeBuilds(cp.builds);
+    profile.buildsCustom = !!cp.buildsCustom;
+    if (Array.isArray(cp.teamForm)) profile.teamForm = cp.teamForm;
+    if (typeof cp.selected === "number")
+      profile.selected = clamp(Math.round(cp.selected), 0, CHARS.length - 1);
+    if (p.ranked && typeof p.ranked === "object") {
+      rankedProgress = p.ranked; saveRankedProgress();
+    }
+    saveProfile();
+    selectedIdx = profile.selected;
+    selectChar(selectedIdx, false);
+    refreshGoldUI(); refreshModeUI(); updateMenuHero();
+    return true;
+  }
+  function syncProgressSoon() {
+    if (!session) return;
+    clearTimeout(progressSyncT);
+    progressSyncT = setTimeout(function () {
+      apiFetch("/me/progress", { method: "PUT",
+        body: { progress: cloudProgressPayload() } }).catch(function () {});
+    }, 1200);
+  }
+  function afterLogin(fromCloudChoice) {
+    saveSession(); refreshProfileChip();
+    $("loginOverlay").hidden = true;
+    connectOnlineWs();
+    loadFriends();
+    if (!fromCloudChoice) {
+      apiFetch("/me").then(function (r) {
+        if (r.code !== 200) return;
+        if (r.json.progress && r.json.progress.profile) {
+          /* nuvem tem progresso: ele manda (é a conta da pessoa) */
+          applyCloudProgress(r.json.progress);
+          toast("Progresso da conta carregado!", "teal");
+        } else {
+          syncProgressSoon(); /* conta nova: sobe o progresso do aparelho */
+        }
+      }).catch(function () {});
+    }
+  }
+  /* ---------- login ---------- */
+  function loginErrorText(code, err) {
+    if (err === "terms_required") return "Aceite os termos pra continuar.";
+    if (err === "name_taken") return "Esse nome já é de outro jogador. Escolha outro nome único.";
+    if (err === "name_reserved") return "Esse nome é reservado. Escolha outro.";
+    if (err === "invalid_name") return "Nome inválido: 3 a 20 letras/números, sem espaço (vale _ . -).";
+    if (err === "google_not_configured")
+      return "Login Google ainda não foi ligado no servidor (falta a chave do Google). Por enquanto, entra como visitante.";
+    return "Não deu pra entrar agora (servidor acordando?). Tenta de novo em instantes ou joga offline.";
+  }
+  function doGuestLogin() {
+    var name = $("loginName").value.trim();
+    if (!$("termsCheck").checked) { setMsg("loginMsg", loginErrorText(0, "terms_required")); return; }
+    if (name.length < 3) { setMsg("loginMsg", loginErrorText(0, "invalid_name")); return; }
+    var btn = $("btnGuestLogin");
+    btn.disabled = true; btn.textContent = "ENTRANDO… (servidor pode acordar)";
+    setMsg("loginMsg", "");
+    apiFetch("/auth/guest", { method: "POST", timeout: 45000,
+      body: { name: name, termsAccepted: true } }).then(function (r) {
+      btn.disabled = false; btn.textContent = "JOGAR COMO VISITANTE";
+      if (r.code === 201 && r.json.token) {
+        session = { token: r.json.token, account: r.json.account };
+        toast("Bem-vindo, " + session.account.name + "!", "teal");
+        afterLogin(false);
+      } else setMsg("loginMsg", loginErrorText(r.code, r.json.error));
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "JOGAR COMO VISITANTE";
+      setMsg("loginMsg", loginErrorText(0, "network"));
+    });
+  }
+  function doGoogleLogin() {
+    if (!$("termsCheck").checked) { setMsg("loginMsg", loginErrorText(0, "terms_required")); return; }
+    if (serverInfo && !serverInfo.googleLogin) {
+      setMsg("loginMsg", loginErrorText(501, "google_not_configured"));
+      return;
+    }
+    /* Com a chave configurada, o botão do Google entra aqui (GIS) e o
+       idToken vai pra POST /auth/google. Sem chave, nada é fingido. */
+    setMsg("loginMsg", loginErrorText(501, "google_not_configured"));
+  }
+  function doLogout() {
+    session = null; saveSession(); refreshProfileChip();
+    if (onlineWs) { try { onlineWs.close(); } catch (e) {} onlineWs = null; }
+    groupRoom = null; renderGroup();
+    setMsg("friendsMsg", "Você saiu da conta neste aparelho. Seu progresso local continua aqui.", true);
+  }
+  /* ---------- WebSocket: presença, grupo, fila, convites ---------- */
+  function connectOnlineWs() {
+    if (!session || onlineWs) return;
+    var ws;
+    try { ws = new WebSocket(ONLINE_WS); } catch (e) { return; }
+    onlineWs = ws; onlineWsReady = false;
+    ws.onopen = function () {
+      onlineWsReady = true;
+      ws.send(JSON.stringify({ type: "auth", token: session.token }));
+      ws.send(JSON.stringify({ type: "status" }));
+    };
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      handleOnlineMsg(m);
+    };
+    ws.onclose = function () {
+      if (onlineWs === ws) { onlineWs = null; onlineWsReady = false; }
+      if (session && !wsReconnectT) {
+        wsReconnectT = setTimeout(function () {
+          wsReconnectT = null; connectOnlineWs();
+        }, 6000);
+      }
+    };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+  }
+  function wsSend(obj) {
+    if (onlineWs && onlineWsReady) { onlineWs.send(JSON.stringify(obj)); return true; }
+    connectOnlineWs();
+    return false;
+  }
+  function handleOnlineMsg(m) {
+    if (m.type === "status" || m.type === "authed") {
+      if (serverInfo) serverInfo.online = m.online;
+      else serverInfo = { online: m.online, googleLogin: false };
+      refreshServerLine();
+    } else if (m.type === "party_invite") {
+      pendingInvite = m;
+      $("inviteTxt").innerHTML = "<b>" + escHtml(m.from && m.from.name) +
+        "</b> te convidou pro grupo <b>" + escHtml(m.roomCode) + "</b>.";
+      $("inviteBanner").hidden = false;
+      beep(880, 0.14, "triangle", 0.06, 1175);
+    } else if (m.type === "friend_update") {
+      loadFriends();
+      if (m.action === "request")
+        toast((m.from && m.from.name) + " quer ser seu amigo!", "teal");
+      else if (m.action === "accept")
+        toast((m.from && m.from.name) + " aceitou sua amizade!", "teal");
+    } else if (m.type === "joined" || m.type === "rejoined") {
+      groupRoom = { code: m.roomCode, players: (m.room && m.room.players) || [] };
+      renderGroup();
+      toast("Você entrou no grupo " + m.roomCode + "!", "teal");
+    } else if (m.type === "room") {
+      if (groupRoom && m.room && m.room.code === groupRoom.code) {
+        groupRoom.players = m.room.players || [];
+        renderGroup();
+      }
+    } else if (m.type === "queue_status") {
+      queueActive = true;
+      $("qOnline").textContent = m.online;
+      $("qInQueue").textContent = m.inQueue + "/" + m.needed;
+      $("qWaited").textContent = m.waitedSec + "s";
+      $("qBots").textContent = m.botsInSec + "s";
+      $("queueSub").textContent = "Você é o nº " + m.position +
+        " da sala · servidor arena-do-folego-online";
+    } else if (m.type === "match_found") {
+      queueActive = false;
+      $("queueOverlay").hidden = true;
+      toast("Partida encontrada! " + m.humans + " jogador(es) + " +
+        m.bots + " bot(s) completando.", "teal");
+      gameMode = "moba";
+      if (state !== "playing") startMatch();
+    } else if (m.type === "error") {
+      if (queueActive) setMsg("queueMsg", "Servidor respondeu: " + m.error);
+      else if (m.error === "room_not_found")
+        setMsg("friendsMsg", "Grupo não encontrado. Confere o código com seu amigo.");
+      else if (m.error === "match_already_started")
+        setMsg("friendsMsg", "Esse grupo já entrou em partida.");
+    }
+  }
+  /* ---------- amigos ---------- */
+  function friendRowHtml(p, actionsHtml) {
+    return '<div class="friendRow">' +
+      '<span class="presenceDot' + (p.online ? " on" : "") + '"></span>' +
+      '<div class="fWho"><b>' + escHtml(p.name) + '</b><span>' +
+      escHtml(p.accountId) + '</span></div>' +
+      '<span class="fState ' + (p.online ? "on" : "off") + '">' +
+      (p.online ? "ONLINE" : "OFFLINE") + '</span>' + actionsHtml + '</div>';
+  }
+  function friendsServerMissing() {
+    setMsg("friendsMsg",
+      "O servidor ainda não tem a parte de amigos publicada. " +
+      "Seu login e a sala de espera já funcionam; amigos ligam assim que o servidor atualizar.");
+  }
+  function loadFriends() {
+    if (!session) return;
+    apiFetch("/friends").then(function (r) {
+      if (r.code === 404) { friendsServerMissing(); return; }
+      if (r.code !== 200) return;
+      var reqs = r.json.requests || [], friends = r.json.friends || [];
+      $("friendRequestsWrap").hidden = !reqs.length;
+      $("friendRequests").innerHTML = reqs.map(function (p) {
+        return friendRowHtml(p,
+          '<button class="miniBtn" data-friend-accept="' + escHtml(p.accountId) + '">Aceitar</button>' +
+          '<button class="miniBtn soft" data-friend-decline="' + escHtml(p.accountId) + '">Recusar</button>');
+      }).join("");
+      $("friendsList").innerHTML = friends.length ? friends.map(function (p) {
+        return friendRowHtml(p,
+          (p.online
+            ? '<button class="miniBtn" data-friend-invite="' + escHtml(p.accountId) + '">Convidar</button>'
+            : '') +
+          '<button class="miniBtn danger" data-friend-remove="' + escHtml(p.accountId) + '">Remover</button>');
+      }).join("") : '<p class="emptyLine">Nenhum amigo ainda. Procure pelo nome exato ou ID do perfil aqui em cima.</p>';
+      wireFriendButtons();
+    }).catch(function () { /* offline: mantém a tela como está */ });
+  }
+  function friendAction(action, accountId, doneText) {
+    apiFetch("/friends/" + action, { method: "POST", body: { accountId: accountId } })
+      .then(function (r) {
+        if (r.code === 404 && r.json.error === "not_found") { friendsServerMissing(); return; }
+        if (r.code === 200) {
+          setMsg("friendsMsg", doneText, true);
+          $("friendSearchResult").innerHTML = "";
+          loadFriends();
+        } else setMsg("friendsMsg", "Não deu: " + (r.json.error || r.code));
+      }).catch(function () { setMsg("friendsMsg", "Sem conexão com o servidor agora."); });
+  }
+  function wireFriendButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-friend-accept]"), function (b) {
+      b.onclick = function () { friendAction("accept", b.getAttribute("data-friend-accept"), "Amizade aceita!"); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-friend-decline]"), function (b) {
+      b.onclick = function () { friendAction("decline", b.getAttribute("data-friend-decline"), "Pedido recusado."); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-friend-remove]"), function (b) {
+      b.onclick = function () { friendAction("remove", b.getAttribute("data-friend-remove"), "Amigo removido."); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-friend-invite]"), function (b) {
+      b.onclick = function () { inviteFriend(b.getAttribute("data-friend-invite")); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-friend-add]"), function (b) {
+      b.onclick = function () { friendAction("request", b.getAttribute("data-friend-add"), "Pedido de amizade enviado!"); };
+    });
+  }
+  function searchFriend() {
+    var q = $("friendSearchInput").value.trim();
+    if (!q) { setMsg("friendsMsg", "Digite o nome exato ou o ID do perfil (acc_…)."); return; }
+    setMsg("friendsMsg", "Procurando…", true);
+    apiFetch("/players/search?q=" + encodeURIComponent(q)).then(function (r) {
+      if (r.code === 404 && r.json.error === "not_found") { friendsServerMissing(); return; }
+      if (r.code === 404) {
+        $("friendSearchResult").innerHTML = "";
+        setMsg("friendsMsg", "Ninguém com esse nome exato ou ID. Confere a escrita — a busca é exata.");
+        return;
+      }
+      if (r.code !== 200) { setMsg("friendsMsg", "Não deu pra buscar agora."); return; }
+      var p = r.json.player;
+      setMsg("friendsMsg", "", true);
+      var action = p.state === "self" ? '<span class="fState on">É VOCÊ</span>'
+        : p.state === "friends" ? '<span class="fState on">JÁ É AMIGO</span>'
+        : p.state === "requested" ? '<span class="fState off">PEDIDO ENVIADO</span>'
+        : p.state === "incoming"
+          ? '<button class="miniBtn" data-friend-accept="' + escHtml(p.accountId) + '">Aceitar pedido</button>'
+          : '<button class="miniBtn" data-friend-add="' + escHtml(p.accountId) + '">Adicionar</button>';
+      $("friendSearchResult").innerHTML = friendRowHtml(p, action);
+      wireFriendButtons();
+    }).catch(function () { setMsg("friendsMsg", "Sem conexão com o servidor agora."); });
+  }
+  /* ---------- grupo ---------- */
+  function renderGroup() {
+    var codeEl = $("groupCode"), membersEl = $("groupMembers");
+    if (!codeEl) return;
+    if (groupRoom && groupRoom.code) {
+      codeEl.hidden = false;
+      codeEl.textContent = groupRoom.code;
+      $("groupHint").textContent = "Código do seu grupo — convide um amigo online ou passe o código pra ele entrar:";
+      membersEl.innerHTML = (groupRoom.players || []).map(function (p) {
+        return '<div class="friendRow"><span class="presenceDot' +
+          (p.connected ? " on" : "") + '"></span><div class="fWho"><b>' +
+          escHtml(p.name) + (p.isBot ? " · bot" : "") + '</b><span>Time ' +
+          (p.team === "blue" ? "azul" : "vermelho") + '</span></div></div>';
+      }).join("");
+    } else {
+      codeEl.hidden = true;
+      membersEl.innerHTML = "";
+      $("groupHint").textContent =
+        "Crie um grupo e convide um amigo online, ou entre com o código que ele te passar.";
+    }
+  }
+  function ensureGroup(cb) {
+    if (groupRoom && groupRoom.code) { cb(groupRoom.code); return; }
+    if (!wsSend({ type: "create_room", name: session.account.name,
+        character: CHARS[selectedIdx].id })) {
+      setMsg("friendsMsg", "Conectando no servidor… tenta de novo em instantes.");
+      return;
+    }
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      if (groupRoom && groupRoom.code) { clearInterval(iv); cb(groupRoom.code); }
+      else if (tries > 24) { clearInterval(iv);
+        setMsg("friendsMsg", "Servidor demorou pra criar o grupo. Tenta de novo."); }
+    }, 250);
+  }
+  function inviteFriend(accountId) {
+    ensureGroup(function (code) {
+      apiFetch("/party/invite", { method: "POST",
+        body: { accountId: accountId, roomCode: code } }).then(function (r) {
+        if (r.code === 200) setMsg("friendsMsg", "Convite enviado! Grupo " + code + ".", true);
+        else if (r.json.error === "friend_offline")
+          setMsg("friendsMsg", "Seu amigo ficou offline. Passa o código do grupo pra ele: " + code);
+        else if (r.code === 404 && r.json.error === "not_found")
+          setMsg("friendsMsg", "Convite direto ainda não está no servidor. Passa o código do grupo pra ele: " + code);
+        else setMsg("friendsMsg", "Não deu pra convidar: " + (r.json.error || r.code) +
+          ". Código do grupo: " + code);
+      }).catch(function () {
+        setMsg("friendsMsg", "Sem conexão. Código do grupo pra passar pra ele: " + code);
+      });
+    });
+  }
+  /* ---------- sala de espera ---------- */
+  function joinQueue() {
+    if (!session) { $("loginOverlay").hidden = false; return; }
+    connectOnlineWs();
+    $("queueOverlay").hidden = false;
+    setMsg("queueMsg", "");
+    $("qOnline").textContent = serverInfo ? serverInfo.online : "–";
+    $("qInQueue").textContent = "–";
+    $("qWaited").textContent = "0s";
+    $("qBots").textContent = "20s";
+    var sent = wsSend({ type: "join_queue", mode: "custom",
+      name: session.account.name, character: CHARS[selectedIdx].id });
+    if (!sent) {
+      setMsg("queueMsg", "Conectando no servidor (ele pode estar acordando)…");
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        if (onlineWsReady) {
+          clearInterval(iv);
+          wsSend({ type: "join_queue", mode: "custom",
+            name: session.account.name, character: CHARS[selectedIdx].id });
+          setMsg("queueMsg", "");
+        } else if (tries > 40) {
+          clearInterval(iv);
+          setMsg("queueMsg", "Servidor não respondeu. Fecha e tenta de novo, ou joga offline.");
+        }
+      }, 500);
+    }
+  }
+  function leaveQueue() {
+    queueActive = false;
+    wsSend({ type: "leave_queue" });
+    $("queueOverlay").hidden = true;
+  }
+  /* ---------- ligação com a tela ---------- */
+  function initSocial() {
+    loadSession();
+    refreshProfileChip();
+    renderGroup();
+    pollServer();
+    setInterval(pollServer, 30000);
+    if (session) { connectOnlineWs(); loadFriends(); }
+    else $("loginOverlay").hidden = false;
+    $("btnGuestLogin").addEventListener("click", doGuestLogin);
+    $("btnGoogleLogin").addEventListener("click", doGoogleLogin);
+    $("btnOfflinePlay").addEventListener("click", function () {
+      $("loginOverlay").hidden = true;
+      toast("Jogando offline neste aparelho.", "");
+    });
+    $("loginName").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") doGuestLogin();
+    });
+    $("profileChip").addEventListener("click", function () {
+      if (session) showScreen("friends");
+      else $("loginOverlay").hidden = false;
+    });
+    $("btnMenuFriends").addEventListener("click", function () {
+      beep(740, 0.09, "triangle", 0.05, 1040);
+      showScreen("friends");
+      if (session) loadFriends();
+    });
+    $("btnFriendsLogin").addEventListener("click", function () {
+      $("loginOverlay").hidden = false;
+    });
+    $("btnCopyMyId").addEventListener("click", function () {
+      if (!session) return;
+      var id = session.account.accountId;
+      function done() { setMsg("friendsMsg", "ID copiado: " + id, true); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id).then(done).catch(function () {
+          setMsg("friendsMsg", "Seu ID: " + id, true);
+        });
+      } else setMsg("friendsMsg", "Seu ID: " + id, true);
+    });
+    $("btnFriendSearch").addEventListener("click", searchFriend);
+    $("friendSearchInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") searchFriend();
+    });
+    $("btnCreateGroup").addEventListener("click", function () {
+      ensureGroup(function (code) {
+        setMsg("friendsMsg", "Grupo criado! Código: " + code, true);
+      });
+    });
+    $("btnJoinGroup").addEventListener("click", function () {
+      var code = $("groupJoinInput").value.trim().toUpperCase();
+      if (code.length < 4) { setMsg("friendsMsg", "Digite o código do grupo."); return; }
+      if (!wsSend({ type: "join_room", roomCode: code,
+          name: session.account.name, character: CHARS[selectedIdx].id })) {
+        setMsg("friendsMsg", "Conectando no servidor… tenta de novo em instantes.");
+      }
+    });
+    $("btnGroupQueue").addEventListener("click", joinQueue);
+    $("btnLeaveQueue").addEventListener("click", leaveQueue);
+    $("btnLogout").addEventListener("click", doLogout);
+    $("btnInviteAccept").addEventListener("click", function () {
+      $("inviteBanner").hidden = true;
+      if (!pendingInvite) return;
+      showScreen("friends");
+      wsSend({ type: "join_room", roomCode: pendingInvite.roomCode,
+        name: session.account.name, character: CHARS[selectedIdx].id });
+      pendingInvite = null;
+    });
+    $("btnInviteDecline").addEventListener("click", function () {
+      $("inviteBanner").hidden = true;
+      pendingInvite = null;
+    });
+    var onlineBtn = $("btnOnlineQueue");
+    if (onlineBtn) onlineBtn.addEventListener("click", joinQueue);
+  }
+
   /* ================= INÍCIO ================= */
   lobbyModels.forEach(function (lm, i) {
     refreshLobbyTargets();
@@ -16863,6 +18244,7 @@
   selectChar(selectedIdx, false);
   refreshModeUI();
   showScreen("menu");
+  initSocial();
   layoutLobby();
   resize();
   updateOrientation();
