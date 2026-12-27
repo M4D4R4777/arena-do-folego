@@ -9019,7 +9019,7 @@
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else if (gameMode === "moba") {
-      desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: mapa <b>quadrado</b>, sua base num canto e a inimiga no oposto. <b>Rota de cima e de baixo</b> contornam as bordas, o <b>meio</b> corta a diagonal e o <b>rio</b> cruza a selva. Soldados intercalados marcham pela estrada <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma rota pra expor o <b>núcleo</b>. Estradas largas de areia com <b>muros nas laterais</b> e aberturas pra selva, base com muro na frente e portões nas saídas das rotas, rio só dentro da selva (<b>quem anda na água fica lento</b>) e matos dentro da selva pra emboscada. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b>: farmando onda, monstro, torre e dragão você sobe devagar — nível + itens da loja dão a força pra derrubar tropas, torres e, em trio, o dragão. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. <b>Lobos e golem</b> da selva dão buff, mas têm território: saiu da região deles, eles voltam e se regeneram. O <b>dragão</b> do fosso do rio nasce aos 55s e <b>volta a cada 1 minuto</b>. Matando soldado, monstro, torre e dragão você ganha <b>ouro da partida</b> — toque no ouro junto do minimapa e compre itens (dano, magia, vampirismo, corta-cura, velocidade) na <b>mini-loja</b>. Os <b>bots jogam com estratégia</b>: avançam com a onda, focam a torre quando os soldados tankam, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam o dragão — a partida progride mesmo sem você. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
+      desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: mapa <b>quadrado</b>, sua base num canto e a inimiga no oposto. <b>Rota de cima e de baixo</b> contornam as bordas, o <b>meio</b> corta a diagonal e o <b>rio</b> cruza a selva. Soldados intercalados marcham pela estrada <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma rota pra expor o <b>núcleo</b>. Estradas largas de areia com <b>muros grossos de pedra nas laterais</b> (ombro baixo pra estrada, crista alta pra selva) e aberturas pra selva, base com muro de pedra na frente e portões nas saídas das rotas, rio só dentro da selva (<b>quem anda na água fica lento</b>) e matos dentro da selva pra emboscada. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b>: farmando onda, monstro, torre e dragão você sobe devagar — nível + itens da loja dão a força pra derrubar tropas, torres e, em trio, o dragão. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. <b>Lobos e golem</b> da selva dão buff, mas têm território: saiu da região deles, eles voltam e se regeneram. O <b>dragão</b> do fosso do rio nasce aos 55s e <b>volta a cada 1 minuto</b>. Matando soldado, monstro, torre e dragão você ganha <b>ouro da partida</b> — toque no ouro junto do minimapa e compre itens (dano, magia, vampirismo, corta-cura, velocidade) na <b>mini-loja</b>. Os <b>bots jogam com estratégia</b>: avançam com a onda, focam a torre quando os soldados tankam, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam o dragão — a partida progride mesmo sem você. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO CERCO 3V3";
     } else {
       desc = "<b>10 lutadores</b> por 3 minutos no andar " + floor + ". Só o <b>top 3 sobe</b> de andar.";
@@ -10116,51 +10116,78 @@
   var MOBA_SCALE = 1.75;
   var MOBA_GATES = []; /* aberturas dos muros (bots passam por elas) */
   /* MUROS DO CERCO (pedido do Daniel): nenhum muro atravessado nas
-     estradas. Muros seguem as LATERAIS internas das rotas (a 6,9m
-     do centro da estrada, fora da areia) com aberturas de 5,5m pra
-     entrar na selva; a frente de cada base é fechada por muros nas
-     cunhas entre as rotas, ligando os muros laterais — as 3 saídas
-     (cima/meio/baixo) ficam abertas como portões. Colisão real:
-     lutador, criatura, projétil e linha de visão usam `walls`. */
+     estradas. Muros de PEDRA GROSSOS (2,85m = 3x o muro fino de
+     0,95m) seguem as LATERAIS internas das rotas: a linha central
+     recuou pra 7,85m do centro da estrada, então a face do lado da
+     estrada continua no mesmo lugar de antes (6,42m, fora da areia
+     de 5,75m) e a grossura cresce pra dentro da selva. Aberturas
+     de 7,1m pra entrar na selva (mais largas que antes pra
+     compensar a colisão grossa: o corredor livre pro lutador é o
+     mesmo). A ALTURA difere por lado da rota: ombro baixo do lado
+     da estrada, crista alta do lado da selva — e o meio é mais
+     imponente que cima/baixo. A frente de cada base é fechada por
+     muros nas cunhas entre as rotas, ligando os muros laterais —
+     as 3 saídas (cima/meio/baixo) ficam abertas como portões.
+     Colisão real: lutador, criatura, projétil e linha de visão
+     (névoa lanterna) usam `walls`.
+     Tupla: [x1,z1,x2,z2, alturaEstrada, postes, alturaSelva, lado]
+     lado = sinal da normal (-uz,ux) que aponta pra selva/campo. */
   function mobaWallSegments() {
     var walls = [], gates = [];
     var L = 27 * MOBA_SCALE;        /* centro das estradas da borda */
-    var W = L - 6.9;                /* linha do muro lateral interno */
-    function run(x1, z1, x2, z2, gapDists) {
+    var W = L - 7.85;               /* linha central do muro grosso */
+    function run(x1, z1, x2, z2, gapDists, hRoad, hJungle, side) {
       var dx = x2 - x1, dz = z2 - z1;
       var len = Math.sqrt(dx * dx + dz * dz), ux = dx / len, uz = dz / len;
       var cuts = [0];
       (gapDists || []).forEach(function (gd) {
-        cuts.push(gd - 2.75, gd + 2.75);
+        cuts.push(gd - 3.55, gd + 3.55);
         gates.push({ x: x1 + ux * gd, z: z1 + uz * gd });
       });
       cuts.push(len);
       for (var i = 0; i + 1 < cuts.length; i += 2) {
         if (cuts[i + 1] - cuts[i] < 1.2) continue;
         walls.push([x1 + ux * cuts[i], z1 + uz * cuts[i],
-                    x1 + ux * cuts[i + 1], z1 + uz * cuts[i + 1], 2.3, 1]);
+                    x1 + ux * cuts[i + 1], z1 + uz * cuts[i + 1],
+                    hRoad, 1, hJungle, side]);
       }
     }
     /* rota de cima: lateral interna do trecho vertical + do topo,
-       encontrando no canto (a estrada dobra por dentro do muro) */
-    run(-W, 28, -W, -W, [16, 36, 56]);          /* aberturas z=12,-8,-28 */
-    run(-W, -W, 30, -W, [12.35, 32.35, 52.35]); /* aberturas x=-28,-8,12 */
+       encontrando no canto (a estrada dobra por dentro do muro);
+       selva fica pra dentro do quadrado (lado +1 nos dois trechos) */
+    run(-W, 28, -W, -W, [16, 36, 56], 2.0, 3.1, 1);
+    /* ponta em 28,5 (não 30): com a grossura nova, a face não
+       invade a areia da diagonal perto da base vermelha */
+    run(-W, -W, 28.5, -W, [12.35, 32.35, 52.35], 2.0, 3.1, 1);
     /* rota de baixo (espelho 180 graus) */
-    run(W, -28, W, W, [16, 36, 56]);            /* aberturas z=-12,8,28 */
-    run(W, W, -30, W, [12.35, 32.35, 52.35]);   /* aberturas x=28,8,-12 */
-    /* rota do meio: muros dos dois lados da diagonal */
-    var o = 6.9 / Math.SQRT2, d = 1 / Math.SQRT2;
+    run(W, -28, W, W, [16, 36, 56], 2.0, 3.1, 1);
+    run(W, W, -28.5, W, [12.35, 32.35, 52.35], 2.0, 3.1, 1);
+    /* rota do meio: muros dos dois lados da diagonal, mais altos;
+       a selva de cada muro é o lado de fora da diagonal */
+    var o = 7.85 / Math.SQRT2, d = 1 / Math.SQRT2;
     [-1, 1].forEach(function (side) {
       var cx = side * o, cz = side * o;
       run(cx - 44 * d, cz + 44 * d, cx + 44 * d, cz - 44 * d,
-          [11, 27.5, 44, 60.5, 77]);            /* aberturas s=-33..33 */
+          [11, 27.5, 44, 60.5, 77], 2.3, 3.6, side);
     });
     /* frente das bases: cunhas entre as rotas ligando os muros
-       laterais; portões = as próprias saídas das 3 rotas */
-    walls.push([-W, 28, -36, 26.2, 2.5, 1]);    /* base azul, cima/meio */
-    walls.push([-26.2, 36, -30, W, 2.5, 1]);    /* base azul, meio/baixo */
-    walls.push([W, -28, 36, -26.2, 2.5, 1]);    /* base vermelha */
-    walls.push([26.2, -36, 30, -W, 2.5, 1]);
+       laterais; portões = as próprias saídas das 3 rotas. Crista
+       alta virada pro campo (longe da base), ombro baixo pra base */
+    function baseWall(x1, z1, x2, z2) {
+      var dx = x2 - x1, dz = z2 - z1;
+      var len = Math.sqrt(dx * dx + dz * dz);
+      var nx = -dz / len, nz = dx / len;
+      var mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+      var side = (nx * -mx + nz * -mz) >= 0 ? 1 : -1; /* pro centro */
+      walls.push([x1, z1, x2, z2, 2.6, 1, 3.9, side]);
+    }
+    /* pontas junto ao meio recuadas 0,35m pra face grossa não
+       invadir a areia da diagonal (a cápsula de colisão ainda
+       encosta no muro do meio: sem fresta) */
+    baseWall(-W, 28, -36.35, 25.85);   /* base azul, cima/meio */
+    baseWall(-25.85, 36.35, -28.5, W); /* base azul, meio/baixo */
+    baseWall(W, -28, 36.35, -25.85);   /* base vermelha */
+    baseWall(25.85, -36.35, 28.5, -W);
     [[-L, 30], [-35.4, 35.4], [-30, L],
      [L, -30], [35.4, -35.4], [30, -L]].forEach(function (g) {
       gates.push({ x: g[0], z: g[1] });
@@ -10586,6 +10613,38 @@
   function arenaWallTexture(theme) {
     var c = document.createElement("canvas"); c.width = 256; c.height = 128;
     var g = c.getContext("2d");
+    if (theme.square) {
+      /* Cerco: blocos GRANDES de pedra aparelhada, junta escura
+         funda, musgo na base e lascas — muro de fortaleza, sem
+         faixa dourada nem runa (o acabamento é a crista de pedra) */
+      g.fillStyle = "#232b26"; g.fillRect(0, 0, 256, 128); /* junta */
+      var brows = 3, brh = 128 / brows;
+      for (var br = 0; br < brows; br++) {
+        for (var bi = -1; bi < 3; bi++) {
+          var bx = bi * 96 + (br % 2) * 48, by = br * brh;
+          g.fillStyle = theme.wallStone[(br * 2 + bi + 8) % 4];
+          g.fillRect(bx + 4, by + 4, 88, brh - 8);
+          g.fillStyle = "rgba(255,255,255,.13)";
+          g.fillRect(bx + 4, by + 4, 88, 6);          /* luz no topo */
+          g.fillStyle = "rgba(0,0,0,.30)";
+          g.fillRect(bx + 4, by + brh - 11, 88, 7);   /* sombra embaixo */
+          g.fillStyle = "rgba(0,0,0,.16)";            /* lasca/canto */
+          g.fillRect(bx + 4, by + 4, 7, brh - 8);
+          g.fillStyle = "rgba(255,255,255,.06)";      /* veio da pedra */
+          g.fillRect(bx + 18 + ((br * 37 + bi * 53) % 50), by + 12, 26, 3);
+        }
+      }
+      for (var ms = 0; ms < 46; ms++) {               /* musgo na base */
+        g.fillStyle = ms % 3 ? "rgba(34,197,94,.20)" : "rgba(21,101,52,.28)";
+        var mx2 = (ms * 61) % 256, my2 = 96 + (ms * 29) % 30;
+        g.beginPath(); g.arc(mx2, my2, 3 + (ms % 4) * 1.6, 0, 7); g.fill();
+      }
+      g.fillStyle = "rgba(0,0,0,.38)"; g.fillRect(0, 116, 256, 12);
+      var btex = new THREE.CanvasTexture(c);
+      btex.encoding = THREE.sRGBEncoding;
+      btex.wrapS = THREE.RepeatWrapping;
+      return btex;
+    }
     g.fillStyle = theme.wallBase; g.fillRect(0, 0, 256, 128);
     var rows = 4, rh = 128 / rows;
     for (var r = 0; r < rows; r++) {
@@ -10917,26 +10976,64 @@
        posições e colisões são exatamente as de sempre, só o
        acabamento mudou: pedra desenhada, trim dourado e poste
        com gema nas pontas das retas. */
-    var trimGeo = new THREE.BoxGeometry(1, 0.28, 1.08);
+    var trimGeo = new THREE.BoxGeometry(1, 0.28, 1);
     var trimList = [], postList = [];
-    function addWall(x1, z1, x2, z2, h, posts) {
+    /* h = altura do lado da estrada; hHigh = crista do lado da
+       selva (só Cerco); side = sinal da normal que aponta pra selva.
+       Cerco: corpo de pedra 2,85m de grossura (3x o muro fino das
+       arenas), rodapé mais largo rente ao chão e crista recuada
+       pro lado da selva — perfil em degrau: ombro baixo pra
+       estrada, parede alta pra selva. Colisão r=1,42 acompanha a
+       grossura (face visual e colisão no mesmo lugar). */
+    function addWall(x1, z1, x2, z2, h, posts, hHigh, side) {
       var len = dist2(x1, z1, x2, z2);
-      var geo = new THREE.BoxGeometry(len, h || 2.25, 0.95);
-      var uv = geo.attributes.uv;
-      for (var u = 0; u < uv.count; u++) uv.setX(u, uv.getX(u) * Math.max(1, len / 4.5));
-      var wall = new THREE.Mesh(geo, wallMat);
-      wall.position.set((x1 + x2) / 2, (h || 2.25) / 2, (z1 + z2) / 2);
-      wall.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
-      /* muros longos do Cerco no celular: sem sombra projetada
-         (FPS), recebendo sombra normalmente */
-      wall.castShadow = !(theme.square && IS_MOBILE);
-      wall.receiveShadow = true;
-      mapGroup.add(wall);
-      wallMeshes.push({ mesh: wall, x: (x1 + x2) / 2, z: (z1 + z2) / 2, len: len });
-      trimList.push({ x: (x1 + x2) / 2, y: (h || 2.25) + 0.12, z: (z1 + z2) / 2,
-        ry: wall.rotation.y, len: len });
-      if (posts) { postList.push([x1, z1, h || 2.25]); postList.push([x2, z2, h || 2.25]); }
-      walls.push({ x1: x1, z1: z1, x2: x2, z2: z2, r: 0.62 });
+      var hh = h || 2.25;
+      var thick = theme.square ? 2.85 : 0.95;
+      var mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+      var ry = -Math.atan2(z2 - z1, x2 - x1);
+      var nx = -(z2 - z1) / len, nz = (x2 - x1) / len; /* normal */
+      var sd = side || 1;
+      function stoneBox(blen, bh, bdepth, mat2, off, y) {
+        var bgeo = new THREE.BoxGeometry(blen, bh, bdepth);
+        var buv = bgeo.attributes.uv;
+        for (var u2 = 0; u2 < buv.count; u2++)
+          buv.setX(u2, buv.getX(u2) * Math.max(1, blen / 5.5));
+        var bm = new THREE.Mesh(bgeo, mat2);
+        bm.position.set(mx + nx * sd * off, y, mz + nz * sd * off);
+        bm.rotation.y = ry;
+        /* muros longos do Cerco no celular: sem sombra projetada
+           (FPS), recebendo sombra normalmente */
+        bm.castShadow = !(theme.square && IS_MOBILE);
+        bm.receiveShadow = true;
+        mapGroup.add(bm);
+        wallMeshes.push({ mesh: bm, x: mx, z: mz, len: len });
+        return bm;
+      }
+      stoneBox(len, hh, thick, wallMat, 0, hh / 2);
+      var topH = hh, trimOff = 0, trimDepth = 1.08;
+      if (theme.square) {
+        /* rodapé: 3,3m de largura, face da estrada alinhada com o
+           corpo (cresce só pra selva, não invade a areia) */
+        stoneBox(len, 0.55, 3.3, stoneDarkMat, 0.225, 0.275);
+        if (hHigh && hHigh > hh) {
+          /* crista: 1,5m de profundidade encostada na face da
+             selva, subindo do ombro até hHigh */
+          stoneBox(len, hHigh - hh, 1.5, wallMat, thick / 2 - 0.75,
+                   (hh + hHigh) / 2);
+          topH = hHigh;
+          trimOff = thick / 2 - 0.75;
+          trimDepth = 1.78; /* tampa de pedra com beiral */
+        }
+      }
+      trimList.push({ x: mx + nx * sd * trimOff, y: topH + 0.12,
+        z: mz + nz * sd * trimOff, ry: ry, len: len, depth: trimDepth });
+      if (posts) {
+        var pScale = theme.square ? 2.3 : 1;
+        postList.push([x1, z1, topH, pScale]);
+        postList.push([x2, z2, topH, pScale]);
+      }
+      walls.push({ x1: x1, z1: z1, x2: x2, z2: z2,
+                   r: theme.square ? 1.42 : 0.62 });
     }
     function addCurvedWall(cx, cz, radius, a0, a1) {
       var steps = 5, prev = null;
@@ -10949,14 +11046,16 @@
     }
     theme.walls.forEach(function (w) {
       if (w[0] === "arc") addCurvedWall(w[1], w[2], w[3], w[4], w[5]);
-      else addWall(w[0], w[1], w[2], w[3], w[4], !!w[5]);
+      else addWall(w[0], w[1], w[2], w[3], w[4], !!w[5], w[6], w[7]);
     });
-    /* trims dourados e postes: instanciados, um desenho cada */
-    var trims = new THREE.InstancedMesh(trimGeo, goldMat, trimList.length);
+    /* tampas e postes: instanciados, um desenho cada. No Cerco a
+       tampa é pedra escura sobre a crista; nas arenas, trim dourado */
+    var trims = new THREE.InstancedMesh(trimGeo,
+      theme.square ? stoneDarkMat : goldMat, trimList.length);
     trimList.forEach(function (t, idx) {
       dummy.position.set(t.x, t.y, t.z);
       dummy.rotation.set(0, t.ry, 0);
-      dummy.scale.set(t.len, 1, 1);
+      dummy.scale.set(t.len, 1, t.depth || 1.08);
       dummy.updateMatrix();
       trims.setMatrixAt(idx, dummy.matrix);
     });
@@ -10966,17 +11065,19 @@
     var postGems = new THREE.InstancedMesh(
       new THREE.OctahedronGeometry(0.24), gemMat, postList.length);
     postList.forEach(function (pt, idx) {
+      var ps = pt[3] || 1; /* Cerco: pilar de pedra grosso */
       dummy.rotation.set(0, 0, 0);
       dummy.position.set(pt[0], (pt[2] + 0.55) / 2, pt[1]);
-      dummy.scale.set(1, pt[2] + 0.55, 1);
+      dummy.scale.set(ps, pt[2] + 0.55, ps);
       dummy.updateMatrix();
       posts.setMatrixAt(idx, dummy.matrix);
       dummy.position.set(pt[0], pt[2] + 0.85, pt[1]);
-      dummy.scale.set(1, 1, 1);
+      var gs = ps > 1 ? ps * 0.7 : 1;
+      dummy.scale.set(gs, gs, gs);
       dummy.updateMatrix();
       postGems.setMatrixAt(idx, dummy.matrix);
     });
-    posts.castShadow = true;
+    posts.castShadow = !(theme.square && IS_MOBILE);
     mapGroup.add(posts); mapGroup.add(postGems);
 
     /* ---- Matos de emboscada ----
@@ -16359,7 +16460,7 @@
       var blockedByWall = false;
       for (var wi4 = 0; wi4 < walls.length; wi4++) {
         var w4 = walls[wi4];
-        if (segSegDist(f.x, f.z, tx, tz, w4.x1, w4.z1, w4.x2, w4.z2) < 0.95) {
+        if (segSegDist(f.x, f.z, tx, tz, w4.x1, w4.z1, w4.x2, w4.z2) < w4.r * 0.92) {
           blockedByWall = true; break;
         }
       }
