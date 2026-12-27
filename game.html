@@ -837,9 +837,71 @@
   }
   .coin::after { content:""; position:absolute; inset:6px; border-radius:50%;
     border:2px solid rgba(146,64,14,.65); }
-  #goldChipMenu { position:absolute; top:calc(14px + env(safe-area-inset-top,0px));
+  #walletChips { position:absolute; top:calc(14px + env(safe-area-inset-top,0px));
     /* espaço pra engrenagem de configurações no canto direito */
-    right:calc(74px + env(safe-area-inset-right,0px)); }
+    right:calc(74px + env(safe-area-inset-right,0px));
+    display:flex; gap:8px; align-items:center; pointer-events:auto; }
+  .gemChip { cursor:pointer; font-family:inherit;
+    background:linear-gradient(180deg, rgba(49,10,101,.9), rgba(30,7,64,.94));
+    border-color:rgba(192,132,252,.7); color:#e9d5ff; }
+  .gemChip small { color:#c084fc; }
+  .gemIcon { width:20px; height:20px; flex:none;
+    background:linear-gradient(145deg,#67e8f9,#a855f7 60%,#ec4899);
+    clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);
+    filter:drop-shadow(0 2px 5px rgba(168,85,247,.65)); }
+  .gemChip .plus { background:#a855f7; color:#fff; border-radius:50%;
+    width:19px; height:19px; display:grid; place-items:center;
+    font-size:15px; line-height:1; font-weight:900; }
+  /* loja de gemas (PicPay Pix) dentro da Loja */
+  #gemShop { margin:0 0 14px; padding:12px; border-radius:16px;
+    background:linear-gradient(180deg, rgba(88,28,135,.42), rgba(30,7,64,.35));
+    border:1.5px solid rgba(192,132,252,.55); color:#e9d5ff; }
+  #gemShop h3 { margin:0 0 4px; font-size:17px; }
+  #gemShop .gemNotice { font-size:12px; font-weight:700; color:#fde68a; margin:4px 0 8px; }
+  #gemPackages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .gemPack { cursor:pointer; font-family:inherit; text-align:center; color:#fff;
+    background:rgba(255,255,255,.08); border:2px solid rgba(192,132,252,.4);
+    border-radius:14px; padding:10px 6px; font-weight:800; }
+  .gemPack.sel { border-color:#e9d5ff; background:rgba(168,85,247,.35);
+    box-shadow:0 0 14px rgba(168,85,247,.55); }
+  .gemPack .gpGems { display:block; font-size:17px; }
+  .gemPack .gpPrice { display:block; font-size:13px; color:#fde68a; margin-top:2px; }
+  .gemPack .gpBadge { display:block; font-size:10px; color:#67e8f9;
+    text-transform:uppercase; letter-spacing:.08em; margin-top:2px; }
+  #gemBuyer { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  #gemBuyer label { font-size:11px; font-weight:800; color:#d8b4fe; display:block; }
+  #gemBuyer input { width:100%; box-sizing:border-box; margin-top:3px;
+    padding:9px 10px; border-radius:10px; border:1.5px solid rgba(192,132,252,.5);
+    background:rgba(10,6,24,.75); color:#fff; font-family:inherit; font-size:14px; }
+  #gemPrivacy { font-size:11px; line-height:1.45; color:#c4b5fd; margin:9px 0; }
+  #gemPrivacy label { display:flex; gap:7px; align-items:flex-start; cursor:pointer; }
+  #btnBuyGems { width:100%; min-height:46px; border:0; border-radius:13px;
+    cursor:pointer; font-family:inherit; font-weight:900; font-size:16px;
+    background:linear-gradient(180deg,#c084fc,#7e22ce); color:#fff;
+    box-shadow:0 4px 0 #581c87; }
+  #btnBuyGems:disabled { opacity:.5; cursor:default; box-shadow:none; }
+  #gemOrder { margin-top:11px; text-align:center; }
+  #gemOrder img { width:min(210px,60%); border-radius:12px; background:#fff; padding:6px; }
+  #gemCopyPaste { width:100%; box-sizing:border-box; margin-top:8px; padding:9px;
+    border-radius:10px; border:1.5px solid rgba(192,132,252,.5);
+    background:rgba(10,6,24,.75); color:#e9d5ff; font-size:11px; }
+  #gemStatus { font-weight:900; font-size:13.5px; margin:8px 0 0; color:#5eead4; }
+  .priceTag.gemTag { color:#e9d5ff; }
+  #redeemBox { margin:0 0 14px; padding:12px; border-radius:16px;
+    background:linear-gradient(180deg, rgba(19,78,74,.5), rgba(4,47,46,.35));
+    border:1.5px solid rgba(94,234,212,.5); color:#ccfbf1; }
+  #redeemBox h3 { margin:0 0 4px; font-size:16px; }
+  #redeemBox p { font-size:12px; font-weight:700; color:#99f6e4; margin:0 0 9px; }
+  #redeemRow { display:flex; gap:8px; }
+  #redeemInput { flex:1; min-width:0; box-sizing:border-box; padding:11px 12px;
+    border-radius:11px; border:1.5px solid rgba(94,234,212,.55);
+    background:rgba(6,24,23,.8); color:#fff; font-family:inherit;
+    font-size:15px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+  #btnRedeem { border:0; border-radius:11px; cursor:pointer; font-family:inherit;
+    font-weight:900; font-size:15px; padding:0 18px; color:#042f2e;
+    background:linear-gradient(180deg,#5eead4,#0d9488); box-shadow:0 4px 0 #115e59; }
+  #btnRedeem:disabled { opacity:.5; box-shadow:none; }
+  #redeemStatus { font-weight:900; font-size:13px; margin:9px 0 0; color:#5eead4; }
   #menuHero {
     position:absolute; left:calc(20px + env(safe-area-inset-left,0px));
     bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -1176,19 +1238,34 @@
     .skinCharChip { width:33px; height:33px; font-size:14px; }
   }
   @container (min-aspect-ratio: 1/1) and (max-height: 620px) and (max-width: 1100px) {
-    #menuBtns { width:min(300px,42cqw); gap:9px; }
-    .menuBtn { padding:10px 14px; border-radius:16px; }
-    .menuBtn .mIcon { width:42px; height:42px; border-radius:13px; }
+    /* A coluna de botoes mora ABAIXO da faixa do topo (ouro +
+       engrenagem, ~50px): centralizar em 52% fazia o JOGAR subir
+       e cobrir o contador de ouro no celular deitado. Com topo e
+       base reservados, ela centraliza no espaco que sobra e os
+       botoes encolhem um pouco em telas mais baixas. */
+    #menuBtns { width:min(300px,42cqw); gap:clamp(6px,2.5cqh,9px);
+      top:calc(58px + env(safe-area-inset-top,0px));
+      bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      transform:none; justify-content:center; }
+    .menuBtn { flex:0 1 auto; min-height:0;
+      padding:clamp(7px,2.4cqh,10px) 14px; border-radius:16px; }
+    .menuBtn .mIcon { width:clamp(36px,12cqh,42px); height:clamp(36px,12cqh,42px);
+      border-radius:13px; }
     .menuBtn .mIcon svg { width:23px; height:23px; }
-    .menuBtn strong { font-size:22px; }
-    .menuBtn.play { padding:14px; }
-    .menuBtn.play strong { font-size:32px; }
-    .menuBtn.play .mIcon { width:50px; height:50px; }
-    .menuBtn small { font-size:11px; margin-top:2px; }
+    .menuBtn strong { font-size:clamp(18px,6.2cqh,22px); }
+    .menuBtn.play { padding:clamp(9px,3.4cqh,14px) 14px; }
+    .menuBtn.play strong { font-size:clamp(26px,9cqh,32px); }
+    .menuBtn.play .mIcon { width:clamp(42px,14.5cqh,50px);
+      height:clamp(42px,14.5cqh,50px); }
+    .menuBtn small { font-size:clamp(10px,3.2cqh,11px); margin-top:2px; }
     #menuHero { bottom:14px; left:14px; }
     #menuCharName { font-size:30px; }
-        #menuBtns { top:52%; }
-    #goldChipMenu { top:10px; right:62px; font-size:15px; padding:5px 13px 5px 7px; }
+    #walletChips { top:calc(10px + env(safe-area-inset-top,0px));
+      right:calc(62px + env(safe-area-inset-right,0px)); }
+    #walletChips .goldChip { font-size:14px; padding:5px 11px 5px 7px; gap:6px; }
+    #walletChips .coin { width:21px; height:21px; }
+    #gemPackages { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #gemBuyer { grid-template-columns:1fr 1fr; }
     .panelHead { margin-bottom:8px; }
     .panelHead h2 { font-size:23px; }
     .backBtn { width:37px; height:37px; }
@@ -1781,7 +1858,13 @@
 
     <!-- Tela inicial limpa: personagem em destaque + 3 botões -->
     <div id="mainMenu">
-      <span class="goldChip" id="goldChipMenu"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span>
+      <span id="walletChips">
+        <span class="goldChip" id="goldChipMenu"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span>
+        <button class="goldChip gemChip" id="gemChipMenu" type="button"
+          aria-label="Suas gemas — abrir a loja de gemas">
+          <span class="gemIcon"></span><b class="gemVal">0</b><small>gemas</small><span class="plus">+</span>
+        </button>
+      </span>
       <button id="profileChip" type="button" aria-label="Sua conta e amigos">
         <span class="presenceDot" id="profileChipDot"></span>
         <span class="pName" id="profileChipName">Offline</span>
@@ -1804,7 +1887,7 @@
         </button>
         <button class="menuBtn shop" id="btnMenuShop" type="button">
           <span class="mIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l1.2-3.5h13.6L20 8c0 1.7-1.3 3-3 3-1.2 0-2.2-.7-2.7-1.7C13.8 10.3 12.9 11 12 11s-1.8-.7-2.3-1.7C9.2 10.3 8.2 11 7 11 5.3 11 4 9.7 4 8z"/><path d="M5.5 11.5V20h13v-8.5M9.5 20v-5h5v5"/></svg></span>
-          <span><strong>LOJA</strong><small>Skins com o ouro das partidas</small></span>
+          <span><strong>LOJA</strong><small>Skins com ouro e gemas</small></span>
         </button>
         <button class="menuBtn friends" id="btnMenuFriends" type="button">
           <span class="mIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.2 2.8-4.8 5.5-4.8s4.8 1.6 5.5 4.8"/><circle cx="17.2" cy="9.2" r="2.6"/><path d="M16.4 14.9c2.3.2 3.7 1.7 4.2 4.1"/></svg></span>
@@ -1933,10 +2016,52 @@
       <!-- Loja -->
       <section id="screenShop" class="screenSection" hidden aria-label="Loja de skins">
         <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Loja de skins</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
-        <p class="screenHint">Vitrine de <b>compras</b> com ouro ganho jogando. Toque numa skin pra <b>provar no boneco</b> antes de comprar — o que falta pra sua coleção fica em destaque.</p>
+        <p class="screenHint">Vitrine de <b>compras</b>: skins <b>Comum e Rara</b> com ouro ganho jogando; skins <b>premium (Épica e Lendária)</b> com <b>gemas</b>, só na conta Google. Toque numa skin pra <b>provar no boneco</b> antes de comprar.</p>
+        <div id="gemShop" aria-label="Loja de gemas">
+          <h3>💎 Gemas · Pix pelo PicPay</h3>
+          <p class="gemNotice" id="gemNotice">Carregando pacotes…</p>
+          <div id="gemPackages" role="radiogroup" aria-label="Pacotes de gemas"></div>
+          <div id="gemBuyer">
+            <label>Nome completo do pagador
+              <input id="gemBuyerName" type="text" autocomplete="name" maxlength="80" placeholder="Nome e sobrenome"></label>
+            <label>E-mail
+              <input id="gemBuyerEmail" type="email" autocomplete="email" maxlength="120" placeholder="voce@email.com"></label>
+            <label>CPF do pagador
+              <input id="gemBuyerDoc" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></label>
+            <label>Celular com DDD
+              <input id="gemBuyerPhone" type="tel" autocomplete="tel" maxlength="16" placeholder="(11) 98765-4321"></label>
+          </div>
+          <p id="gemPrivacy">
+            O PicPay exige nome, e-mail, CPF e celular pra gerar a cobrança Pix e
+            prevenir fraude. Esses dados vão <b>direto pro PicPay</b> pelo nosso
+            servidor e <b>não ficam salvos no jogo</b>. As gemas caem na sua conta
+            Google assim que o Pix for confirmado — guarde o comprovante.
+            <label><input id="gemConsent" type="checkbox">
+              <span>Entendi e autorizo enviar esses dados ao PicPay pra gerar o Pix.</span></label>
+          </p>
+          <button id="btnBuyGems" type="button">GERAR PIX</button>
+          <div id="gemOrder" hidden>
+            <img id="gemQrImg" alt="QR Code Pix" hidden>
+            <textarea id="gemCopyPaste" rows="3" readonly aria-label="Pix copia e cola"></textarea>
+            <button class="miniBtn" id="btnCopyPix" type="button">Copiar código Pix</button>
+            <p id="gemStatus" role="status"></p>
+          </div>
+        </div>
+        <div id="redeemBox" aria-label="Resgatar código">
+          <h3>🎁 Resgatar código</h3>
+          <p>Ganhou um código de presente? Cola aqui — ele vale <b>uma vez só</b>
+             e cai direto na sua conta Google (skin ou gemas).</p>
+          <div id="redeemRow">
+            <input id="redeemInput" type="text" autocomplete="off"
+              autocapitalize="characters" spellcheck="false" maxlength="24"
+              placeholder="ARENA-XXXX-XXXX-XXXX">
+            <button id="btnRedeem" type="button">RESGATAR</button>
+          </div>
+          <p id="redeemStatus" role="status"></p>
+        </div>
         <div class="priceGuide">
-          <span class="r1">Comum · 150</span><span class="r2">Rara · 450</span>
-          <span class="r3">Épica · 1.000</span><span class="r4">Lendária · 2.200</span>
+          <span class="r1">Comum · 150 ouro</span><span class="r2">Rara · 450 ouro</span>
+          <span class="r3">Épica · 300 gemas</span><span class="r4">Lendária · 600 gemas 💎 só gemas</span>
         </div>
         <div id="shopMissing"></div>
         <div class="skinCharRow" id="shopCharRow"></div>
@@ -2927,7 +3052,8 @@
      Recompensa típica por partida: ~110 de ouro perdendo bem,
      ~170 vencendo; ranqueada paga mais por colocação. Preços:
      Comum 150 (1-2 partidas), Rara 450 (~3), Épica 1.000 (~7),
-     Lendária 2.200 (~14). Cada lutador tem 4 skins compráveis
+     Épica/Lendária são premium: 300/600 gemas (só conta Google,
+     débito no servidor). Cada lutador tem 4 skins compráveis
      além do visual padrão. Saldo, skins e equipadas ficam
      salvos neste navegador/aparelho (localStorage). */
   var RARITIES = [
@@ -2956,12 +3082,15 @@
      ["Aurora Boreal",0x0ea5e9,0xa3e635,0x0c4a6e,0xbae6fd],
      ["Fênix Dourada",0xdc2626,0xfacc15,0x450a0a,0xfde68a]]
   ];
+  var GEM_SKIN_PRICE = { 3:300, 4:600 }; /* Épica / Lendária */
+  var gemBalance = null; /* saldo de gemas da conta (null = sem conta) */
   function skinDef(charIdx, skinIdx) {
     var ch = CHARS[charIdx];
     if (!skinIdx) return { name:"Visual padrão", rarity:0, price:0,
       color:ch.color, accent:ch.accent, pants:ch.pants, hair:ch.hair };
     var th = SKIN_THEMES[(charIdx + skinIdx) % SKIN_THEMES.length][skinIdx - 1];
     return { name:th[0], rarity:skinIdx, price:RARITIES[skinIdx].price,
+      gemPrice:GEM_SKIN_PRICE[skinIdx] || 0,
       color:th[1], accent:th[2], pants:th[3], hair:th[4] };
   }
   var PROFILE_KEY = "arena-do-folego-perfil-v1";
@@ -3162,6 +3291,9 @@
     });
     var vc = $("vaultCount");
     if (vc) vc.textContent = ownedSkinCount() + " de " + (CHARS.length * 4) + " skins compradas";
+    Array.prototype.forEach.call(document.querySelectorAll(".gemVal"), function (el) {
+      el.textContent = fmtGold(gemBalance == null ? 0 : gemBalance);
+    });
   }
   /* recompensa de ouro no fim da partida (balanceada acima) */
   function goldRewardFor(playerWon, draw, rankedPosition) {
@@ -9241,15 +9373,19 @@
     } else {
       var missing = total - ownedTotal, affordable = 0;
       CHARS.forEach(function (c, ci) {
-        for (var si2 = 1; si2 <= 4; si2++)
-          if (!ownsSkin(c.id, si2) && profile.gold >= skinDef(ci, si2).price) affordable++;
+        for (var si2 = 1; si2 <= 4; si2++) {
+          if (ownsSkin(c.id, si2)) continue;
+          var d2 = skinDef(ci, si2);
+          if (d2.gemPrice ? (gemBalance != null && gemBalance >= d2.gemPrice)
+                          : profile.gold >= d2.price) affordable++;
+        }
       });
       $("shopMissing").innerHTML = missing <= 0
         ? "<b>Coleção completa!</b> Você já tem todas as " + total + " skins."
         : "Faltam <b>" + missing + (missing === 1 ? " skin" : " skins") +
           "</b> pra coleção completa" +
           (affordable > 0
-            ? " · com <b>" + fmtGold(profile.gold) + " de ouro</b> você já consegue comprar <b>" +
+            ? " · com seu ouro e gemas você já consegue comprar <b>" +
               affordable + (affordable === 1 ? " skin" : " skins") + "</b> (selo dourado)."
             : " · junte ouro jogando pra começar a comprar.");
     }
@@ -9289,7 +9425,10 @@
         if (kind === "vault" && !owned) return;
         shown++;
         var equipped = equippedSkinIdx(ch.id) === skinIdx;
-        var afford = !owned && profile.gold >= sk.price;
+        var premium = !!sk.gemPrice;
+        var afford = !owned && (premium
+          ? (gemBalance != null && gemBalance >= sk.gemPrice)
+          : profile.gold >= sk.price);
         var card = document.createElement("div");
         card.className = "skinCard r" + skinIdx + "c" +
           (previewSkinIdx === skinIdx ? " preview" : "") +
@@ -9306,13 +9445,22 @@
           badgeHtml = '<span class="cardBadge own">✓ Já é sua</span>';
           actionHtml = '<button class="skinAction done" type="button">Ver no Cofre ›</button>';
         } else {
-          badgeHtml = afford ? '<span class="cardBadge afford">Dá pra comprar</span>' : "";
-          priceHtml = '<span class="priceTag"><span class="coin"></span>' +
-            fmtGold(sk.price) + "<small>ouro</small></span>";
+          badgeHtml = afford ? '<span class="cardBadge afford">Dá pra comprar</span>'
+            : premium ? '<span class="cardBadge">💎 ' +
+              (skinIdx >= 4 ? "Lendária · só gemas" : "Premium") + "</span>" : "";
+          priceHtml = premium
+            ? '<span class="priceTag gemTag"><span class="gemIcon"></span>' +
+              fmtGold(sk.gemPrice) + "<small>gemas</small></span>"
+            : '<span class="priceTag"><span class="coin"></span>' +
+              fmtGold(sk.price) + "<small>ouro</small></span>";
           actionHtml = afford
             ? '<button class="skinAction" type="button">Comprar e equipar</button>'
-            : '<button class="skinAction poor" type="button">Faltam ' +
-              fmtGold(sk.price - profile.gold) + " de ouro</button>";
+            : premium
+              ? '<button class="skinAction poor" type="button">' +
+                (gemBalance == null ? "💎 Só com conta Google"
+                  : "Faltam " + fmtGold(sk.gemPrice - gemBalance) + " gemas") + "</button>"
+              : '<button class="skinAction poor" type="button">Faltam ' +
+                fmtGold(sk.price - profile.gold) + " de ouro</button>";
         }
         card.style.setProperty("--skin", hexCss(sk.color));
         card.innerHTML =
@@ -9337,6 +9485,9 @@
             sndPickup(); refreshCharCardThumb(selectedIdx); renderSkinScreen(kind);
           } else if (owned) {
             showScreen("vault"); previewSkin(skinIdx, "vault");
+          } else if (premium) {
+            if (typeof buyPremiumSkin === "function")
+              buyPremiumSkin(ch, skinIdx, sk, msg);
           } else if (profile.gold >= sk.price) {
             profile.gold -= sk.price;
             if (!profile.owned[ch.id]) profile.owned[ch.id] = [];
@@ -9940,7 +10091,8 @@
 
   $("btnMenuPlay").addEventListener("click", function () { beep(700, 0.09, "triangle", 0.05, 980); showScreen("mode"); });
   $("btnMenuVault").addEventListener("click", function () { beep(620, 0.09, "triangle", 0.05, 880); showScreen("vault"); });
-  $("btnMenuShop").addEventListener("click", function () { beep(760, 0.09, "triangle", 0.05, 1100); showScreen("shop"); });
+  $("btnMenuShop").addEventListener("click", function () { beep(760, 0.09, "triangle", 0.05, 1100); showScreen("shop"); if (typeof loadGemShop === "function") loadGemShop(); });
+  $("gemChipMenu").addEventListener("click", function () { beep(880, 0.09, "triangle", 0.05, 1320); showScreen("shop"); if (typeof loadGemShop === "function") loadGemShop(); });
   $("btnToChar").addEventListener("click", function () { beep(700, 0.09, "triangle", 0.05, 980); showScreen("char"); });
   $("btnVaultShop").addEventListener("click", function () { showScreen("shop"); });
   $("charSkinLine").addEventListener("click", function () { showScreen("vault"); });
@@ -18397,6 +18549,8 @@
     $("profileChipDot").className =
       "presenceDot" + (session && onlineWsReady ? " on" : "");
     if (session && session.account) {
+      if (typeof session.account.gems === "number")
+        gemBalance = session.account.gems;
       chip.hidden = false;
       /* lobby mostra só o nome online (+ ping) — o código/ID fica na
          tela Amigos, pra compartilhar quando quiser */
@@ -18496,6 +18650,9 @@
     if (mode === "local") { syncProgressSoon(); return; }
     apiFetch("/me").then(function (r) {
       if (r.code !== 200) return;
+      if (typeof r.json.gems === "number") {
+        gemBalance = r.json.gems; refreshGoldUI();
+      }
       if (r.json.progress && r.json.progress.profile) {
         /* nuvem tem progresso: ele manda (é a conta da pessoa) */
         applyCloudProgress(r.json.progress);
@@ -19153,6 +19310,303 @@
       renderOnlineList(); refreshServerLine();
     }).catch(function () { /* offline: mantém a lista como está */ });
   }
+
+  /* ---------- loja de gemas (PicPay Pix) ----------
+     Pacotes/preços vêm do servidor; o cliente nunca decide valor.
+     Dados do comprador só viajam pra gerar a cobrança no PicPay —
+     não são salvos no aparelho nem no servidor do jogo. */
+  var gemShopState = { enabled:false, packages:[], selected:null,
+    orderId:null, pollT:null, attemptKey:null };
+  function fmtBRL(cents) {
+    return "R$ " + (cents / 100).toFixed(2).replace(".", ",");
+  }
+  function setGemStatus(text) { var el = $("gemStatus"); if (el) el.textContent = text || ""; }
+  function loadGemShop() {
+    apiFetch("/shop/gems", { timeout:25000 }).then(function (r) {
+      if (r.code !== 200) throw new Error("shop");
+      gemShopState.enabled = !!r.json.enabled;
+      gemShopState.packages = r.json.packages || [];
+      if (typeof r.json.balance === "number") gemBalance = r.json.balance;
+      if (!gemShopState.selected && gemShopState.packages.length)
+        gemShopState.selected = gemShopState.packages[0].id;
+      renderGemShop(r.json);
+      refreshGoldUI();
+    }).catch(function () {
+      $("gemNotice").textContent =
+        "Servidor acordando ou sem conexão — tenta abrir a loja de novo em instantes.";
+    });
+  }
+  function renderGemShop(info) {
+    var notice = $("gemNotice");
+    var loggedGoogle = !!(session && session.account &&
+      session.account.kind === "google");
+    if (!gemShopState.enabled)
+      notice.textContent = (info && info.notice) ||
+        "Loja de gemas ainda não ligada no servidor.";
+    else if (!loggedGoogle)
+      notice.textContent = "Compra de gemas só logado com Google — " +
+        "assim suas gemas e skins premium não se perdem.";
+    else
+      notice.textContent = "Saldo: " + fmtGold(gemBalance || 0) +
+        " gemas · pague o Pix e elas caem sozinhas na conta.";
+    var wrap = $("gemPackages"); wrap.innerHTML = "";
+    gemShopState.packages.forEach(function (pack) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "gemPack" + (pack.id === gemShopState.selected ? " sel" : "");
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", pack.id === gemShopState.selected ? "true" : "false");
+      b.innerHTML = '<span class="gpGems">💎 ' + fmtGold(pack.gems) + "</span>" +
+        '<span class="gpPrice">' + fmtBRL(pack.amountCents) + "</span>" +
+        (pack.badge ? '<span class="gpBadge">' + escHtml(pack.badge) + "</span>" : "");
+      b.addEventListener("click", function () {
+        gemShopState.selected = pack.id;
+        gemShopState.attemptKey = null; /* pacote novo, tentativa nova */
+        renderGemShop(info); beep(760, 0.07, "triangle", 0.04, 1040);
+      });
+      wrap.appendChild(b);
+    });
+    $("btnBuyGems").disabled = !gemShopState.enabled;
+    $("btnBuyGems").textContent = gemShopState.enabled
+      ? "GERAR PIX" : "LOJA AINDA NÃO LIGADA";
+  }
+  function gemBuyerFromForm() {
+    return { name: $("gemBuyerName").value.trim(),
+      email: $("gemBuyerEmail").value.trim(),
+      document: $("gemBuyerDoc").value.trim(),
+      phone: $("gemBuyerPhone").value.trim() };
+  }
+  function buyGems() {
+    if (!gemShopState.enabled) return;
+    if (!session || !session.account || session.account.kind !== "google") {
+      toast("Entra com Google pra comprar gemas", "gold");
+      openLoginOverlay();
+      return;
+    }
+    if (!$("gemConsent").checked) {
+      setGemStatus("Marca a autorização pra enviar os dados ao PicPay.");
+      $("gemOrder").hidden = false;
+      return;
+    }
+    var buyer = gemBuyerFromForm();
+    if (!buyer.name || !buyer.email || !buyer.document || !buyer.phone) {
+      setGemStatus("Preenche nome, e-mail, CPF e celular do pagador.");
+      $("gemOrder").hidden = false;
+      return;
+    }
+    if (!gemShopState.attemptKey)
+      gemShopState.attemptKey = "buy-" + Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2, 10);
+    var btn = $("btnBuyGems");
+    btn.disabled = true; btn.textContent = "GERANDO PIX…";
+    $("gemOrder").hidden = false;
+    setGemStatus("Pedindo a cobrança pro PicPay…");
+    apiFetch("/shop/gems/order", { method:"POST", timeout:30000, body:{
+      packageId: gemShopState.selected, buyer: buyer,
+      idempotencyKey: gemShopState.attemptKey } }).then(function (r) {
+      btn.disabled = false; btn.textContent = "GERAR PIX";
+      if (r.code !== 200 && r.code !== 201) {
+        gemShopState.attemptKey = null;
+        setGemStatus(gemErrorText(r.json && r.json.error, r.json && r.json.hint));
+        return;
+      }
+      var order = r.json.order;
+      gemShopState.orderId = order.orderId;
+      showGemOrder(order);
+      pollGemOrder();
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "GERAR PIX";
+      setGemStatus("Sem conexão com o servidor — confere a internet e tenta de novo. " +
+        "Se o Pix já foi gerado, ele não duplica.");
+    });
+  }
+  function gemErrorText(err, hint) {
+    if (err === "pix_not_configured")
+      return "Loja de gemas ainda não ligada no servidor. Nenhuma cobrança foi gerada.";
+    if (err === "google_login_required_to_buy" || err === "login_required_to_buy")
+      return "Compra só logado com Google.";
+    if (err === "invalid_buyer_document") return "CPF inválido — confere os números.";
+    if (err === "invalid_buyer_email") return "E-mail inválido — confere aí.";
+    if (err === "invalid_buyer_phone") return "Celular inválido — usa DDD + número.";
+    if (err === "invalid_buyer_name") return "Nome completo do pagador, com sobrenome.";
+    if (err === "picpay_charge_failed")
+      return "O PicPay não gerou a cobrança agora. Nada foi cobrado — tenta de novo.";
+    return hint || "Não deu pra gerar o Pix agora. Tenta de novo em instantes.";
+  }
+  function showGemOrder(order) {
+    $("gemOrder").hidden = false;
+    var img = $("gemQrImg");
+    if (order.qrCodeBase64) {
+      img.src = order.qrCodeBase64.indexOf("data:") === 0
+        ? order.qrCodeBase64
+        : "data:image/png;base64," + order.qrCodeBase64;
+      img.hidden = false;
+    } else img.hidden = true;
+    $("gemCopyPaste").value = order.qrCode || "";
+    $("btnCopyPix").hidden = !order.qrCode;
+    if (order.status === "paid") {
+      setGemStatus("✅ Pagamento confirmado! +" + fmtGold(order.gems) +
+        " gemas na conta. Saldo: " + fmtGold(order.balance || 0) + ".");
+    } else if (order.status === "expired") {
+      setGemStatus("Esse Pix venceu. Gera outro pra comprar.");
+      gemShopState.attemptKey = null;
+    } else if (order.status === "error") {
+      setGemStatus("A cobrança falhou. Gera outro Pix.");
+      gemShopState.attemptKey = null;
+    } else {
+      setGemStatus("⏳ Aguardando pagamento de " + fmtBRL(order.amountCents) +
+        " — escaneia o QR ou usa o copia-e-cola. As gemas caem sozinhas.");
+    }
+  }
+  function pollGemOrder() {
+    clearTimeout(gemShopState.pollT);
+    if (!gemShopState.orderId) return;
+    gemShopState.pollT = setTimeout(function () {
+      apiFetch("/shop/gems/order/" + encodeURIComponent(gemShopState.orderId))
+        .then(function (r) {
+          if (r.code !== 200) { pollGemOrder(); return; }
+          var order = r.json.order;
+          if (typeof order.balance === "number") {
+            gemBalance = order.balance; refreshGoldUI();
+          }
+          showGemOrder(order);
+          if (order.status === "pending") pollGemOrder();
+          else {
+            gemShopState.attemptKey = null;
+            if (order.status === "paid") {
+              sndKO(); loadGemShop();
+              if (menuScreen === "shop") renderSkinScreen("shop");
+            }
+          }
+        }).catch(function () { pollGemOrder(); });
+    }, 3000);
+  }
+  /* skin premium: débito e entrega no servidor, só conta Google */
+  function buyPremiumSkin(ch, skinIdx, sk, msg) {
+    if (!session || !session.account || session.account.kind !== "google") {
+      msg.textContent = "Skin premium é com gemas e só na conta Google — " +
+        "entra com Google pra não perder suas gemas e skins.";
+      openLoginOverlay();
+      return;
+    }
+    if (gemBalance != null && gemBalance < sk.gemPrice) {
+      msg.textContent = "Faltam " + fmtGold(sk.gemPrice - gemBalance) +
+        " gemas — compra um pacote aqui em cima, no Pix.";
+      beep(220, 0.12, "square", 0.04);
+      return;
+    }
+    msg.textContent = "Comprando com gemas…";
+    /* sobe o progresso atual antes, pra entrega cair em cima dele */
+    apiFetch("/me/progress", { method:"PUT",
+      body:{ progress: cloudProgressPayload() } }).then(function () {
+      return apiFetch("/shop/skin", { method:"POST",
+        body:{ charId: ch.id, skinIdx: skinIdx } });
+    }).then(function (r) {
+      if (r.code !== 200) {
+        if (typeof r.json.gems === "number") gemBalance = r.json.gems;
+        msg.textContent = r.json.error === "insufficient_gems"
+          ? "Faltam gemas — compra um pacote aqui em cima, no Pix."
+          : gemErrorText(r.json.error, r.json.hint);
+        refreshGoldUI(); renderSkinScreen("shop");
+        return;
+      }
+      gemBalance = r.json.gems;
+      if (r.json.progress) applyCloudProgress(r.json.progress);
+      if (!profile.owned[ch.id]) profile.owned[ch.id] = [];
+      if (profile.owned[ch.id].indexOf(skinIdx) < 0)
+        profile.owned[ch.id].push(skinIdx);
+      unlockFighter(ch);
+      profile.equipped[ch.id] = skinIdx; saveProfile();
+      previewSkinIdx = skinIdx; setLobbySkin(selectedIdx, skinIdx);
+      lobbyModels[selectedIdx].abiT = 0;
+      lobbyFx.burst(lobbyGroup.position.x, 2.6 + lobbyGroup.position.y, 1.4,
+        0xa855f7, 46, 7, 0.7, 8);
+      updateMenuHero(); updateCharSkinLine(); refreshGoldUI();
+      msg.textContent = "Skin premium comprada e equipada: " + ch.name + " " +
+        sk.name + "! Saldo: " + fmtGold(gemBalance) + " gemas.";
+      sndKO(); refreshCharCardThumb(selectedIdx); renderSkinScreen("shop");
+      loadGemShop();
+    }).catch(function () {
+      msg.textContent = "Sem conexão com o servidor — nenhuma gema foi gasta. Tenta de novo.";
+    });
+  }
+  /* resgate de código de presente: validação é no servidor;
+     nenhum código válido mora neste arquivo */
+  function redeemGiftCode() {
+    var input = $("redeemInput"), status = $("redeemStatus");
+    var code = input.value.trim();
+    if (!session || !session.account || session.account.kind !== "google") {
+      status.textContent = "Entra com Google pra resgatar e não perder o presente.";
+      openLoginOverlay();
+      return;
+    }
+    if (code.replace(/[^A-Za-z0-9]/g, "").length < 12) {
+      status.textContent = "Código incompleto — confere e cola de novo.";
+      return;
+    }
+    var btn = $("btnRedeem");
+    btn.disabled = true; status.textContent = "Conferindo o código…";
+    /* progresso atual sobe antes, pra skin cair em cima dele */
+    apiFetch("/me/progress", { method:"PUT",
+      body:{ progress: cloudProgressPayload() } }).then(function () {
+      return apiFetch("/redeem", { method:"POST", body:{ code: code } });
+    }).then(function (r) {
+      btn.disabled = false;
+      if (r.code !== 200) {
+        status.textContent =
+          r.json.error === "code_already_redeemed" ? "Esse código já foi usado."
+          : r.json.error === "code_expired" ? "Esse código venceu."
+          : r.json.error === "too_many_attempts"
+            ? "Muitas tentativas erradas — espera um pouco e tenta de novo."
+          : r.json.error === "google_login_required_to_redeem"
+            ? "Entra com Google pra resgatar."
+          : "Código inválido — confere as letras e tenta de novo.";
+        beep(220, 0.12, "square", 0.04);
+        return;
+      }
+      input.value = "";
+      if (typeof r.json.balance === "number") gemBalance = r.json.balance;
+      if (r.json.progress) applyCloudProgress(r.json.progress);
+      if (r.json.rewardType === "gems") {
+        status.textContent = "🎁 Resgatado! +" + fmtGold(r.json.gems) +
+          " gemas. Saldo: " + fmtGold(gemBalance || 0) + ".";
+      } else {
+        var ch = CHARS.filter(function (c) { return c.id === r.json.charId; })[0];
+        var idx = CHARS.indexOf(ch);
+        if (ch) {
+          if (!profile.owned[ch.id]) profile.owned[ch.id] = [];
+          if (profile.owned[ch.id].indexOf(r.json.skinIdx) < 0)
+            profile.owned[ch.id].push(r.json.skinIdx);
+          unlockFighter(ch);
+          profile.equipped[ch.id] = r.json.skinIdx; saveProfile();
+          selectChar(idx, false);
+          previewSkinIdx = r.json.skinIdx;
+          setLobbySkin(idx, r.json.skinIdx);
+          status.textContent = "🎁 Resgatado! Skin " + ch.name + " " +
+            skinDef(idx, r.json.skinIdx).name + " é sua e já tá equipada!";
+        } else status.textContent = "🎁 Skin resgatada e salva na sua conta!";
+      }
+      sndKO(); refreshGoldUI(); updateMenuHero();
+      if (menuScreen === "shop") renderSkinScreen("shop");
+      loadGemShop();
+    }).catch(function () {
+      btn.disabled = false;
+      status.textContent = "Sem conexão com o servidor — o código não foi gasto. Tenta de novo.";
+    });
+  }
+  $("btnRedeem").addEventListener("click", redeemGiftCode);
+  $("btnBuyGems").addEventListener("click", buyGems);
+  $("btnCopyPix").addEventListener("click", function () {
+    var ta = $("gemCopyPaste");
+    ta.select();
+    var done = function () { setGemStatus("Código Pix copiado! Cola no app do seu banco."); };
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(ta.value).then(done, function () {
+        document.execCommand("copy"); done();
+      });
+    else { document.execCommand("copy"); done(); }
+  });
+
   function loadFriends() {
     if (!session) return;
     loadOnline();

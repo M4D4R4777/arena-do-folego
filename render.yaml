@@ -19,3 +19,14 @@ services:
       - key: NODE_VERSION
         value: "20"
       # PORT é definida automaticamente pelo Render; o server.js já lê process.env.PORT.
+      # Segredos: definir no painel do Render (Environment), nunca no repo.
+      # GOOGLE_CLIENT_ID e DATABASE_URL já vivem lá; os de baixo ligam a
+      # loja de gemas PicPay e o gerador de códigos de presente.
+      - key: PICPAY_CLIENT_ID
+        sync: false
+      - key: PICPAY_CLIENT_SECRET
+        sync: false
+      - key: PICPAY_WEBHOOK_TOKEN
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false
