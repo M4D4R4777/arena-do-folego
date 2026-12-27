@@ -30,3 +30,9 @@ services:
         sync: false
       - key: ADMIN_SECRET
         sync: false
+      # Conta adm (dono): nome exato no jogo e/ou sub do Google.
+      # Sem isso, a Área do dono some pra todos. Ex.: Madara00
+      - key: ADMIN_ACCOUNT_NAMES
+        sync: false
+      - key: ADMIN_GOOGLE_SUBS
+        sync: false

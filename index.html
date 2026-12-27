@@ -1539,8 +1539,9 @@
     to { box-shadow: 0 0 0 5px rgba(255,210,63,.28); } }
   #keybindMsg { min-height: 16px; color: #fde68a; }
   #btnKeysReset { width: 100%; margin-top: 10px; }
-  /* Área do dono (admin): gerar códigos de presente. Discreta, no
-     fim das Configurações; a senha nunca fica salva no aparelho. */
+  /* Área do dono (admin): gerar códigos de presente. Só aparece se o
+     servidor disser que a sessão é adm (isAdmin); a senha admin ainda
+     é exigida e nunca fica salva no aparelho. */
   #btnAdminOpen { width: 100%; margin-top: 10px; opacity: .75; }
   #adminPanel { margin-top: 10px; padding: 12px; border-radius: 16px;
     border: 1px solid rgba(94,234,212,.35);
@@ -2364,12 +2365,12 @@
         <p class="setNote">A música do lobby é original do Arena do Fôlego, feita pra este jogo — sem direitos autorais de terceiros. Pode jogar, gravar e postar de boa.</p>
       </div>
 
-      <div class="setGroup">
+      <div class="setGroup" id="adminGroup" hidden>
         <h3>Área do dono</h3>
         <button class="ghostBtn" id="btnAdminOpen" type="button" aria-expanded="false">🎁 Gerar códigos de presente</button>
         <div id="adminPanel" hidden>
           <h3>🎁 Códigos de presente</h3>
-          <p class="admNote">Só quem tem a senha admin gera. A senha vai direto pro servidor pra conferir e <b>não fica salva</b> no aparelho nem no jogo. Cada código vale <b>uma vez só</b> e só resgata quem entrou com Google.</p>
+          <p class="admNote">Esta área só aparece pra <b>sua conta adm</b> e gerar código ainda pede a senha admin. A senha vai direto pro servidor pra conferir e <b>não fica salva</b> no aparelho nem no jogo. Cada código vale <b>uma vez só</b> e só resgata quem entrou com Google.</p>
           <label class="admField">Senha admin
             <input id="adminSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Sua senha admin">
           </label>
@@ -17776,6 +17777,8 @@
   function openSettings() {
     settingsOpen = true;
     syncSettingsUI();
+    if (typeof refreshAdminVisibility === "function") refreshAdminVisibility();
+    if (typeof refreshAdminStatus === "function") refreshAdminStatus();
     $("settingsOverlay").hidden = false;
     if (typeof setEmoteOpen === "function") setEmoteOpen(false);
     beep(700, 0.08, "triangle", 0.04, 980);
@@ -18665,6 +18668,7 @@
     /* visitante logado tem caminho pra migrar pra conta Google */
     var linkBtn = $("btnLinkGoogle");
     if (linkBtn) linkBtn.hidden = !(logged && session.account.kind === "guest");
+    refreshAdminVisibility();
   }
   function refreshServerLine() {
     var dot = $("loginServerDot"), txt = $("loginServerTxt");
@@ -18741,6 +18745,9 @@
     if (mode === "local") { syncProgressSoon(); return; }
     apiFetch("/me").then(function (r) {
       if (r.code !== 200) return;
+      if (r.json.account && session) {
+        session.account = r.json.account; saveSession(); refreshProfileChip();
+      }
       if (typeof r.json.gems === "number") {
         gemBalance = r.json.gems; refreshGoldUI();
       }
@@ -19687,10 +19694,44 @@
   }
   $("btnRedeem").addEventListener("click", redeemGiftCode);
   /* ----- Área do dono: gerar códigos de presente (admin) -----
-     A senha é digitada aqui, enviada só no header X-Admin-Secret
-     pro servidor conferir e nunca salva (nem localStorage, nem
-     perfil). Fechou as Configurações, senha e códigos somem. */
+     Só a conta adm vê esta área: o servidor informa isAdmin na
+     sessão (/me, /admin/status) e o cliente apenas mostra/esconde —
+     quem barra de verdade é o servidor, que exige sessão adm E a
+     senha no header X-Admin-Secret. A senha nunca é salva (nem
+     localStorage, nem perfil). Fechou as Configurações, senha e
+     códigos somem. */
   var adminRewardType = "skin", adminBusy = false, adminLastCodes = [];
+  function isAdminSession() {
+    return !!(session && session.account &&
+      session.account.kind === "google" &&
+      session.account.isAdmin === true);
+  }
+  function refreshAdminVisibility() {
+    var group = $("adminGroup");
+    if (!group) return;
+    var show = isAdminSession();
+    group.hidden = !show;
+    if (!show) {
+      var panel = $("adminPanel");
+      if (panel) panel.hidden = true;
+      var btn = $("btnAdminOpen");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      clearAdminPanel();
+    }
+  }
+  /* confere com o servidor se esta sessão é adm (ex.: nome adm foi
+     configurado depois do login, ou sessão salva de versão antiga) */
+  function refreshAdminStatus() {
+    if (!session) { refreshAdminVisibility(); return; }
+    apiFetch("/admin/status", { timeout: 25000 }).then(function (r) {
+      if (!session || !session.account) return;
+      if (r.code === 200) {
+        session.account.isAdmin = r.json.isAdmin === true;
+        saveSession();
+      }
+      refreshAdminVisibility();
+    }).catch(function () { refreshAdminVisibility(); });
+  }
   function adminStatus(text, isErr) {
     var el = $("adminStatus");
     el.textContent = text || "";
@@ -19722,7 +19763,11 @@
         (min > 1 ? min + " minutos" : "1 minuto") + " e tenta de novo.";
     }
     if (e === "admin_not_configured")
-      return "Admin ainda não ligado no servidor (falta a senha admin lá).";
+      return "Admin ainda não ligado no servidor (falta configurar a conta adm e a senha lá).";
+    if (e === "admin_session_required" || e === "invalid_token")
+      return "Entra com a sua conta adm pra gerar códigos.";
+    if (e === "not_admin")
+      return "Esta conta não é a conta adm — área do dono só pra ela.";
     if (e === "invalid_skin_reward") return "Escolhe um personagem e uma skin válidos.";
     if (e === "invalid_gems_reward") return "Quantidade de gemas inválida.";
     if (e === "invalid_expiration") return "Validade inválida — usa dias de 1 a 3650 ou deixa vazio.";
@@ -19886,6 +19931,7 @@
     $("adminGemsField").hidden = type !== "gems";
   }
   (function initAdminPanel() {
+    refreshAdminVisibility();
     $("adminChar").innerHTML = CHARS.map(function (c) {
       return '<option value="' + c.id + '">' + escHtml(c.name) +
         " — " + escHtml(c.title) + "</option>";
