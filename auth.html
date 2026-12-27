@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Arena do Fôlego — entrar com Google</title>
+<!-- Página de login do APK: o Google bloqueia OAuth dentro da WebView
+     embutida do app (erro 400 invalid_request), então o app abre ESTA
+     página no navegador do sistema (origem autorizada no Google:
+     https://m4d4r4777.github.io). Depois do login, o servidor devolve
+     só um código curto de uso único e esta página volta pro app pelo
+     deep link arenadofolego://auth — o token de sessão nunca passa
+     por aqui nem pela URL. -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100dvh; display: flex; align-items: center;
+    justify-content: center; padding: 18px; color: #f4f6ff;
+    background: radial-gradient(ellipse at 50% 20%, #24306b 0%, #131c42 55%, #0a0e1c 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .card { width: min(440px, 100%); background: rgba(16,24,48,.92);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 20px;
+    padding: 24px 22px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: .02em; }
+  .sub { color: #b9c4e8; font-size: 14px; line-height: 1.45; margin: 0 0 18px; }
+  label.field { display: block; font-size: 12px; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase; color: #9fb0dd; margin-bottom: 6px; }
+  input[type="text"] { width: 100%; min-height: 50px; border-radius: 13px;
+    border: 1px solid rgba(255,255,255,.2); background: #0b1226; color: #fff;
+    font-size: 17px; font-weight: 700; padding: 0 14px; outline: none; }
+  input[type="text"]:focus { border-color: #2ee6c8; }
+  .terms { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0;
+    font-size: 13.5px; line-height: 1.45; color: #d7def5; cursor: pointer; }
+  .terms input { width: 22px; height: 22px; flex: none; accent-color: #2ee6c8; }
+  #googleBtn { display: flex; justify-content: center; min-height: 48px; margin-top: 6px; }
+  .msg { min-height: 22px; margin: 14px 0 0; font-size: 14px; line-height: 1.45;
+    color: #ffb4b4; text-align: center; }
+  .msg.good { color: #2ee6c8; }
+  .conflict { border: 1px solid rgba(255,210,120,.45); background: rgba(90,64,10,.25);
+    border-radius: 14px; padding: 14px; margin-top: 14px; font-size: 14px; line-height: 1.45; }
+  .conflict[hidden] { display: none; }
+  .conflict .btns { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+  button.choice, a.backBtn { min-height: 50px; border-radius: 13px; border: 0;
+    font-size: 15px; font-weight: 800; cursor: pointer; padding: 10px 14px;
+    background: #2ee6c8; color: #06302a; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; text-align: center; }
+  button.choice.ghost { background: transparent; color: #f4f6ff;
+    border: 1px solid rgba(255,255,255,.35); }
+  a.backBtn { margin-top: 14px; }
+  a.backBtn[hidden] { display: none; }
+  .foot { margin-top: 16px; font-size: 12.5px; color: #8fa0cc; text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Entrar com Google</h1>
+  <p class="sub">Você saiu do app pra entrar com segurança pelo navegador.
+    Escolhe sua conta Google e a gente te devolve pro <b>Arena do Fôlego</b>
+    já logado — seu progresso te acompanha em qualquer aparelho.</p>
+
+  <label class="field" for="playerName">Nome de jogador (único, pra conta nova)</label>
+  <input type="text" id="playerName" autocomplete="username" maxlength="20"
+         placeholder="Ex.: Madara00">
+
+  <label class="terms">
+    <input type="checkbox" id="termsCheck">
+    <span>Li e aceito os <b>termos e as diretrizes da comunidade</b>:
+      respeito entre jogadores, nada de trapaça, nome apropriado e compra
+      de gemas só com conta Google vinculada.</span>
+  </label>
+
+  <div id="googleBtn"></div>
+
+  <div class="conflict" id="conflict" hidden>
+    <span id="conflictTxt"></span>
+    <div class="btns">
+      <button class="choice" id="btnKeepGuest" type="button">Manter meu progresso de visitante</button>
+      <button class="choice ghost" id="btnUseExisting" type="button">Usar a conta Google que já existe</button>
+    </div>
+  </div>
+
+  <p class="msg" id="msg" role="status"></p>
+  <a class="backBtn" id="backBtn" href="#" hidden>Voltar pro jogo</a>
+  <p class="foot">Guardamos só o necessário: nome de jogador, progresso e o
+    identificador da conta Google — nunca sua senha.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var ONLINE_API = "https://arena-do-folego-online.onrender.com";
+  /* ID público do cliente OAuth (mesmo do jogo); segredo nenhum aqui. */
+  var GOOGLE_CLIENT_ID =
+    "991316090147-shs1fhail19tkde8gce2sscgch4cdn4h.apps.googleusercontent.com";
+  var params = new URLSearchParams(window.location.search);
+  var attemptId = params.get("attempt") || "";
+  var state = params.get("state") || "";
+  var $ = function (id) { return document.getElementById(id); };
+  var credential = null;   /* idToken só na memória desta página */
+  var busy = false;
+
+  /* nome/termos vêm do jogo (não são segredo); o jogador pode corrigir */
+  if (params.get("name")) $("playerName").value = params.get("name");
+  if (params.get("terms") === "1") $("termsCheck").checked = true;
+
+  function setMsg(text, good) {
+    var el = $("msg");
+    el.textContent = text || "";
+    el.className = "msg" + (good ? " good" : "");
+  }
+
+  if (!attemptId || !state) {
+    /* aberta direto no navegador, sem vir do app */
+    setMsg("Abre o jogo e toca em Entrar com Google por lá — esta página " +
+      "é a ponte de volta pro app. Pra jogar no navegador, usa o link do jogo.", true);
+    $("googleBtn").style.display = "none";
+    return;
+  }
+
+  function complete(extra) {
+    if (!credential || busy) return;
+    if (!$("termsCheck").checked) {
+      setMsg("Aceite os termos pra continuar.");
+      return;
+    }
+    busy = true;
+    setMsg("Validando com o servidor do jogo… (ele pode estar acordando)", true);
+    var body = {
+      attemptId: attemptId, state: state, idToken: credential,
+      name: $("playerName").value.trim(), termsAccepted: true
+    };
+    if (extra) for (var k in extra) body[k] = extra[k];
+    fetch(ONLINE_API + "/auth/app/complete", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        return { code: r.status, json: j };
+      });
+    }).then(function (r) {
+      busy = false;
+      if (r.code === 200 && r.json.code) {
+        /* volta pro app só com o código curto de uso único */
+        var deep = "arenadofolego://auth?code=" +
+          encodeURIComponent(r.json.code) +
+          "&state=" + encodeURIComponent(r.json.state || state);
+        var back = $("backBtn");
+        back.href = deep;
+        back.hidden = false;
+        $("conflict").hidden = true;
+        setMsg("Conta confirmada! Voltando pro jogo… se não voltar " +
+          "sozinho, toca no botão abaixo.", true);
+        window.location.href = deep;
+        return;
+      }
+      if (r.code === 409 && r.json.error === "google_account_exists") {
+        var existing = r.json.existing && r.json.existing.name;
+        $("conflictTxt").textContent =
+          "Essa conta Google já jogou como " +
+          (existing ? "“" + existing + "”" : "outro jogador") +
+          " e tem progresso próprio. Qual progresso fica valendo? " +
+          "Nada foi apagado ainda.";
+        $("conflict").hidden = false;
+        setMsg("");
+        return;
+      }
+      if (r.json.error === "name_taken" || r.json.error === "invalid_name" ||
+          r.json.error === "name_reserved") {
+        setMsg("Conta Google reconhecida! Escolhe outro nome de jogador " +
+          "aqui em cima e toca no botão do Google de novo.");
+        $("playerName").focus();
+        credential = null; /* força escolher a conta outra vez, simples e seguro */
+        return;
+      }
+      if (r.json.error === "app_auth_expired") {
+        setMsg("Essa tentativa venceu. Volta pro jogo e toca em Entrar " +
+          "com Google de novo.");
+        return;
+      }
+      setMsg("Não deu pra validar agora. Toca no botão do Google pra tentar de novo.");
+      credential = null;
+    }).catch(function () {
+      busy = false;
+      setMsg("Sem resposta do servidor (ele pode estar acordando). " +
+        "Espera uns segundos e toca no botão do Google de novo.");
+      credential = null;
+    });
+  }
+
+  $("btnKeepGuest").addEventListener("click", function () {
+    complete({ keepGuest: true });
+  });
+  $("btnUseExisting").addEventListener("click", function () {
+    complete({ useExisting: true });
+  });
+
+  function initGoogle() {
+    if (!window.google || !google.accounts || !google.accounts.id) return false;
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      context: "signin",
+      auto_select: false,
+      cancel_on_tap_outside: true,
+      itp_support: true,
+      callback: function (resp) {
+        if (!resp || !resp.credential) {
+          setMsg("O Google não devolveu a conta. Tenta de novo.");
+          return;
+        }
+        credential = resp.credential;
+        complete({});
+      }
+    });
+    google.accounts.id.renderButton($("googleBtn"), {
+      type: "standard", theme: "outline", size: "large",
+      text: "continue_with", shape: "pill", logo_alignment: "left",
+      width: Math.min(360, Math.max(240, $("googleBtn").clientWidth || 320))
+    });
+    return true;
+  }
+  var tries = 0;
+  (function waitGoogle() {
+    if (initGoogle()) return;
+    if (++tries > 60) {
+      setMsg("Não carregou o login do Google (sem internet?). " +
+        "Volta pro jogo e tenta de novo em instantes.");
+      return;
+    }
+    setTimeout(waitGoogle, 250);
+  })();
+})();
+</script>
+</body>
+</html>

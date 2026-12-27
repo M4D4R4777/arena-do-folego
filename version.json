@@ -1,1 +1,9 @@
-{"game": "arena-do-folego", "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html", "minShellVersion": "1.0.0", "notes": "Atualizacao automatica do APK via GitHub Pages.", "sha256": "bd2bd9e161c298ec721b1b7ab20197626badb905274a7f2913c187515ac9a386", "version": 34, "versionName": "3.3.0"}
+{
+  "game": "arena-do-folego",
+  "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
+  "minShellVersion": "1.0.0",
+  "notes": "Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "51d315f109e32365ae9b49bfa772226e62eac2d4bf91b07aed221b597ab35f64",
+  "version": 35,
+  "versionName": "3.3.1"
+}
