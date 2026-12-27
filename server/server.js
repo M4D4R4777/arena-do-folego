@@ -18,8 +18,8 @@ const store = require('./store');
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1'; // local por padrão; não expõe nada
 const TICK_MS = 50;                 // snapshot da partida: 20x por segundo
-const HEARTBEAT_MS = 15000;         // ping do servidor
-const TIMEOUT_MS = 40000;           // sem sinal de vida -> desconecta
+const HEARTBEAT_MS = 8000;          // ping do servidor (todas as conexões)
+const TIMEOUT_MS = 20000;           // sem sinal de vida -> presença expira rápido
 const RECONNECT_MS = 60000;         // janela para voltar para a mesma vaga
 const TEAM_SIZE = 3;                // 3v3
 const BOT_FILL_MS = Number(process.env.BOT_FILL_MS || 20000); // espera antes de completar com bots
@@ -201,7 +201,50 @@ function tryRankedMatchmaking() {
 // ------------------------------------------------- sala de espera / fila
 const BOT_NAMES = ['Sentinela','Guardião','Vigia','Escudo','Lança','Arco','Muralha','Flecha'];
 const BOT_CHARS = ['voltaje','vibora','berserk','astra','falcao','medusa'];
-function onlineCount() { return conns.size; }
+/* Presença conta PESSOAS únicas autenticadas, nunca conexões: o mesmo
+ * jogador no APK + navegador (ou reconectando) é 1 online só, e conexão
+ * sem login não conta. Antes era conns.size e o heartbeat só vigiava
+ * quem estava em sala — conexão velha do lobby nunca expirava e o
+ * Daniel via "2 online" sendo só ele. */
+function connStatus(c) {
+  if (waitQueue.some(e => e.conn === c)) return 'queue';
+  const room = c.roomCode ? rooms.get(c.roomCode) : null;
+  if (room && c.playerId && room.players.has(c.playerId))
+    return room.phase === 'playing' ? 'playing' : 'group';
+  return c.presenceState === 'playing' ? 'playing' : 'lobby';
+}
+const STATUS_RANK = { lobby: 1, group: 2, queue: 3, playing: 4 };
+function onlinePeople() {
+  const now = Date.now();
+  const byId = new Map(); // accountId -> {account, status}
+  for (const c of conns) {
+    if (!c.alive || !c.account || now - c.lastSeen > TIMEOUT_MS) continue;
+    const st = connStatus(c);
+    const cur = byId.get(c.account.id);
+    if (!cur || STATUS_RANK[st] > STATUS_RANK[cur.status])
+      byId.set(c.account.id, { account: c.account, status: st });
+  }
+  return byId;
+}
+function onlineCount() { return onlinePeople().size; }
+function onlineListFor(me) {
+  const people = onlinePeople();
+  const players = [];
+  for (const { account, status } of people.values()) {
+    if (me && account.id === me.id) continue; // nunca lista a si mesmo
+    players.push({ ...store.publicPlayer(account, new Set([account.id])),
+      status, state: me ? store.friendState(me, account) : 'none' });
+  }
+  players.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  return { online: people.size, players };
+}
+function broadcastPresence() {
+  for (const c of conns) {
+    if (!c.alive || !c.account) continue;
+    const { online, players } = onlineListFor(c.account);
+    c.send({ type: 'presence', online, players });
+  }
+}
 function queueStatus(entry) {
   const waited = Math.floor((Date.now() - entry.joinedAt) / 1000);
   return { type: 'queue_status', mode: entry.mode, online: onlineCount(),
@@ -262,6 +305,8 @@ class Conn {
     this.fragments = [];
     this.playerId = null;
     this.roomCode = null;
+    this.account = null;
+    this.presenceState = 'lobby';
     conns.add(this);
     socket.on('data', (chunk) => this.onData(chunk));
     socket.on('close', () => this.onClose());
@@ -348,6 +393,7 @@ class Conn {
   onClose() {
     if (!this.alive) return;
     this.alive = false;
+    const wasAuthed = !!this.account;
     conns.delete(this);
     removeFromWaitQueue(this);
     // sai da fila ranqueada
@@ -377,6 +423,7 @@ class Conn {
         }, RECONNECT_MS).unref();
       }
     }
+    if (wasAuthed) broadcastPresence();
   }
 }
 
@@ -481,13 +528,28 @@ function handleMessage(conn, msg) {
       const acc = store.byToken(msg.token);
       if (!acc) return conn.send({ type: 'error', error: 'invalid_token' });
       conn.account = acc;
-      return conn.send({ type: 'authed', account: store.publicAccount(acc), online: onlineCount() });
+      const list = onlineListFor(acc);
+      conn.send({ type: 'authed', account: store.publicAccount(acc),
+        online: list.online, players: list.players });
+      return broadcastPresence();
     }
-    case 'status':
-      return conn.send({ type: 'status', online: onlineCount(), inQueue: waitQueue.length,
-        rooms: rooms.size, serverTime: Date.now() });
+    case 'presence': { // cliente avisa lobby/partida (status na lista)
+      conn.presenceState = msg.state === 'playing' ? 'playing' : 'lobby';
+      if (conn.account) broadcastPresence();
+      return;
+    }
+    case 'status': {
+      const list = onlineListFor(conn.account);
+      return conn.send({ type: 'status', online: list.online, players: list.players,
+        inQueue: waitQueue.length, rooms: rooms.size, serverTime: Date.now() });
+    }
     case 'join_queue': { // sala de espera com segundos + bots ao completar o tempo
       if (waitQueue.some(e => e.conn === conn)) return conn.send({ type: 'error', error: 'already_in_queue' });
+      // mesma pessoa em outra conexão (APK+navegador): uma vaga só
+      if (conn.account) {
+        const dup = waitQueue.findIndex(e => e.account && e.account.id === conn.account.id);
+        if (dup >= 0) waitQueue.splice(dup, 1);
+      }
       const entry = { conn, account: conn.account || null,
         name: String(msg.name || 'Jogador').slice(0, 24),
         character: msg.character || null, rating: Number(msg.rating) || 0,
@@ -670,7 +732,11 @@ const server = http.createServer((req, res) => {
       return sendJson(r.error ? 400 : 200, r);
     }
     // ---------------- amigos / grupo ----------------
-    const onlineIds = () => new Set([...conns].filter(c => c.account).map(c => c.account.id));
+    const onlineIds = () => new Set(onlinePeople().keys());
+    if (url.pathname === '/players/online' && req.method === 'GET') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      return sendJson(200, onlineListFor(a));
+    }
     if (url.pathname === '/players/search' && req.method === 'GET') {
       const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
       const found = store.searchPlayer(url.searchParams.get('q'));
@@ -707,8 +773,9 @@ const server = http.createServer((req, res) => {
       const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
       const target = store.byId(b.accountId);
       if (!target) return sendJson(404, { error: 'player_not_found' });
-      if (store.friendState(a, target) !== 'friends')
-        return sendJson(403, { error: 'not_friends' });
+      if (target.id === a.id) return sendJson(400, { error: 'cannot_invite_self' });
+      // convidar vale pra amigo OU pra quem está online na lista (chamar
+      // pra jogar); quem recebe aceita/recusa no banner. Só logado convida.
       const roomCode = String(b.roomCode || '').toUpperCase();
       if (!rooms.has(roomCode)) return sendJson(404, { error: 'room_not_found' });
       let delivered = false;
@@ -747,15 +814,13 @@ server.on('upgrade', (req, socket) => {
   conn.send({ type: 'welcome', serverTime: Date.now(), protocol: 1 });
 });
 
-// heartbeat: pinga todo mundo e derruba quem sumiu
+// heartbeat: pinga TODAS as conexões (lobby incluído) e derruba quem
+// sumiu — presença velha expira em ~20s, não fica fantasma contando.
 setInterval(() => {
   const now = Date.now();
-  for (const room of rooms.values()) {
-    for (const p of room.players.values()) {
-      if (!p.conn) continue;
-      if (now - p.conn.lastSeen > TIMEOUT_MS) p.conn.close();
-      else p.conn.sendFrame(0x9, Buffer.from('hb'));
-    }
+  for (const c of [...conns]) {
+    if (now - c.lastSeen > TIMEOUT_MS) c.close();
+    else c.sendFrame(0x9, Buffer.from('hb'));
   }
 }, HEARTBEAT_MS).unref();
 
