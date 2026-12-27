@@ -1,15 +1,1 @@
-{
- "description": "Arena do Fôlego online: login visitante/Google, nome único, progresso, presença, sala de espera com bots, salas 3v3. Node puro.",
- "engines": {
-  "node": ">=18"
- },
- "main": "server.js",
- "name": "arena-do-folego-online",
- "private": true,
- "scripts": {
-  "start": "node server.js",
-  "test": "node client-test.js",
-  "test:login": "node test-login-online.js"
- },
- "version": "0.2.0"
-}
+{"dependencies":{"pg":"^8.13.0"},"description":"Arena do Fôlego online: login visitante/Google, nome único, progresso, amigos, presença, sala de espera com bots, salas 3v3. Postgres via DATABASE_URL (fallback JSON local).","engines":{"node":">=18"},"main":"server.js","name":"arena-do-folego-online","private":true,"scripts":{"start":"node server.js","test":"node client-test.js","test:friends":"node test-friends.js","test:login":"node test-login-online.js","test:postgres":"node test-postgres-store.js"},"version":"0.3.0"}

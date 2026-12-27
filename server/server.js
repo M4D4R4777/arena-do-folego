@@ -522,7 +522,8 @@ const server = http.createServer((req, res) => {
     if (url.pathname === '/health' || url.pathname === '/status') {
       return sendJson(200, { ok: true, service: 'arena-do-folego-online', rooms: rooms.size,
         online: onlineCount(), inQueue: waitQueue.length, rankedQueue: rankedQueue.length,
-        googleLogin: !!GOOGLE_CLIENT_ID, termsVersion: store.TERMS_VERSION, serverTime: Date.now() });
+        googleLogin: !!GOOGLE_CLIENT_ID, storage: store.backend(),
+        termsVersion: store.TERMS_VERSION, serverTime: Date.now() });
     }
     if (url.pathname === '/terms') {
       return sendJson(200, { version: store.TERMS_VERSION,
@@ -656,8 +657,12 @@ setInterval(() => {
 }, HEARTBEAT_MS).unref();
 
 if (require.main === module) {
-  server.listen(PORT, HOST, () => {
-    console.log(`Arena do Fôlego online (base) em http://${HOST}:${PORT}  ws://${HOST}:${PORT}/ws`);
-  });
+  // Só abre a porta depois do banco carregar (Postgres) — ninguém loga
+  // numa memória vazia e "perde" a conta por corrida de subida.
+  store.ready.then(() => {
+    server.listen(PORT, HOST, () => {
+      console.log(`Arena do Fôlego online em http://${HOST}:${PORT}  ws://${HOST}:${PORT}/ws  storage=${store.backend()}`);
+    });
+  }).catch((e) => { console.error('Banco não subiu, servidor não abre:', e.message); process.exit(1); });
 }
 module.exports = { server, rooms, rankedQueue, waitQueue, conns, store };
