@@ -24,6 +24,26 @@ const RECONNECT_MS = 60000;         // janela para voltar para a mesma vaga
 const TEAM_SIZE = 3;                // 3v3
 const BOT_FILL_MS = Number(process.env.BOT_FILL_MS || 20000); // espera antes de completar com bots
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || ''; // definido pelo Daniel; sem isso, Google fica desligado
+/* Login Google pelo APK: o Google bloqueia OAuth dentro de WebView
+ * embutida (erro 400 invalid_request), então o app abre a página
+ * auth.html no navegador do sistema (origem autorizada) e volta por
+ * deep link com um CÓDIGO curto de uso único — nunca o token de sessão.
+ * O jogo guarda um verificador (PKCE) que não sai do aparelho; o
+ * servidor só conhece o sha256 dele. Mesmo se outro app interceptar o
+ * deep link (código+state), sem o verificador não troca por sessão.
+ * Tentativas/códigos vivem só em memória (instância única): se o
+ * servidor reiniciar no meio do login, o jogador tenta de novo. */
+const APP_AUTH_ATTEMPT_MS = 10 * 60 * 1000;  // janela pra concluir no navegador
+const APP_AUTH_CODE_MS = 2 * 60 * 1000;      // código do deep link vale 2 min
+const appAuthAttempts = new Map(); // attemptId -> {state, challenge, name, termsAccepted, guestId, exp}
+const appAuthCodes = new Map();    // sha256(code) -> {attemptId, accountId, migrated, exp}
+const sha256Hex = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+const randomB64Url = (bytes) => crypto.randomBytes(bytes).toString('base64url');
+function pruneAppAuth() {
+  const now = Date.now();
+  for (const [k, v] of appAuthAttempts) if (v.exp < now) appAuthAttempts.delete(k);
+  for (const [k, v] of appAuthCodes) if (v.exp < now) appAuthCodes.delete(k);
+}
 const conns = new Set();            // presença: conexões WS vivas
 const waitQueue = [];               // sala de espera: {conn, account, character, joinedAt, mode}
 let queueTimer = null;
@@ -491,7 +511,10 @@ function verifyGoogleIdToken(idToken) {
   // client ID é público; segredo de pagamento fica fora deste arquivo/servidor de jogo.
   return new Promise((resolve) => {
     if (!GOOGLE_CLIENT_ID) return resolve({ error: 'google_not_configured' });
-    https.get('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken || ''), (r) => {
+    /* base configurável só pro teste local (mock); produção usa o Google */
+    const base = process.env.GOOGLE_TOKENINFO_URL || 'https://oauth2.googleapis.com/tokeninfo';
+    const getter = base.startsWith('http://127.0.0.1') ? http.get : https.get;
+    getter(base + '?id_token=' + encodeURIComponent(idToken || ''), (r) => {
       let data = ''; r.on('data', c => data += c);
       r.on('end', () => {
         try {
@@ -541,20 +564,100 @@ const server = http.createServer((req, res) => {
       const r = store.createAccount({ name: b.name, kind: 'guest', termsAccepted: !!b.termsAccepted });
       return sendJson(r.error ? 400 : 201, r);
     }
+    /* Núcleo do login Google, compartilhado entre navegador (GIS direto)
+     * e APK (auth.html no navegador do sistema). Devolve a CONTA; quem
+     * chama decide se entrega token agora ou só um código de troca. */
+    const googleAuthCore = (g, { name, termsAccepted, guest, keepGuest, useExisting }) => {
+      if (guest && !useExisting) { // migrar visitante -> Google
+        const r = store.linkGoogle(guest, g.sub, { keepGuest: !!keepGuest });
+        if (r.error) return { code: 409, json: r };
+        return { code: 200, accountObj: guest, migrated: !!r.migrated,
+          json: { account: r.account, migrated: !!r.migrated } };
+      }
+      const existing = Object.values(store._db().accounts).find(a => a.googleSub === g.sub);
+      if (existing) return { code: 200, accountObj: existing, migrated: false,
+        json: { account: store.publicAccount(existing) } };
+      const r = store.createAccount({ name, kind: 'google', googleSub: g.sub,
+        termsAccepted: !!termsAccepted });
+      if (r.error) return { code: 400, json: r };
+      const created = store.byToken(r.token);
+      return { code: 201, accountObj: created, migrated: false,
+        json: { account: r.account }, createdToken: r.token };
+    };
     if (req.method === 'POST' && url.pathname === '/auth/google') {
       const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
       const g = await verifyGoogleIdToken(b.idToken);
       if (g.error) return sendJson(g.error === 'google_not_configured' ? 501 : 401, g);
       const guest = b.guestToken ? store.byToken(b.guestToken) : null;
-      if (guest) { // migrar visitante -> Google (com confirmação se já existir conta)
-        const r = store.linkGoogle(guest, g.sub, { keepGuest: !!b.keepGuest });
-        if (r.error) return sendJson(409, r);
-        return sendJson(200, { ...r, token: store.rotateToken(store.byToken(b.guestToken) || guest) });
+      const r = googleAuthCore(g, { name: b.name, termsAccepted: b.termsAccepted,
+        guest, keepGuest: b.keepGuest, useExisting: b.useExisting });
+      if (!r.accountObj) return sendJson(r.code, r.json);
+      /* conta nova já nasce com token; nas outras, rotaciona (sessão
+       * antiga de outro aparelho cai, como já era) */
+      const token = r.createdToken || store.rotateToken(r.accountObj);
+      return sendJson(r.code, { ...r.json, token });
+    }
+    /* ---- login Google pelo APK (navegador do sistema + deep link) ---- */
+    if (req.method === 'POST' && url.pathname === '/auth/app/start') {
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      if (!GOOGLE_CLIENT_ID) return sendJson(501, { error: 'google_not_configured' });
+      if (!b.termsAccepted) return sendJson(400, { error: 'terms_required' });
+      if (!/^[0-9a-f]{64}$/i.test(String(b.codeChallenge || '')))
+        return sendJson(400, { error: 'invalid_code_challenge' });
+      pruneAppAuth();
+      const guest = b.guestToken ? store.byToken(b.guestToken) : null;
+      const attemptId = randomB64Url(24);
+      const state = randomB64Url(24);
+      appAuthAttempts.set(attemptId, {
+        state, challenge: String(b.codeChallenge).toLowerCase(),
+        name: String(b.name || '').slice(0, 40), termsAccepted: true,
+        guestId: guest ? guest.id : null, exp: Date.now() + APP_AUTH_ATTEMPT_MS,
+      });
+      return sendJson(201, { attemptId, state,
+        expiresInSec: Math.floor(APP_AUTH_ATTEMPT_MS / 1000) });
+    }
+    if (req.method === 'POST' && url.pathname === '/auth/app/complete') {
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      pruneAppAuth();
+      const attempt = appAuthAttempts.get(String(b.attemptId || ''));
+      if (!attempt || attempt.state !== String(b.state || ''))
+        return sendJson(400, { error: 'app_auth_expired',
+          hint: 'volta pro jogo e toca em Entrar com Google de novo' });
+      const g = await verifyGoogleIdToken(b.idToken);
+      if (g.error) return sendJson(g.error === 'google_not_configured' ? 501 : 401, g);
+      const guest = attempt.guestId ? store.byId(attempt.guestId) : null;
+      const r = googleAuthCore(g, {
+        name: b.name != null ? b.name : attempt.name,
+        termsAccepted: attempt.termsAccepted && b.termsAccepted !== false,
+        guest, keepGuest: b.keepGuest, useExisting: b.useExisting });
+      if (!r.accountObj) return sendJson(r.code, r.json); // ex.: conflito/nome: página resolve e tenta de novo
+      /* sucesso: tentativa morre e nasce o código curto de uso único.
+       * O token de sessão só é gerado na troca, dentro do app. */
+      appAuthAttempts.delete(String(b.attemptId));
+      const code = randomB64Url(32);
+      appAuthCodes.set(sha256Hex(code), { attemptId: String(b.attemptId),
+        state: attempt.state, challenge: attempt.challenge,
+        accountId: r.accountObj.id, migrated: !!r.migrated,
+        exp: Date.now() + APP_AUTH_CODE_MS });
+      return sendJson(200, { code, state: attempt.state,
+        expiresInSec: Math.floor(APP_AUTH_CODE_MS / 1000) });
+    }
+    if (req.method === 'POST' && url.pathname === '/auth/app/exchange') {
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      pruneAppAuth();
+      const key = sha256Hex(String(b.code || ''));
+      const entry = appAuthCodes.get(key);
+      if (!entry) return sendJson(400, { error: 'app_auth_code_invalid',
+        hint: 'código vencido ou já usado; entra com Google de novo' });
+      if (entry.state !== String(b.state || '') ||
+          sha256Hex(String(b.codeVerifier || '')) !== entry.challenge) {
+        return sendJson(403, { error: 'app_auth_verifier_mismatch' });
       }
-      const existing = Object.values(store._db().accounts).find(a => a.googleSub === g.sub);
-      if (existing) return sendJson(200, { account: store.publicAccount(existing), token: store.rotateToken(existing) });
-      const r = store.createAccount({ name: b.name, kind: 'google', googleSub: g.sub, termsAccepted: !!b.termsAccepted });
-      return sendJson(r.error ? 400 : 201, r);
+      appAuthCodes.delete(key); // uso único, mesmo se algo falhar depois
+      const account = store.byId(entry.accountId);
+      if (!account) return sendJson(400, { error: 'app_auth_code_invalid' });
+      return sendJson(200, { account: store.publicAccount(account),
+        migrated: entry.migrated, token: store.rotateToken(account) });
     }
     if (url.pathname === '/me' && req.method === 'GET') {
       const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
