@@ -3818,6 +3818,7 @@
          olho ler "atirou DAQUI, pra LÁ" mesmo com a câmera longe —
          partícula solta sozinha sumia no meio da arena. */
       flash: function (x, y, z, angle, color, scale, dur) {
+        if (!mobaFogPointSeen(x, z)) return;
         if (flashes.length >= 18) {
           var oldF = flashes.shift(); scene.remove(oldF.grp); flashPool.push(oldF.grp);
         }
@@ -3854,6 +3855,7 @@
          kind: "chop" = plano vertical na frente · "sweep" = plano
          horizontal varrendo de lado · "spin" = anel quase fechado. */
       slash: function (x, y, z, angle, color, radius, kind, dur) {
+        if (!mobaFogPointSeen(x, z)) return;
         if (slashes.length >= 10) {
           var oldS = slashes.shift(); scene.remove(oldS.grp); slashPool.push(oldS.grp);
         }
@@ -3892,6 +3894,7 @@
           baseZ: baseZ, sweepDir: kind === "sweep" ? -1 : 1, kind: kind });
       },
       burst: function (x, y, z, color, n, speed, size, up) {
+        if (!mobaFogPointSeen(x, z)) return;
         /* menos partículas nos gráficos baixos (celular fraco agradece) */
         n = Math.max(1, Math.round(n * [0.4, 0.7, 1][settings.quality] *
           fxLevelMult() * perfParticleScale()));
@@ -3913,6 +3916,7 @@
         }
       },
       ring: function (x, y, z, color, maxR, dur) {
+        if (!mobaFogPointSeen(x, z)) return;
         if (rings.length >= cap("ring")) {
           var oldR = rings.shift(); scene.remove(oldR.m); ringPool.push(oldR.m);
         }
@@ -3930,6 +3934,7 @@
       },
       /* mancha no chão: gelo congelando, queimado, poça, luz, sombra */
       ground: function (x, z, color, r, dur, opacity) {
+        if (!mobaFogPointSeen(x, z)) return;
         if (cap("ground") <= 0) return;
         if (grounds.length >= cap("ground")) {
           var oldG = grounds.shift(); scene.remove(oldG.m); groundPool.push(oldG.m);
@@ -3949,6 +3954,7 @@
       },
       /* cristais/pedrinhas surgindo do chão (gelo, terra, martelada) */
       shards: function (x, z, color, n, scale) {
+        if (!mobaFogPointSeen(x, z)) return;
         if (cap("shard") <= 0) return;
         n = Math.round(n * [0, 0, 1][settings.quality]);
         for (var i = 0; i < n; i++) {
@@ -9013,7 +9019,7 @@
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else if (gameMode === "moba") {
-      desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: mapa <b>quadrado</b>, sua base num canto e a inimiga no oposto. <b>Rota de cima e de baixo</b> contornam as bordas, o <b>meio</b> corta a diagonal e o <b>rio</b> cruza a selva. Soldados intercalados marcham pela estrada <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma rota pra expor o <b>núcleo</b>. Estradas largas de areia, rio só dentro da selva e mato em canto estratégico pra emboscada. <b>Níveis 1 a 10</b>: farmando onda, monstro, torre e dragão você sobe devagar — nível + itens da loja dão a força pra derrubar tropas, torres e, em trio, o dragão. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. <b>Lobos e golem</b> da selva dão buff, mas têm território: saiu da região deles, eles voltam e se regeneram. O <b>dragão</b> do fosso do rio nasce aos 55s e <b>volta a cada 1 minuto</b>. Matando soldado, monstro, torre e dragão você ganha <b>ouro da partida</b> — toque no ouro junto do minimapa e compre itens (dano, magia, vampirismo, corta-cura, velocidade) na <b>mini-loja</b>. Os <b>bots jogam com estratégia</b>: avançam com a onda, focam a torre quando os soldados tankam, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam o dragão — a partida progride mesmo sem você. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
+      desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: mapa <b>quadrado</b>, sua base num canto e a inimiga no oposto. <b>Rota de cima e de baixo</b> contornam as bordas, o <b>meio</b> corta a diagonal e o <b>rio</b> cruza a selva. Soldados intercalados marcham pela estrada <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma rota pra expor o <b>núcleo</b>. Estradas largas de areia com <b>muros nas laterais</b> e aberturas pra selva, base com muro na frente e portões nas saídas das rotas, rio só dentro da selva (<b>quem anda na água fica lento</b>) e matos dentro da selva pra emboscada. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b>: farmando onda, monstro, torre e dragão você sobe devagar — nível + itens da loja dão a força pra derrubar tropas, torres e, em trio, o dragão. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. <b>Lobos e golem</b> da selva dão buff, mas têm território: saiu da região deles, eles voltam e se regeneram. O <b>dragão</b> do fosso do rio nasce aos 55s e <b>volta a cada 1 minuto</b>. Matando soldado, monstro, torre e dragão você ganha <b>ouro da partida</b> — toque no ouro junto do minimapa e compre itens (dano, magia, vampirismo, corta-cura, velocidade) na <b>mini-loja</b>. Os <b>bots jogam com estratégia</b>: avançam com a onda, focam a torre quando os soldados tankam, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam o dragão — a partida progride mesmo sem você. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO CERCO 3V3";
     } else {
       desc = "<b>10 lutadores</b> por 3 minutos no andar " + floor + ". Só o <b>top 3 sobe</b> de andar.";
@@ -9950,6 +9956,7 @@
   var arenaFx = makeFx(arenaScene);
   var obstacles = []; /* círculos {x,z,r}: cristal e pilares */
   var walls = [];     /* segmentos {x1,z1,x2,z2,r}: paredes retas/curvadas */
+  var wallMeshes = []; /* meshes dos muros p/ culling no Cerco */
   var bushes = [];    /* matos {x,z,rx,rz,group,mats} */
   /* ================= OS 3 MAPAS =================
      Mesmo tamanho de arena e mesmos pontos de nascimento; o que
@@ -10087,15 +10094,19 @@
         [-27,27,27,27,7.5],[27,27,27,-27,7.5]],
       /* mato SÓ em canto estratégico: boca de cada rota lateral e
          nas duas margens do rio perto do meio — estrada livre */
-      bushes: [[-21,8,3.4,2.7],[21,-8,3.4,2.7],[-8,21,3.4,2.7],[8,-21,3.4,2.7],
-        [-7,-7,3.6,2.8],[7,7,3.6,2.8]],
+      /* matos DENTRO da selva (coordenadas da planta, escaladas
+         abaixo): perto das aberturas dos muros, das margens do
+         rio e dos acampamentos — nunca sobre estrada nem muro */
+      bushes: [[-19.43,10.29,3.2,2.6],[19.43,-10.29,3.2,2.6],
+        [-10.29,19.43,3.2,2.6],[10.29,-19.43,3.2,2.6],
+        [-10.29,-5.14,3.2,2.6],[10.29,5.14,3.2,2.6],
+        [-17.14,2.29,3.2,2.6],[17.14,-2.29,3.2,2.6],
+        [2.29,17.14,3.2,2.6],[-2.29,-17.14,3.2,2.6]],
       pillars: [[-9,-16],[9,16],[15,-6],[-15,6]],
       /* paredes da selva: fecham os acampamentos com boca estreita
          e guardam as entradas do rio, sem tocar nas estradas */
-      walls: [[-19.5,-6.5,-15.5,-9.5,2.1,1],[19.5,6.5,15.5,9.5,2.1,1],
-        [-6.5,19.5,-9.5,15.5,2.1,1],[6.5,-19.5,9.5,-15.5,2.1,1],
-        [-14,-10,-10.5,-13.5,2.1,1],[16.5,9.5,19.5,12.5,2.1,1],
-        [-20,14,-16.5,17.5,2.1,1],[20,-14,16.5,-17.5,2.1,1]],
+      walls: [], /* geradas em mobaWallSegments(): laterais das
+         estradas + frente das bases, já em coordenadas finais */
       drops: [[0,-18],[0,18]] }
   ];
   /* Vale do Cerco ~1,75x maior no linear (área ~3x): rotas com
@@ -10103,6 +10114,59 @@
      As coordenadas do tema acima são a planta antiga; aqui elas
      são escaladas uma vez, e as estradas nascem bem mais largas. */
   var MOBA_SCALE = 1.75;
+  var MOBA_GATES = []; /* aberturas dos muros (bots passam por elas) */
+  /* MUROS DO CERCO (pedido do Daniel): nenhum muro atravessado nas
+     estradas. Muros seguem as LATERAIS internas das rotas (a 6,9m
+     do centro da estrada, fora da areia) com aberturas de 5,5m pra
+     entrar na selva; a frente de cada base é fechada por muros nas
+     cunhas entre as rotas, ligando os muros laterais — as 3 saídas
+     (cima/meio/baixo) ficam abertas como portões. Colisão real:
+     lutador, criatura, projétil e linha de visão usam `walls`. */
+  function mobaWallSegments() {
+    var walls = [], gates = [];
+    var L = 27 * MOBA_SCALE;        /* centro das estradas da borda */
+    var W = L - 6.9;                /* linha do muro lateral interno */
+    function run(x1, z1, x2, z2, gapDists) {
+      var dx = x2 - x1, dz = z2 - z1;
+      var len = Math.sqrt(dx * dx + dz * dz), ux = dx / len, uz = dz / len;
+      var cuts = [0];
+      (gapDists || []).forEach(function (gd) {
+        cuts.push(gd - 2.75, gd + 2.75);
+        gates.push({ x: x1 + ux * gd, z: z1 + uz * gd });
+      });
+      cuts.push(len);
+      for (var i = 0; i + 1 < cuts.length; i += 2) {
+        if (cuts[i + 1] - cuts[i] < 1.2) continue;
+        walls.push([x1 + ux * cuts[i], z1 + uz * cuts[i],
+                    x1 + ux * cuts[i + 1], z1 + uz * cuts[i + 1], 2.3, 1]);
+      }
+    }
+    /* rota de cima: lateral interna do trecho vertical + do topo,
+       encontrando no canto (a estrada dobra por dentro do muro) */
+    run(-W, 28, -W, -W, [16, 36, 56]);          /* aberturas z=12,-8,-28 */
+    run(-W, -W, 30, -W, [12.35, 32.35, 52.35]); /* aberturas x=-28,-8,12 */
+    /* rota de baixo (espelho 180 graus) */
+    run(W, -28, W, W, [16, 36, 56]);            /* aberturas z=-12,8,28 */
+    run(W, W, -30, W, [12.35, 32.35, 52.35]);   /* aberturas x=28,8,-12 */
+    /* rota do meio: muros dos dois lados da diagonal */
+    var o = 6.9 / Math.SQRT2, d = 1 / Math.SQRT2;
+    [-1, 1].forEach(function (side) {
+      var cx = side * o, cz = side * o;
+      run(cx - 44 * d, cz + 44 * d, cx + 44 * d, cz - 44 * d,
+          [11, 27.5, 44, 60.5, 77]);            /* aberturas s=-33..33 */
+    });
+    /* frente das bases: cunhas entre as rotas ligando os muros
+       laterais; portões = as próprias saídas das 3 rotas */
+    walls.push([-W, 28, -36, 26.2, 2.5, 1]);    /* base azul, cima/meio */
+    walls.push([-26.2, 36, -30, W, 2.5, 1]);    /* base azul, meio/baixo */
+    walls.push([W, -28, 36, -26.2, 2.5, 1]);    /* base vermelha */
+    walls.push([26.2, -36, 30, -W, 2.5, 1]);
+    [[-L, 30], [-35.4, 35.4], [-30, L],
+     [L, -30], [35.4, -35.4], [30, -L]].forEach(function (g) {
+      gates.push({ x: g[0], z: g[1] });
+    });
+    return { walls: walls, gates: gates };
+  }
   (function scaleMobaMap() {
     var t = MAPS[3], S = MOBA_SCALE;
     t.trees = t.trees.map(function (a) { return [a[0] * S, a[1] * S]; });
@@ -10113,9 +10177,8 @@
       return [b[0] * S, b[1] * S, b[2] * 1.3, b[3] * 1.3];
     });
     t.pillars = t.pillars.map(function (a) { return [a[0] * S, a[1] * S]; });
-    t.walls = t.walls.map(function (w) {
-      return [w[0] * S, w[1] * S, w[2] * S, w[3] * S, w[4], w[5]];
-    });
+    var mw = mobaWallSegments();
+    t.walls = mw.walls; MOBA_GATES = mw.gates;
     t.drops = t.drops.map(function (a) { return [a[0] * S, a[1] * S]; });
   })();
   var currentMapIdx = -1, mapGroup = null;
@@ -10449,18 +10512,21 @@
       g.save(); g.translate(X(-16 * MOBA_SCALE), Y(16 * MOBA_SCALE)); g.rotate(-Math.PI / 4);
       g.fillText("ROTA DO MEIO", 0, 10); g.restore();
       g.fillText("ROTA DE BAIXO", X(-16 * MOBA_SCALE), Y(27 * MOBA_SCALE) + 10);
-      g.fillStyle = "rgba(165,220,250,.95)";
-      g.save(); g.translate(X(-14.5 * MOBA_SCALE), Y(-14.5 * MOBA_SCALE)); g.rotate(Math.PI / 4);
-      g.fillText("RIO", 0, 10); g.restore();
-      g.shadowBlur = 0;
+      g.shadowBlur = 0; /* sem nome do rio no chão (pedido do Daniel) */
       /* plataformas das bases nos cantos (azul embaixo-esquerda,
          vermelha em cima-direita), com anel da fonte */
       [[-27 * MOBA_SCALE, 27 * MOBA_SCALE, "rgba(56,189,248,"], [27 * MOBA_SCALE, -27 * MOBA_SCALE, "rgba(248,113,113,"]].forEach(function (b) {
-        g.fillStyle = b[2] + ".30)";
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(10.5), SY(10.5), 0, 0, Math.PI * 2); g.fill();
+        /* plataforma da base MAIOR só em design (14,5); o anel verde
+           de 10,5 continua sendo a zona real de cura/loja */
+        g.fillStyle = b[2] + ".22)";
+        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(14.5), SY(14.5), 0, 0, Math.PI * 2); g.fill();
         g.strokeStyle = b[2] + ".85)"; g.lineWidth = 7;
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(10.5), SY(10.5), 0, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(14.5), SY(14.5), 0, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = b[2] + ".18)";
+        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(10.5), SY(10.5), 0, 0, Math.PI * 2); g.fill();
         g.strokeStyle = "rgba(74,222,128,.8)"; g.lineWidth = 5;
+        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(10.5), SY(10.5), 0, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = b[2] + ".5)"; g.lineWidth = 4;
         g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(7.8), SY(7.8), 0, 0, Math.PI * 2); g.stroke();
       });
     } else {
@@ -10581,7 +10647,7 @@
     currentMapIdx = mapIdx;
     var theme = MAPS[mapIdx];
     BUSH_SPOTS = theme.bushes; PILLAR_SPOTS = theme.pillars; DROP_SPOTS = theme.drops;
-    obstacles = []; walls = []; bushes = []; torchFlames = []; healDrops = [];
+    obstacles = []; walls = []; wallMeshes = []; bushes = []; torchFlames = []; healDrops = [];
     if (mapGroup) {
       arenaScene.remove(mapGroup);
       mapGroup.traverse(function (o) {
@@ -10861,8 +10927,12 @@
       var wall = new THREE.Mesh(geo, wallMat);
       wall.position.set((x1 + x2) / 2, (h || 2.25) / 2, (z1 + z2) / 2);
       wall.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
-      wall.castShadow = true; wall.receiveShadow = true;
+      /* muros longos do Cerco no celular: sem sombra projetada
+         (FPS), recebendo sombra normalmente */
+      wall.castShadow = !(theme.square && IS_MOBILE);
+      wall.receiveShadow = true;
       mapGroup.add(wall);
+      wallMeshes.push({ mesh: wall, x: (x1 + x2) / 2, z: (z1 + z2) / 2, len: len });
       trimList.push({ x: (x1 + x2) / 2, y: (h || 2.25) + 0.12, z: (z1 + z2) / 2,
         ry: wall.rotation.y, len: len });
       if (posts) { postList.push([x1, z1, h || 2.25]); postList.push([x2, z2, h || 2.25]); }
@@ -10932,7 +11002,7 @@
       center.scale.set(rx / 1.45, 1.35, rz / 1.45);
       center.castShadow = true;
       group.add(center);
-      for (var bi2 = 0; bi2 < 7; bi2++) {
+      for (var bi2 = 0; bi2 < (IS_MOBILE ? 5 : 7); bi2++) {
         var ba2 = bi2 / 7 * Math.PI * 2 + (x + z) * 0.13;
         var br = 0.52 + (bi2 % 3) * 0.16;
         var blob = new THREE.Mesh(blobGeo, leafMats[bi2 % 4]);
@@ -10949,7 +11019,7 @@
         mats.push(m);
         return m;
       });
-      for (var fi2 = 0; fi2 < 4; fi2++) {
+      for (var fi2 = 0; fi2 < (IS_MOBILE ? 2 : 4); fi2++) {
         var fa2 = fi2 / 4 * Math.PI * 2 + 0.7 + x * 0.1;
         var flower = new THREE.Mesh(flowerGeo, flowerMats[fi2 % 2]);
         flower.position.set(Math.cos(fa2) * rx * 0.68, 1.85,
@@ -11407,6 +11477,7 @@
       blindT: 0, critNext: false, invulnT: 1.2, dead: false, respawnT: 0,
       burnT: 0, burnDps: 0, burnBy: null, burnTick: 0,
       inBush: false, bush: null, bushSeenBy: [], bushSeenTeams: [false, false], bushRevealed: false,
+      seenByTeam: [team === 0, team === 1], fogRevealUntil: [0, 0],
       dashT: 0, dashDx: 0, dashDz: 0, leapT: 0, leapFrom: null, leapTo: null,
       uDashT: 0, uDashDx: 0, uDashDz: 0, dashCdT: 0, lastMoveX: 0, lastMoveZ: 1,
       wantBlock: false, blocking: false, blockLock: false, exhaustedT: 0,
@@ -11484,6 +11555,21 @@
     });
   });
   var DRAGON_POS = { x: 13 * MOBA_SCALE, z: 13 * MOBA_SCALE }; /* fosso no rio da selva */
+  /* RIO: mesmos trechos desenhados na textura; quem anda na água
+     fica lento (jogador, bots e criaturas; o dragão mora no fosso
+     e não é afetado). Sem nome escrito no chão. */
+  var MOBA_RIVER = [[-21, -21, -8, -8], [8, 8, 21, 21]].map(function (rv) {
+    return [rv[0] * MOBA_SCALE, rv[1] * MOBA_SCALE,
+            rv[2] * MOBA_SCALE, rv[3] * MOBA_SCALE];
+  });
+  var MOBA_RIVER_SLOW = 0.65; /* -35% de velocidade na água */
+  function inMobaRiver(x, z) {
+    for (var i = 0; i < MOBA_RIVER.length; i++) {
+      var rv = MOBA_RIVER[i];
+      if (pointSeg(x, z, rv[0], rv[1], rv[2], rv[3]).d <= 3.6) return true;
+    }
+    return false;
+  }
   /* comprimento de cada rota e ponto a X metros da base do time */
   var MOBA_PATH_LEN = MOBA_PATHS.map(function (pts) {
     var L = 0;
@@ -11528,6 +11614,128 @@
   var mobaMapT = 0, mobaObjT = 0, mobaCullT = 0, mobaPassiveT = 0, mobaBotShopT = 6, mobaShieldMsgAt = -9, mobaTowerWarnAt = -9;
   var MOBA_TEAM_HEX = [0x38bdf8, 0xef4444];
   var MOBA_TEAM_CSS = ["#38bdf8", "#f87171"];
+  /* ===== NÉVOA DE GUERRA / VISÃO (pedido do Daniel) =====
+     Visão tipo lanterna: a câmera de cima NÃO mostra inimigo em
+     outro cômodo. Só vemos inimigos dentro do campo de visão do
+     nosso time — jogador, aliados, soldados e torres/núcleo são
+     fontes de visão, cada um com seu raio. Muro ou mato na frente
+     do campo de visão bloqueia: inimigo atrás do muro ou do outro
+     lado do mato some do 3D, do minimapa, das barras e da
+     marcação (a marcação cai ao perder a visão). Inimigo DENTRO
+     do mato só aparece se um aliado estiver no mesmo mato, colado
+     (4,5m), se viram ele entrar ou se ele atacou. Quem ataca
+     nossas tropas/torres/aliados se revela por alguns segundos
+     pro time atacado. Os bots respeitam a mesma regra: não miram
+     nem perseguem quem o time deles não está vendo (e o bot só
+     briga com quem está no raio de visão DELE). Torres/núcleo são
+     altos e de localização conhecida: aparecem no mapa, mas a
+     barra de vida e a marcação só com visão. Recalcula a cada
+     0,12s com pré-checagem por distância ao quadrado — linha de
+     visão (muro/mato) só é testada pra quem já está no raio. */
+  /* FOG-TEST-START */
+  var MOBA_VISION = { fighter: 27, minion: 13.5, tower: 16, nexus: 17,
+                      bushReveal: 4.5, attackReveal: 3.2 };
+  var mobaFogT = 0;
+  var mobaFogSources = [[], []]; /* fontes do último tick (FX) */
+  function fogEnsure(ent) {
+    if (!ent.seenByTeam) ent.seenByTeam = [ent.team === 0, ent.team === 1];
+    if (!ent.fogRevealUntil) ent.fogRevealUntil = [0, 0];
+  }
+  /* atacou o time `team` (tropa, torre ou aliado): aparece pra ele */
+  function fogReveal(ent, team, secs) {
+    if (!ent || team < 0 || team > 1 || matchMode !== "moba") return;
+    fogEnsure(ent);
+    ent.fogRevealUntil[team] = Math.max(ent.fogRevealUntil[team],
+      elapsed + (secs || MOBA_VISION.attackReveal));
+    ent.seenByTeam[team] = true; /* já aparece; o tick confirma */
+  }
+  /* o segmento de visão cruza a elipse do mato? (quem está dentro
+     do mato enxerga pra fora; quem está fora não enxerga através) */
+  function segCrossesBush(ax, az, bx, bz, b) {
+    var x1 = (ax - b.x) / b.rx, z1 = (az - b.z) / b.rz;
+    if (x1 * x1 + z1 * z1 <= 1) return false; /* fonte dentro do mato */
+    var dx = (bx - b.x) / b.rx - x1, dz = (bz - b.z) / b.rz - z1;
+    var A = dx * dx + dz * dz;
+    if (!A) return false;
+    var B = 2 * (x1 * dx + z1 * dz), C = x1 * x1 + z1 * z1 - 1;
+    var disc = B * B - 4 * A * C;
+    if (disc <= 0) return false;
+    var sq = Math.sqrt(disc);
+    return (-B + sq) / (2 * A) > 0.03 && (-B - sq) / (2 * A) < 0.97;
+  }
+  function fogSourceSees(src, target) {
+    var dx = target.x - src.x, dz = target.z - src.z;
+    var rr = src.r + (target.r || 0.6) * 0.5;
+    var d2 = dx * dx + dz * dz;
+    if (d2 > rr * rr) return false; /* fora do raio da lanterna */
+    if (target.isStruct) return true; /* torre alta: raio manda */
+    if (target.invisT > 0 && d2 > 20.25) return false; /* invisível */
+    var tBush = target.inBush && target.bush ? target.bush
+      : bushAt(target.x, target.z);
+    if (tBush) {
+      if (bushAt(src.x, src.z) === tBush) return true; /* mesmo mato */
+      if (d2 <= MOBA_VISION.bushReveal * MOBA_VISION.bushReveal)
+        return true; /* colado no mato: percebe */
+      if (target.bushRevealed ||
+          (target.bushSeenTeams && target.bushSeenTeams[src.team]))
+        return !losBlocked(src.x, src.z, target.x, target.z);
+      return false; /* escondido no mato */
+    }
+    if (losBlocked(src.x, src.z, target.x, target.z)) return false;
+    for (var i = 0; i < bushes.length; i++)
+      if (segCrossesBush(src.x, src.z, target.x, target.z, bushes[i]))
+        return false; /* mato na frente do campo de visão */
+    return true;
+  }
+  function updateMobaFog(dt, force) {
+    if (matchMode !== "moba") return;
+    mobaFogT -= dt;
+    if (!force && mobaFogT > 0) return;
+    mobaFogT = 0.12;
+    var sources = [[], []];
+    fighters.forEach(function (f) {
+      if (!f.dead && f.team >= 0)
+        sources[f.team].push({ x: f.x, z: f.z, r: MOBA_VISION.fighter, team: f.team });
+    });
+    mobaUnits.forEach(function (u) {
+      if (!u.dead && u.team >= 0)
+        sources[u.team].push({ x: u.x, z: u.z, r: MOBA_VISION.minion, team: u.team });
+    });
+    mobaStructs.forEach(function (st) {
+      if (!st.dead)
+        sources[st.team].push({ x: st.x, z: st.z, team: st.team,
+          r: st.kind === "nexus" ? MOBA_VISION.nexus : MOBA_VISION.tower });
+    });
+    mobaFogSources = sources;
+    fighters.concat(mobaUnits, mobaStructs).forEach(function (ent) {
+      fogEnsure(ent);
+      for (var team = 0; team < 2; team++) {
+        if (ent.dead || ent.team === team ||
+            elapsed < ent.fogRevealUntil[team]) {
+          ent.seenByTeam[team] = true;
+          continue;
+        }
+        var seen = false, srcs = sources[team];
+        for (var i = 0; i < srcs.length; i++) {
+          if (fogSourceSees(srcs[i], ent)) { seen = true; break; }
+        }
+        ent.seenByTeam[team] = seen;
+      }
+    });
+    mobaCull(); /* 3D/barras acompanham a visão na hora */
+  }
+  /* ponto do mundo está na visão do nosso time? FX e número de
+     dano fora de visão não nascem — senão vazam a posição de quem
+     está atrás do muro/mato. Perto do jogador sempre aparece. */
+  function mobaFogPointSeen(x, z) {
+    if (matchMode !== "moba" || state === "lobby") return true;
+    if (player && dist2(x, z, player.x, player.z) < 6) return true;
+    var srcs = mobaFogSources[0];
+    for (var i = 0; i < srcs.length; i++)
+      if (fogSourceSees(srcs[i], { x: x, z: z, r: 0.6 })) return true;
+    return false;
+  }
+  /* FOG-TEST-END */
 
   function mobaElapsed() { return matchMode === "moba" ? matchTime : 0; }
   function mobaTeamBuffActive(team) {
@@ -11559,7 +11767,7 @@
   function drawEntBar(ent) {
     if (!ent.barCanvas) return;
     var barKey = Math.round(clamp(ent.hp / ent.maxHp, 0, 1) * 100) +
-      (ent.shielded ? "s" : "");
+      (ent.shielded ? "s" : "") + (ent === lockedTarget ? "L" : "");
     if (ent._barKey === barKey) return;
     ent._barKey = barKey;
     var g = ent.barCanvas.getContext("2d");
@@ -11568,7 +11776,8 @@
     g.textAlign = "center";
     g.font = "800 " + Math.round(H * 0.34) + "px Sora, sans-serif";
     g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 4;
-    g.fillStyle = ent.team === 0 ? "#7dd3fc" : ent.team === 1 ? "#fca5a5" : "#fde68a";
+    g.fillStyle = ent === lockedTarget ? "#ffd23f"
+      : ent.team === 0 ? "#7dd3fc" : ent.team === 1 ? "#fca5a5" : "#fde68a";
     g.fillText(ent.ch.name, W / 2, H * 0.34);
     g.shadowBlur = 0;
     var bw = W * 0.86, bx = (W - bw) / 2, by = H * 0.46, bh = H * 0.3;
@@ -11594,7 +11803,8 @@
     }
     ent.barTex.needsUpdate = true;
     if (ent.isUnit && ent.kind !== "dragon") {
-      ent.barSprite.visible = ent.hp < ent.maxHp && !ent.dead;
+      ent.barSprite.visible = !ent.dead &&
+        (ent.hp < ent.maxHp || ent === lockedTarget);
     }
   }
   function mobaRing(r, color, opacity) {
@@ -11922,6 +12132,7 @@
       isPlayer: false, diff: { dmg: 1 }, bs: null, kills: 0,
       mana: 0, maxMana: 1, stamina: 0, maxStamina: 1,
       atkCd: 0, thinkT: Math.random() * 0.3, walkPhase: Math.random() * 6,
+      seenByTeam: [team === 0, team === 1], fogRevealUntil: [0, 0],
       atkAnimT: 0, lastDmgAt: -99, aggroFighter: null, aggroT: 0,
       targetEnt: null, ch: { name: kind, color: 0xffffff, role: "lutador" }
     };
@@ -12164,6 +12375,8 @@
     mobaCamps.forEach(spawnCamp);
     mobaDecor();
     refreshMobaShields();
+    mobaFogT = 0;
+    updateMobaFog(0, true); /* ninguém nasce enxergando o outro lado */
     $("mobaMap").hidden = false;
     $("mobaObj").hidden = false;
     $("mobaGoldBtn").hidden = false;
@@ -12269,6 +12482,13 @@
     dmg = Math.max(1, Math.round(dmg));
     ent.hp -= dmg;
     ent.lastDmgAt = elapsed;
+    /* névoa: quem ataca tropa/torre do time se revela pra ele (e a
+       vítima aparece pra quem bateu); monstro neutro não entrega
+       ninguém — contestar dragão continua sendo segredo */
+    if (attacker && attacker.team !== ent.team && ent.team >= 0) {
+      fogReveal(attacker, ent.team);
+      if (attacker.team >= 0) fogReveal(ent, attacker.team);
+    }
     if (attacker && !attacker.isUnit && !attacker.isStruct) {
       ent.lastAttacker = attacker;
       if (ent.isUnit && ent.team === -1) {
@@ -12463,6 +12683,7 @@
     if (matchMode !== "moba") return;
     mobaStructs.concat(mobaUnits).forEach(function (ent) {
       if (ent.dead || ent.team === f.team) return;
+      if (losBlocked(f.x, f.z, ent.x, ent.z)) return; /* muro no meio */
       var d = dist2(f.x, f.z, ent.x, ent.z);
       var a = Math.atan2(ent.x - f.x, ent.z - f.z);
       if (d - ent.r <= range + 0.55 && angDiff(a, angle) < arc + Math.atan2(ent.r, Math.max(1, d))) {
@@ -12483,6 +12704,7 @@
     var best = null, bd = 1e9;
     mobaStructs.concat(mobaUnits).forEach(function (ent) {
       if (ent.dead || ent.team === f.team || ent.shielded) return;
+      if (ent.seenByTeam && !ent.seenByTeam[f.team]) return; /* névoa */
       var d = dist2(f.x, f.z, ent.x, ent.z) - ent.r;
       if (d <= maxDist && d < bd) { bd = d; best = ent; }
     });
@@ -12572,6 +12794,9 @@
       var bestF = null, bdF = u.territory + 1.5;
       fighters.forEach(function (f) {
         if (f.dead) return;
+        /* escondido no mato o monstro não fareja (só se bateu nele) */
+        if (f.inBush && !f.bushRevealed &&
+            dist2(u.x, u.z, f.x, f.z) > MOBA_VISION.bushReveal) return;
         if (dist2(f.x, f.z, u.homeX, u.homeZ) > u.territory + 1.5) return;
         var d = dist2(u.x, u.z, f.x, f.z);
         if (d < bdF) { bdF = d; bestF = f; }
@@ -12580,13 +12805,15 @@
     }
     /* quem revidou nele ganha prioridade por um instante */
     if (u.aggroFighter && !u.aggroFighter.dead && u.aggroT > 0 &&
-        dist2(u.x, u.z, u.aggroFighter.x, u.aggroFighter.z) < 13) {
+        dist2(u.x, u.z, u.aggroFighter.x, u.aggroFighter.z) < 13 &&
+        canTarget(u, u.aggroFighter)) {
       return u.aggroFighter;
     }
     /* soldado: soldado inimigo > lutador colado > estrutura da rota */
     var best = null, bd = 8.5;
     mobaUnits.forEach(function (o) {
       if (o.dead || o.team < 0 || o.team === u.team) return;
+      if (o.seenByTeam && !o.seenByTeam[u.team]) return; /* névoa */
       var d = dist2(u.x, u.z, o.x, o.z);
       if (d < bd) { bd = d; best = o; }
     });
@@ -12601,6 +12828,7 @@
     var bestStruct = null, bdStruct = 11;
     mobaStructs.forEach(function (s) {
       if (s.dead || s.team === u.team || s.shielded) return;
+      if (s.seenByTeam && !s.seenByTeam[u.team]) return; /* névoa */
       if (s.kind === "tower" && s.lane !== u.lane) return;
       var d = dist2(u.x, u.z, s.x, s.z);
       if (d < bdStruct) { bdStruct = d; bestStruct = s; }
@@ -12630,6 +12858,8 @@
     }
     var t = u.targetEnt;
     if (t && t.dead) { t = null; u.targetEnt = null; }
+    /* perdeu de vista (mato/muro/névoa): soldado não persegue fantasma */
+    if (t && u.team >= 0 && !canTarget(u, t)) { t = null; u.targetEnt = null; }
     if (u.team === -1) {
       var homeDist = dist2(u.x, u.z, u.homeX, u.homeZ);
       /* passou do limite do território perseguindo: desiste e volta */
@@ -12672,7 +12902,8 @@
     var d = dist2(u.x, u.z, gx, gz);
     var moving = 0;
     if (d > wantDist + 0.15) {
-      var sp = u.speed * (t && t.isStruct ? 1 : 1);
+      var sp = u.speed;
+      if (u.kind !== "dragon" && inMobaRiver(u.x, u.z)) sp *= MOBA_RIVER_SLOW;
       u.vx = (gx - u.x) / d * sp; u.vz = (gz - u.z) / d * sp;
       u.x += u.vx * dt; u.z += u.vz * dt;
       u.angle = angLerp(u.angle, Math.atan2(u.vx, u.vz), Math.min(1, dt * 7));
@@ -12692,6 +12923,21 @@
         u.z += (u.z - o.z) / dd * (min - dd) * 0.4;
       }
     });
+    /* colisão real com os muros (soldado na estrada nem encosta;
+       quem persegue através da selva desliza pela parede) */
+    for (var wi3 = 0; wi3 < walls.length; wi3++) {
+      var w3 = walls[wi3];
+      var near3 = pointSeg(u.x, u.z, w3.x1, w3.z1, w3.x2, w3.z2);
+      var min3 = w3.r + u.r * 0.72;
+      if (near3.d < min3) {
+        var dx3 = u.x - near3.x, dz3 = u.z - near3.z;
+        var dd3 = Math.sqrt(dx3 * dx3 + dz3 * dz3);
+        if (dd3 < 0.001) { dx3 = -(w3.z2 - w3.z1); dz3 = w3.x2 - w3.x1;
+          dd3 = Math.sqrt(dx3 * dx3 + dz3 * dz3) || 1; }
+        u.x = near3.x + dx3 / dd3 * min3;
+        u.z = near3.z + dz3 / dd3 * min3;
+      }
+    }
     u.x = clamp(u.x, -MOBA_HALF + 0.9, MOBA_HALF - 0.9);
     u.z = clamp(u.z, -MOBA_HALF + 0.9, MOBA_HALF - 0.9);
     /* ataque */
@@ -12812,19 +13058,22 @@
       s.rangeRing.material.opacity = pd < s.range + 4 ? 0.34 : 0.1;
     }
     if (s.curTarget && (s.curTarget.dead ||
-        dist2(s.x, s.z, s.curTarget.x, s.curTarget.z) > s.range + 1.6))
-      s.curTarget = null;
+        dist2(s.x, s.z, s.curTarget.x, s.curTarget.z) > s.range + 1.6 ||
+        (s.curTarget.seenByTeam && !s.curTarget.seenByTeam[s.team])))
+      s.curTarget = null; /* sumiu da visão da torre: ela solta */
     if (s.atkCd > 0) return;
     /* alvo: quem bateu em aliado embaixo dela > soldados > lutador */
     var target = null;
     if (s.aggroFighter && !s.aggroFighter.dead && s.aggroT > 0 &&
-        dist2(s.x, s.z, s.aggroFighter.x, s.aggroFighter.z) <= s.range) {
+        dist2(s.x, s.z, s.aggroFighter.x, s.aggroFighter.z) <= s.range &&
+        (!s.aggroFighter.seenByTeam || s.aggroFighter.seenByTeam[s.team])) {
       target = s.aggroFighter;
     }
     if (!target) {
       var bd = s.range;
       mobaUnits.forEach(function (u) {
         if (u.dead || u.team < 0 || u.team === s.team) return;
+        if (u.seenByTeam && !u.seenByTeam[s.team]) return; /* névoa */
         var d = dist2(s.x, s.z, u.x, u.z);
         if (d < bd) { bd = d; target = u; }
       });
@@ -12833,6 +13082,7 @@
       var bd2 = s.range;
       fighters.forEach(function (f) {
         if (f.dead || f.team === s.team) return;
+        if (f.seenByTeam && !f.seenByTeam[s.team]) return; /* névoa */
         var d = dist2(s.x, s.z, f.x, f.z);
         if (d < bd2) { bd2 = d; target = f; }
       });
@@ -12868,7 +13118,8 @@
       d.t += dt; d.life -= dt;
       d.group.position.y = 1.1 + Math.sin(d.t * 3.6) * 0.24;
       d.group.rotation.y += dt * 2.6;
-      if (d.life < 2.5) d.group.visible = Math.sin(d.t * 14) > -0.2;
+      d.group.visible = mobaFogPointSeen(d.x, d.z) &&
+        (d.life >= 2.5 || Math.sin(d.t * 14) > -0.2);
       var taken = false;
       fighters.forEach(function (f) {
         if (taken || f.dead) return;
@@ -12932,6 +13183,8 @@
       myTower: null, foeTower: null, myTowerProg: null, foeTowerProg: null };
     mobaUnits.forEach(function (u) {
       if (u.dead || u.lane !== lane || u.team < 0) return;
+      /* onda inimiga que o time não está vendo não entra na conta */
+      if (u.team !== team && u.seenByTeam && !u.seenByTeam[team]) return;
       var prog = mobaPathProgress(lane, team, u.x, u.z);
       if (u.team === team) {
         info.allyWaveHp += u.hp; info.allyWaveN++;
@@ -12953,17 +13206,25 @@
       info.foeTowerProg = mobaPathProgress(lane, team, info.foeTower.x, info.foeTower.z);
     return info;
   }
-  function mobaCountNear(team, x, z, r) {
+  /* forTeam = quem está olhando: contar inimigo só vale se o time
+     dele está vendo (névoa); contar o próprio time é sempre certo */
+  function mobaCountNear(team, x, z, r, forTeam) {
     var n = 0;
     fighters.forEach(function (o) {
-      if (!o.dead && o.team === team && dist2(o.x, o.z, x, z) <= r) n++;
+      if (o.dead || o.team !== team) return;
+      if (forTeam != null && team !== forTeam &&
+          o.seenByTeam && !o.seenByTeam[forTeam]) return;
+      if (dist2(o.x, o.z, x, z) <= r) n++;
     });
     return n;
   }
-  function mobaMinionsNear(team, x, z, r) {
+  function mobaMinionsNear(team, x, z, r, forTeam) {
     var n = 0, hp = 0;
     mobaUnits.forEach(function (u) {
-      if (!u.dead && u.team === team && dist2(u.x, u.z, x, z) <= r) { n++; hp += u.hp; }
+      if (u.dead || u.team !== team) return;
+      if (forTeam != null && team !== forTeam &&
+          u.seenByTeam && !u.seenByTeam[forTeam]) return;
+      if (dist2(u.x, u.z, x, z) <= r) { n++; hp += u.hp; }
     });
     return { n: n, hp: hp };
   }
@@ -12975,9 +13236,12 @@
       var info = infos[lane], score;
       if (!info.foeTower) score = -4000 - (info.allyFront || 0) * 2;
       else {
-        score = info.foeTower.tier * 700 + info.foeTower.hp
+        /* torre que ninguém está vendo: vida desconhecida = cheia */
+        var foeHp = info.foeTower.seenByTeam && info.foeTower.seenByTeam[team]
+          ? info.foeTower.hp : info.foeTower.maxHp;
+        score = info.foeTower.tier * 700 + foeHp
           - (info.allyFront || 0) * 2 - info.allyWaveHp * 0.04
-          + mobaCountNear(1 - team, info.foeTower.x, info.foeTower.z, 17) * 130;
+          + mobaCountNear(1 - team, info.foeTower.x, info.foeTower.z, 17, team) * 130;
       }
       if (score < bestScore) { bestScore = score; best = lane; }
     }
@@ -13057,7 +13321,7 @@
           dinfo.enemyFront < dinfo.myTowerProg + 8) {
         var waveStronger = dinfo.enemyWaveHp > dinfo.allyWaveHp * 1.2 + 60;
         var heroesAtTower = mobaCountNear(1 - team,
-          dinfo.myTower.x, dinfo.myTower.z, 15);
+          dinfo.myTower.x, dinfo.myTower.z, 15, team);
         if (waveStronger || heroesAtTower > 0 ||
             dinfo.enemyFront < dinfo.myTowerProg + 2.5) {
           dThreat = (dinfo.myTowerProg + 8 - dinfo.enemyFront)
@@ -13066,8 +13330,8 @@
         }
       }
       if (!dinfo.myTower && myNexus && !myNexus.shielded) {
-        var nexusDanger = mobaCountNear(1 - team, myNexus.x, myNexus.z, 17) * 10
-          + mobaMinionsNear(1 - team, myNexus.x, myNexus.z, 15).n * 3;
+        var nexusDanger = mobaCountNear(1 - team, myNexus.x, myNexus.z, 17, team) * 10
+          + mobaMinionsNear(1 - team, myNexus.x, myNexus.z, 15, team).n * 3;
         if (nexusDanger > 0) { dThreat = 26 + nexusDanger; dNeed = 2; }
       }
       if (dThreat > defendThreat) {
@@ -13094,9 +13358,11 @@
     /* ----- 3. dragão: contestar e fazer com número ----- */
     if (mobaDragon && !mobaDragon.dead && hpFrac > 0.5 &&
         !(iDefend && defendThreat > 16)) {
-      var dHpFrac = mobaDragon.hp / mobaDragon.maxHp;
+      /* vida do dragão só se o time está vendo o fosso */
+      var dHpFrac = mobaDragon.seenByTeam && mobaDragon.seenByTeam[team]
+        ? mobaDragon.hp / mobaDragon.maxHp : 1;
       var alliesPit = mobaCountNear(team, DRAGON_POS.x, DRAGON_POS.z, 19);
-      var foesPit = mobaCountNear(1 - team, DRAGON_POS.x, DRAGON_POS.z, 19);
+      var foesPit = mobaCountNear(1 - team, DRAGON_POS.x, DRAGON_POS.z, 19, team);
       var playerPit = team === 0 && player && !player.dead &&
         dist2(player.x, player.z, DRAGON_POS.x, DRAGON_POS.z) < 17;
       var botsByPit = fighters.filter(function (o) {
@@ -13166,15 +13432,17 @@
     var matesAtTarget = target
       ? mobaCountNear(team, target.x, target.z, 19) : 0;
     var foesAtTarget = target
-      ? mobaCountNear(1 - team, target.x, target.z, 17) : 0;
+      ? mobaCountNear(1 - team, target.x, target.z, 17, team) : 0;
     var latePush = matchT > 400;
+    var targetHp = target && target.seenByTeam && target.seenByTeam[team]
+      ? target.hp : (target ? target.maxHp : 0);
     var canSiege = !!target && hpFrac > 0.42 && (
       waveTank.n >= 2 || waveTank.hp >= 430 ||
       (matesAtTarget >= 2 && waveTank.n >= 1) ||
       (latePush && waveTank.n >= 1) ||
-      (target.hp < 170 && hpFrac > 0.55));
+      (targetHp < 170 && hpFrac > 0.55));
     if (canSiege && foesAtTarget > matesAtTarget + 1 &&
-        target.hp >= 220 && hpFrac < 0.72) canSiege = false;
+        targetHp >= 220 && hpFrac < 0.72) canSiege = false;
     if (canSiege) {
       /* vida apertando com defensor colado: sai do cerco, mantém a rota */
       var foeClose = ai.target && !ai.target.dead &&
@@ -13198,7 +13466,7 @@
       var foeDist = dist2(f.x, f.z, foe.x, foe.z);
       var foeProg = mobaPathProgress(assigned, team, foe.x, foe.z);
       var alliesAround = mobaCountNear(team, f.x, f.z, 16);
-      var foesAround = mobaCountNear(1 - team, f.x, f.z, 16);
+      var foesAround = mobaCountNear(1 - team, f.x, f.z, 16, team);
       var foeUnderTower = target && target.kind === "tower" &&
         dist2(foe.x, foe.z, target.x, target.z) < target.range;
       var hasAdvantage = alliesAround >= foesAround ||
@@ -13261,20 +13529,24 @@
     });
     /* mato estratégico */
     g.fillStyle = "rgba(34,197,94,.8)";
-    [[-21,8],[21,-8],[-8,21],[8,-21],[-7,-7],[7,7]].forEach(function (b) {
-      b = [b[0] * MOBA_SCALE, b[1] * MOBA_SCALE];
+    MAPS[3].bushes.forEach(function (b) {
       g.beginPath(); g.ellipse(mx(b[0]), mz(b[1]), 5, 4, 0, 0, Math.PI * 2); g.fill();
     });
     mobaCamps.forEach(function (camp) {
-      if (camp.alive) {
+      /* local do acampamento é conhecido; se está vivo, só com visão */
+      var campSeen = camp.alive && camp.units.some(function (u) {
+        return !u.dead && u.seenByTeam && u.seenByTeam[0];
+      });
+      if (campSeen) {
         g.fillStyle = camp.kind === "wolf" ? "#facc15" : "#fb923c";
         g.beginPath(); g.arc(mx(camp.x), mz(camp.z), 3, 0, Math.PI * 2); g.fill();
-      } else { /* respawnando no tempo padrão: anel vazio */
+      } else { /* sem visão/respawnando: anel vazio */
         g.strokeStyle = "rgba(250,204,21,.45)"; g.lineWidth = 1.4;
         g.beginPath(); g.arc(mx(camp.x), mz(camp.z), 3, 0, Math.PI * 2); g.stroke();
       }
     });
-    if (mobaDragon && !mobaDragon.dead) {
+    if (mobaDragon && !mobaDragon.dead &&
+        mobaDragon.seenByTeam && mobaDragon.seenByTeam[0]) {
       var pulse = 3.6 + Math.sin(elapsed * 5) * 1.1;
       g.fillStyle = "#f97316";
       g.beginPath(); g.arc(mx(DRAGON_POS.x), mz(DRAGON_POS.z), pulse, 0, Math.PI * 2); g.fill();
@@ -13285,6 +13557,7 @@
     }
     mobaUnits.forEach(function (u) {
       if (u.dead || u.team < 0) return;
+      if (u.team === 1 && !(u.seenByTeam && u.seenByTeam[0])) return;
       g.fillStyle = MOBA_TEAM_CSS[u.team];
       g.fillRect(mx(u.x) - 1.3, mz(u.z) - 1.3, 2.6, 2.6);
     });
@@ -13304,21 +13577,22 @@
     });
     fighters.forEach(function (f) {
       if (f.dead) return;
-      if (f.team === 1) {
-        var seen = fighters.some(function (o) {
-          return o.team === 0 && !o.dead && dist2(o.x, o.z, f.x, f.z) < 24;
-        }) || mobaUnits.some(function (u) {
-          return u.team === 0 && !u.dead && dist2(u.x, u.z, f.x, f.z) < 13;
-        }) || mobaStructs.some(function (s) {
-          return s.team === 0 && !s.dead && dist2(s.x, s.z, f.x, f.z) < 15;
-        });
-        if (!seen || !canTarget(player, f)) return;
-      }
+      /* névoa: inimigo só entra no minimapa se o time está vendo */
+      if (f.team === 1 && !(f.seenByTeam && f.seenByTeam[0])) return;
       g.fillStyle = f.isPlayer ? "#ffffff" : MOBA_TEAM_CSS[f.team];
       g.beginPath(); g.arc(mx(f.x), mz(f.z), f.isPlayer ? 4.2 : 3.4, 0, Math.PI * 2); g.fill();
       g.strokeStyle = f.isPlayer ? "#5eead4" : "rgba(0,0,0,.6)";
       g.lineWidth = f.isPlayer ? 2.2 : 1.2; g.stroke();
     });
+    if (lockedTarget && !lockedTarget.dead &&
+        (lockedTarget.team === 0 ||
+         (lockedTarget.seenByTeam && lockedTarget.seenByTeam[0]))) {
+      g.strokeStyle = "#ffd23f"; g.lineWidth = 2.2;
+      g.beginPath();
+      g.arc(mx(lockedTarget.x), mz(lockedTarget.z),
+            6 + Math.sin(elapsed * 6) * 1.2, 0, Math.PI * 2);
+      g.stroke();
+    }
   }
   function mobaObjectiveText() {
     var parts = ["Onda em " + Math.ceil(mobaWaveT) + "s"];
@@ -13330,7 +13604,9 @@
             Math.max(1, xpForLevel(lv + 1) - xpForLevel(lv)), 0, 1) * 100) + "%");
     }
     if (mobaDragon && !mobaDragon.dead) {
-      parts.push("🐉 Dragão VIVO no fosso do rio (baixo)");
+      parts.push(mobaDragon.seenByTeam && mobaDragon.seenByTeam[0]
+        ? "🐉 Dragão VIVO no fosso do rio (baixo)"
+        : "🐉 Dragão no fosso — sem visão");
     } else if (mobaDragonT > 0) {
       var t = Math.ceil(mobaDragonT);
       parts.push("🐉 Dragão em " + Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
@@ -13638,15 +13914,27 @@
     if (!player) return;
     var cx = camPos.x, cz = camPos.z;
     mobaUnits.forEach(function (u) {
-      u.group.visible = !u.dead && dist2(u.x, u.z, cx, cz) < 52;
+      /* névoa: soldado/monstro inimigo fora de visão some do 3D */
+      var uSeen = u.team === 0 || (u.seenByTeam && u.seenByTeam[0]);
+      u.group.visible = !u.dead && uSeen &&
+        ((u === lockedTarget && uSeen) || dist2(u.x, u.z, cx, cz) < 52);
     });
     mobaStructs.forEach(function (s) {
+      /* torre/núcleo: localização conhecida, sempre no mapa perto;
+         a barra de vida só aparece com visão do nosso time */
       s.group.visible = dist2(s.x, s.z, cx, cz) < 58;
+      if (s.barSprite) s.barSprite.visible = !s.dead &&
+        (s.team === 0 || (s.seenByTeam && s.seenByTeam[0]));
+    });
+    wallMeshes.forEach(function (wm) {
+      wm.mesh.visible = dist2(wm.x, wm.z, cx, cz) < 56 + wm.len / 2;
     });
     fighters.forEach(function (f) {
       if (f.isPlayer) { f.model.root.visible = !f.dead; return; }
-      f.model.root.visible = !f.dead &&
-        (f === lockedTarget || dist2(f.x, f.z, cx, cz) < 54);
+      var fSeen = f.team === 0 || (f.seenByTeam && f.seenByTeam[0]);
+      f.model.root.visible = !f.dead && fSeen &&
+        ((f === lockedTarget && fSeen) || dist2(f.x, f.z, cx, cz) < 54);
+      if (f.model.hpSprite) f.model.hpSprite.visible = f.model.root.visible;
     });
     bushes.forEach(function (b) {
       if (b.group) b.group.visible = dist2(b.x, b.z, cx, cz) < 60;
@@ -13721,6 +14009,7 @@
         return;
       }
     }
+    updateMobaFog(dt); /* névoa de guerra: visão do time a cada 0,12s */
     mobaCullT -= dt;
     if (mobaCullT <= 0) { mobaCullT = 0.25; mobaCull(); }
     /* sombra acompanha o jogador no mapa grande */
@@ -14062,10 +14351,16 @@
     topIconEls.forEach(function (it) {
       var f = it.f;
       var hp = Math.round(clamp(f.hp / f.maxHp, 0, 1) * 100);
-      if (hp !== it.lastHp) {
-        it.lastHp = hp;
-        it.hp.style.width = hp + "%";
-        it.hp.className = hp < 28 ? "low" : "";
+      /* névoa: vida de inimigo fora de visão não aparece no topo */
+      var fogged = matchMode === "moba" && f.team === 1 && !f.dead &&
+        !(f.seenByTeam && f.seenByTeam[0]);
+      var hpKey2 = fogged ? -2 : hp;
+      if (hpKey2 !== it.lastHp) {
+        it.lastHp = hpKey2;
+        it.hp.style.width = fogged ? "0%" : hp + "%";
+        it.hp.className = !fogged && hp < 28 ? "low" : "";
+        it.wrap.style.opacity = fogged ? "0.45" : "";
+        it.wrap.style.filter = fogged ? "grayscale(0.8)" : "";
       }
       if (f.dead !== it.lastDead) {
         it.lastDead = f.dead;
@@ -14233,6 +14528,7 @@
   }
   var dmgNums = [];
   function dmgNumber(x, y, z, text, cls) {
+    if (!mobaFogPointSeen(x, z)) return; /* névoa: não vaza posição */
     var el = document.createElement("div");
     el.className = "dmgNum " + (cls || "");
     el.textContent = text;
@@ -14287,6 +14583,22 @@
     if (!target || target.dead) return false;
     var d = dist2(observer.x, observer.z, target.x, target.z);
     if (target.invisT > 0 && d > 4.5) return false;
+    if (matchMode === "moba" && observer && observer.team >= 0 &&
+        target.team !== observer.team) {
+      /* névoa: só mira/marca/persegue quem o time está vendo */
+      if (target.seenByTeam && !target.seenByTeam[observer.team])
+        return false;
+      if (!observer.isPlayer) {
+        /* bot/soldado/torre só briga com quem está na visão DELE
+           (revelado por ataque vale um pouco mais longe) */
+        var pr = observer.isStruct ? MOBA_VISION.tower
+          : observer.isUnit ? MOBA_VISION.minion : MOBA_VISION.fighter;
+        var revealed = target.fogRevealUntil &&
+          elapsed < target.fogRevealUntil[observer.team];
+        if (d > pr + (target.r || 0) && !(revealed && d <= pr + 9))
+          return false;
+      }
+    }
     if (target.inBush && d > 4.5 && !bushKnownTo(observer, target)) return false;
     return true;
   }
@@ -14356,6 +14668,12 @@
     if (f.dead) { f.model.root.visible = true; return; }
     var hidden = false, op = 1;
     if (f.invisT > 0) op = f.isPlayer || isAlly(player, f) ? 0.35 : 0.08;
+    /* névoa: inimigo fora da visão do time some (modelo + barra);
+       longe da câmera também não desenha (culling do Cerco) */
+    if (matchMode === "moba" && !f.isPlayer && f.team === 1 &&
+        !(f.seenByTeam && f.seenByTeam[0])) hidden = true;
+    else if (matchMode === "moba" && !f.isPlayer &&
+        dist2(f.x, f.z, camPos.x, camPos.z) > 56) hidden = true;
     if (f.inBush && !f.isPlayer && !isAlly(player, f) && !bushKnownTo(player, f)) hidden = true;
     else if (f.inBush) op = Math.min(op, f.isPlayer || isAlly(player, f) ? 0.62 : 0.9);
     f.model.root.visible = !hidden;
@@ -14380,17 +14698,33 @@
      vale o comportamento de sempre: o mais perto no alcance. */
   var lockedTarget = null, lockRing = null, lockCord = null;
   var LOCK_MARGIN = 3.5; /* alcance de ataque + esta margem mantém a trava */
-  function lockRange() { return player ? player.ch.range + LOCK_MARGIN : 0; }
+  /* No Cerco dá pra MARCAR de longe (adversário, torre ou monstro):
+     anel dourado + corda visíveis até 24m; o ataque automático só
+     foca no marcado quando ele entra no alcance do golpe. Era por
+     isso que clicar na torre/monstro não mostrava anel nenhum. */
+  function lockRangeFor(t) {
+    if (!player) return 0;
+    var base = player.ch.range + LOCK_MARGIN;
+    if (matchMode === "moba") base = Math.max(base, 24);
+    return base + (t && t.r ? t.r : 0);
+  }
+  function lockRange() { return lockRangeFor(lockedTarget); }
   function lockValid() {
     return !!(lockedTarget && player && !player.dead && !lockedTarget.dead &&
       canTarget(player, lockedTarget) &&
       dist2(player.x, player.z, lockedTarget.x, lockedTarget.z) <= lockRange());
   }
+  function lockName(t) { return t.ch.name; }
+  function refreshLockBar(t) {
+    if (!t) return;
+    if (t.hpCanvas) drawHpBar(t);
+    else if (t.barCanvas) { t._barKey = null; drawEntBar(t); }
+  }
   function refreshLockUI() {
     var chip = $("lockChip");
     if (lockedTarget) {
       chip.hidden = false;
-      chip.textContent = "🎯 " + lockedTarget.ch.name + " travado";
+      chip.textContent = "🎯 " + lockName(lockedTarget) + " marcado";
     } else chip.hidden = true;
     if (lockRing) lockRing.visible = !!lockedTarget;
     if (lockCord && !lockedTarget) lockCord.group.visible = false;
@@ -14400,7 +14734,7 @@
     if (!lockedTarget) return;
     var old = lockedTarget;
     lockedTarget = null;
-    drawHpBar(old);
+    refreshLockBar(old);
     refreshLockUI();
     if (msg) setCombatStatus(msg, "", 1.6);
   }
@@ -14409,25 +14743,30 @@
     if (isAlly(player, f)) return;
     if (lockedTarget === f) { clearLock("Trava removida — mirando o mais perto"); beep(520, 0.07, "triangle", 0.04, 380); return; }
     if (f.dead || !canTarget(player, f)) {
-      setCombatStatus(f.ch.name + " não está visível pra travar", "bad", 1.6); return;
+      setCombatStatus(lockName(f) + " não está visível pra marcar", "bad", 1.6); return;
     }
-    if (dist2(player.x, player.z, f.x, f.z) > lockRange()) {
-      setCombatStatus(f.ch.name + " está longe demais pra travar — chega mais perto", "bad", 1.8);
+    if (dist2(player.x, player.z, f.x, f.z) > lockRangeFor(f)) {
+      setCombatStatus(lockName(f) + " está longe demais pra marcar — chega mais perto", "bad", 1.8);
       beep(220, 0.09, "square", 0.03, 165);
       return;
     }
     var old = lockedTarget;
     lockedTarget = f;
-    if (old) drawHpBar(old);
-    drawHpBar(f);
+    if (old) refreshLockBar(old);
+    refreshLockBar(f);
     refreshLockUI();
-    setCombatStatus("🎯 Alvo travado: " + f.ch.name + " — seus ataques focam nele", "gold", 2);
+    setCombatStatus("🎯 Marcado: " + lockName(f) +
+      (f.shielded ? " (protegida — derruba a torre da frente primeiro)"
+                  : " — seu ataque foca nele no alcance"), "gold", 2);
     beep(880, 0.09, "triangle", 0.05, 1320);
-    arenaFx.ring(f.x, 0.25, f.z, 0xffd23f, 2.7, 0.45);
+    arenaFx.ring(f.x, 0.25, f.z, 0xffd23f, 2.7 + (f.r || 0), 0.45);
   }
   /* alvo da mira: travado válido ganha de qualquer um; senão o mais perto */
   function aimTarget(f, maxDist) {
-    if (f.isPlayer && lockValid()) return lockedTarget;
+    if (f.isPlayer && lockValid() && !lockedTarget.isUnit &&
+        !lockedTarget.isStruct &&
+        dist2(f.x, f.z, lockedTarget.x, lockedTarget.z) <= maxDist)
+      return lockedTarget;
     return nearestEnemy(f, maxDist, true);
   }
   /* anel DOURADO do focado: outro anel, grosso e bem visível, por
@@ -14506,7 +14845,7 @@
   function updateLockCord() {
     var cord = ensureLockCord();
     var ax = player.x, ay = player.y + 1.35, az = player.z;
-    var bx = lockedTarget.x, by = lockedTarget.y + 1.35, bz = lockedTarget.z;
+    var bx = lockedTarget.x, by = lockedTarget.y + (lockedTarget.isStruct ? 3.4 : 1.35), bz = lockedTarget.z;
     var dist = dist2(ax, az, bx, bz);
     var sag = Math.min(1.15, dist * 0.11);
     /* balanço perpendicular à linha, suave */
@@ -14554,24 +14893,27 @@
       return;
     }
     if (!canTarget(player, lockedTarget)) {
-      clearLock(lockedTarget.ch.name + " sumiu — trava removida");
+      clearLock(lockName(lockedTarget) + " sumiu — marcação removida");
       return;
     }
     if (dist2(player.x, player.z, lockedTarget.x, lockedTarget.z) > lockRange()) {
-      clearLock(lockedTarget.ch.name + " saiu do alcance — trava removida");
+      clearLock(lockName(lockedTarget) + " saiu do alcance — marcação removida");
       return;
     }
     var ring = ensureLockRing();
     ring.visible = true;
     ring.position.set(lockedTarget.x, lockedTarget.y, lockedTarget.z);
-    var pulse = 1 + Math.sin(elapsed * 6) * 0.08;
+    /* anel acompanha o tamanho do marcado: torre/núcleo/dragão
+       ganham anel maior, soldado/monstro menor */
+    var lockScale = ((lockedTarget.r || 0.75) + 1.05) / 1.9;
+    var pulse = lockScale * (1 + Math.sin(elapsed * 6) * 0.08);
     ring.scale.set(pulse, 1, pulse);
     var arc = ring.getObjectByName("lockArc");
     if (arc) arc.rotation.z = elapsed * 2.6;
     updateLockCord();
     var chip = $("lockChip");
     var dNow = Math.round(dist2(player.x, player.z, lockedTarget.x, lockedTarget.z));
-    var txt = "🎯 " + lockedTarget.ch.name + " travado · " + dNow + "m";
+    var txt = "🎯 " + lockName(lockedTarget) + " marcado · " + dNow + "m";
     if (chip.textContent !== txt) chip.textContent = txt;
   }
   /* toque/clique curto na arena: acha o inimigo sob o dedo/mouse */
@@ -14579,15 +14921,27 @@
     if (state !== "playing" || !player || player.dead) return;
     var gx = clientX, gy = clientY;
     if (forceLandscape) { gx = clientY; gy = rawViewport().w - clientX; }
-    var vs = viewportSize(), best = null, bd = 68;
-    enemiesOf(player).forEach(function (o) {
-      if (!canTarget(player, o)) return;
-      projV.set(o.x, o.y + 1.7, o.z).project(camera);
+    var vs = viewportSize(), best = null, bd = 72;
+    function consider(o, py3, bonus) {
+      if (!o || o.dead || !canTarget(player, o)) return;
+      projV.set(o.x, (o.y || 0) + py3, o.z).project(camera);
       if (projV.z > 1) return;
       var px = (projV.x * 0.5 + 0.5) * vs.w, py = (-projV.y * 0.5 + 0.5) * vs.h;
-      var d = dist2(gx, gy, px, py);
+      var d = dist2(gx, gy, px, py) - (bonus || 0);
       if (d < bd) { bd = d; best = o; }
-    });
+    }
+    enemiesOf(player).forEach(function (o) { consider(o, 1.7, 0); });
+    if (matchMode === "moba") {
+      /* torre/núcleo inimigos e criaturas (soldado, lobo, golem,
+         dragão) também são marcáveis com anel + corda */
+      mobaStructs.forEach(function (o) {
+        if (o.team !== player.team) consider(o, 3.6, 26);
+      });
+      mobaUnits.forEach(function (o) {
+        if (o.team !== player.team) consider(o, o.kind === "dragon" ? 2.6 : 1.5,
+          o.kind === "dragon" ? 18 : 4);
+      });
+    }
     if (best) toggleLock(best);
   }
   /* Defesa quebrada: sem stamina defendendo = exausto e vulnerável.
@@ -14748,6 +15102,11 @@
     if (attacker && attacker !== target) {
       revealFromBush(attacker);
       if (target.inBush) markBushSeen(target, attacker);
+      /* névoa: atacar aliado revela o atacante pro nosso time */
+      if (target.team >= 0 && attacker.team !== target.team) {
+        fogReveal(attacker, target.team);
+        if (attacker.team >= 0) fogReveal(target, attacker.team);
+      }
     }
     /* cerco: bater em lutador embaixo da torre dele faz a torre mirar em você */
     if (matchMode === "moba" && attacker && !attacker.isUnit && !attacker.isStruct &&
@@ -14896,6 +15255,7 @@
     f.damagedBy = [];
     f.burnT = 0; f.burnDps = 0; f.burnBy = null;
     f.inBush = false; f.bush = null; f.bushSeenBy = []; f.bushSeenTeams = [false, false]; f.bushRevealed = false;
+    f.seenByTeam = [f.team === 0, f.team === 1]; f.fogRevealUntil = [0, 0];
     f.model.root.visible = true;
     if (f.model.weapon) f.model.weapon.visible = true; /* lâmina de volta na mão */
     f.bladeOut = false; f.comboStep = 0; f.lastAtkAt = -9;
@@ -15211,7 +15571,12 @@
     /* mira automática no inimigo mais próximo (dentro do alcance do golpe) */
     var aimRange = ch.atkKind === "melee" ? effRange + 3.2 : effRange + 5;
     var target = aimTarget(f, aimRange); /* trava de alvo ganha do mais perto */
-    if (matchMode === "moba") {
+    if (matchMode === "moba" && f.isPlayer && lockValid() &&
+        !lockedTarget.shielded &&
+        dist2(f.x, f.z, lockedTarget.x, lockedTarget.z) -
+          (lockedTarget.r || 0) <= aimRange) {
+      target = lockedTarget; /* ataque foca no marcado */
+    } else if (matchMode === "moba") {
       /* mira também em torre/soldado/dragão: o mais perto ganha */
       var mAim = mobaAim(f, aimRange);
       if (mAim && (!target ||
@@ -15221,6 +15586,7 @@
       /* bot em cerco FOCA a torre/núcleo/dragão, sem trocar pro soldado */
       var focusEnt = f.ai && f.ai.focusEnt;
       if (focusEnt && !focusEnt.dead && focusEnt.team !== f.team &&
+          !(focusEnt.seenByTeam && !focusEnt.seenByTeam[f.team]) &&
           dist2(f.x, f.z, focusEnt.x, focusEnt.z) - focusEnt.r <= aimRange) {
         target = focusEnt;
       }
@@ -15431,6 +15797,7 @@
           f.z + Math.cos(st.angle) * effRange * 0.72, power);
       }
       enemiesOf(f).forEach(function (o) {
+        if (matchMode === "moba" && losBlocked(f.x, f.z, o.x, o.z)) return;
         var d = dist2(f.x, f.z, o.x, o.z);
         var a = Math.atan2(o.x - f.x, o.z - f.z);
         if (d <= effRange + 0.55 && angDiff(a, st.angle) < 1.25 * fx.arc) {
@@ -15447,6 +15814,7 @@
       envFx(ch, f.x + Math.sin(st.angle) * effRange * 0.8,
         f.z + Math.cos(st.angle) * effRange * 0.8, power);
       enemiesOf(f).forEach(function (o) {
+        if (matchMode === "moba" && losBlocked(f.x, f.z, o.x, o.z)) return;
         var d = dist2(f.x, f.z, o.x, o.z);
         var a = Math.atan2(o.x - f.x, o.z - f.z);
         if (d <= effRange + 0.55 && angDiff(a, st.angle) < 0.34 * fx.arc) {
@@ -15474,6 +15842,7 @@
         f.z + Math.cos(st.angle) * effRange * 0.55, power);
       var coneArc = (ch.coneArc || 0.62) * fx.arc; /* Eco estreito, Abismo/Hydra largos */
       enemiesOf(f).forEach(function (o) {
+        if (matchMode === "moba" && losBlocked(f.x, f.z, o.x, o.z)) return;
         var d = dist2(f.x, f.z, o.x, o.z);
         var a = Math.atan2(o.x - f.x, o.z - f.z);
         if (d <= effRange + 0.55 && angDiff(a, st.angle) < coneArc) {
@@ -15543,8 +15912,9 @@
     if (f.invisT > 0 && ch.id !== "bia" && ch.id !== "nox" && ch.id !== "igor") f.invisT = 0;
     if (f.isPlayer) sndAbi();
     arenaFx.ring(f.x, 0.22, f.z, ch.color, 3.8, 0.5);
-    var near = f.isPlayer && lockValid() ? lockedTarget : nearestEnemy(f, 60, true);
-    if (f.isPlayer && lockedTarget && near === lockedTarget)
+    var near = f.isPlayer && lockValid() && !lockedTarget.isUnit &&
+      !lockedTarget.isStruct ? lockedTarget : nearestEnemy(f, 60, true);
+    if (f.isPlayer && lockedTarget && lockValid())
       f.angle = Math.atan2(lockedTarget.x - f.x, lockedTarget.z - f.z);
     switch (ch.id) {
       case "rafa": /* Dash elétrico */
@@ -15981,6 +16351,30 @@
     } else {
       tx = 0; tz = 0; wantRange = 6;
     }
+    /* CERCO: se um muro está entre o bot e o objetivo, ele vai
+       pela ABERTURA mais perto (portão da selva/base) em vez de
+       ficar raspando na parede */
+    ai.viaGate = false;
+    if (matchMode === "moba" && dist2(f.x, f.z, tx, tz) > 4) {
+      var blockedByWall = false;
+      for (var wi4 = 0; wi4 < walls.length; wi4++) {
+        var w4 = walls[wi4];
+        if (segSegDist(f.x, f.z, tx, tz, w4.x1, w4.z1, w4.x2, w4.z2) < 0.95) {
+          blockedByWall = true; break;
+        }
+      }
+      if (blockedByWall) {
+        var bestGate = null, bestGateScore = 1e18;
+        MOBA_GATES.forEach(function (g) {
+          var score = dist2(f.x, f.z, g.x, g.z) + dist2(g.x, g.z, tx, tz);
+          if (score < bestGateScore) { bestGateScore = score; bestGate = g; }
+        });
+        if (bestGate && dist2(f.x, f.z, bestGate.x, bestGate.z) > 1.6) {
+          tx = bestGate.x; tz = bestGate.z; wantRange = 0.7;
+          ai.viaGate = true;
+        }
+      }
+    }
     var d = dist2(f.x, f.z, tx, tz);
     var dirx = d > 0.1 ? (tx - f.x) / d : 0, dirz = d > 0.1 ? (tz - f.z) / d : 0;
     var mx = 0, mz = 0;
@@ -16001,6 +16395,7 @@
       }
     });
     walls.forEach(function (w) {
+      if (ai.viaGate) return; /* atravessando a abertura: sem repulsão */
       var near = pointSeg(f.x, f.z, w.x1, w.z1, w.x2, w.z2);
       if (near.d < 3.2 && near.d > 0.05) {
         mx += (f.x - near.x) / near.d * 1.25;
@@ -16138,12 +16533,14 @@
       var effR2 = f.ch.range * comboFx(f.ch, comboStepOf(f)).range;
       var mTarget = null;
       if (goalEnt && !goalEnt.dead && ai.mobaGoal.focus &&
+          !(goalEnt.seenByTeam && !goalEnt.seenByTeam[f.team]) &&
           dist2(f.x, f.z, goalEnt.x, goalEnt.z) - goalEnt.r <= effR2 + 0.4)
         mTarget = goalEnt;
       if (!mTarget && ai.mobaGoal && ai.mobaGoal.farm !== false) {
         var bdU = Math.min(effR2, 11) + 0.4;
         mobaUnits.forEach(function (u) {
           if (u.dead || u.team < 0 || u.team === f.team) return;
+          if (u.seenByTeam && !u.seenByTeam[f.team]) return; /* névoa */
           var du = dist2(f.x, f.z, u.x, u.z) - u.r;
           if (du < bdU) { bdU = du; mTarget = u; }
         });
@@ -16170,6 +16567,7 @@
     }
     /* habilidade no objetivo focado: derrete torre/dragão junto */
     if (matchMode === "moba" && f.abiCd <= 0 && ai.focusEnt && !ai.defending &&
+        !(ai.focusEnt.seenByTeam && !ai.focusEnt.seenByTeam[f.team]) &&
         (f.ch.atkKind === "ranged" || f.ch.atkKind === "cone" ||
          f.ch.atkKind === "spread" || f.ch.atkKind === "grenade") &&
         dist2(f.x, f.z, ai.focusEnt.x, ai.focusEnt.z) < 11.5 &&
@@ -16205,6 +16603,7 @@
     if (f.invisT > 0) s *= 1.12;
     if (f.it) s *= f.it.move; /* botas da loja */
     if (matchMode === "moba") s *= 1.16 * (1 + 0.008 * ((f.level || 1) - 1));
+    if (matchMode === "moba" && inMobaRiver(f.x, f.z)) s *= MOBA_RIVER_SLOW;
     return s;
   }
   function updateFighter(f, dt) {
@@ -16226,6 +16625,8 @@
         f.hp -= burnDmg;
         if (f.isPlayer && f.recallT > 0) cancelRecall("você está queimando");
         if (f.burnBy && f.burnBy !== f) {
+          if (f.team >= 0 && f.burnBy.team !== f.team)
+            fogReveal(f.burnBy, f.team);
           var bSeen = null;
           f.damagedBy.forEach(function (d) { if (d.f === f.burnBy) bSeen = d; });
           if (bSeen) bSeen.t = elapsed; else f.damagedBy.push({ f: f.burnBy, t: elapsed });
@@ -16368,6 +16769,15 @@
     });
     clampToArena(f);
     updateBushState(f);
+    if (matchMode === "moba") {
+      var inRiverNow = inMobaRiver(f.x, f.z);
+      if (inRiverNow && !f.inRiver && f.isPlayer)
+        setCombatStatus("🌊 No rio você anda mais lento — atravessa rápido ou usa a abertura do muro!", "", 1.8);
+      f.inRiver = inRiverNow;
+      if (inRiverNow && Math.sqrt(f.vx * f.vx + f.vz * f.vz) > 2 &&
+          Math.random() < dt * 14)
+        arenaFx.burst(f.x, 0.35, f.z, 0x7dd3fc, 2, 1.6, 0.4, 2.6);
+    }
     var spd = Math.sqrt(f.vx * f.vx + f.vz * f.vz);
     f.moveAmt = clamp(spd / 10, 0, 1.25);
     if (f.isPlayer && spd > 1.6 && f.atkT < 0) {
