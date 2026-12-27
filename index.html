@@ -87,6 +87,22 @@
     font-size: 12px; font-weight: 800; backdrop-filter: blur(6px);
   }
   #lockChip[hidden] { display: none; }
+  /* minimapa + objetivo do Cerco às Torres */
+  #mobaMap {
+    position: absolute; left: 8px; top: calc(54px + env(safe-area-inset-top,0px));
+    z-index: 5; width: 150px; height: 106px; border-radius: 12px;
+    pointer-events: none; box-shadow: 0 8px 22px rgba(0,0,0,.45);
+  }
+  #mobaMap[hidden] { display: none; }
+  #mobaObj {
+    position: absolute; left: 8px; top: calc(166px + env(safe-area-inset-top,0px));
+    z-index: 5; max-width: 210px; pointer-events: none;
+    background: rgba(9,13,26,.72); border: 1px solid rgba(249,115,22,.5);
+    color: #ffedd5; border-radius: 10px; padding: 4px 9px;
+    font-size: 11px; font-weight: 800; line-height: 1.35;
+  }
+  #mobaObj[hidden] { display: none; }
+  body.inLobby #mobaMap, body.inLobby #mobaObj { display: none !important; }
   .tIconWrap.dead .tIcon { filter: grayscale(1); opacity: .4; }
   .tHp { width: 24px; height: 3.5px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; display: block; }
   #teamIcons.small .tHp { width: 20px; }
@@ -421,7 +437,8 @@
     font-size: 12px; font-weight: 800; white-space: nowrap;
   }
   #mapSeg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
-  #modeSeg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+  #modeSeg { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+  #modeSeg button { flex: 1 1 30%; }
   #mapSeg { margin-top: 7px; }
   #mapLabel { margin-top: 15px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #93a4c8; }
   #mapDesc { color: #c3cfee; font-size: 12.5px; line-height: 1.55; margin: 9px 0 0; }
@@ -1402,6 +1419,8 @@
   <div id="lockChip" hidden></div>
 
   <div id="scoreboard"><h4 id="scoreTitle">Placar</h4><div id="scoreSub"></div><div id="scoreRows"></div></div>
+  <canvas id="mobaMap" width="300" height="212" hidden aria-label="Minimapa do cerco"></canvas>
+  <div id="mobaObj" hidden></div>
   <div id="killfeed"></div>
   <div id="toast"></div>
   <div id="fpsCounter" hidden>— FPS</div>
@@ -1472,6 +1491,7 @@
           <button type="button" data-mode="duel"><strong>1v1</strong><small>Você x 1 bot · primeiro a 5</small></button>
           <button type="button" data-mode="team"><strong>3v3</strong><small>Escolha em turnos · sem repetir</small></button>
           <button type="button" data-mode="ranked"><strong>Ranqueada</strong><small>10 lutadores · top 3 sobem</small></button>
+          <button type="button" data-mode="moba"><strong>Cerco às Torres</strong><small>3v3 · torres, soldados e dragão</small></button>
         </div>
         <p id="modeDesc"></p>
         <div id="mapLabel">Mapa</div>
@@ -1775,7 +1795,13 @@
    4. Lobby ......... vitrine 3D; o selecionado fica na área livre
                       da tela (esquerda no PC, topo no celular),
                       nunca atrás do painel de cards.
-   5. Modos ......... Todos x Todos (você + 5 bots, primeiro a 8),
+   5. Modos ......... Cerco às Torres (MOBA 3v3 no Vale do Cerco:
+                      3 rotas, ondas de soldados, 2 torres por rota,
+                      núcleo protegido até abrir uma rota, selva com
+                      lobos/golem dando buff, drops dos soldados e
+                      dragão no fosso de baixo a cada 1 minuto dando
+                      buff pro time — código na seção CERCO ÀS TORRES),
+                      Todos x Todos (você + 5 bots, primeiro a 8),
                       3v3 (você + 2 aliados bots x 3 inimigos bots,
                       primeiro time a 10, sem fogo amigo) e a
                       ESCOLHA DE TIMES em turnos:
@@ -2542,7 +2568,7 @@
       if (d.owned && typeof d.owned === "object") base.owned = d.owned;
       if (d.equipped && typeof d.equipped === "object") base.equipped = d.equipped;
       base.selected = clamp(Math.round(d.selected) || 0, 0, CHARS.length - 1);
-      if (["solo","team","ranked","duel"].indexOf(d.mode) >= 0) base.mode = d.mode;
+      if (["solo","team","ranked","duel","moba"].indexOf(d.mode) >= 0) base.mode = d.mode;
       base.diff = clamp(Math.round(d.diff == null ? 1 : d.diff), 0, 2);
       base.map = clamp(Math.round(d.map == null ? 0 : d.map), 0, 2);
       base.builds = sanitizeBuilds(d.builds);
@@ -2664,6 +2690,11 @@
     var lines = [["Partida jogada", 40]];
     if (player.kills) lines.push(["Eliminações × " + player.kills, player.kills * 12]);
     if (player.assists) lines.push(["Assistências × " + player.assists, player.assists * 6]);
+    if (matchMode === "moba") {
+      if (mobaStats.towers[0]) lines.push(["Torres derrubadas pelo seu time × " + mobaStats.towers[0], mobaStats.towers[0] * 30]);
+      if (mobaStats.dragons[0]) lines.push(["Dragões do seu time × " + mobaStats.dragons[0], mobaStats.dragons[0] * 35]);
+      if (mobaGoldBonus) lines.push(["Ouro de soldados e objetivos", mobaGoldBonus]);
+    }
     if (matchMode === "ranked") {
       var place = [120, 95, 75][rankedPosition - 1] ||
         (rankedPosition <= 6 ? 35 : 15);
@@ -8520,6 +8551,9 @@
     } else if (gameMode === "team") {
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
+    } else if (gameMode === "moba") {
+      desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: <b>3 rotas</b> com ondas de soldados e <b>2 torres por rota</b> em cada time. Derrube as 2 torres de uma rota pra expor o <b>núcleo</b> e destrua ele pra vencer. A selva tem <b>lobos e golem</b> que dão buff, soldados derrubam <b>drops</b> e o <b>dragão</b> do fosso de baixo nasce aos 55s e <b>volta a cada 1 minuto</b> — quem mata ganha buff pro time todo. Suas <b>3 builds</b> valem aqui também.";
+      $("btnPlay").textContent = "ENTRAR NO CERCO 3V3";
     } else {
       desc = "<b>10 lutadores</b> por 3 minutos no andar " + floor + ". Só o <b>top 3 sobe</b> de andar.";
       $("btnPlay").textContent = floor >= 10 ? "DEFENDER O TOPO (ANDAR 10)" : "LUTAR NO ANDAR " + floor + " · TOP 3 SOBEM";
@@ -8541,6 +8575,11 @@
     Array.prototype.forEach.call($("diffSeg").children, function (b) { b.disabled = ranked; });
     $("diffLabel").textContent = ranked ? "Andar define a IA" : "IA";
     $("rankedCard").style.display = ranked ? "grid" : "none";
+    /* o cerco tem mapa próprio (Vale do Cerco): some o seletor */
+    var mobaMode = gameMode === "moba";
+    $("mapLabel").style.display = mobaMode ? "none" : "";
+    $("mapSeg").style.display = mobaMode ? "none" : "grid";
+    $("mapDesc").style.display = mobaMode ? "none" : "";
     $("menuPatent").textContent = "Patente " + info.rank.name + " · Andar " + floor + "/10";
     /* patente */
     $("patentChip").textContent = "Patente " + info.rank.name + " · " + rankedProgress.points + " pts · Andar " + floor + "/10";
@@ -9554,7 +9593,38 @@
         ["arc",0,0,10.5,Math.PI*1.18,Math.PI*1.82],
         [-22,-12,-17,-8,2.1,1],[22,12,17,8,2.1,1],
         [-22,12,-17,8,2.1,1],[22,-12,17,-8,2.1,1]],
-      drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }
+      drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }    ,
+    { name: "Vale do Cerco", decor: "sky",
+      desc: "Mapa do <b>Cerco às Torres</b>: 3 rotas, selva com lobos e golem, fosso do dragão embaixo e os núcleos nas pontas.",
+      skyBg: 0x14261f, fog: [0x1d3a2c, 80, 175], hemi: [0xffe0b3, 0x1e3328], sun: 0xffd9a0,
+      floor: ["#2e4a3a", "#27402f", "#1a2c22"], lane: "rgba(214,199,160,.17)",
+      laneEdge: "rgba(245,197,66,.5)", accentCss: "rgba(245,197,66,.9)",
+      bushCss: ["rgba(34,197,94,.18)", "rgba(74,222,128,.5)"],
+      sky: ["#10241c", "#1d4034", "#7a5a34", "#e8a34e"],
+      nebula: [[110, 70, 95, "rgba(249,115,22,.15)"], [380, 55, 110, "rgba(45,212,191,.12)"],
+               [260, 120, 85, "rgba(245,197,66,.13)"]], starAlpha: 0.3,
+      wallStone: ["#5a6b5e", "#49584d", "#526355", "#3d4a40"], wallBase: "#49584d",
+      wallTrim: ["#92400e", "#f59e0b", "#fde68a"], rune: "rgba(45,212,191,.95)", runeCore: "#0c2a24",
+      stone: 0x5a6b5e, stoneDark: 0x33413a, trim: 0xf59e0b, bronze: 0x92400e,
+      gem: 0x2dd4bf, gemEmissive: 0x0f766e, crystal: 0x5eead4, crystalEmissive: 0x0f766e,
+      crystalKind: "crystal", base: 0x2c3d33, under: 0x1c2a22, edgeGlow: 0x2dd4bf,
+      beam: 0x99f6e4, flameA: [0x0f766e, 0x2dd4bf, 0xccfbf1], flameB: [0xea580c, 0xf59e0b, 0xfde047],
+      bushGreens: [0x14532d, 0x166534, 0x22c55e, 0x0f3d22], flowers: [0xfde047, 0xf9a8d4],
+      flags: [0x38bdf8, 0xef4444, 0x38bdf8, 0xef4444, 0xfacc15, 0x38bdf8, 0xef4444, 0xfacc15],
+      rock: 0x33413a, rockTop: 0x49584d, moon: 0xffe3b3, moonEmissive: 0xb45309,
+      floatCols: [0x2dd4bf, 0xfacc15, 0x38bdf8], floatEmis: [0x0f766e, 0x92600a, 0x0369a1],
+      glowA: 0x2dd4bf, glowB: 0xf59e0b, glowC: 0x38bdf8,
+      cloud: 0xffe8d6, canopy: [0x1e7a46, 0x2f9e44, 0x37b24d], trunk: 0x6b4423,
+      trees: [[-28,-19],[28,19],[28,-19],[-28,19],[-12,-20],[12,20],[12,-20],[-12,20]],
+      lanes: [[-34,-14,34,-14,7],[-34,0,34,0,7.5],[-34,14,34,14,7]],
+      bushes: [[-16,-7,4.4,2.8],[16,7,4.4,2.8],[-16,7,4.4,2.8],[16,-7,4.4,2.8],
+        [0,-20,5,2.8],[-7,18.5,3.6,2.6],[7,18.5,3.6,2.6],[-27,0,3.4,3],[27,0,3.4,3]],
+      pillars: [[0,-7.5],[0,7.5],[-24,-7.5],[24,7.5],[24,-7.5],[-24,7.5]],
+      walls: [[-8,-10.8,-4.5,-7.2,2.1,1],[8,10.8,4.5,7.2,2.1,1],
+        [8,-10.8,4.5,-7.2,2.1,1],[-8,10.8,-4.5,7.2,2.1,1],
+        [-20,10.8,-16.5,7.4,2.1,1],[20,-10.8,16.5,-7.4,2.1,1],
+        [20,10.8,16.5,7.4,2.1,1],[-20,-10.8,-16.5,-7.4,2.1,1]],
+      drops: [[-16,0],[16,0],[0,-14],[0,14]] }
   ];
   var currentMapIdx = -1, mapGroup = null;
   var BUSH_SPOTS = MAPS[0].bushes, PILLAR_SPOTS = MAPS[0].pillars;
@@ -10662,6 +10732,7 @@
       atkCd: 0, abiCd: 0, atkT: -1, abiT: -1, atkDur: 0.3,
       comboStep: 0, lastAtkAt: -9, atkStep: 0, bladeOut: false,
       stunT: 0, slowT: 0, rootT: 0, invisT: 0, shieldT: 0, turboT: 0,
+      buffDmgT: 0, buffSpdT: 0, mobaLane: 1,
       blindT: 0, critNext: false, invulnT: 1.2, dead: false, respawnT: 0,
       burnT: 0, burnDps: 0, burnBy: null, burnTick: 0,
       inBush: false, bush: null, bushSeenBy: [], bushSeenTeams: [false, false], bushRevealed: false,
@@ -10678,6 +10749,7 @@
     return f;
   }
   function clearMatch() {
+    clearMoba();
     fighters.forEach(function (f) { arenaScene.remove(f.model.root); });
     projectiles.forEach(function (p) { arenaScene.remove(p.mesh); removeChainTether(p.chain); });
     bombs.forEach(function (b) { arenaScene.remove(b.mesh); arenaScene.remove(b.ringMesh); });
@@ -10694,8 +10766,1499 @@
     $("teamIcons").innerHTML = ""; topIconEls = [];
     setScoreOpen(false);
   }
+  /* ================= CERCO ÀS TORRES (modo MOBA 3v3) =================
+     Três rotas, ondas de soldados, 2 torres por rota em cada time,
+     núcleo protegido até abrir uma rota, selva com lobos/golem que
+     dão buff, drops que caem dos soldados e o DRAGÃO no fosso de
+     baixo: nasce aos 55s, volta 1 minuto depois de cair e o time
+     que mata ganha buff de dano/velocidade/regeneração por 50s.
+     Estruturas e criaturas são entidades próprias (não lutadores):
+     recebem dano dos mesmos golpes (corpo a corpo, cone, projétil,
+     granada, habilidade) pelos ganchos mobaArcHit/mobaAoE/
+     mobaProjectileHit, e batem nos lutadores pelo dealDamage de
+     sempre — defesa, esquiva e builds valem contra torre e dragão. */
+  var MOBA_TIME = 540;                 /* teto de 9 minutos */
+  var MOBA_LANES = [-14, 0, 14];       /* topo, meio, baixo */
+  var MOBA_LANE_NAMES = ["rota de cima", "rota do meio", "rota de baixo"];
+  var MOBA_SPAWNS = [
+    [{ x: -29, z: -6 }, { x: -30, z: 0 }, { x: -29, z: 6 }],
+    [{ x: 29, z: 6 }, { x: 30, z: 0 }, { x: 29, z: -6 }]
+  ];
+  var MOBA_NEXUS = [{ x: -32, z: 0 }, { x: 32, z: 0 }];
+  var DRAGON_POS = { x: 0, z: 19.5 };
+  var mobaGroup = null, mobaStructs = [], mobaUnits = [], mobaBolts = [],
+      mobaDrops = [], mobaCamps = [];
+  var mobaWaveT = 0, mobaWaveN = 0, mobaDragonT = 0, mobaDragon = null,
+      mobaDragonAliveSince = 0, mobaDragonWarned = false;
+  var mobaStats = { towers: [0, 0], dragons: [0, 0] }; /* destruídos POR time */
+  var mobaTeamBuffUntil = [0, 0], mobaGoldBonus = 0, mobaResult = null;
+  var mobaMapT = 0, mobaObjT = 0, mobaShieldMsgAt = -9, mobaTowerWarnAt = -9;
+  var MOBA_TEAM_HEX = [0x38bdf8, 0xef4444];
+  var MOBA_TEAM_CSS = ["#38bdf8", "#f87171"];
+
+  function mobaElapsed() { return MOBA_TIME - matchTime; }
+  function mobaTeamBuffActive(team) {
+    return team >= 0 && elapsed < mobaTeamBuffUntil[team];
+  }
+  /* multiplicadores do atacante lutador sobre estrutura/criatura:
+     os mesmos do dealDamage (dificuldade do bot, build, buffs) */
+  function mobaAtkMult(attacker) {
+    if (!attacker || attacker.isUnit || attacker.isStruct) return 1;
+    var m = 1;
+    if (!attacker.isPlayer) m *= (attacker.diff || DIFFS[difficulty]).dmg;
+    if (attacker.bs) m *= attacker.bs.dmg;
+    if (mobaTeamBuffActive(attacker.team)) m *= 1.18;
+    if (attacker.buffDmgT > 0) m *= 1.2;
+    return m;
+  }
+  function mobaBarSprite(ent, w, h, scale) {
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var tex = new THREE.CanvasTexture(c);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, transparent: true, depthWrite: false }));
+    sp.scale.set(scale, scale * h / w, 1);
+    ent.barCanvas = c; ent.barTex = tex; ent.barSprite = sp;
+    ent.group.add(sp);
+    drawEntBar(ent);
+  }
+  function drawEntBar(ent) {
+    if (!ent.barCanvas) return;
+    var g = ent.barCanvas.getContext("2d");
+    var W = ent.barCanvas.width, H = ent.barCanvas.height;
+    g.clearRect(0, 0, W, H);
+    g.textAlign = "center";
+    g.font = "800 " + Math.round(H * 0.34) + "px Sora, sans-serif";
+    g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 4;
+    g.fillStyle = ent.team === 0 ? "#7dd3fc" : ent.team === 1 ? "#fca5a5" : "#fde68a";
+    g.fillText(ent.ch.name, W / 2, H * 0.34);
+    g.shadowBlur = 0;
+    var bw = W * 0.86, bx = (W - bw) / 2, by = H * 0.46, bh = H * 0.3;
+    g.fillStyle = "rgba(5,8,16,.8)";
+    g.beginPath();
+    if (g.roundRect) g.roundRect(bx, by, bw, bh, bh / 2); else g.rect(bx, by, bw, bh);
+    g.fill();
+    var pct = clamp(ent.hp / ent.maxHp, 0, 1);
+    if (pct > 0) {
+      g.fillStyle = ent.shielded ? "#94a3b8"
+        : pct > 0.45 ? "#4ade80" : pct > 0.22 ? "#facc15" : "#ef4444";
+      g.beginPath();
+      if (g.roundRect) g.roundRect(bx + 1.5, by + 1.5, (bw - 3) * pct, bh - 3, (bh - 3) / 2);
+      else g.rect(bx + 1.5, by + 1.5, (bw - 3) * pct, bh - 3);
+      g.fill();
+    }
+    if (ent.isStruct) { /* risquinhos a cada 250 de vida, leitura de torre */
+      g.fillStyle = "rgba(5,8,16,.55)";
+      for (var hpMark = 250; hpMark < ent.maxHp; hpMark += 250) {
+        var mx = bx + bw * hpMark / ent.maxHp;
+        g.fillRect(mx, by + 1, 1.6, bh - 2);
+      }
+    }
+    ent.barTex.needsUpdate = true;
+    if (ent.isUnit && ent.kind !== "dragon") {
+      ent.barSprite.visible = ent.hp < ent.maxHp && !ent.dead;
+    }
+  }
+  function mobaRing(r, color, opacity) {
+    var ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.22, r, segN(40)),
+      new THREE.MeshBasicMaterial({ color: color, transparent: true,
+        opacity: opacity, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.07;
+    return ring;
+  }
+  /* ---------- modelos ---------- */
+  function buildTowerModel(ent) {
+    var g = ent.group, teamHex = MOBA_TEAM_HEX[ent.team];
+    var stone = mat(0x5b6b7d, 0.85), stoneDark = mat(0x3d4a5c, 0.9);
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.95, 0.9, 10), stoneDark);
+    base.position.y = 0.45; base.castShadow = true; base.receiveShadow = true; g.add(base);
+    var shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 2.1, 5.6, 10), stone);
+    shaft.position.y = 3.6; shaft.castShadow = true; shaft.receiveShadow = true; g.add(shaft);
+    var band = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.14, 8, segN(24)),
+      mat(0xf59e0b, 0.45));
+    band.rotation.x = Math.PI / 2; band.position.y = 5.1; g.add(band);
+    var band2 = new THREE.Mesh(new THREE.TorusGeometry(1.98, 0.12, 8, segN(24)),
+      glowMat(teamHex, 1, 0.55));
+    band2.rotation.x = Math.PI / 2; band2.position.y = 2.1; g.add(band2);
+    var top = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 1.8, 0.85, 10), stoneDark);
+    top.position.y = 6.8; top.castShadow = true; g.add(top);
+    for (var i = 0; i < 8; i++) { /* ameias */
+      var a = i / 8 * Math.PI * 2;
+      var merlon = box(0.62, 0.85, 0.4, 0x5b6b7d,
+        Math.cos(a) * 1.92, 7.6, Math.sin(a) * 1.92, 0.85);
+      merlon.rotation.y = -a; merlon.castShadow = true; g.add(merlon);
+    }
+    var door = box(0.95, 1.7, 0.18, 0x1c2733, 0, 1.15, ent.team === 0 ? 2.02 : -2.02, 0.9);
+    g.add(door);
+    [-1, 1].forEach(function (s) { /* janelinhas acesas na cor do time */
+      var win = box(0.34, 0.62, 0.14, teamHex, s * 1.62, 4.4, 0.55, 0.4);
+      win.material = glowMat(teamHex, 1, 0.8);
+      win.rotation.y = s * 1.1; g.add(win);
+    });
+    var banner = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.7),
+      new THREE.MeshStandardMaterial({ color: teamHex, roughness: 0.8,
+        side: THREE.DoubleSide }));
+    banner.position.set(0, 5.6, ent.team === 0 ? 1.86 : -1.86);
+    if (ent.team === 1) banner.rotation.y = Math.PI;
+    g.add(banner); ent.banner = banner;
+    var crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.78),
+      new THREE.MeshStandardMaterial({ color: teamHex, roughness: 0.2,
+        emissive: teamHex, emissiveIntensity: 0.55, flatShading: true }));
+    crystal.position.y = 8.7; crystal.castShadow = true; g.add(crystal);
+    ent.crystal = crystal;
+    g.add(mobaRing(2.85, teamHex, 0.85));
+    if (ent.team === 1) { /* alcance da torre inimiga sempre legível */
+      var range = mobaRing(11, 0xef4444, 0.1);
+      range.position.y = 0.05; g.add(range); ent.rangeRing = range;
+    }
+    ent.shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(3.1, segN(20), segN(14)),
+      new THREE.MeshBasicMaterial({ color: teamHex, transparent: true, opacity: 0.15,
+        depthWrite: false, side: THREE.DoubleSide }));
+    ent.shieldMesh.position.y = 3.6; ent.shieldMesh.visible = false; g.add(ent.shieldMesh);
+  }
+  function buildNexusModel(ent) {
+    var g = ent.group, teamHex = MOBA_TEAM_HEX[ent.team];
+    var stoneDark = mat(0x3d4a5c, 0.9), stone = mat(0x5b6b7d, 0.85);
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.0, 1.1, 10), stoneDark);
+    base.position.y = 0.55; base.castShadow = true; base.receiveShadow = true; g.add(base);
+    var step = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.1, 1.0, 10), stone);
+    step.position.y = 1.5; step.castShadow = true; g.add(step);
+    for (var i = 0; i < 4; i++) {
+      var a = i / 4 * Math.PI * 2 + Math.PI / 4;
+      var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 4.6, 8), stone);
+      pil.position.set(Math.cos(a) * 2.7, 3.3, Math.sin(a) * 2.7);
+      pil.castShadow = true; g.add(pil);
+      var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.34), glowMat(teamHex, 1, 0.8));
+      gem.position.set(Math.cos(a) * 2.7, 5.95, Math.sin(a) * 2.7); g.add(gem);
+    }
+    var crystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.85),
+      new THREE.MeshStandardMaterial({ color: teamHex, roughness: 0.18,
+        emissive: teamHex, emissiveIntensity: 0.6, flatShading: true,
+        transparent: true, opacity: 0.96 }));
+    crystal.scale.y = 1.35; crystal.position.y = 4.6; crystal.castShadow = true;
+    g.add(crystal); ent.crystal = crystal;
+    ent.orbitRing = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.1, 8, segN(36)),
+      glowMat(0xf59e0b, 1, 0.6));
+    ent.orbitRing.position.y = 4.6; ent.orbitRing.rotation.x = Math.PI / 2.6;
+    g.add(ent.orbitRing);
+    g.add(mobaRing(3.9, teamHex, 0.9));
+    var fountain = mobaRing(7, 0x4ade80, 0.16);
+    fountain.position.y = 0.05; g.add(fountain);
+    if (ent.team === 1) {
+      var range = mobaRing(11, 0xef4444, 0.1);
+      range.position.y = 0.04; g.add(range); ent.rangeRing = range;
+    }
+    ent.shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(4.3, segN(22), segN(16)),
+      new THREE.MeshBasicMaterial({ color: teamHex, transparent: true, opacity: 0.15,
+        depthWrite: false, side: THREE.DoubleSide }));
+    ent.shieldMesh.position.y = 3.4; ent.shieldMesh.visible = false; g.add(ent.shieldMesh);
+  }
+  var mobaMatCache = {};
+  function mobaMat(color, rough) {
+    var k = color + "|" + (rough || 0.8);
+    if (!mobaMatCache[k]) mobaMatCache[k] = mat(color, rough || 0.8);
+    return mobaMatCache[k];
+  }
+  function buildMinionModel(ent) {
+    var g = ent.group, teamHex = MOBA_TEAM_HEX[ent.team];
+    var parts = {};
+    var body = new THREE.Group(); g.add(body); parts.body = body;
+    if (ent.kind === "siege") {
+      var hull = box(1.7, 1.15, 2.3, 0x7a4a2b, 0, 1.05, 0, 0.85);
+      hull.material = mobaMat(0x7a4a2b, 0.85); hull.castShadow = true; body.add(hull);
+      var roof = box(1.9, 0.28, 2.5, teamHex, 0, 1.78, 0, 0.8);
+      roof.material = mobaMat(teamHex, 0.8); body.add(roof);
+      var ram = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 2.4, 8),
+        mobaMat(0x5a3a20, 0.9));
+      ram.rotation.x = Math.PI / 2; ram.position.set(0, 0.95, 1.7); body.add(ram);
+      var ramTip = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.8, 8),
+        mobaMat(0x9aa7b8, 0.4));
+      ramTip.rotation.x = Math.PI / 2; ramTip.position.set(0, 0.95, 3.1); body.add(ramTip);
+      parts.ram = ram; parts.ramTip = ramTip;
+      [-0.95, 0.95].forEach(function (sx) {
+        [-0.8, 0.8].forEach(function (sz) {
+          var wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.24, 10),
+            mobaMat(0x3d2a18, 0.9));
+          wheel.rotation.z = Math.PI / 2; wheel.position.set(sx, 0.52, sz);
+          body.add(wheel);
+        });
+      });
+      var flag = box(0.08, 1.1, 0.08, 0x3d2a18, 0, 2.4, -0.9, 0.9); body.add(flag);
+      var cloth = box(0.05, 0.55, 0.8, teamHex, 0, 2.65, -0.5, 0.85);
+      cloth.material = mobaMat(teamHex, 0.85); body.add(cloth); parts.banner = cloth;
+    } else {
+      var tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.58, 1.05, 8),
+        mobaMat(teamHex, 0.85));
+      tunic.position.y = 0.95; body.add(tunic);
+      var belt = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.09, 6, 12),
+        mobaMat(0x3d2a18, 0.9));
+      belt.rotation.x = Math.PI / 2; belt.position.y = 0.72; body.add(belt);
+      var head = ball(0.36, 0xf2c49b, 0, 1.78, 0, 0.7);
+      head.material = mobaMat(0xf2c49b, 0.7); body.add(head);
+      if (ent.kind === "melee") {
+        var helm = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.62, 8),
+          mobaMat(0x9aa7b8, 0.4));
+        helm.position.y = 2.18; body.add(helm);
+        var plume = box(0.12, 0.3, 0.55, teamHex, 0, 2.42, -0.05, 0.85);
+        plume.material = mobaMat(teamHex, 0.85); body.add(plume);
+        var shield = box(0.14, 0.95, 0.78, teamHex, -0.62, 1.05, 0.28, 0.6);
+        shield.material = mobaMat(teamHex, 0.6); shield.rotation.y = 0.5; body.add(shield);
+        var armR = new THREE.Group(); armR.position.set(0.52, 1.42, 0); body.add(armR);
+        var sword = box(0.09, 1.05, 0.2, 0xd7dee9, 0, 0.45, 0.1, 0.35);
+        sword.material = mobaMat(0xd7dee9, 0.35); armR.add(sword);
+        parts.armR = armR;
+      } else {
+        var hood = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.95, 8),
+          mobaMat(teamHex, 0.9));
+        hood.position.y = 2.05; body.add(hood);
+        var armR2 = new THREE.Group(); armR2.position.set(0.52, 1.42, 0); body.add(armR2);
+        var staff = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.7, 6),
+          mobaMat(0x5a3a20, 0.9));
+        staff.position.set(0, 0.35, 0.15); armR2.add(staff);
+        var orb = ball(0.2, teamHex, 0, 1.28, 0.15, 0.3);
+        orb.material = glowMat(teamHex, 1, 0.85); armR2.add(orb);
+        parts.armR = armR2;
+      }
+      [-0.24, 0.24].forEach(function (sx, li) {
+        var leg = box(0.26, 0.55, 0.3, 0x334155, sx, 0.28, 0, 0.9);
+        leg.material = mobaMat(0x334155, 0.9); body.add(leg);
+        parts[li === 0 ? "legL" : "legR"] = leg;
+      });
+    }
+    g.add(mobaRing(ent.r + 0.35, teamHex, 0.8));
+    ent.parts = parts;
+  }
+  function buildWolfModel(ent) {
+    var g = ent.group, parts = {};
+    var body = new THREE.Group(); g.add(body); parts.body = body;
+    var fur = mobaMat(0x64748b, 0.95), furDark = mobaMat(0x475569, 0.95);
+    var torso = ball(0.62, 0x64748b, 0, 0.95, 0, 0.95);
+    torso.material = fur; torso.scale.set(0.85, 0.8, 1.5); torso.castShadow = true;
+    body.add(torso);
+    var head = ball(0.42, 0x64748b, 0, 1.25, 0.95, 0.95);
+    head.material = fur; body.add(head);
+    var snout = box(0.4, 0.32, 0.55, 0x475569, 0, 1.12, 1.38, 0.95);
+    snout.material = furDark; body.add(snout);
+    var nose = ball(0.11, 0x1e293b, 0, 1.2, 1.68, 0.6); body.add(nose);
+    [-0.22, 0.22].forEach(function (sx) {
+      var ear = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 6), furDark);
+      ear.position.set(sx, 1.72, 0.85); ear.rotation.z = -sx * 0.7; body.add(ear);
+      var eye = ball(0.07, 0xfacc15, sx * 0.85, 1.38, 1.28, 0.3);
+      eye.material = glowMat(0xfacc15, 1, 0.9); body.add(eye);
+    });
+    var tail = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.0, 7), furDark);
+    tail.position.set(0, 1.15, -1.05); tail.rotation.x = -2.2; body.add(tail);
+    parts.tail = tail;
+    [[-0.32, 0.55], [0.32, 0.55], [-0.32, -0.6], [0.32, -0.6]].forEach(function (p, li) {
+      var leg = box(0.24, 0.85, 0.28, 0x475569, p[0], 0.45, p[1], 0.95);
+      leg.material = furDark; body.add(leg);
+      parts["leg" + li] = leg;
+    });
+    g.add(mobaRing(1.15, 0xfacc15, 0.55));
+    ent.parts = parts;
+  }
+  function buildGolemModel(ent) {
+    var g = ent.group, parts = {};
+    var body = new THREE.Group(); g.add(body); parts.body = body;
+    var rock = mobaMat(0x78716c, 0.95), rockDark = mobaMat(0x57534e, 0.95);
+    var torso = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15), rock);
+    torso.position.y = 1.85; torso.scale.set(1.05, 1.1, 0.9);
+    torso.castShadow = true; body.add(torso);
+    var core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), glowMat(0xf97316, 1, 0.95));
+    core.position.set(0, 1.95, 0.92); body.add(core); parts.core = core;
+    var head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55), rockDark);
+    head.position.y = 3.25; head.castShadow = true; body.add(head);
+    [-0.2, 0.2].forEach(function (sx) {
+      var eye = ball(0.09, 0xf97316, sx, 3.35, 0.48, 0.3);
+      eye.material = glowMat(0xf97316, 1, 1); body.add(eye);
+    });
+    [-1, 1].forEach(function (s) {
+      var arm = new THREE.Group(); arm.position.set(s * 1.25, 2.5, 0); body.add(arm);
+      var upper = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55), rock);
+      upper.position.y = -0.55; upper.castShadow = true; arm.add(upper);
+      var fist = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68), rockDark);
+      fist.position.y = -1.55; fist.castShadow = true; arm.add(fist);
+      parts[s < 0 ? "armL" : "armR"] = arm;
+      var leg = box(0.55, 1.0, 0.6, 0x57534e, s * 0.55, 0.5, 0, 0.95);
+      leg.material = rockDark; body.add(leg);
+    });
+    g.add(mobaRing(1.7, 0xf97316, 0.6));
+    ent.parts = parts;
+  }
+  function buildDragonModel(ent) {
+    var g = ent.group, parts = {};
+    var body = new THREE.Group(); g.add(body); parts.body = body;
+    var hide = mobaMat(0x155e63, 0.75), hideDark = mobaMat(0x0d3f4a, 0.8),
+        belly = mobaMat(0xd9c9a3, 0.85), hornM = mobaMat(0xf59e0b, 0.45);
+    var torso = ball(1.5, 0x155e63, 0, 2.0, -0.4, 0.75);
+    torso.material = hide; torso.scale.set(1.05, 0.92, 1.75); torso.castShadow = true;
+    body.add(torso);
+    var chest = ball(1.15, 0xd9c9a3, 0, 1.65, 0.75, 0.85);
+    chest.material = belly; chest.scale.set(0.9, 0.95, 1.15); body.add(chest);
+    var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), glowMat(0xf97316, 1, 1));
+    gem.position.set(0, 2.15, 1.95); body.add(gem); parts.core = gem;
+    /* pescoço em segmentos subindo até a cabeça */
+    var neck = new THREE.Group(); neck.position.set(0, 2.5, 1.5); body.add(neck);
+    parts.neck = neck;
+    [[0, 0.35, 0.45, 0.78], [0, 0.95, 0.85, 0.66], [0, 1.5, 1.15, 0.55]].forEach(function (p) {
+      var seg = ball(p[3], 0x155e63, p[0], p[1], p[2], 0.75);
+      seg.material = hide; seg.castShadow = true; neck.add(seg);
+    });
+    var head = new THREE.Group(); head.position.set(0, 1.95, 1.45); neck.add(head);
+    parts.head = head;
+    var skull = box(0.95, 0.8, 1.25, 0x155e63, 0, 0.15, 0.25, 0.75);
+    skull.material = hide; skull.castShadow = true; head.add(skull);
+    var snout = box(0.68, 0.5, 0.95, 0x0d3f4a, 0, 0.02, 1.15, 0.8);
+    snout.material = hideDark; head.add(snout);
+    var jaw = box(0.6, 0.22, 1.0, 0xd9c9a3, 0, -0.34, 1.05, 0.85);
+    jaw.material = belly; head.add(jaw); parts.jaw = jaw;
+    [-0.3, 0.3].forEach(function (sx) {
+      var horn = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.15, 7), hornM);
+      horn.position.set(sx, 0.72, -0.35); horn.rotation.x = -0.85;
+      horn.rotation.z = -sx * 0.5; head.add(horn);
+      var eye = ball(0.13, 0xf97316, sx * 1.55, 0.32, 0.72, 0.3);
+      eye.material = glowMat(0xf97316, 1, 1); head.add(eye);
+      var nostril = ball(0.09, 0xf97316, sx * 0.8, 0.16, 1.62, 0.4);
+      nostril.material = glowMat(0xf97316, 1, 0.8); head.add(nostril);
+      for (var ti2 = 0; ti2 < 3; ti2++) { /* presas */
+        var fang = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.34, 5),
+          mobaMat(0xfff7d6, 0.5));
+        fang.position.set(sx, -0.3, 0.75 + ti2 * 0.42);
+        fang.rotation.x = Math.PI; head.add(fang);
+      }
+    });
+    /* asas grandes com membrana, batendo */
+    [-1, 1].forEach(function (s) {
+      var wing = new THREE.Group(); wing.position.set(s * 1.15, 3.05, -0.5);
+      body.add(wing);
+      var armBone = box(2.9, 0.22, 0.34, 0x0d3f4a, s * 1.45, 0.25, 0, 0.8);
+      armBone.material = hideDark; armBone.rotation.z = s * 0.16; wing.add(armBone);
+      var membrane = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.6, 4),
+        new THREE.MeshStandardMaterial({ color: 0x7c2d4e, roughness: 0.85,
+          flatShading: true, side: THREE.DoubleSide, transparent: true, opacity: 0.94 }));
+      membrane.scale.set(1, 1, 0.16);
+      membrane.position.set(s * 2.5, -0.75, -0.55);
+      membrane.rotation.z = s * 1.95; membrane.castShadow = true;
+      wing.add(membrane);
+      var claw = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 6), hornM);
+      claw.position.set(s * 2.95, 0.55, 0); claw.rotation.z = -s * 0.7; wing.add(claw);
+      parts[s < 0 ? "wingL" : "wingR"] = wing;
+    });
+    /* cauda segmentada com ponta de lança */
+    var tail = new THREE.Group(); tail.position.set(0, 1.9, -2.6); body.add(tail);
+    parts.tail = tail;
+    [[0, 0, -0.7, 0.72], [0, -0.18, -1.8, 0.52], [0, -0.4, -2.8, 0.36]].forEach(function (p) {
+      var seg = ball(p[3], 0x155e63, p[0], p[1], p[2], 0.75);
+      seg.material = hide; seg.scale.z = 1.5; tail.add(seg);
+    });
+    var tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.1, 6), hornM);
+    tailTip.position.set(0, -0.5, -3.9); tailTip.rotation.x = -Math.PI / 2 - 0.25;
+    tail.add(tailTip);
+    /* espinhos nas costas */
+    for (var si = 0; si < 5; si++) {
+      var spike = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75 - si * 0.07, 6), hornM);
+      spike.position.set(0, 3.35 - si * 0.16, 0.9 - si * 0.85);
+      spike.rotation.x = -0.35; body.add(spike);
+    }
+    [[-1.05, 1.15], [1.05, 1.15], [-1.1, -1.7], [1.1, -1.7]].forEach(function (p, li) {
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 1.7, 8), hideDark);
+      leg.position.set(p[0], 0.85, p[1]); leg.castShadow = true; body.add(leg);
+      for (var ci2 = -1; ci2 <= 1; ci2++) {
+        var claw2 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.45, 5), hornM);
+        claw2.position.set(p[0] + ci2 * 0.3, 0.14, p[1] + 0.55);
+        claw2.rotation.x = Math.PI / 2.3; body.add(claw2);
+      }
+      parts["leg" + li] = leg;
+    });
+    g.add(mobaRing(3.1, 0xf97316, 0.75));
+    ent.parts = parts;
+  }
+  /* ---------- criação ---------- */
+  function mobaEntBase(kind, team, x, z) {
+    var group = new THREE.Group();
+    group.position.set(x, 0, z);
+    mobaGroup.add(group);
+    return {
+      kind: kind, team: team, x: x, z: z, y: 0, vx: 0, vz: 0, angle: 0,
+      hp: 1, maxHp: 1, r: 1, dead: false, group: group, parts: {},
+      isPlayer: false, diff: { dmg: 1 }, bs: null, kills: 0,
+      mana: 0, maxMana: 1, stamina: 0, maxStamina: 1,
+      atkCd: 0, thinkT: Math.random() * 0.3, walkPhase: Math.random() * 6,
+      atkAnimT: 0, lastDmgAt: -99, aggroFighter: null, aggroT: 0,
+      targetEnt: null, ch: { name: kind, color: 0xffffff, role: "lutador" }
+    };
+  }
+  function spawnStruct(kind, team, lane, tier) {
+    var sign = team === 0 ? -1 : 1;
+    var x = kind === "nexus" ? MOBA_NEXUS[team].x : sign * (tier === 0 ? 12 : 22);
+    var z = kind === "nexus" ? 0 : MOBA_LANES[lane];
+    var ent = mobaEntBase(kind, team, x, z);
+    ent.isStruct = true; ent.lane = lane; ent.tier = tier;
+    ent.r = kind === "nexus" ? 3.1 : 2.05;
+    ent.maxHp = ent.hp = kind === "nexus" ? 1700 : tier === 0 ? 1000 : 1300;
+    ent.range = 11;
+    ent.ch.name = kind === "nexus"
+      ? (team === 0 ? "Seu Núcleo" : "Núcleo Inimigo")
+      : (team === 0 ? "Sua Torre" : "Torre Inimiga");
+    ent.ch.color = MOBA_TEAM_HEX[team];
+    ent.rampTarget = null; ent.rampStacks = 0; ent.shielded = false;
+    ent.angle = team === 0 ? Math.PI / 2 : -Math.PI / 2;
+    if (kind === "nexus") buildNexusModel(ent); else buildTowerModel(ent);
+    mobaBarSprite(ent, 220, 64, kind === "nexus" ? 7.2 : 5.6);
+    ent.barSprite.position.y = kind === "nexus" ? 8.6 : 10.3;
+    mobaStructs.push(ent);
+    return ent;
+  }
+  function mobaLaneOpen(team, lane) {
+    /* rota aberta = as 2 torres daquele time naquela rota caíram */
+    return !mobaStructs.some(function (s) {
+      return s.kind === "tower" && s.team === team && s.lane === lane && !s.dead;
+    });
+  }
+  function refreshMobaShields() {
+    mobaStructs.forEach(function (s) {
+      if (s.dead) { s.shielded = false; if (s.shieldMesh) s.shieldMesh.visible = false; return; }
+      var shielded = false;
+      if (s.kind === "tower" && s.tier === 1) {
+        shielded = mobaStructs.some(function (o) {
+          return o.kind === "tower" && o.team === s.team && o.lane === s.lane &&
+            o.tier === 0 && !o.dead;
+        });
+      } else if (s.kind === "nexus") {
+        shielded = ![0, 1, 2].some(function (lane) { return mobaLaneOpen(s.team, lane); });
+      }
+      if (shielded !== s.shielded) { s.shielded = shielded; drawEntBar(s); }
+      if (s.shieldMesh) s.shieldMesh.visible = shielded;
+    });
+  }
+  var MOBA_UNIT_STATS = {
+    melee:  { hp: 235, dmg: 7,  speed: 3.5, range: 2.0, rate: 1.05, r: 0.62, name: "Soldado" },
+    ranged: { hp: 155, dmg: 9,  speed: 3.5, range: 6.4, rate: 1.15, r: 0.58, name: "Arqueiro" },
+    siege:  { hp: 560, dmg: 15, speed: 2.9, range: 2.6, rate: 1.5,  r: 1.05, name: "Aríete" },
+    wolf:   { hp: 190, dmg: 8,  speed: 4.6, range: 1.9, rate: 0.95, r: 0.75, name: "Lobo da Selva" },
+    golem:  { hp: 680, dmg: 13, speed: 3.1, range: 2.4, rate: 1.35, r: 1.25, name: "Golem Ancestral" },
+    dragon: { hp: 1550, dmg: 17, speed: 3.4, range: 3.6, rate: 1.5, r: 2.5, name: "Dragão do Fosso" }
+  };
+  function spawnUnit(kind, team, lane, x, z) {
+    var st = MOBA_UNIT_STATS[kind];
+    var ent = mobaEntBase(kind, team, x, z);
+    ent.isUnit = true; ent.lane = lane;
+    var scale = 1 + Math.min(0.65, mobaElapsed() / 60 * 0.07); /* ondas crescem */
+    if (kind === "dragon") {
+      scale = 1 + (mobaStats.dragons[0] + mobaStats.dragons[1]) * 0.16;
+    }
+    ent.maxHp = ent.hp = Math.round(st.hp * (kind === "wolf" || kind === "golem" ? 1 : scale));
+    ent.dmg = st.dmg * (kind === "wolf" || kind === "golem" ? 1 : scale);
+    ent.speed = st.speed; ent.range = st.range; ent.rate = st.rate; ent.r = st.r;
+    ent.homeX = x; ent.homeZ = z; ent.wpIdx = 0;
+    ent.ch.name = st.name;
+    ent.ch.color = team >= 0 ? MOBA_TEAM_HEX[team] : 0xf97316;
+    ent.angle = team === 0 ? Math.PI / 2 : team === 1 ? -Math.PI / 2 : Math.PI;
+    if (kind === "wolf") buildWolfModel(ent);
+    else if (kind === "golem") buildGolemModel(ent);
+    else if (kind === "dragon") buildDragonModel(ent);
+    else buildMinionModel(ent);
+    if (kind === "dragon") { mobaBarSprite(ent, 260, 66, 8.4); ent.barSprite.position.y = 7.6; }
+    else if (kind === "golem") { mobaBarSprite(ent, 200, 58, 4.6); ent.barSprite.position.y = 4.6; }
+    else if (kind === "wolf") { mobaBarSprite(ent, 170, 52, 3.4); ent.barSprite.position.y = 2.9; }
+    else { mobaBarSprite(ent, 150, 48, 2.9); ent.barSprite.position.y = kind === "siege" ? 3.9 : 3.1; }
+    mobaUnits.push(ent);
+    return ent;
+  }
+  function spawnWave(team) {
+    var alive = mobaUnits.filter(function (u) {
+      return u.team === team && !u.dead && u.lane >= 0;
+    }).length;
+    if (alive > 36) return;
+    var sign = team === 0 ? -1 : 1;
+    for (var lane = 0; lane < 3; lane++) {
+      var z = MOBA_LANES[lane];
+      var comp = ["melee", "melee", "melee", "ranged", "ranged"];
+      if (mobaWaveN % 3 === 2) comp.push("siege");
+      comp.forEach(function (kind, i) {
+        var off = (i - (comp.length - 1) / 2) * 1.5;
+        spawnUnit(kind, team, lane,
+          sign * 29.5 - sign * Math.abs(off) * 0.4, z + off * 0.75);
+      });
+    }
+  }
+  function spawnCamp(camp) {
+    camp.units = [];
+    if (camp.kind === "wolf") {
+      [[0, 0], [-1.9, 1.4], [1.9, 1.4]].forEach(function (off) {
+        var u = spawnUnit("wolf", -1, -1, camp.x + off[0], camp.z + off[1]);
+        u.camp = camp; camp.units.push(u);
+      });
+    } else {
+      var g = spawnUnit("golem", -1, -1, camp.x, camp.z);
+      g.camp = camp; camp.units.push(g);
+    }
+    camp.alive = true; camp.respawnT = 0;
+  }
+  function spawnDragon() {
+    mobaDragon = spawnUnit("dragon", -1, -1, DRAGON_POS.x, DRAGON_POS.z);
+    mobaDragon.breathCd = 2;
+    mobaDragonAliveSince = elapsed;
+    arenaFx.burst(DRAGON_POS.x, 3, DRAGON_POS.z, 0xf97316, 60, 10, 0.9, 10);
+    arenaFx.ring(DRAGON_POS.x, 0.3, DRAGON_POS.z, 0xf97316, 7, 0.7);
+    toast("O DRAGÃO DESPERTOU!", "red");
+    setCombatStatus("O dragão acordou no fosso de baixo — quem matar leva o buff do time!", "gold", 3.4);
+    feed("<b>Dragão do Fosso</b> despertou — buff pra quem matar");
+    beep(98, 0.7, "sawtooth", 0.09, 55);
+    setTimeout(function () { beep(73, 0.8, "sawtooth", 0.08, 49); }, 220);
+  }
+  function mobaDecor() {
+    /* fosso do dragão: anel de pedras, ossos e tochas */
+    var rockM = mobaMat(0x4a4238, 0.95);
+    for (var i = 0; i < 11; i++) {
+      var a = i / 11 * Math.PI * 2;
+      if (Math.abs(Math.sin(a)) < 0.35 && Math.cos(a) < 0) continue; /* entrada */
+      var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.8, 1.5)), rockM);
+      rock.position.set(DRAGON_POS.x + Math.cos(a) * 6.4, rand(0.3, 0.8),
+        DRAGON_POS.z + Math.sin(a) * 5.2);
+      rock.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+      rock.castShadow = true; mobaGroup.add(rock);
+    }
+    var pitFloor = new THREE.Mesh(new THREE.CircleGeometry(6.2, segN(36)),
+      new THREE.MeshBasicMaterial({ color: 0x431407, transparent: true, opacity: 0.5,
+        depthWrite: false }));
+    pitFloor.rotation.x = -Math.PI / 2;
+    pitFloor.position.set(DRAGON_POS.x, 0.04, DRAGON_POS.z);
+    mobaGroup.add(pitFloor);
+    [-5.6, 5.6].forEach(function (sx) {
+      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 3.2, 8),
+        mobaMat(0x3d2a18, 0.9));
+      post.position.set(DRAGON_POS.x + sx, 1.6, DRAGON_POS.z - 3.4);
+      post.castShadow = true; mobaGroup.add(post);
+      var flame = flameMesh(0.62, 0xea580c, 0xf59e0b, 0xfde047);
+      flame.position.set(DRAGON_POS.x + sx, 3.45, DRAGON_POS.z - 3.4);
+      flame.name = "arenaFlame"; flame.userData.baseScale = 0.62;
+      flame.userData.moba = true;
+      mobaGroup.add(flame); torchFlames.push(flame);
+    });
+    /* clareiras dos acampamentos da selva */
+    mobaCamps.forEach(function (camp) {
+      var disc = new THREE.Mesh(new THREE.CircleGeometry(3.6, segN(28)),
+        new THREE.MeshBasicMaterial({ color: camp.kind === "wolf" ? 0x1e3a2f : 0x3a2a1e,
+          transparent: true, opacity: 0.45, depthWrite: false }));
+      disc.rotation.x = -Math.PI / 2; disc.position.set(camp.x, 0.04, camp.z);
+      mobaGroup.add(disc);
+      for (var j = 0; j < 5; j++) {
+        var a2 = j / 5 * Math.PI * 2 + camp.x;
+        var stone = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.45, 0.8)), rockM);
+        stone.position.set(camp.x + Math.cos(a2) * 3.4, 0.3, camp.z + Math.sin(a2) * 3.4);
+        stone.castShadow = true; mobaGroup.add(stone);
+      }
+    });
+  }
+  function spawnMoba() {
+    clearMoba();
+    mobaGroup = new THREE.Group();
+    arenaScene.add(mobaGroup);
+    mobaStats = { towers: [0, 0], dragons: [0, 0] };
+    mobaTeamBuffUntil = [0, 0]; mobaGoldBonus = 0; mobaResult = null;
+    mobaWaveT = 7; mobaWaveN = 0;
+    mobaDragonT = 55; mobaDragon = null; mobaDragonWarned = false;
+    for (var team = 0; team < 2; team++) {
+      for (var lane = 0; lane < 3; lane++) {
+        spawnStruct("tower", team, lane, 0);
+        spawnStruct("tower", team, lane, 1);
+      }
+      spawnStruct("nexus", team, -1, 2);
+    }
+    mobaCamps = [
+      { kind: "wolf", x: -15, z: -7, alive: false, respawnT: 0, units: [] },
+      { kind: "golem", x: -15, z: 7, alive: false, respawnT: 0, units: [] },
+      { kind: "wolf", x: 15, z: 7, alive: false, respawnT: 0, units: [] },
+      { kind: "golem", x: 15, z: -7, alive: false, respawnT: 0, units: [] }
+    ];
+    mobaCamps.forEach(spawnCamp);
+    mobaDecor();
+    refreshMobaShields();
+    $("mobaMap").hidden = false;
+    $("mobaObj").hidden = false;
+    drawMinimap();
+  }
+  function clearMoba() {
+    if (mobaGroup) {
+      arenaScene.remove(mobaGroup);
+      mobaGroup.traverse(function (o) {
+        if (o.geometry) o.geometry.dispose();
+      });
+      mobaGroup = null;
+    }
+    torchFlames = torchFlames.filter(function (fl) { return !fl.userData.moba; });
+    mobaStructs = []; mobaUnits = []; mobaBolts = []; mobaDrops = [];
+    mobaCamps = []; mobaDragon = null;
+    var mapEl = $("mobaMap"), objEl = $("mobaObj");
+    if (mapEl) mapEl.hidden = true;
+    if (objEl) objEl.hidden = true;
+  }
+  /* ---------- dano em estrutura/criatura ---------- */
+  function damageMoba(ent, amount, attacker, opts) {
+    opts = opts || {};
+    if (!ent || ent.dead || state !== "playing") return false;
+    if (attacker && attacker.team >= 0 && ent.team === attacker.team) return false;
+    if (ent.shielded) {
+      arenaFx.burst(ent.x, 3.4, ent.z, 0x94a3b8, 10, 4, 0.45, 3);
+      if (attacker && attacker.isPlayer && elapsed - mobaShieldMsgAt > 2.4) {
+        mobaShieldMsgAt = elapsed;
+        setCombatStatus(ent.kind === "nexus"
+          ? "Núcleo protegido! Derrube as 2 torres de uma mesma rota primeiro."
+          : "Torre protegida! Derrube a torre da frente dessa rota primeiro.", "bad", 2.2);
+        beep(220, 0.12, "square", 0.04, 165);
+      }
+      return false;
+    }
+    var dmg = amount * mobaAtkMult(attacker);
+    if (opts.crit) dmg *= 2;
+    if (ent.isStruct && opts.structMult) dmg *= opts.structMult;
+    /* blindagem: atirador de longe demais não derrete torre de graça */
+    if (ent.isStruct && attacker && !attacker.isUnit && !attacker.isStruct &&
+        dist2(attacker.x, attacker.z, ent.x, ent.z) > 10.8) {
+      dmg *= 0.3;
+      if (attacker.isPlayer && elapsed - mobaShieldMsgAt > 3) {
+        mobaShieldMsgAt = elapsed;
+        setCombatStatus("Blindagem da torre: de longe o dano cai 70% — chega mais perto!", "gold", 2);
+      }
+    }
+    dmg = Math.max(1, Math.round(dmg));
+    ent.hp -= dmg;
+    ent.lastDmgAt = elapsed;
+    if (attacker && !attacker.isUnit && !attacker.isStruct) {
+      ent.lastAttacker = attacker;
+      if (ent.isUnit && ent.team === -1) { ent.aggroFighter = attacker; ent.aggroT = 4; }
+      if (ent.isUnit && ent.team >= 0 && ent.team !== attacker.team) {
+        ent.aggroFighter = attacker; ent.aggroT = 2.5; /* soldado revida */
+      }
+    }
+    drawEntBar(ent);
+    if (attacker && attacker.isPlayer) {
+      dmgNumber(ent.x, (ent.isStruct ? 6.4 : 2.8), ent.z,
+        (opts.crit ? "CRÍTICO " : "") + dmg, opts.crit ? "crit" : "");
+      sndHit();
+    }
+    if (ent.hp <= 0) killMobaEnt(ent, attacker);
+    return true;
+  }
+  function mobaGrantCampBuff(fighter, kind) {
+    if (!fighter || fighter.isUnit || fighter.isStruct) return;
+    if (kind === "wolf") {
+      fighter.buffSpdT = 45;
+      fighter.stamina = fighter.maxStamina;
+      if (fighter.isPlayer) setCombatStatus("Buff dos lobos: +velocidade e fôlego cheio por 45s!", "good", 2.6);
+    } else {
+      fighter.buffDmgT = 45;
+      if (fighter.isPlayer) setCombatStatus("Buff do golem: +20% de dano por 45s!", "good", 2.6);
+    }
+    arenaFx.ring(fighter.x, 0.3, fighter.z, kind === "wolf" ? 0xfacc15 : 0xf97316, 3.4, 0.55);
+    arenaFx.burst(fighter.x, 2, fighter.z, kind === "wolf" ? 0xfacc15 : 0xf97316, 22, 5, 0.6, 6);
+    if (fighter.isPlayer) sndPickup();
+  }
+  function killMobaEnt(ent, attacker) {
+    ent.dead = true; ent.hp = 0;
+    var killerTeam = attacker && attacker.team >= 0 ? attacker.team : -1;
+    if (ent.isStruct) {
+      arenaFx.burst(ent.x, 3.4, ent.z, 0xf59e0b, 70, 12, 1, 11);
+      arenaFx.burst(ent.x, 2, ent.z, 0x78716c, 44, 8, 1.2, 7);
+      arenaFx.ring(ent.x, 0.3, ent.z, MOBA_TEAM_HEX[ent.team], 7.5, 0.8);
+      envFx(player ? player.ch : { element: null }, ent.x, ent.z, 1.8);
+      noiseHit(0.7, 0.16, "lowpass", 900, 90);
+      beep(64, 0.8, "sawtooth", 0.1, 32);
+      if (player && dist2(player.x, player.z, ent.x, ent.z) < 26) shake = Math.min(0.8, shake + 0.45);
+      /* vira ruína: some o topo, fica a base quebrada */
+      ent.group.children.slice().forEach(function (child) {
+        if (child === ent.barSprite) { child.visible = false; return; }
+        if (child.position && child.position.y > 2.2) child.visible = false;
+      });
+      if (ent.crystal) ent.crystal.visible = false;
+      if (ent.shieldMesh) ent.shieldMesh.visible = false;
+      if (ent.rangeRing) ent.rangeRing.visible = false;
+      var rubble = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7), mobaMat(0x57534e, 0.95));
+      rubble.position.y = 0.8; rubble.scale.y = 0.65; rubble.castShadow = true;
+      ent.group.add(rubble);
+      if (ent.kind === "tower") {
+        if (killerTeam >= 0) mobaStats.towers[killerTeam]++;
+        var mine = ent.team === 0;
+        toast(mine ? "SUA TORRE CAIU!" : "TORRE DERRUBADA!", mine ? "red" : "teal");
+        feed("<b>" + (mine ? "Sua torre" : "Torre inimiga") + "</b> da " +
+          MOBA_LANE_NAMES[ent.lane] + " caiu" +
+          (attacker && attacker.isPlayer ? " — foi você!" : ""),
+          mine ? "rgba(248,113,113,.75)" : "rgba(56,189,248,.75)");
+        if (attacker && attacker.isPlayer) { mobaGoldBonus += 50; sndKO(); }
+        else if (killerTeam === 0) mobaGoldBonus += 25;
+        refreshMobaShields();
+        var nexus = mobaStructs.filter(function (s) {
+          return s.kind === "nexus" && s.team === ent.team;
+        })[0];
+        if (nexus && !nexus.shielded && !nexus.dead) {
+          setCombatStatus(ent.team === 1
+            ? "Rota aberta! O núcleo inimigo está EXPOSTO — avança com os soldados!"
+            : "Abriram uma rota! Seu núcleo está exposto — defende!", ent.team === 1 ? "good" : "bad", 3.2);
+          toast(ent.team === 1 ? "NÚCLEO EXPOSTO!" : "DEFENDE O NÚCLEO!", ent.team === 1 ? "teal" : "red");
+        }
+        updateHUD(); updateScoreboard();
+      } else {
+        /* núcleo caiu: fim do cerco */
+        mobaResult = { winnerTeam: killerTeam >= 0 ? killerTeam : 1 - ent.team,
+                       reason: "nexus" };
+        arenaFx.burst(ent.x, 4.6, ent.z, MOBA_TEAM_HEX[ent.team], 110, 14, 1.2, 13);
+        endMatch(null);
+      }
+      return;
+    }
+    /* criatura */
+    arenaFx.burst(ent.x, 1.4, ent.z, ent.ch.color, ent.kind === "dragon" ? 80 : 24,
+      ent.kind === "dragon" ? 11 : 6, 0.8, 8);
+    arenaFx.ring(ent.x, 0.25, ent.z, ent.ch.color, ent.kind === "dragon" ? 8 : 3, 0.55);
+    ent.group.visible = false;
+    if (ent.kind === "dragon") {
+      mobaDragon = null;
+      mobaDragonT = 60; mobaDragonWarned = false;
+      if (killerTeam >= 0) {
+        mobaStats.dragons[killerTeam]++;
+        mobaTeamBuffUntil[killerTeam] = elapsed + 50;
+        fighters.forEach(function (f) {
+          if (f.team === killerTeam && !f.dead) {
+            heal(f, Math.round(f.maxHp * 0.25));
+            arenaFx.ring(f.x, 0.3, f.z, 0xf97316, 3.6, 0.6);
+          }
+        });
+        if (killerTeam === 0) {
+          mobaGoldBonus += 40;
+          toast("BUFF DO DRAGÃO!", "teal");
+          setCombatStatus("Seu time matou o dragão: +18% dano, +velocidade e regeneração por 50s!", "good", 3.4);
+          sndWin();
+        } else {
+          toast("O INIMIGO LEVOU O DRAGÃO!", "red");
+          setCombatStatus("Time inimigo com buff do dragão por 50s — joga recuado!", "bad", 3.2);
+          sndLose();
+        }
+        feed("<b>" + (killerTeam === 0 ? "Seu time" : "Time inimigo") +
+          "</b> matou o <b>Dragão do Fosso</b> — buff de 50s, ele volta em 1 minuto",
+          killerTeam === 0 ? "rgba(56,189,248,.75)" : "rgba(248,113,113,.75)");
+      }
+      noiseHit(0.8, 0.14, "lowpass", 700, 70);
+      beep(82, 0.9, "sawtooth", 0.1, 41);
+      updateScoreboard();
+      return;
+    }
+    if (ent.camp) {
+      var camp = ent.camp;
+      if (camp.units.every(function (u) { return u.dead; })) {
+        camp.alive = false; camp.respawnT = 45;
+        if (attacker && !attacker.isUnit && !attacker.isStruct) {
+          mobaGrantCampBuff(attacker, camp.kind);
+          if (attacker.isPlayer) mobaGoldBonus += 20;
+        }
+        feed("<b>" + (camp.kind === "wolf" ? "Lobos da selva" : "Golem Ancestral") +
+          "</b> derrotado" + (attacker && attacker.isPlayer ? " por você — buff ativo!" :
+          attacker && attacker.team === 0 ? " por " + attacker.ch.name : ""));
+      }
+      return;
+    }
+    /* soldado: ouro do último golpe + chance de drop */
+    if (attacker && attacker.isPlayer) {
+      mobaGoldBonus += ent.kind === "siege" ? 14 : 6;
+      dmgNumber(ent.x, 2.6, ent.z, "+" + (ent.kind === "siege" ? 14 : 6) + " ouro", "heal");
+    }
+    var roll = Math.random();
+    if (roll < 0.16) dropMobaOrb(ent.x, ent.z, "hp");
+    else if (roll < 0.27) dropMobaOrb(ent.x, ent.z, "mana");
+    else if (roll < 0.34) dropMobaOrb(ent.x, ent.z, "fury");
+    else if (roll < 0.42) dropMobaOrb(ent.x, ent.z, "gold");
+  }
+  function dropMobaOrb(x, z, kind) {
+    var colors = { hp: 0x4ade80, mana: 0x38bdf8, fury: 0xf97316, gold: 0xfacc15 };
+    var group = new THREE.Group();
+    group.position.set(x, 1.1, z);
+    var orb = ball(0.42, colors[kind], 0, 0, 0, 0.3);
+    orb.material = glowMat(colors[kind], 1, 0.85); group.add(orb);
+    var core = ball(0.2, 0xffffff, 0, 0, 0, 0.3);
+    core.material = glowMat(0xffffff, 1, 0.9); group.add(core);
+    var ring = mobaRing(0.85, colors[kind], 0.8);
+    ring.position.y = -1.02; group.add(ring);
+    mobaGroup.add(group);
+    mobaDrops.push({ kind: kind, x: x, z: z, group: group, orb: orb, t: 0, life: 14 });
+  }
+  /* ---------- ganchos de dano dos lutadores ---------- */
+  function mobaArcHit(f, angle, range, arc, dmg, crit) {
+    if (matchMode !== "moba") return;
+    mobaStructs.concat(mobaUnits).forEach(function (ent) {
+      if (ent.dead || ent.team === f.team) return;
+      var d = dist2(f.x, f.z, ent.x, ent.z);
+      var a = Math.atan2(ent.x - f.x, ent.z - f.z);
+      if (d - ent.r <= range + 0.55 && angDiff(a, angle) < arc + Math.atan2(ent.r, Math.max(1, d))) {
+        damageMoba(ent, dmg, f, { crit: crit });
+      }
+    });
+  }
+  function mobaAoE(attacker, x, z, radius, dmg, crit, structMult) {
+    if (matchMode !== "moba" || !attacker) return;
+    mobaStructs.concat(mobaUnits).forEach(function (ent) {
+      if (ent.dead || ent.team === attacker.team) return;
+      if (dist2(x, z, ent.x, ent.z) - ent.r < radius) {
+        damageMoba(ent, dmg, attacker, { crit: crit, structMult: structMult || 1 });
+      }
+    });
+  }
+  function mobaAim(f, maxDist) {
+    var best = null, bd = 1e9;
+    mobaStructs.concat(mobaUnits).forEach(function (ent) {
+      if (ent.dead || ent.team === f.team || ent.shielded) return;
+      var d = dist2(f.x, f.z, ent.x, ent.z) - ent.r;
+      if (d <= maxDist && d < bd) { bd = d; best = ent; }
+    });
+    return best;
+  }
+  function mobaProjectileHit(p) {
+    var best = null, bd = 1e9;
+    mobaStructs.concat(mobaUnits).forEach(function (ent) {
+      if (ent.dead || ent.team === p.owner.team) return;
+      if (p.hit.indexOf(ent) >= 0) return;
+      var d = dist2(p.x, p.z, ent.x, ent.z);
+      if (d < p.r + ent.r * 0.92 && d < bd) { bd = d; best = ent; }
+    });
+    return best;
+  }
+  /* ---------- projéteis de torre/dragão/soldado arqueiro ---------- */
+  function spawnMobaBolt(from, target, dmg, color, speed, splash) {
+    var mesh = ball(0.34, color, from.x, from.boltY || 7.6, from.z, 0.3);
+    mesh.material = glowMat(color, 1, 0.95);
+    var halo = ball(0.55, color, 0, 0, 0, 0.3);
+    halo.material = new THREE.MeshBasicMaterial({ color: color, transparent: true,
+      opacity: 0.28, depthWrite: false });
+    mesh.add(halo);
+    mobaGroup.add(mesh);
+    mobaBolts.push({ mesh: mesh, from: from, target: target, dmg: dmg,
+      x: from.x, y: from.boltY || 7.6, z: from.z, speed: speed || 27,
+      color: color, splash: splash || 0, trailT: 0 });
+  }
+  function updateMobaBolts(dt) {
+    for (var i = mobaBolts.length - 1; i >= 0; i--) {
+      var b = mobaBolts[i];
+      var t = b.target;
+      if (!t || t.dead) {
+        mobaGroup.remove(b.mesh); mobaBolts.splice(i, 1); continue;
+      }
+      var ty = t.isStruct ? 3.2 : 1.5;
+      var dx = t.x - b.x, dy = ty - b.y, dz = t.z - b.z;
+      var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      var step = b.speed * dt;
+      b.trailT -= dt;
+      if (b.trailT <= 0) {
+        b.trailT = 0.03;
+        arenaFx.burst(b.x, b.y, b.z, b.color, 1, 0.3, 0.4, 0.3);
+      }
+      if (d <= Math.max(0.9, step)) {
+        if (b.splash > 0) {
+          arenaFx.burst(t.x, 1.4, t.z, b.color, 30, 8, 0.6, 7);
+          arenaFx.ring(t.x, 0.3, t.z, b.color, b.splash + 1, 0.45);
+          fighters.forEach(function (f) {
+            if (!f.dead && f.team !== b.from.team &&
+                dist2(t.x, t.z, f.x, f.z) < b.splash) {
+              dealDamage(f, b.dmg, b.from, { burn: 2, burnDps: 4, fromX: t.x, fromZ: t.z });
+            }
+          });
+          mobaUnits.forEach(function (u) {
+            if (!u.dead && u.team >= 0 && u.team !== b.from.team &&
+                dist2(t.x, t.z, u.x, u.z) < b.splash) damageMoba(u, b.dmg, b.from, {});
+          });
+        } else if (t.isUnit || t.isStruct) {
+          damageMoba(t, b.dmg, b.from, {});
+          arenaFx.burst(t.x, 2.2, t.z, b.color, 10, 4.5, 0.45, 4);
+        } else {
+          dealDamage(t, b.dmg, b.from, { fromX: b.x, fromZ: b.z });
+          arenaFx.burst(t.x, 1.9, t.z, b.color, 12, 5, 0.45, 4.5);
+        }
+        mobaGroup.remove(b.mesh); mobaBolts.splice(i, 1);
+        continue;
+      }
+      b.x += dx / d * step; b.y += dy / d * step; b.z += dz / d * step;
+      b.mesh.position.set(b.x, b.y, b.z);
+    }
+  }
+  /* ---------- IA das criaturas ---------- */
+  function mobaUnitTarget(u) {
+    /* quem revidou nele ganha prioridade por um instante */
+    if (u.aggroFighter && !u.aggroFighter.dead && u.aggroT > 0 &&
+        dist2(u.x, u.z, u.aggroFighter.x, u.aggroFighter.z) < 13) {
+      return u.aggroFighter;
+    }
+    if (u.team === -1) { /* selva/dragão: só quem chega perto ou bate */
+      var homeD = dist2(u.x, u.z, u.homeX, u.homeZ);
+      var bestF = null, bdF = u.kind === "dragon" ? 9.5 : 6.5;
+      fighters.forEach(function (f) {
+        if (f.dead) return;
+        var d = dist2(u.x, u.z, f.x, f.z);
+        if (d < bdF) { bdF = d; bestF = f; }
+      });
+      if (bestF && homeD < (u.kind === "dragon" ? 13 : 11)) return bestF;
+      return null;
+    }
+    /* soldado: soldado inimigo > lutador colado > estrutura da rota */
+    var best = null, bd = 8.5;
+    mobaUnits.forEach(function (o) {
+      if (o.dead || o.team < 0 || o.team === u.team) return;
+      var d = dist2(u.x, u.z, o.x, o.z);
+      if (d < bd) { bd = d; best = o; }
+    });
+    if (best) return best;
+    var bestHero = null, bdHero = 5.2;
+    fighters.forEach(function (f) {
+      if (f.dead || f.team === u.team || !canTarget(u, f)) return;
+      var d = dist2(u.x, u.z, f.x, f.z);
+      if (d < bdHero) { bdHero = d; bestHero = f; }
+    });
+    if (bestHero) return bestHero;
+    var bestStruct = null, bdStruct = 11;
+    mobaStructs.forEach(function (s) {
+      if (s.dead || s.team === u.team || s.shielded) return;
+      if (s.kind === "tower" && s.lane !== u.lane) return;
+      var d = dist2(u.x, u.z, s.x, s.z);
+      if (d < bdStruct) { bdStruct = d; bestStruct = s; }
+    });
+    return bestStruct;
+  }
+  function mobaWaypoint(u) {
+    var sign = u.team === 0 ? 1 : -1; /* direção do avanço */
+    var laneZ = MOBA_LANES[u.lane];
+    var pts = [
+      { x: -sign * 24, z: laneZ },
+      { x: 0, z: laneZ + (u.lane === 1 ? 3.9 : 0) },
+      { x: sign * 24, z: laneZ },
+      { x: sign * 29, z: laneZ * 0.35 }
+    ];
+    while (u.wpIdx < pts.length - 1 &&
+           dist2(u.x, u.z, pts[u.wpIdx].x, pts[u.wpIdx].z) < 3.2) u.wpIdx++;
+    return pts[u.wpIdx];
+  }
+  function updateUnit(u, dt) {
+    if (u.dead) return;
+    u.atkCd = Math.max(0, u.atkCd - dt);
+    u.aggroT = Math.max(0, u.aggroT - dt);
+    u.atkAnimT = Math.max(0, u.atkAnimT - dt);
+    if (u.kind === "dragon") u.breathCd = Math.max(0, (u.breathCd || 0) - dt);
+    u.thinkT -= dt;
+    if (u.thinkT <= 0) {
+      u.thinkT = 0.28;
+      u.targetEnt = mobaUnitTarget(u);
+    }
+    var t = u.targetEnt;
+    if (t && t.dead) { t = null; u.targetEnt = null; }
+    /* coleira: selva/dragão não perseguem pra longe de casa */
+    if (t && u.team === -1 &&
+        dist2(u.x, u.z, u.homeX, u.homeZ) > (u.kind === "dragon" ? 14 : 12)) {
+      t = null; u.targetEnt = null; u.aggroFighter = null; u.aggroT = 0;
+    }
+    var gx, gz, wantDist = 0;
+    if (t) {
+      gx = t.x; gz = t.z;
+      wantDist = u.range + (t.r || 0.6) * 0.8;
+    } else if (u.team >= 0) {
+      var wp = mobaWaypoint(u);
+      gx = wp.x; gz = wp.z; wantDist = 0.5;
+    } else {
+      gx = u.homeX; gz = u.homeZ; wantDist = 0.4;
+      /* fora de combate, selva/dragão se recuperam */
+      if (elapsed - u.lastDmgAt > 7 && u.hp < u.maxHp) {
+        u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.05 * dt);
+        drawEntBar(u);
+      }
+    }
+    var d = dist2(u.x, u.z, gx, gz);
+    var moving = 0;
+    if (d > wantDist + 0.15) {
+      var sp = u.speed * (t && t.isStruct ? 1 : 1);
+      u.vx = (gx - u.x) / d * sp; u.vz = (gz - u.z) / d * sp;
+      u.x += u.vx * dt; u.z += u.vz * dt;
+      u.angle = angLerp(u.angle, Math.atan2(u.vx, u.vz), Math.min(1, dt * 7));
+      moving = 1;
+      u.walkPhase += dt * (u.kind === "dragon" ? 5 : 9);
+    } else {
+      u.vx = 0; u.vz = 0;
+      if (t) u.angle = angLerp(u.angle, Math.atan2(t.x - u.x, t.z - u.z), Math.min(1, dt * 9));
+    }
+    /* separação leve entre criaturas */
+    mobaUnits.forEach(function (o) {
+      if (o === u || o.dead) return;
+      var dd = dist2(u.x, u.z, o.x, o.z);
+      var min = (u.r + o.r) * 0.82;
+      if (dd < min && dd > 0.01) {
+        u.x += (u.x - o.x) / dd * (min - dd) * 0.4;
+        u.z += (u.z - o.z) / dd * (min - dd) * 0.4;
+      }
+    });
+    var q = Math.pow(u.x / (ARENA_RX - 0.9), 2) + Math.pow(u.z / (ARENA_RZ - 0.9), 2);
+    if (q > 1) { var sc = 1 / Math.sqrt(q); u.x *= sc; u.z *= sc; }
+    /* ataque */
+    if (t && u.atkCd <= 0 && d <= wantDist + 0.45) {
+      u.atkCd = u.rate * rand(0.92, 1.1);
+      u.atkAnimT = 0.32;
+      var dmg = u.dmg;
+      if (t.isStruct && u.kind === "siege") dmg *= 2.3;
+      if (u.kind === "ranged") {
+        u.boltY = 2.6;
+        spawnMobaBolt(u, t, (t.isUnit || t.isStruct) ? dmg : dmg * 0.45,
+          MOBA_TEAM_HEX[u.team], 24, 0);
+        if (player && dist2(player.x, player.z, u.x, u.z) < 20)
+          beep(880, 0.07, "triangle", 0.018, 620);
+      } else if (u.kind === "dragon" && d > 4.2) {
+        u.boltY = 5.2;
+        spawnMobaBolt(u, t, dmg * 1.25, 0xf97316, 21, 3.4);
+        beep(140, 0.4, "sawtooth", 0.05, 70);
+      } else if (t.isUnit || t.isStruct) {
+        damageMoba(t, dmg, u, {});
+        arenaFx.burst(t.x, 1.6, t.z, u.ch.color, 7, 4, 0.4, 3.5);
+      } else {
+        /* soldado machuca pouco lutador (o perigo é a torre e o
+           lutador inimigo); selva e dragão batem cheio */
+        dealDamage(t, u.team >= 0 ? dmg * 0.45 : dmg, u, { fromX: u.x, fromZ: u.z,
+          burn: u.kind === "dragon" ? 2.2 : 0, burnDps: u.kind === "dragon" ? 5 : 0,
+          knock: u.kind === "golem" || u.kind === "dragon" ? 7 : 2.5 });
+      }
+    }
+    /* sopro do dragão: cone de fogo periódico em quem está no fosso */
+    if (u.kind === "dragon" && t && u.breathCd <= 0 &&
+        dist2(u.x, u.z, t.x, t.z) < 11) {
+      u.breathCd = 3.1;
+      u.atkAnimT = 0.55;
+      var ba = Math.atan2(t.x - u.x, t.z - u.z);
+      for (var bi = 0; bi < 16; bi++) {
+        var spread = rand(-0.42, 0.42), bd2 = rand(3.5, 9.5);
+        arenaFx.burst(u.x + Math.sin(ba + spread) * bd2, rand(0.7, 2.4),
+          u.z + Math.cos(ba + spread) * bd2,
+          [0xf97316, 0xf59e0b, 0xfde047][bi % 3], 3, 2.4, 0.55, 3.4);
+      }
+      arenaFx.ring(u.x + Math.sin(ba) * 6, 0.3, u.z + Math.cos(ba) * 6, 0xf97316, 5.2, 0.5);
+      fighters.forEach(function (f) {
+        if (f.dead) return;
+        var fd = dist2(u.x, u.z, f.x, f.z);
+        var fa = Math.atan2(f.x - u.x, f.z - u.z);
+        if (fd < 10.5 && angDiff(fa, ba) < 0.55) {
+          dealDamage(f, 15, u, { burn: 2.4, burnDps: 5, fromX: u.x, fromZ: u.z });
+        }
+      });
+      mobaUnits.forEach(function (o) {
+        if (o.dead || o.team < 0) return;
+        var od = dist2(u.x, u.z, o.x, o.z);
+        var oa = Math.atan2(o.x - u.x, o.z - u.z);
+        if (od < 10.5 && angDiff(oa, ba) < 0.55) damageMoba(o, 26, u, {});
+      });
+      beep(110, 0.55, "sawtooth", 0.07, 55);
+      noiseHit(0.5, 0.07, "bandpass", 900, 300);
+    }
+    /* animação simples e legível */
+    u.group.position.set(u.x, 0, u.z);
+    u.group.rotation.y = u.angle;
+    animateUnitModel(u, dt, moving);
+  }
+  function animateUnitModel(u, dt, moving) {
+    var p = u.parts || {};
+    var lunge = u.atkAnimT > 0 ? Math.sin((0.32 - u.atkAnimT) / 0.32 * Math.PI) : 0;
+    if (p.body) {
+      var bob = moving ? Math.abs(Math.sin(u.walkPhase)) * 0.13 : Math.sin(elapsed * 2.2 + u.walkPhase) * 0.045;
+      p.body.position.y = bob;
+      p.body.position.z = lunge * (u.kind === "dragon" ? 0.5 : 0.34);
+      p.body.rotation.x = moving ? 0.06 : 0;
+    }
+    if (p.armR) p.armR.rotation.x = -lunge * 2.1 + (moving ? Math.sin(u.walkPhase) * 0.35 : 0);
+    if (p.armL) p.armL.rotation.x = -lunge * 1.6 - (moving ? Math.sin(u.walkPhase) * 0.3 : 0);
+    if (p.legL) p.legL.rotation.x = moving ? Math.sin(u.walkPhase) * 0.75 : 0;
+    if (p.legR) p.legR.rotation.x = moving ? -Math.sin(u.walkPhase) * 0.75 : 0;
+    for (var li = 0; li < 4; li++) {
+      if (p["leg" + li]) {
+        p["leg" + li].rotation.x = moving
+          ? Math.sin(u.walkPhase + (li % 2 ? Math.PI : 0)) * (u.kind === "dragon" ? 0.3 : 0.65) : 0;
+      }
+    }
+    if (p.tail) p.tail.rotation.y = Math.sin(elapsed * 2.6 + u.walkPhase) * 0.28;
+    if (p.wingL && p.wingR) {
+      var flap = Math.sin(elapsed * (u.atkAnimT > 0 ? 7.5 : 2.6)) * 0.38;
+      p.wingL.rotation.z = 0.24 + flap;
+      p.wingR.rotation.z = -0.24 - flap;
+    }
+    if (p.neck) p.neck.rotation.x = -lunge * 0.34 + Math.sin(elapsed * 1.7) * 0.05;
+    if (p.jaw) p.jaw.rotation.x = lunge * 0.5;
+    if (p.core) {
+      var pulse = 1 + Math.sin(elapsed * 4.4) * 0.16;
+      p.core.scale.set(pulse, pulse, pulse);
+      p.core.rotation.y += dt * 2.4;
+    }
+    if (p.ram) {
+      p.ram.position.z = 1.7 + lunge * 0.85;
+      if (p.ramTip) p.ramTip.position.z = 3.1 + lunge * 0.85;
+    }
+    if (p.banner) p.banner.rotation.x = Math.sin(elapsed * 3.4 + u.walkPhase) * 0.16;
+  }
+  function updateStruct(s, dt) {
+    if (s.dead) return;
+    s.atkCd = Math.max(0, s.atkCd - dt);
+    s.aggroT = Math.max(0, s.aggroT - dt);
+    if (s.crystal) {
+      s.crystal.rotation.y += dt * 1.6;
+      s.crystal.position.y = (s.kind === "nexus" ? 4.6 : 8.7) + Math.sin(elapsed * 1.9 + s.x) * 0.22;
+    }
+    if (s.orbitRing) { s.orbitRing.rotation.z += dt * 0.9; s.orbitRing.rotation.x = Math.PI / 2.6 + Math.sin(elapsed * 0.8) * 0.24; }
+    if (s.banner) s.banner.rotation.x = Math.sin(elapsed * 3.1 + s.z) * 0.12;
+    if (s.shieldMesh && s.shieldMesh.visible) {
+      s.shieldMesh.material.opacity = 0.12 + Math.sin(elapsed * 3.4) * 0.05;
+    }
+    if (s.rangeRing && player && !player.dead) {
+      var pd = dist2(player.x, player.z, s.x, s.z);
+      s.rangeRing.material.opacity = pd < s.range + 4 ? 0.34 : 0.1;
+    }
+    if (s.atkCd > 0) return;
+    /* alvo: quem bateu em aliado embaixo dela > soldados > lutador */
+    var target = null;
+    if (s.aggroFighter && !s.aggroFighter.dead && s.aggroT > 0 &&
+        dist2(s.x, s.z, s.aggroFighter.x, s.aggroFighter.z) <= s.range) {
+      target = s.aggroFighter;
+    }
+    if (!target) {
+      var bd = s.range;
+      mobaUnits.forEach(function (u) {
+        if (u.dead || u.team < 0 || u.team === s.team) return;
+        var d = dist2(s.x, s.z, u.x, u.z);
+        if (d < bd) { bd = d; target = u; }
+      });
+    }
+    if (!target) {
+      var bd2 = s.range;
+      fighters.forEach(function (f) {
+        if (f.dead || f.team === s.team) return;
+        var d = dist2(s.x, s.z, f.x, f.z);
+        if (d < bd2) { bd2 = d; target = f; }
+      });
+    }
+    if (!target) { s.rampTarget = null; s.rampStacks = 0; return; }
+    s.atkCd = 1.12;
+    s.boltY = s.kind === "nexus" ? 5.4 : 8.4;
+    var dmg;
+    if (target.isUnit) {
+      dmg = target.kind === "siege" ? 34 : 46;
+      s.rampTarget = null; s.rampStacks = 0;
+    } else {
+      if (s.rampTarget === target) s.rampStacks = Math.min(4, s.rampStacks + 1);
+      else { s.rampTarget = target; s.rampStacks = 0; }
+      dmg = 15 + s.rampStacks * 4.5; /* mergulhar na torre dói cada vez mais */
+      if (target.isPlayer && elapsed - mobaTowerWarnAt > 2.6) {
+        mobaTowerWarnAt = elapsed;
+        setCombatStatus("A TORRE MIROU EM VOCÊ — sai do alcance ou deixa os soldados tankarem!", "bad", 1.9);
+        beep(1175, 0.14, "square", 0.045, 880);
+        arenaFx.ring(player.x, 0.25, player.z, 0xef4444, 2.8, 0.5);
+      }
+    }
+    spawnMobaBolt(s, target, dmg, MOBA_TEAM_HEX[s.team], 28, 0);
+    arenaFx.flash(s.x, s.boltY, s.z, Math.atan2(target.x - s.x, target.z - s.z),
+      MOBA_TEAM_HEX[s.team], 1.15, 0.1);
+    if (player && dist2(player.x, player.z, s.x, s.z) < 26)
+      beep(520, 0.12, "triangle", 0.03, 260);
+  }
+  function updateMobaDrops(dt) {
+    for (var i = mobaDrops.length - 1; i >= 0; i--) {
+      var d = mobaDrops[i];
+      d.t += dt; d.life -= dt;
+      d.group.position.y = 1.1 + Math.sin(d.t * 3.6) * 0.24;
+      d.group.rotation.y += dt * 2.6;
+      if (d.life < 2.5) d.group.visible = Math.sin(d.t * 14) > -0.2;
+      var taken = false;
+      fighters.forEach(function (f) {
+        if (taken || f.dead) return;
+        if (dist2(f.x, f.z, d.x, d.z) > 1.9) return;
+        taken = true;
+        if (d.kind === "hp") {
+          heal(f, Math.round(f.maxHp * 0.2));
+          if (f.isPlayer) { toast("+20% DE VIDA!", "teal"); sndPickup(); }
+        } else if (d.kind === "mana") {
+          f.mana = f.maxMana; f.stamina = f.maxStamina;
+          arenaFx.burst(f.x, 1.8, f.z, 0x38bdf8, 18, 4.5, 0.55, 5);
+          if (f.isPlayer) { toast("FÔLEGO E MANA CHEIOS!", "teal"); sndPickup(); }
+          drawHpBar(f);
+        } else if (d.kind === "fury") {
+          f.buffDmgT = Math.max(f.buffDmgT, 12);
+          arenaFx.burst(f.x, 1.8, f.z, 0xf97316, 20, 5, 0.55, 6);
+          if (f.isPlayer) { toast("FÚRIA! +20% DANO", ""); sndPickup(); }
+        } else {
+          if (f.isPlayer) {
+            mobaGoldBonus += 18;
+            dmgNumber(f.x, 3.2, f.z, "+18 ouro", "heal");
+            sndPickup();
+          } else if (f.team === 0) mobaGoldBonus += 6;
+          arenaFx.burst(f.x, 1.8, f.z, 0xfacc15, 16, 4, 0.5, 5);
+        }
+        updateHUD();
+      });
+      if (taken || d.life <= 0) {
+        mobaGroup.remove(d.group);
+        mobaDrops.splice(i, 1);
+      }
+    }
+  }
+  /* ---------- objetivo dos bots no cerco ---------- */
+  function mobaBotGoal(f) {
+    var ai = f.ai, team = f.team, lane = f.mobaLane == null ? 1 : f.mobaLane;
+    var sign = team === 0 ? 1 : -1;
+    var nexus = MOBA_NEXUS[team];
+    if (f.hp < f.maxHp * 0.38) ai.healing = true;
+    if (ai.healing) {
+      if (f.hp > f.maxHp * 0.8) ai.healing = false;
+      else return { x: nexus.x - sign * 3.4, z: nexus.z, range: 0.5, retreat: true };
+    }
+    /* dragão: aliado ajuda o jogador; inimigo contesta ou faz sozinho */
+    if (mobaDragon && !mobaDragon.dead && f.hp > f.maxHp * 0.52 && lane >= 1) {
+      var playerNearDragon = player && !player.dead &&
+        dist2(player.x, player.z, DRAGON_POS.x, DRAGON_POS.z) < 16;
+      var blueNearDragon = fighters.some(function (o) {
+        return o.team === 0 && !o.dead &&
+          dist2(o.x, o.z, DRAGON_POS.x, DRAGON_POS.z) < 16;
+      });
+      var dragonIdleLong = elapsed - mobaDragonAliveSince > 26;
+      var mateNearDragon = fighters.some(function (o) {
+        return o !== f && o.team === team && !o.dead &&
+          dist2(o.x, o.z, DRAGON_POS.x, DRAGON_POS.z) < 18;
+      });
+      var soloOk = dragonIdleLong && f.hp > f.maxHp * 0.88 &&
+        (mateNearDragon || mobaDragon.hp < mobaDragon.maxHp * 0.55);
+      var wantsDragon = team === 0
+        ? (playerNearDragon || (soloOk && lane === 1))
+        : (blueNearDragon || soloOk);
+      if (wantsDragon) {
+        return { x: DRAGON_POS.x, z: DRAGON_POS.z, range: f.ch.atkKind === "melee" ? 4.6 : 8.5,
+                 ent: mobaDragon };
+      }
+    }
+    /* lutador inimigo colado: briga (sem mergulhar em torre sozinho) */
+    var foe = ai.target;
+    if (foe && !foe.dead && dist2(f.x, f.z, foe.x, foe.z) < 8.5 &&
+        (f.hp > f.maxHp * 0.48 || foe.hp < foe.maxHp * 0.42)) {
+      var foeTower = mobaStructs.some(function (s) {
+        return !s.dead && s.team !== team &&
+          dist2(f.x, f.z, s.x, s.z) < s.range - 1;
+      });
+      var alliedMinionsNear = mobaUnits.some(function (u) {
+        return !u.dead && u.team === team && dist2(f.x, f.z, u.x, u.z) < 9;
+      });
+      if (!foeTower || alliedMinionsNear || f.hp > f.maxHp * 0.85) {
+        return { x: foe.x, z: foe.z, range: f.ch.atkKind === "melee" ? 2.1 : f.ch.range * 0.62,
+                 fighter: foe };
+      }
+    }
+    /* frente das ondas na rota dele */
+    var allyFront = null, enemyFront = null;
+    mobaUnits.forEach(function (u) {
+      if (u.dead || u.lane !== lane) return;
+      var prog = u.x * sign;
+      if (u.team === team) { if (allyFront == null || prog > allyFront) allyFront = prog; }
+      else if (enemyFront == null || prog < enemyFront) enemyFront = prog;
+    });
+    var myTower = null, foeTowerEnt = null;
+    mobaStructs.forEach(function (s) {
+      if (s.dead || s.kind !== "tower" || s.lane !== lane) return;
+      if (s.team === team) { if (!myTower || s.tier < myTower.tier) myTower = s; }
+      else if (!foeTowerEnt || s.tier < foeTowerEnt.tier) foeTowerEnt = s;
+    });
+    var laneZ = MOBA_LANES[lane];
+    /* onda inimiga chegando na torre dele: defende */
+    if (myTower && enemyFront != null && enemyFront < myTower.x * sign + 8) {
+      return { x: myTower.x + sign * 4.6, z: laneZ, range: 1.2, defend: true };
+    }
+    if (foeTowerEnt && !foeTowerEnt.shielded) {
+      var towerProg = foeTowerEnt.x * sign;
+      var waveAtTower = allyFront != null && allyFront > towerProg - 9;
+      if (waveAtTower) {
+        return { x: foeTowerEnt.x, z: laneZ,
+                 range: f.ch.atkKind === "melee" ? 3.4 : Math.min(9.8, f.ch.range * 0.8),
+                 ent: foeTowerEnt };
+      }
+      /* espera a onda chegar, sem entrar no alcance da torre */
+      var waitProg = Math.min(allyFront == null ? -6 : allyFront - 2.6, towerProg - 14.5);
+      return { x: waitProg * sign, z: laneZ, range: 1.4 };
+    }
+    /* rota aberta: avança com a onda pro núcleo */
+    var foeNexus = mobaStructs.filter(function (s) {
+      return s.kind === "nexus" && s.team !== team;
+    })[0];
+    if (foeNexus && !foeNexus.dead && !foeNexus.shielded) {
+      var nexusProg = foeNexus.x * sign;
+      var waveNear = allyFront != null && allyFront > nexusProg - 11;
+      if (waveNear) {
+        return { x: foeNexus.x, z: 0,
+                 range: f.ch.atkKind === "melee" ? 4.4 : Math.min(9.8, f.ch.range * 0.8),
+                 ent: foeNexus };
+      }
+      var wait2 = Math.min(allyFront == null ? 0 : allyFront - 2.6, nexusProg - 16);
+      return { x: wait2 * sign, z: laneZ * 0.6, range: 1.6 };
+    }
+    return { x: sign * 4, z: laneZ, range: 3 };
+  }
+  /* ---------- minimapa + chip de objetivo ---------- */
+  function drawMinimap() {
+    var cv = $("mobaMap");
+    if (!cv || cv.hidden) return;
+    var g = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    function mx(x) { return (x / (ARENA_RX + 2) * 0.5 + 0.5) * W; }
+    function mz(z) { return (z / (ARENA_RZ + 2) * 0.5 + 0.5) * H; }
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = "rgba(10,24,20,.88)";
+    g.beginPath();
+    if (g.roundRect) g.roundRect(0, 0, W, H, 12); else g.rect(0, 0, W, H);
+    g.fill();
+    g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = "rgba(214,199,160,.4)"; g.lineWidth = 5; g.lineCap = "round";
+    MOBA_LANES.forEach(function (z) {
+      g.beginPath(); g.moveTo(mx(-33), mz(z)); g.lineTo(mx(33), mz(z)); g.stroke();
+    });
+    g.strokeStyle = "rgba(56,189,248,.35)"; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(mx(0), mz(-24)); g.lineTo(mx(0), mz(24)); g.stroke();
+    mobaCamps.forEach(function (camp) {
+      if (!camp.alive) return;
+      g.fillStyle = camp.kind === "wolf" ? "#facc15" : "#fb923c";
+      g.beginPath(); g.arc(mx(camp.x), mz(camp.z), 2.6, 0, Math.PI * 2); g.fill();
+    });
+    if (mobaDragon && !mobaDragon.dead) {
+      var pulse = 3.6 + Math.sin(elapsed * 5) * 1.1;
+      g.fillStyle = "#f97316";
+      g.beginPath(); g.arc(mx(DRAGON_POS.x), mz(DRAGON_POS.z), pulse, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#fde68a"; g.lineWidth = 1.6; g.stroke();
+    } else if (mobaDragonT > 0 && mobaDragonT < 15) {
+      g.fillStyle = "rgba(249,115,22,.55)";
+      g.beginPath(); g.arc(mx(DRAGON_POS.x), mz(DRAGON_POS.z), 3, 0, Math.PI * 2); g.fill();
+    }
+    mobaUnits.forEach(function (u) {
+      if (u.dead || u.team < 0) return;
+      g.fillStyle = MOBA_TEAM_CSS[u.team];
+      g.fillRect(mx(u.x) - 1.3, mz(u.z) - 1.3, 2.6, 2.6);
+    });
+    mobaStructs.forEach(function (s) {
+      if (s.dead) return;
+      g.fillStyle = MOBA_TEAM_CSS[s.team];
+      if (s.kind === "nexus") {
+        g.save();
+        g.translate(mx(s.x), mz(s.z)); g.rotate(Math.PI / 4);
+        g.fillRect(-4.4, -4.4, 8.8, 8.8);
+        g.restore();
+      } else {
+        g.fillRect(mx(s.x) - 3.4, mz(s.z) - 3.4, 6.8, 6.8);
+        g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1;
+        g.strokeRect(mx(s.x) - 3.4, mz(s.z) - 3.4, 6.8, 6.8);
+      }
+    });
+    fighters.forEach(function (f) {
+      if (f.dead) return;
+      if (f.team === 1) {
+        var seen = fighters.some(function (o) {
+          return o.team === 0 && !o.dead && dist2(o.x, o.z, f.x, f.z) < 24;
+        }) || mobaUnits.some(function (u) {
+          return u.team === 0 && !u.dead && dist2(u.x, u.z, f.x, f.z) < 13;
+        }) || mobaStructs.some(function (s) {
+          return s.team === 0 && !s.dead && dist2(s.x, s.z, f.x, f.z) < 15;
+        });
+        if (!seen || !canTarget(player, f)) return;
+      }
+      g.fillStyle = f.isPlayer ? "#ffffff" : MOBA_TEAM_CSS[f.team];
+      g.beginPath(); g.arc(mx(f.x), mz(f.z), f.isPlayer ? 4.2 : 3.4, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = f.isPlayer ? "#5eead4" : "rgba(0,0,0,.6)";
+      g.lineWidth = f.isPlayer ? 2.2 : 1.2; g.stroke();
+    });
+  }
+  function mobaObjectiveText() {
+    var parts = [];
+    if (mobaDragon && !mobaDragon.dead) {
+      parts.push("🐉 Dragão VIVO no fosso de baixo");
+    } else if (mobaDragonT > 0) {
+      var t = Math.ceil(mobaDragonT);
+      parts.push("🐉 Dragão em " + Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
+    }
+    if (mobaTeamBuffActive(0)) {
+      parts.push("Buff do dragão: " + Math.ceil(mobaTeamBuffUntil[0] - elapsed) + "s");
+    } else if (mobaTeamBuffActive(1)) {
+      parts.push("Inimigo com buff: " + Math.ceil(mobaTeamBuffUntil[1] - elapsed) + "s");
+    }
+    if (player && player.buffDmgT > 0) parts.push("Fúria/golem: " + Math.ceil(player.buffDmgT) + "s");
+    if (player && player.buffSpdT > 0) parts.push("Lobos: " + Math.ceil(player.buffSpdT) + "s");
+    return parts.join(" · ");
+  }
+  /* ---------- update geral do modo ---------- */
+  function updateMoba(dt) {
+    /* ondas de soldados */
+    mobaWaveT -= dt;
+    if (mobaWaveT <= 0) {
+      mobaWaveT = 26; mobaWaveN++;
+      spawnWave(0); spawnWave(1);
+      if (mobaWaveN === 1) {
+        setCombatStatus("Soldados marchando pelas 3 rotas — acompanha sua onda e derruba as torres!", "good", 3.2);
+        beep(392, 0.25, "triangle", 0.06, 587);
+      }
+    }
+    /* dragão: nasce aos 55s e volta 1 minuto depois de cair */
+    if (!mobaDragon && mobaDragonT > 0) {
+      mobaDragonT -= dt;
+      if (mobaDragonT <= 10 && !mobaDragonWarned) {
+        mobaDragonWarned = true;
+        setCombatStatus("O dragão volta em 10s no fosso de baixo — se posiciona com o time!", "gold", 3);
+        feed("<b>Dragão</b> volta em 10s");
+      }
+      if (mobaDragonT <= 0) spawnDragon();
+    }
+    mobaCamps.forEach(function (camp) {
+      if (!camp.alive && camp.respawnT > 0) {
+        camp.respawnT -= dt;
+        if (camp.respawnT <= 0) spawnCamp(camp);
+      }
+    });
+    for (var i = mobaUnits.length - 1; i >= 0; i--) {
+      var u = mobaUnits[i];
+      if (u.dead) {
+        if (u.group.parent) u.group.parent.remove(u.group);
+        mobaUnits.splice(i, 1);
+        continue;
+      }
+      updateUnit(u, dt);
+    }
+    mobaStructs.forEach(function (s) { updateStruct(s, dt); });
+    updateMobaBolts(dt);
+    updateMobaDrops(dt);
+    /* fonte da base: cura e fôlego de quem volta pra casa */
+    fighters.forEach(function (f) {
+      if (f.dead || f.team < 0) return;
+      var nexus = MOBA_NEXUS[f.team];
+      if (dist2(f.x, f.z, nexus.x, nexus.z) < 7.5) {
+        if (f.hp < f.maxHp) {
+          f.hp = Math.min(f.maxHp, f.hp + f.maxHp * 0.09 * dt);
+          if (Math.random() < dt * 8) arenaFx.burst(f.x, 1.4, f.z, 0x4ade80, 2, 1.6, 0.6, 3);
+        }
+        f.mana = Math.min(f.maxMana, f.mana + f.maxMana * 0.25 * dt);
+        f.stamina = Math.min(f.maxStamina, f.stamina + f.maxStamina * 0.3 * dt);
+      }
+      /* regeneração do buff do dragão */
+      if (mobaTeamBuffActive(f.team) && f.hp < f.maxHp) {
+        f.hp = Math.min(f.maxHp, f.hp + f.maxHp * 0.012 * dt);
+      }
+    });
+    mobaMapT -= dt;
+    if (mobaMapT <= 0) { mobaMapT = 0.25; drawMinimap(); }
+    mobaObjT -= dt;
+    if (mobaObjT <= 0) {
+      mobaObjT = 0.5;
+      var objEl = $("mobaObj");
+      if (objEl && !objEl.hidden) objEl.textContent = mobaObjectiveText();
+    }
+  }
+  function updateMobaVisual(dt) {
+    /* fim de partida: dragão e soldados continuam vivos na tela */
+    mobaUnits.forEach(function (u) { if (!u.dead) animateUnitModel(u, dt, 0); });
+    mobaStructs.forEach(function (s) {
+      if (s.dead) return;
+      if (s.crystal) {
+        s.crystal.rotation.y += dt * 1.6;
+        s.crystal.position.y = (s.kind === "nexus" ? 4.6 : 8.7) + Math.sin(elapsed * 1.9 + s.x) * 0.22;
+      }
+    });
+  }
+
   function startMatch() {
-    buildArena(selectedMap);
+    buildArena(gameMode === "moba" ? 3 : selectedMap);
     clearMatch();
     matchMode = gameMode;
     matchFloor = rankedProgress.floor;
@@ -10734,6 +12297,30 @@
           { team: -1, spawn: RANKED_SPAWNS[rb + 1],
             diff: rankedBotDiff(matchFloor, rb), scale: botScale }));
       }
+    } else if (matchMode === "moba") {
+      /* CERCO ÀS TORRES: você no meio, aliados nas rotas de cima e
+         de baixo, 3 inimigos (um por rota). Sem draft: entra direto. */
+      var allyDiffM = { name: "Aliado", dmg: 0.92, hpMult: 1, speed: 1, react: 0.3, aimErr: 0.08,
+            abiChance: 0.75, block: 0.5, dodge: 0.4, cdMult: 1 };
+      player = createFighter(CHARS[selectedIdx], true, 0,
+        { team: 0, spawn: MOBA_SPAWNS[0][1] });
+      player.mobaLane = 1;
+      fighters.push(player);
+      [0, 2].forEach(function (lane, ai3) {
+        var ally = createFighter(pool[ai3], false, ai3 + 1,
+          { team: 0, spawn: MOBA_SPAWNS[0][lane === 0 ? 0 : 2], diff: allyDiffM });
+        ally.mobaLane = lane;
+        fighters.push(ally);
+      });
+      for (var e2 = 0; e2 < 3; e2++) {
+        var foe2 = createFighter(pool[2 + e2], false, e2 + 3,
+          { team: 1, spawn: MOBA_SPAWNS[1][e2 === 0 ? 2 : e2 === 1 ? 1 : 0],
+            diff: DIFFS[difficulty] });
+        foe2.mobaLane = e2;
+        fighters.push(foe2);
+      }
+      matchTime = MOBA_TIME;
+      spawnMoba();
     } else {
       /* 3v3: você + 2 aliados bots x 3 inimigos bots. Os times vêm
          da ESCOLHA EM TURNOS (draft): personagem escolhido trava pros
@@ -10776,7 +12363,8 @@
         }
       }
     }
-    matchTime = matchMode === "ranked" ? RANKED_TIME : MATCH_TIME;
+    matchTime = matchMode === "ranked" ? RANKED_TIME :
+      matchMode === "moba" ? MOBA_TIME : MATCH_TIME;
     state = "playing";
     updateMusic(); /* a música é do lobby: some na partida */
     document.body.classList.remove("inLobby");
@@ -10787,9 +12375,12 @@
     setScoreOpen(false);
     $("scoreTitle").textContent = matchMode === "solo" ? "Placar" :
       matchMode === "duel" ? "1v1 — placar" :
+      matchMode === "moba" ? "Cerco às Torres — placar" :
       matchMode === "ranked" ? "Andar " + matchFloor + " — classificação" : "3v3 — placar";
     $("scoreSub").textContent = matchMode === "ranked"
-      ? "10 lutadores · respawn · só o TOP 3 sobe" : "";
+      ? "10 lutadores · respawn · só o TOP 3 sobe"
+      : matchMode === "moba"
+      ? "Derrube as 2 torres de uma rota e destrua o núcleo · dragão a cada 1 min" : "";
     $("scoreboard").classList.toggle("ranked", matchMode === "ranked");
     $("rankResult").hidden = true;
     camYaw = camYawTarget = 0; camDist = camDistTarget = 24.5;
@@ -10799,6 +12390,9 @@
     if (matchMode === "ranked") {
       setCombatStatus(mapName + " · Andar " + matchFloor + ": termine no TOP 3! Drops verdes curam 25%", "gold", 3.4);
       toast("TOP 3 SOBEM!", "teal");
+    } else if (matchMode === "moba") {
+      setCombatStatus("Vale do Cerco · Você vai pela rota do meio · derrube as torres com seus soldados e destrua o núcleo!", "good", 4.2);
+      toast("CERCO ÀS TORRES!", "teal");
     } else if (matchMode === "team") {
       setCombatStatus(mapName + " · Seu time é o azul · drops verdes fixos curam 25% da vida", "good", 3.4);
       toast("3V3!", "teal");
@@ -10885,7 +12479,7 @@
       topIconEls.push({ f: f, wrap: w, hp: w.querySelector(".tHp i"),
                         resp: w.querySelector(".tRespawn"), lastHp: -1, lastDead: null, lastResp: -1 });
     }
-    if (matchMode === "team") {
+    if (matchMode === "team" || matchMode === "moba") {
       for (var t = 0; t < 2; t++) {
         if (t === 1) {
           var vs = document.createElement("span");
@@ -10930,7 +12524,7 @@
   /* Dados de todos (kills/mortes/assistencias): so na janelinha
      que abre tocando no topo, na pausa e no fim da partida. */
   function kdaRow(f, pos) {
-    var hex = matchMode === "team" && f.team >= 0 ? TEAM_COLORS[f.team]
+    var hex = (matchMode === "team" || matchMode === "moba") && f.team >= 0 ? TEAM_COLORS[f.team]
       : "#" + ("000000" + f.ch.color.toString(16)).slice(-6);
     return '<div class="sRow' + (pos != null ? " pos" : "") + (f.isPlayer ? " me" : "") +
       (f.dead ? " dead" : "") +
@@ -10961,12 +12555,16 @@
       });
       return html;
     }
-    if (matchMode === "team") {
+    if (matchMode === "team" || matchMode === "moba") {
       var html2 = head(false);
       for (var t = 0; t < 2; t++) {
         html2 += '<div class="sTeam" style="color:' + TEAM_COLORS[t] +
           '"><span class="dot" style="background:' + TEAM_COLORS[t] + '"></span>' + TEAM_NAMES[t] +
-          '<span class="ts">' + teamKills[t] + " / " + TEAM_KILLS_TO_WIN + "</span></div>";
+          (matchMode === "moba"
+            ? ' · torres ' + (6 - mobaStats.towers[1 - t]) + "/6 · dragões " + mobaStats.dragons[t]
+            : "") +
+          '<span class="ts">' + teamKills[t] +
+          (matchMode === "moba" ? " kills" : " / " + TEAM_KILLS_TO_WIN) + "</span></div>";
         fighters.filter(function (f) { return f.team === t; })
           .sort(function (a, b) { return b.kills - a.kills || a.deaths - b.deaths; })
           .forEach(function (f) { html2 += kdaRow(f, null); });
@@ -11020,7 +12618,8 @@
     hudSet("timer", function (v) { $("hudTimer").textContent = v; },
       Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
     hudSet("score", function (v) { $("hudScore").textContent = v; },
-      matchMode === "team" ? teamKills[0] + " × " + teamKills[1]
+      matchMode === "moba" ? "Torres " + (6 - mobaStats.towers[1]) + " × " + (6 - mobaStats.towers[0])
+      : matchMode === "team" ? teamKills[0] + " × " + teamKills[1]
       : matchMode === "duel" ? player.kills + " × " +
           (fighters[1] ? fighters[1].kills : 0)
       : matchMode === "ranked" ? rankedPosition(player) + "º de 10"
@@ -11093,12 +12692,12 @@
   function enemiesOf(f) {
     return fighters.filter(function (o) {
       if (o === f || o.dead) return false;
-      if (matchMode === "team" && f.team >= 0 && o.team === f.team) return false;
+      if ((matchMode === "team" || matchMode === "moba") && f.team >= 0 && o.team === f.team) return false;
       return true;
     });
   }
   function isAlly(a, b) {
-    return matchMode === "team" && a && b && a !== b && a.team >= 0 && a.team === b.team;
+    return (matchMode === "team" || matchMode === "moba") && a && b && a !== b && a.team >= 0 && a.team === b.team;
   }
   /* ---- matos: visão e emboscada ----
      Entrar no mato sem nenhum inimigo ver = invisível pra eles.
@@ -11117,7 +12716,7 @@
   }
   function bushKnownTo(observer, target) {
     if (!target.inBush || target.bushRevealed) return true;
-    if (matchMode === "team" && observer.team >= 0) return !!target.bushSeenTeams[observer.team];
+    if ((matchMode === "team" || matchMode === "moba") && observer.team >= 0) return !!target.bushSeenTeams[observer.team];
     return target.bushSeenBy.indexOf(observer) >= 0;
   }
   function canTarget(observer, target) {
@@ -11137,7 +12736,7 @@
   }
   function markBushSeen(target, observer) {
     if (target.bushSeenBy.indexOf(observer) < 0) target.bushSeenBy.push(observer);
-    if (matchMode === "team" && observer.team >= 0) target.bushSeenTeams[observer.team] = true;
+    if ((matchMode === "team" || matchMode === "moba") && observer.team >= 0) target.bushSeenTeams[observer.team] = true;
   }
   function revealFromBush(f) {
     if (f.inBush && !f.bushRevealed) {
@@ -11497,6 +13096,10 @@
     var dmg = amount;
     if (attacker && !attacker.isPlayer) dmg *= (attacker.diff || DIFFS[difficulty]).dmg;
     if (attacker && attacker.bs) dmg *= attacker.bs.dmg;   /* build de ofensa */
+    if (matchMode === "moba" && attacker && attacker.team >= 0) {
+      if (mobaTeamBuffActive(attacker.team)) dmg *= 1.18;  /* buff do dragão */
+      if (attacker.buffDmgT > 0) dmg *= 1.2;               /* golem/fúria */
+    }
     if (opts.crit) dmg *= 2;
     var blocked = target.blocking && target.exhaustedT <= 0;
     var dmgPreBlock = dmg; /* dreno da defesa usa o dano cheio do golpe */
@@ -11572,6 +13175,16 @@
       revealFromBush(attacker);
       if (target.inBush) markBushSeen(target, attacker);
     }
+    /* cerco: bater em lutador embaixo da torre dele faz a torre mirar em você */
+    if (matchMode === "moba" && attacker && !attacker.isUnit && !attacker.isStruct &&
+        target.team >= 0 && attacker.team !== target.team) {
+      mobaStructs.forEach(function (s) {
+        if (!s.dead && s.team === target.team &&
+            dist2(attacker.x, attacker.z, s.x, s.z) <= s.range) {
+          s.aggroFighter = attacker; s.aggroT = 3;
+        }
+      });
+    }
     drawHpBar(target);
     if (target.hp <= 0) killFighter(target, attacker);
     updateHUD();
@@ -11579,6 +13192,7 @@
   }
   function heal(f, amount) {
     if (f.dead) return;
+    if (f.isUnit || f.isStruct) { f.hp = Math.min(f.maxHp, f.hp + amount); return; }
     var real = Math.min(amount, f.maxHp - f.hp);
     if (real <= 0) return;
     f.hp += real;
@@ -11595,7 +13209,8 @@
     victim.blocking = false; victim.wantBlock = false; victim.exhaustedT = 0;
     victim.dashIFrameT = 0;
     victim.deaths++;
-    victim.respawnT = 3;
+    victim.respawnT = matchMode === "moba"
+      ? 3.5 + Math.min(7, mobaElapsed() / 70) : 3; /* cerco: voltar demora mais no fim */
     victim.hp = 0;
     victim.model.hpSprite.visible = false;
     arenaFx.burst(victim.x, 1.8, victim.z, victim.ch.color, 42, 9, 0.75, 8);
@@ -11613,18 +13228,18 @@
     if (attacker && attacker !== victim) {
       attacker.kills++;
       attacker.lastKillAt = elapsed;
-      if (matchMode === "team" && attacker.team >= 0) teamKills[attacker.team]++;
+      if ((matchMode === "team" || matchMode === "moba") && attacker.team >= 0) teamKills[attacker.team]++;
       heal(attacker, 22);
       attacker.mana = Math.min(attacker.maxMana, attacker.mana + 28);
       attacker.stamina = Math.min(attacker.maxStamina, attacker.stamina + 40);
       feed("<b>" + (attacker.isPlayer ? "Você" : attacker.ch.name) + "</b> eliminou <b>" +
         (victim.isPlayer ? "você" : victim.ch.name) + "</b>" +
-        (matchMode === "team" ? " · " + teamKills[0] + " × " + teamKills[1] :
+        ((matchMode === "team" || matchMode === "moba") ? " · " + teamKills[0] + " × " + teamKills[1] :
          matchMode === "ranked" ? " · " + attacker.kills + " kills · " + rankedPosition(attacker) + "º" : "") +
         (assisters.length ? " · assist: " + assisters.map(function (a) {
           return a.isPlayer ? "Você" : a.ch.name; }).join(", ") : ""),
-        attacker.isPlayer || (matchMode === "team" && attacker.team === 0) ? "rgba(56,189,248,.75)" :
-        victim.isPlayer || (matchMode === "team" && victim.team === 0) ? "rgba(248,113,113,.75)" : null);
+        attacker.isPlayer || ((matchMode === "team" || matchMode === "moba") && attacker.team === 0) ? "rgba(56,189,248,.75)" :
+        victim.isPlayer || ((matchMode === "team" || matchMode === "moba") && victim.team === 0) ? "rgba(248,113,113,.75)" : null);
       if (attacker.isPlayer) {
         sndKO();
         if (matchMode === "ranked") {
@@ -11637,17 +13252,17 @@
         } else {
           var matchPoint = matchMode === "solo" ? attacker.kills >= KILLS_TO_WIN
             : matchMode === "duel" ? attacker.kills >= DUEL_KILLS_TO_WIN
-            : teamKills[0] >= TEAM_KILLS_TO_WIN;
+            : matchMode === "team" ? teamKills[0] >= TEAM_KILLS_TO_WIN : false;
           toast(matchPoint ? "ÚLTIMA ELIMINAÇÃO!" :
             ["ELIMINOU!", "BOA!", "DERRUBOU!", "MANDOU BEM!"][Math.floor(Math.random() * 4)], "teal");
         }
       } else if (assisters.indexOf(player) >= 0) {
         setCombatStatus("Assistência! " + attacker.ch.name + " finalizou " + victim.ch.name +
           " — você: " + player.kills + "K · " + player.deaths + "M · " + player.assists + "A", "good", 1.8);
-      } else if (matchMode === "team" && attacker.team === 0) {
+      } else if ((matchMode === "team" || matchMode === "moba") && attacker.team === 0) {
         setCombatStatus(attacker.ch.name + " (aliado) eliminou " + victim.ch.name +
           "! Placar " + teamKills[0] + " × " + teamKills[1], "good", 1.6);
-      } else if (matchMode === "team" && victim.team === 0 && !victim.isPlayer) {
+      } else if ((matchMode === "team" || matchMode === "moba") && victim.team === 0 && !victim.isPlayer) {
         setCombatStatus("Seu aliado " + victim.ch.name + " caiu — ele volta em 3s!", "bad", 1.6);
       } else if (matchMode === "ranked" && victim.isPlayer) {
         setCombatStatus("Você caiu: " + player.kills + " kills · " + player.deaths +
@@ -11678,6 +13293,7 @@
   function respawn(f) {
     /* nasce no ponto mais longe dos inimigos (na base, no 3v3) */
     var candidates = matchMode === "ranked" ? RANKED_SPAWNS :
+      matchMode === "moba" && f.team >= 0 ? MOBA_SPAWNS[f.team] :
       matchMode === "team" && f.team >= 0 ? TEAM_SPAWNS[f.team] : SPAWNS;
     var best = candidates[0], bd = -1;
     candidates.forEach(function (s) {
@@ -12001,6 +13617,14 @@
     /* mira automática no inimigo mais próximo (dentro do alcance do golpe) */
     var aimRange = ch.atkKind === "melee" ? effRange + 3.2 : effRange + 5;
     var target = aimTarget(f, aimRange); /* trava de alvo ganha do mais perto */
+    if (matchMode === "moba") {
+      /* mira também em torre/soldado/dragão: o mais perto ganha */
+      var mAim = mobaAim(f, aimRange);
+      if (mAim && (!target ||
+          dist2(f.x, f.z, mAim.x, mAim.z) - mAim.r < dist2(f.x, f.z, target.x, target.z))) {
+        target = mAim;
+      }
+    }
     if (target) f.angle = Math.atan2(target.x - f.x, target.z - f.z);
     var aimErr = f.isPlayer ? 0 : rand(-1, 1) * (f.diff || DIFFS[difficulty]).aimErr * (f.blindT > 0 ? 5 : 1);
     if (!isMagicWeapon(ch) && ch.weapon !== "blaster" && ch.weapon !== "blaster2" &&
@@ -12214,6 +13838,7 @@
             knock: (ch.id === "caio" ? 13 : 6.5) * fx.knock, fromX: f.x, fromZ: f.z });
         }
       });
+      mobaArcHit(f, st.angle, effRange, 1.25 * fx.arc, ch.dmg * fx.dmg, st.crit);
     } else if (st.kind === "lance") {
       /* estocada longa em linha: atravessa TODOS na frente, arco estreito */
       arenaFx.ring(f.x + Math.sin(st.angle) * 3.2, 1.5 + f.y, f.z + Math.cos(st.angle) * 3.2, ch.color, 2.6, 0.3);
@@ -12228,6 +13853,7 @@
           dealDamage(o, ch.dmg * fx.dmg, f, { crit: st.crit, knock: 7 * fx.knock, fromX: f.x, fromZ: f.z });
         }
       });
+      mobaArcHit(f, st.angle, effRange, 0.34 * fx.arc, ch.dmg * fx.dmg, st.crit);
     } else { /* cone */
       if (ch.id === "enzo" && f.model && f.model.tip) {
         /* anéis de som saindo da boca do megafone, pra frente */
@@ -12258,6 +13884,7 @@
             blind: ch.id === "nox" ? 0.8 : 0 });
         }
       });
+      mobaArcHit(f, st.angle, effRange, coneArc, ch.dmg * fx.dmg, st.crit);
     }
   }
 
@@ -12570,6 +14197,14 @@
         beep(620, 0.3, "sine", 0.05, 310);
         break;
     }
+    /* cerco: habilidade que causa dano também machuca torre/soldado/
+       dragão perto do centro dela (estrutura recebe menos) */
+    if (matchMode === "moba" &&
+        ["rafa","caio","luna","maya","otto","enzo","pri","leo","pyra","nevia",
+         "mare","trovao","machado","corrente"].indexOf(ch.id) >= 0) {
+      var splashC = near && dist2(f.x, f.z, near.x, near.z) < 13 ? near : f;
+      mobaAoE(f, splashC.x, splashC.z, 6.8, 15, false, 0.7);
+    }
     updateHUD();
     return true;
   }
@@ -12612,6 +14247,15 @@
         f.z = near.z + dz / dd * min;
       }
     });
+    if (matchMode === "moba") {
+      mobaStructs.forEach(function (st) {
+        var dd2 = dist2(f.x, f.z, st.x, st.z), min2 = st.r + 0.72;
+        if (dd2 < min2 && dd2 > 0.001) {
+          f.x = st.x + (f.x - st.x) / dd2 * min2;
+          f.z = st.z + (f.z - st.z) / dd2 * min2;
+        }
+      });
+    }
   }
   /* ================= IA DOS BOTS ================= */
   function losBlocked(ax, az, bx, bz) {
@@ -12634,7 +14278,7 @@
     if (ai.thinkT <= 0) {
       ai.thinkT = 0.22;
       ai.target = nearestEnemy(f, 80, true);
-      if (matchMode === "team") {
+      if (matchMode === "team" || matchMode === "moba") {
         var bestScore = 1e9, bestTarget = null;
         enemiesOf(f).forEach(function (o) {
           if (!canTarget(f, o)) return;
@@ -12662,7 +14306,7 @@
       /* bots também usam o mato: vida baixa sem coração por perto,
          ou assassino/mago preparando emboscada */
       ai.goalBush = null;
-      var wantsBush = !f.inBush && ((f.hp < f.maxHp * 0.35 && Math.random() < 0.75) ||
+      var wantsBush = matchMode !== "moba" && !f.inBush && ((f.hp < f.maxHp * 0.35 && Math.random() < 0.75) ||
         ((f.ch.role === "assassino" || f.ch.role === "mago") && Math.random() < 0.16));
       if (wantsBush) {
         var bushD = 22;
@@ -12675,7 +14319,7 @@
          sabe onde fica; se faltam poucos segundos pra voltar,
          já vai esperando no ponto */
       ai.goalPickup = null;
-      if (f.hp < f.maxHp * 0.55) {
+      if (matchMode !== "moba" && f.hp < f.maxHp * 0.55) {
         var bestD = 46;
         healDrops.forEach(function (p) {
           if (!p.active && p.timer > 4) return;
@@ -12685,9 +14329,12 @@
       }
     }
     if (ai.target && !canTarget(f, ai.target)) ai.target = null;
+    if (matchMode === "moba" && ai.thinkT >= 0.2) ai.mobaGoal = mobaBotGoal(f);
     var tx, tz, wantRange;
     if (ai.goalPickup) {
       tx = ai.goalPickup.x; tz = ai.goalPickup.z; wantRange = 0;
+    } else if (matchMode === "moba" && ai.mobaGoal) {
+      tx = ai.mobaGoal.x; tz = ai.mobaGoal.z; wantRange = ai.mobaGoal.range || 0;
     } else if (ai.goalBush && !f.inBush &&
                !(ai.target && dist2(f.x, f.z, ai.target.x, ai.target.z) < 6)) {
       tx = ai.goalBush.x; tz = ai.goalBush.z; wantRange = 0;
@@ -12707,7 +14354,8 @@
     if (d > wantRange + 0.6) { mx = dirx; mz = dirz; }
     else if (d < wantRange - 1.6 && !ai.goalPickup) { mx = -dirx * 0.8; mz = -dirz * 0.8; }
     /* orbita o alvo (strafe) */
-    if (ai.target && !ai.goalPickup && d < wantRange + 5) {
+    if (ai.target && !ai.goalPickup && d < wantRange + 5 &&
+        (matchMode !== "moba" || (ai.mobaGoal && ai.mobaGoal.fighter))) {
       mx += -dirz * ai.strafe * 0.75;
       mz += dirx * ai.strafe * 0.75;
     }
@@ -12733,7 +14381,11 @@
     var mm = Math.sqrt(mx * mx + mz * mz);
     if (mm > 1) { mx /= mm; mz /= mm; }
     ai.mx = mx; ai.mz = mz;
-    if (ai.target && !ai.goalPickup) {
+    if (matchMode === "moba" && ai.mobaGoal && ai.mobaGoal.ent &&
+        dist2(f.x, f.z, ai.mobaGoal.ent.x, ai.mobaGoal.ent.z) < 15) {
+      f.angle = angLerp(f.angle,
+        Math.atan2(ai.mobaGoal.ent.x - f.x, ai.mobaGoal.ent.z - f.z), Math.min(1, dt * 9));
+    } else if (ai.target && !ai.goalPickup) {
       f.angle = angLerp(f.angle, Math.atan2(ai.target.x - f.x, ai.target.z - f.z), Math.min(1, dt * 9));
     }
     /* DEFESA E ESQUIVA DOS BOTS: percebem golpe vindo (animação de
@@ -12811,6 +14463,27 @@
         ai.reactT = diff.react * rand(0.6, 1.5);
       }
     }
+    /* cerco: bate em torre/soldado/dragão quando está no alcance */
+    if (matchMode === "moba" && f.atkCd <= 0 && !ai.defending && f.exhaustedT <= 0 &&
+        f.stamina >= atkStaminaCost(f.ch, f) + 6) {
+      var mEnt2 = ai.mobaGoal && ai.mobaGoal.ent;
+      var effR2 = f.ch.range * comboFx(f.ch, comboStepOf(f)).range;
+      var mTarget = null;
+      if (mEnt2 && !mEnt2.dead &&
+          dist2(f.x, f.z, mEnt2.x, mEnt2.z) - mEnt2.r <= effR2 + 0.4) mTarget = mEnt2;
+      if (!mTarget) {
+        var bdU = effR2 + 0.4;
+        mobaUnits.forEach(function (u) {
+          if (u.dead || u.team === f.team) return;
+          var du = dist2(f.x, f.z, u.x, u.z) - u.r;
+          if (du < bdU) { bdU = du; mTarget = u; }
+        });
+      }
+      if (mTarget && !(ai.target && canTarget(f, ai.target) &&
+          dist2(f.x, f.z, ai.target.x, ai.target.z) <= effR2 + 0.5)) {
+        doAttack(f);
+      }
+    }
     /* habilidade */
     if (f.abiCd <= 0 && ai.target && !ai.defending && Math.random() < dt * 1.6 * diff.abiChance) {
       var td2 = dist2(f.x, f.z, ai.target.x, ai.target.z);
@@ -12848,12 +14521,14 @@
     if (!f.isPlayer) s *= (f.diff || DIFFS[difficulty]).speed;
     if (f.slowT > 0) s *= 0.45;
     if (f.turboT > 0) s *= 1.5;
+    if (f.buffSpdT > 0) s *= 1.16;              /* buff dos lobos */
+    if (matchMode === "moba" && mobaTeamBuffActive(f.team)) s *= 1.12; /* dragão */
     if (f.invisT > 0) s *= 1.12;
     return s;
   }
   function updateFighter(f, dt) {
     /* timers */
-    ["atkCd", "abiCd", "stunT", "slowT", "rootT", "shieldT", "turboT", "blindT", "invulnT", "dashCdT", "stamDelayT", "exhaustedT", "dashIFrameT"].forEach(function (k) {
+    ["atkCd", "abiCd", "stunT", "slowT", "rootT", "shieldT", "turboT", "blindT", "invulnT", "dashCdT", "stamDelayT", "exhaustedT", "dashIFrameT", "buffDmgT", "buffSpdT"].forEach(function (k) {
       if (f[k] > 0) f[k] = Math.max(0, f[k] - dt);
     });
     if (f.invisT > 0) f.invisT = Math.max(0, f.invisT - dt);
@@ -12974,6 +14649,7 @@
             dealDamage(o, 26, f, { knock: 13, fromX: f.x, fromZ: f.z });
           }
         });
+        mobaAoE(f, f.x, f.z, 6.4, 26, false);
         if (f.isPlayer) shake = Math.min(0.6, shake + 0.25);
         beep(120, 0.22, "triangle", 0.07, 60);
       }
@@ -13159,6 +14835,18 @@
           }
         }
       }
+      if (!dead && matchMode === "moba" && p.bladePhase !== "fall") {
+        var mEnt = mobaProjectileHit(p);
+        if (mEnt) {
+          damageMoba(mEnt, p.dmg, p.owner, { crit: p.crit });
+          arenaFx.burst(mEnt.x, Math.min(p.y, 3.2), mEnt.z, p.color, 7, 4, 0.45, 3);
+          p.hit.push(mEnt);
+          if (!p.pierce) {
+            if (p.kind === "blade") { p.bladePhase = "fall"; p.vy = 1.5; }
+            else dead = true;
+          }
+        }
+      }
       if (!dead) {
         var targets = enemiesOf(p.owner);
         for (var ti = 0; ti < targets.length; ti++) {
@@ -13256,6 +14944,7 @@
               dealDamage(o, b.dmg, b.owner, { slow: 3.5, fromX: b.x, fromZ: b.z });
             }
           });
+          mobaAoE(b.owner, b.x, b.z, b.radius, b.dmg, false);
           if (!b.owner.dead) {
             b.owner.invisT = Math.max(b.owner.invisT, 1.4);
             setModelOpacity(b.owner.model, 0.35);
@@ -13278,6 +14967,7 @@
                   fromX: b.x, fromZ: b.z });
             }
           });
+          mobaAoE(b.owner, b.x, b.z, b.radius, b.dmg, b.crit);
           if (dist2(player.x, player.z, b.x, b.z) < 24)
             beep(68, 0.34, "sawtooth", 0.085, 34);
         } else {
@@ -13290,6 +14980,7 @@
               dealDamage(o, b.dmg, b.owner, { knock: 16, fromX: b.x, fromZ: b.z });
             }
           });
+          mobaAoE(b.owner, b.x, b.z, b.radius, b.dmg, false);
           beep(90, 0.4, "sawtooth", 0.09, 40);
         }
         if (dist2(player.x, player.z, b.x, b.z) < 16)
@@ -13360,6 +15051,31 @@
         : "<b>" + winner.ch.name + "</b> venceu com " + winner.kills + " eliminações. Você fez " +
           player.kills + ". Bora pra revanche?";
       $("btnRematch").textContent = "REVANCHE";
+    } else if (matchMode === "moba") {
+      var mWinner = mobaResult ? mobaResult.winnerTeam : -1;
+      if (mWinner < 0) { /* tempo esgotado: quem derrubou mais torres, depois kills */
+        if (mobaStats.towers[0] !== mobaStats.towers[1]) {
+          mWinner = mobaStats.towers[0] > mobaStats.towers[1] ? 0 : 1;
+        } else if (teamKills[0] !== teamKills[1]) {
+          mWinner = teamKills[0] > teamKills[1] ? 0 : 1;
+        }
+      }
+      draw = mWinner < 0;
+      playerWon = mWinner === 0;
+      var mScore = "torres <b>" + mobaStats.towers[0] + " × " + mobaStats.towers[1] +
+        "</b> · dragões <b>" + mobaStats.dragons[0] + " × " + mobaStats.dragons[1] +
+        "</b> · eliminações <b>" + teamKills[0] + " × " + teamKills[1] + "</b>";
+      title.textContent = draw ? "EMPATE NO CERCO!" :
+        playerWon ? "NÚCLEO DESTRUÍDO!" : "SEU NÚCLEO CAIU";
+      $("endText").innerHTML = draw
+        ? "Tempo esgotado e ninguém abriu vantagem: " + mScore + ". Você fez <b>" +
+          player.kills + " eliminações</b> de " + player.ch.name + "."
+        : playerWon
+          ? "Seu time destruiu o núcleo inimigo! Placar do cerco: " + mScore +
+            ". Você fez <b>" + player.kills + " eliminações</b> de " + player.ch.name + "."
+          : "O time inimigo destruiu seu núcleo. Placar do cerco: " + mScore +
+            ". Você fez <b>" + player.kills + " eliminações</b>. Defenda as torres, pegue o dragão e avance junto com os soldados.";
+      $("btnRematch").textContent = "REVANCHE NO CERCO";
     } else if (matchMode === "team") {
       var winnerTeam = winner && winner.team >= 0 ? winner.team
         : teamKills[0] > teamKills[1] ? 0 : teamKills[1] > teamKills[0] ? 1 : -1;
@@ -13478,9 +15194,9 @@
     if (draw) { title.style.color = "#ffd23f"; title.style.textShadow = "0 3px 0 #92400e"; }
     else { title.style.color = ""; title.style.textShadow = ""; }
     $("ranking").innerHTML = sorted.map(function (f, i) {
-      var hex = matchMode === "team" && f.team >= 0 ? TEAM_COLORS[f.team]
+      var hex = (matchMode === "team" || matchMode === "moba") && f.team >= 0 ? TEAM_COLORS[f.team]
         : "#" + ("000000" + f.ch.color.toString(16)).slice(-6);
-      var teamTag = matchMode === "team" && f.team >= 0
+      var teamTag = (matchMode === "team" || matchMode === "moba") && f.team >= 0
         ? ' <span style="color:' + TEAM_COLORS[f.team] + ';font-size:11px;font-weight:800">' +
           (f.team === 0 ? "SEU TIME" : "INIMIGO") + "</span>" : "";
       var badge = matchMode === "ranked"
@@ -14306,6 +16022,7 @@
         }
       }
       updateProjectiles(dt);
+      if (matchMode === "moba") updateMoba(dt);
       updateHUD();
     } else if (state === "ended") {
       fighters.forEach(function (f) {
@@ -14314,6 +16031,7 @@
         if (celebrating && Math.random() < dt * 2) f.abiT = 0;
         animateCharacter(f.model, f.ch, dt, elapsed, 0, -1, f.abiT, f.dead);
       });
+      if (matchMode === "moba") updateMobaVisual(dt);
     }
     updateHealDrops(dt);
     torchFlames.forEach(function (fl, i) {
