@@ -12,6 +12,10 @@
      troca quando chega (display=swap); sem rede, vale a fonte do sistema -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Sora:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
+<!-- Login Google (Google Identity Services): biblioteca oficial que abre
+     o seletor de conta e devolve um idToken assinado; quem valida é o
+     servidor do jogo. Nenhuma chave secreta fica no cliente. -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; height: 100dvh; }
@@ -944,9 +948,23 @@
     color:#042f2e; background:linear-gradient(160deg,#5eead4,#14b8a6 75%);
     box-shadow:0 12px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.45);
   }
+  .socialBtn[hidden] { display:none; }
   .socialBtn:active { transform:scale(.98); }
   .socialBtn:disabled { opacity:.45; cursor:not-allowed; }
-  .socialBtn.google { background:#fff; color:#1f2937; }
+  .socialBtn.google { background:#fff; color:#1f2937;
+    display:flex; align-items:center; justify-content:center; gap:11px; }
+  .socialBtn.google svg { width:21px; height:21px; flex:none; }
+  #googleBtnFallback { display:flex; justify-content:center; margin-top:11px; }
+  #googleBtnFallback[hidden] { display:none; }
+  .googleConflict {
+    margin-top:12px; border:1.5px solid rgba(250,204,21,.55); border-radius:16px;
+    background:rgba(250,204,21,.07); padding:12px 13px; color:#fde68a;
+    font-size:13px; font-weight:700; line-height:1.55; text-align:left;
+  }
+  .googleConflict[hidden] { display:none; }
+  .googleConflict .gcBtns { display:flex; gap:9px; margin-top:11px; flex-wrap:wrap; }
+  .googleConflict .gcBtns button { flex:1 1 180px; margin-top:0; min-height:48px;
+    font-size:13.5px; padding:8px 10px; }
   .socialBtn.ghost { background:rgba(255,255,255,.08); color:#cbd5e1;
     border:1.5px solid rgba(255,255,255,.22); box-shadow:none; }
   .socialMsg { min-height:20px; margin-top:11px; font-size:13px; font-weight:700;
@@ -1046,9 +1064,11 @@
     #loginOverlay #btnGuestLogin { grid-column:2; grid-row:3; margin-top:7px; }
     #loginOverlay #btnGoogleLogin { grid-column:2; grid-row:4; }
     #loginOverlay #btnOfflinePlay { grid-column:2; grid-row:5; }
+    #loginOverlay #googleBtnFallback { grid-column:2; grid-row:6; margin-top:9px; }
+    #loginOverlay .googleConflict { grid-column:1 / -1; grid-row:7; margin-top:9px; }
     #loginOverlay .socialBtn { min-height:45px; margin-top:9px; font-size:14px; }
-    #loginOverlay .socialMsg { grid-column:1 / -1; grid-row:7; min-height:0; margin-top:7px; }
-    #loginOverlay .serverLine { grid-column:1 / -1; grid-row:8; margin-top:5px; }
+    #loginOverlay .socialMsg { grid-column:1 / -1; grid-row:8; min-height:0; margin-top:7px; }
+    #loginOverlay .serverLine { grid-column:1 / -1; grid-row:9; margin-top:5px; }
     #queueOverlay .card { padding:16px 20px; }
     #queueOverlay h2.panelTitle { font-size:29px; }
     #queueOverlay .socialSub { font-size:12.5px; margin:6px 0 8px; }
@@ -1955,6 +1975,10 @@
             </div>
             <button class="socialBtn" id="btnGroupQueue" type="button">JOGAR ONLINE · SALA DE ESPERA</button>
           </div>
+          <button class="socialBtn google" id="btnLinkGoogle" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.5 12c0-.72.14-1.43.35-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.93l2.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 12 0 11 11 0 0 0 2.18 6.07l3.66 2.84C6.71 7.31 8.25 6.38 9.99 6.38z"/></svg>
+            <span>Vincular conta Google · manter meu progresso</span>
+          </button>
           <button class="socialBtn ghost" id="btnLogout" type="button">Sair da conta neste aparelho</button>
         </div>
       </section>
@@ -1994,11 +2018,11 @@
   <!-- Login inicial: visitante ou Google, com termos -->
   <div class="overlay" id="loginOverlay" hidden>
     <div class="card socialCard">
-      <h2 class="panelTitle good">SUA CONTA</h2>
-      <p class="socialSub">Entre pra salvar seu progresso, ter <b>nome único</b>,
+      <h2 class="panelTitle good" id="loginTitle">SUA CONTA</h2>
+      <p class="socialSub" id="loginSub">Entre pra salvar seu progresso, ter <b>nome único</b>,
         adicionar <b>amigos</b> e jogar online. Visitante joga na hora;
         com Google, seu progresso te acompanha em qualquer aparelho.</p>
-      <label class="fieldLabel" for="loginName">Nome de jogador (único)</label>
+      <label class="fieldLabel" id="loginNameLabel" for="loginName">Nome de jogador (único, pra conta nova)</label>
       <input class="textInput" id="loginName" type="text" autocomplete="username"
         autocapitalize="none" spellcheck="false" maxlength="20"
         placeholder="Ex.: DanielPro">
@@ -2016,8 +2040,19 @@
         <span>Li e aceito os termos e as diretrizes da comunidade.</span>
       </label>
       <button class="socialBtn" id="btnGuestLogin" type="button">JOGAR COMO VISITANTE</button>
-      <button class="socialBtn google" id="btnGoogleLogin" type="button">Entrar com Google</button>
+      <button class="socialBtn google" id="btnGoogleLogin" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.5 12c0-.72.14-1.43.35-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.93l2.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 12 0 11 11 0 0 0 2.18 6.07l3.66 2.84C6.71 7.31 8.25 6.38 9.99 6.38z"/></svg>
+        <span id="btnGoogleLoginTxt">Entrar com Google</span>
+      </button>
+      <div id="googleBtnFallback" hidden></div>
       <button class="socialBtn ghost" id="btnOfflinePlay" type="button">Agora não · jogar offline</button>
+      <div class="googleConflict" id="googleConflict" hidden>
+        <span id="googleConflictTxt"></span>
+        <div class="gcBtns">
+          <button class="socialBtn" id="btnKeepGuestProgress" type="button">Manter meu progresso de visitante</button>
+          <button class="socialBtn ghost" id="btnUseGoogleAccount" type="button">Usar a conta Google que já existe</button>
+        </div>
+      </div>
       <p class="socialMsg" id="loginMsg" role="status"></p>
       <div class="serverLine"><span class="presenceDot" id="loginServerDot"></span>
         <span id="loginServerTxt">Servidor: verificando…</span></div>
@@ -17756,6 +17791,12 @@
      com o perfil do aparelho — nada aqui finge estar online. */
   var ONLINE_API = "https://arena-do-folego-online.onrender.com";
   var ONLINE_WS = "wss://arena-do-folego-online.onrender.com/ws";
+  /* ID do cliente OAuth do Google: é PÚBLICO (vai no cliente mesmo) e só
+     funciona na origem autorizada https://m4d4r4777.github.io. A chave
+     secreta não entra aqui nem é necessária: o Google entrega um idToken
+     assinado e o servidor valida a assinatura e o público (aud). */
+  var GOOGLE_CLIENT_ID =
+    "991316090147-shs1fhail19tkde8gce2sscgch4cdn4h.apps.googleusercontent.com";
   var SESSION_KEY = "arenaFolegoSessionV1";
   var session = null;          /* {token, account:{accountId,name,kind}} */
   var serverInfo = null;       /* /health: online, googleLogin, termsVersion */
@@ -17764,6 +17805,12 @@
   var pendingInvite = null;    /* {from, roomCode} */
   var queueActive = false;
   var progressSyncT = null;
+  var googleInited = false;    /* google.accounts.id.initialize já rodou */
+  var googleFallbackRendered = false;
+  var googleBusy = false;      /* validando o idToken no servidor */
+  var pendingGoogle = null;    /* {credential, exp}: idToken aguardando nome/
+                                  escolha de conflito/retry (vale ~1h) */
+  var googleConflict = null;   /* {existing}: conta Google já tinha progresso */
 
   function loadSession() {
     try {
@@ -17829,18 +17876,19 @@
         (session.account.kind === "google" ? " · Google" : " · visitante");
       $("myProfileId").textContent = "ID do perfil: " + session.account.accountId;
     }
+    /* visitante logado tem caminho pra migrar pra conta Google */
+    var linkBtn = $("btnLinkGoogle");
+    if (linkBtn) linkBtn.hidden = !(logged && session.account.kind === "guest");
   }
   function refreshServerLine() {
     var dot = $("loginServerDot"), txt = $("loginServerTxt");
     if (serverInfo) {
       dot.className = "presenceDot on";
-      txt.textContent = "Servidor no ar · " + serverInfo.online + " online agora";
+      txt.textContent = "Servidor no ar · " + serverInfo.online + " online agora" +
+        (serverInfo.googleLogin ? " · Google ligado"
+          : " · Google aguardando o servidor");
       $("friendsOnlineTxt").textContent =
         serverInfo.online + " online · buscar por nome ou ID";
-      var gBtn = $("btnGoogleLogin");
-      if (!serverInfo.googleLogin) {
-        gBtn.textContent = "Entrar com Google (em breve)";
-      } else gBtn.textContent = "Entrar com Google";
     } else {
       dot.className = "presenceDot";
       txt.textContent = "Servidor acordando ou sem conexão — dá pra jogar offline";
@@ -17892,23 +17940,26 @@
         body: { progress: cloudProgressPayload() } }).catch(function () {});
     }, 1200);
   }
-  function afterLogin(fromCloudChoice) {
+  /* mode "cloud": progresso da conta manda (login Google que já existia).
+     mode "local": progresso deste aparelho manda e sobe pra conta
+     (visitante recém-migrado pro Google — é o mesmo progresso, e o
+     aparelho pode estar mais novo que a última sincronização). */
+  function afterLogin(mode) {
     saveSession(); refreshProfileChip();
     $("loginOverlay").hidden = true;
     connectOnlineWs();
     loadFriends();
-    if (!fromCloudChoice) {
-      apiFetch("/me").then(function (r) {
-        if (r.code !== 200) return;
-        if (r.json.progress && r.json.progress.profile) {
-          /* nuvem tem progresso: ele manda (é a conta da pessoa) */
-          applyCloudProgress(r.json.progress);
-          toast("Progresso da conta carregado!", "teal");
-        } else {
-          syncProgressSoon(); /* conta nova: sobe o progresso do aparelho */
-        }
-      }).catch(function () {});
-    }
+    if (mode === "local") { syncProgressSoon(); return; }
+    apiFetch("/me").then(function (r) {
+      if (r.code !== 200) return;
+      if (r.json.progress && r.json.progress.profile) {
+        /* nuvem tem progresso: ele manda (é a conta da pessoa) */
+        applyCloudProgress(r.json.progress);
+        toast("Progresso da conta carregado!", "teal");
+      } else {
+        syncProgressSoon(); /* conta nova: sobe o progresso do aparelho */
+      }
+    }).catch(function () {});
   }
   /* ---------- login ---------- */
   function loginErrorText(code, err) {
@@ -17917,7 +17968,13 @@
     if (err === "name_reserved") return "Esse nome é reservado. Escolha outro.";
     if (err === "invalid_name") return "Nome inválido: 3 a 20 letras/números, sem espaço (vale _ . -).";
     if (err === "google_not_configured")
-      return "Login Google ainda não foi ligado no servidor (falta a chave do Google). Por enquanto, entra como visitante.";
+      return "O servidor ainda não ligou o login Google (falta o ID do cliente nele). Entra como visitante por enquanto — seu progresso migra pro Google depois, sem perder nada.";
+    if (err === "invalid_google_token")
+      return "O Google não confirmou essa conta pro servidor. Tenta de novo e escolhe a conta outra vez.";
+    if (err === "google_unreachable")
+      return "O servidor não conseguiu falar com o Google agora. Toca em Continuar com Google pra tentar de novo.";
+    if (err === "google_account_exists")
+      return "Essa conta Google já tem um progresso salvo. Escolhe abaixo qual progresso manter — nada foi apagado.";
     return "Não deu pra entrar agora (servidor acordando?). Tenta de novo em instantes ou joga offline.";
   }
   function doGuestLogin() {
@@ -17932,29 +17989,256 @@
       btn.disabled = false; btn.textContent = "JOGAR COMO VISITANTE";
       if (r.code === 201 && r.json.token) {
         session = { token: r.json.token, account: r.json.account };
+        pendingGoogle = null; googleConflict = null;
+        $("googleConflict").hidden = true;
         toast("Bem-vindo, " + session.account.name + "!", "teal");
-        afterLogin(false);
+        afterLogin("cloud");
       } else setMsg("loginMsg", loginErrorText(r.code, r.json.error));
     }).catch(function () {
       btn.disabled = false; btn.textContent = "JOGAR COMO VISITANTE";
       setMsg("loginMsg", loginErrorText(0, "network"));
     });
   }
-  function doGoogleLogin() {
-    if (!$("termsCheck").checked) { setMsg("loginMsg", loginErrorText(0, "terms_required")); return; }
-    if (serverInfo && !serverInfo.googleLogin) {
-      setMsg("loginMsg", loginErrorText(501, "google_not_configured"));
+  /* ---------- login Google (GIS -> idToken -> servidor valida) ---------- */
+  function refreshGoogleButtonLabel() {
+    var txt = $("btnGoogleLoginTxt");
+    if (!txt || googleBusy) return;
+    txt.textContent = pendingGoogle ? "Continuar com Google"
+      : (session && session.account && session.account.kind === "guest")
+        ? "Vincular conta Google"
+        : "Entrar com Google";
+  }
+  function openLoginOverlay() {
+    var guest = session && session.account && session.account.kind === "guest";
+    $("loginTitle").textContent = guest ? "VINCULAR GOOGLE" : "SUA CONTA";
+    $("loginSub").innerHTML = guest
+      ? "Você joga como <b>visitante</b> (" + escHtml(session.account.name) +
+        "). Vincula sua conta Google pra manter <b>nome, amigos e progresso</b> " +
+        "em qualquer aparelho — nada se perde na migração."
+      : "Entre pra salvar seu progresso, ter <b>nome único</b>, " +
+        "adicionar <b>amigos</b> e jogar online. Visitante joga na hora; " +
+        "com Google, seu progresso te acompanha em qualquer aparelho.";
+    $("loginNameLabel").textContent = guest
+      ? "Seu nome de jogador (mantido na migração)"
+      : "Nome de jogador (único, pra conta nova)";
+    var nameInput = $("loginName");
+    if (guest) { nameInput.value = session.account.name; nameInput.disabled = true; }
+    else nameInput.disabled = false;
+    /* visitante já aceitou os termos ao criar a conta */
+    if (guest) $("termsCheck").checked = true;
+    $("btnGuestLogin").hidden = !!guest;
+    $("btnOfflinePlay").textContent = guest
+      ? "Agora não · continuar como visitante"
+      : "Agora não · jogar offline";
+    refreshGoogleButtonLabel();
+    $("loginOverlay").hidden = false;
+  }
+  function credentialExpMs(credential) {
+    /* só pra saber até quando dá pra reaproveitar o idToken num retry;
+       quem valida assinatura e validade de verdade é o servidor */
+    try {
+      var part = credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (part.length % 4) part += "=";
+      var payload = JSON.parse(window.atob(part));
+      if (payload && payload.exp) return payload.exp * 1000;
+    } catch (e) { /* token opaco: usa janela curta */ }
+    return Date.now() + 10 * 60 * 1000;
+  }
+  function initGoogle() {
+    if (googleInited) return true;
+    if (!window.google || !google.accounts || !google.accounts.id) return false;
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: onGoogleCredential,
+      context: "signin",
+      auto_select: false,
+      cancel_on_tap_outside: true,
+      itp_support: true
+    });
+    googleInited = true;
+    return true;
+  }
+  function showGoogleFallbackButton() {
+    /* One Tap não apareceu (conta não detectada, navegador bloqueou,
+       origem de teste...): mostra o botão oficial do Google, que abre
+       o seletor de conta ao toque. */
+    var wrap = $("googleBtnFallback");
+    wrap.hidden = false;
+    if (!googleFallbackRendered && initGoogle()) {
+      google.accounts.id.renderButton(wrap, {
+        type: "standard", theme: "outline", size: "large",
+        text: "continue_with", shape: "pill", logo_alignment: "left",
+        width: Math.min(360, Math.max(240, wrap.clientWidth || 320))
+      });
+      googleFallbackRendered = true;
+    }
+    var msg = "Toca no botão do Google aqui embaixo pra escolher sua conta.";
+    if (window.location.hostname !== "m4d4r4777.github.io")
+      msg += " Neste endereço o Google pode recusar: ele só autorizou o jogo publicado em m4d4r4777.github.io.";
+    setMsg("loginMsg", msg, true);
+  }
+  function onGoogleCredential(resp) {
+    if (!resp || !resp.credential) {
+      setMsg("loginMsg", "O Google não devolveu a conta. Tenta de novo.");
       return;
     }
-    /* Com a chave configurada, o botão do Google entra aqui (GIS) e o
-       idToken vai pra POST /auth/google. Sem chave, nada é fingido. */
-    setMsg("loginMsg", loginErrorText(501, "google_not_configured"));
+    pendingGoogle = { credential: resp.credential,
+      exp: credentialExpMs(resp.credential) };
+    googleConflict = null;
+    $("googleConflict").hidden = true;
+    $("googleBtnFallback").hidden = true;
+    submitGoogleLogin({});
+  }
+  function submitGoogleLogin(opts) {
+    opts = opts || {};
+    if (!pendingGoogle || googleBusy) return;
+    if (pendingGoogle.exp < Date.now() + 30000) {
+      pendingGoogle = null; refreshGoogleButtonLabel();
+      setMsg("loginMsg", "A confirmação do Google venceu. Toca em Entrar com Google pra escolher a conta de novo.");
+      return;
+    }
+    var body = {
+      idToken: pendingGoogle.credential,
+      termsAccepted: $("termsCheck").checked,
+      name: $("loginName").value.trim()
+    };
+    /* migração: visitante logado manda o token dele junto e o servidor
+       vincula o Google NESTA conta (nome, amigos e progresso ficam) */
+    var migrating = !!(session && session.account &&
+      session.account.kind === "guest" && !opts.useExisting);
+    if (migrating) {
+      body.guestToken = session.token;
+      if (opts.keepGuest) body.keepGuest = true;
+    }
+    googleBusy = true;
+    var btn = $("btnGoogleLogin"), txt = $("btnGoogleLoginTxt");
+    btn.disabled = true;
+    txt.textContent = "VALIDANDO COM O SERVIDOR…";
+    setMsg("loginMsg", "");
+    apiFetch("/auth/google", { method: "POST", timeout: 45000, body: body })
+      .then(function (r) {
+        googleBusy = false; btn.disabled = false;
+        if ((r.code === 200 || r.code === 201) && r.json.token && r.json.account) {
+          var migrated = !!r.json.migrated;
+          session = { token: r.json.token, account: r.json.account };
+          pendingGoogle = null; googleConflict = null;
+          $("googleConflict").hidden = true;
+          refreshGoogleButtonLabel();
+          toast(migrated
+            ? "Conta Google vinculada! Seu progresso de visitante foi mantido."
+            : "Bem-vindo, " + session.account.name + "!", "teal");
+          /* sessão salva no aparelho: próximo abrir já entra logado */
+          afterLogin(migrated ? "local" : "cloud");
+          return;
+        }
+        refreshGoogleButtonLabel();
+        if (r.code === 409 && r.json.error === "google_account_exists") {
+          googleConflict = { existing: r.json.existing || null };
+          var existingName = googleConflict.existing &&
+            googleConflict.existing.name;
+          $("googleConflictTxt").textContent =
+            "Essa conta Google já jogou como " +
+            (existingName ? "“" + existingName + "”" : "outro jogador") +
+            " e tem progresso próprio. Seu visitante atual é “" +
+            (session && session.account ? session.account.name : "") +
+            "”. Qual progresso fica valendo? Nada foi apagado ainda.";
+          $("googleConflict").hidden = false;
+          setMsg("loginMsg", loginErrorText(409, "google_account_exists"));
+          return;
+        }
+        if (r.json.error === "invalid_google_token") {
+          pendingGoogle = null; refreshGoogleButtonLabel();
+        }
+        if (r.json.error === "name_taken" || r.json.error === "invalid_name" ||
+            r.json.error === "name_reserved") {
+          /* conta Google nova: falta só o nome único. O idToken fica
+             guardado e o botão vira "Continuar com Google". */
+          setMsg("loginMsg", "Conta Google reconhecida! Agora escolhe seu " +
+            "nome de jogador aqui em cima e toca em Continuar com Google. " +
+            loginErrorText(r.code, r.json.error));
+          $("loginName").disabled = false;
+          $("loginName").focus();
+          return;
+        }
+        setMsg("loginMsg", loginErrorText(r.code, r.json.error));
+      }).catch(function () {
+        googleBusy = false; btn.disabled = false;
+        refreshGoogleButtonLabel();
+        setMsg("loginMsg", "Sem resposta do servidor (ele pode estar acordando). " +
+          "Toca em Continuar com Google pra tentar de novo — sua conta já foi escolhida.");
+      });
+  }
+  function doGoogleLogin() {
+    if (googleBusy) return;
+    if (!$("termsCheck").checked) {
+      setMsg("loginMsg", loginErrorText(0, "terms_required")); return;
+    }
+    if (googleConflict) {
+      setMsg("loginMsg", loginErrorText(409, "google_account_exists")); return;
+    }
+    /* idToken já escolhido (faltava nome, ou o servidor falhou):
+       continua sem abrir o seletor de conta de novo */
+    if (pendingGoogle && pendingGoogle.exp > Date.now() + 30000) {
+      submitGoogleLogin({});
+      return;
+    }
+    pendingGoogle = null;
+    var tries = 0;
+    setMsg("loginMsg", "Abrindo o login do Google…", true);
+    (function waitGoogle() {
+      if (initGoogle()) {
+        /* One Tap do Google Identity Services (seletor de conta do
+           Google, não diálogo do navegador) */
+        var showOneTap = google.accounts.id.prompt.bind(google.accounts.id);
+        showOneTap(function (notification) {
+          if (!notification) return;
+          if (notification.isNotDisplayed && notification.isNotDisplayed())
+            showGoogleFallbackButton();
+          else if (notification.isSkippedMoment && notification.isSkippedMoment())
+            showGoogleFallbackButton();
+          else if (notification.isDismissedMoment && notification.isDismissedMoment() &&
+              notification.getDismissedReason &&
+              notification.getDismissedReason() !== "credential_returned")
+            setMsg("loginMsg", "Login Google cancelado. Quando quiser, toca de novo.");
+        });
+        return;
+      }
+      if (++tries > 40) {
+        setMsg("loginMsg", "Não carregou o login do Google (sem internet?). " +
+          "Entra como visitante ou tenta de novo em instantes.");
+        return;
+      }
+      setTimeout(waitGoogle, 250);
+    })();
   }
   function doLogout() {
     session = null; saveSession(); refreshProfileChip();
+    pendingGoogle = null; googleConflict = null;
+    $("googleConflict").hidden = true;
+    $("googleBtnFallback").hidden = true;
+    if (window.google && google.accounts && google.accounts.id &&
+        google.accounts.id.disableAutoSelect)
+      google.accounts.id.disableAutoSelect();
     if (onlineWs) { try { onlineWs.close(); } catch (e) {} onlineWs = null; }
     groupRoom = null; renderGroup();
     setMsg("friendsMsg", "Você saiu da conta neste aparelho. Seu progresso local continua aqui.", true);
+  }
+  /* sessão salva: confere com o servidor sem travar a abertura. Só
+     desloga se o servidor disser que o token não vale mais (ex.: entrou
+     em outro aparelho); sem rede, mantém a sessão e joga offline. */
+  function validateSavedSession() {
+    if (!session) return;
+    apiFetch("/me", { timeout: 25000 }).then(function (r) {
+      if (r.code === 200 && r.json.account) {
+        session.account = r.json.account;
+        saveSession(); refreshProfileChip();
+      } else if (r.code === 401) {
+        session = null; saveSession(); refreshProfileChip();
+        if (onlineWs) { try { onlineWs.close(); } catch (e) {} onlineWs = null; }
+        toast("Sua sessão expirou. Entra de novo pra continuar online.", "");
+        openLoginOverlay();
+      }
+    }).catch(function () { /* offline: sessão continua salva */ });
   }
   /* ---------- WebSocket: presença, grupo, fila, convites ---------- */
   function connectOnlineWs() {
@@ -18177,7 +18461,7 @@
   }
   /* ---------- sala de espera ---------- */
   function joinQueue() {
-    if (!session) { $("loginOverlay").hidden = false; return; }
+    if (!session) { openLoginOverlay(); return; }
     connectOnlineWs();
     $("queueOverlay").hidden = false;
     setMsg("queueMsg", "");
@@ -18216,29 +18500,40 @@
     renderGroup();
     pollServer();
     setInterval(pollServer, 30000);
-    if (session) { connectOnlineWs(); loadFriends(); }
-    else $("loginOverlay").hidden = false;
+    if (session) { connectOnlineWs(); loadFriends(); validateSavedSession(); }
+    else openLoginOverlay();
+    /* GIS só inicializa no toque do botão: fora da origem autorizada
+       (prévias, testes) ele nem é acionado e nada quebra */
     $("btnGuestLogin").addEventListener("click", doGuestLogin);
     $("btnGoogleLogin").addEventListener("click", doGoogleLogin);
+    $("btnLinkGoogle").addEventListener("click", openLoginOverlay);
+    $("btnKeepGuestProgress").addEventListener("click", function () {
+      submitGoogleLogin({ keepGuest: true });
+    });
+    $("btnUseGoogleAccount").addEventListener("click", function () {
+      submitGoogleLogin({ useExisting: true });
+    });
     $("btnOfflinePlay").addEventListener("click", function () {
       $("loginOverlay").hidden = true;
-      toast("Jogando offline neste aparelho.", "");
+      toast(session && session.account && session.account.kind === "guest"
+        ? "Continuando como visitante neste aparelho."
+        : "Jogando offline neste aparelho.", "");
     });
     $("loginName").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") doGuestLogin();
+      if (e.key !== "Enter") return;
+      if (pendingGoogle) doGoogleLogin();
+      else doGuestLogin();
     });
     $("profileChip").addEventListener("click", function () {
       if (session) showScreen("friends");
-      else $("loginOverlay").hidden = false;
+      else openLoginOverlay();
     });
     $("btnMenuFriends").addEventListener("click", function () {
       beep(740, 0.09, "triangle", 0.05, 1040);
       showScreen("friends");
       if (session) loadFriends();
     });
-    $("btnFriendsLogin").addEventListener("click", function () {
-      $("loginOverlay").hidden = false;
-    });
+    $("btnFriendsLogin").addEventListener("click", openLoginOverlay);
     $("btnCopyMyId").addEventListener("click", function () {
       if (!session) return;
       var id = session.account.accountId;
