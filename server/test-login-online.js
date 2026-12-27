@@ -61,7 +61,7 @@ function wsClient() {
   r = await req('GET','/me',null,token);
   ok('progresso recarrega', r.json.progress && r.json.progress.gold===999);
   r = await req('GET','/me',null,'token-errado'); ok('token errado 401', r.code===401);
-  r = await req('POST','/shop/pix',{pack:500},token);
+  r = await req('POST','/shop/gems/order',{packageId:'gems100'},token);
   ok('visitante nao compra', r.code===403 && r.json.error==='google_login_required_to_buy');
   r = await req('POST','/auth/google',{idToken:'x',termsAccepted:true,name:'NovoNome'});
   ok('google sem client ID = 501 honesto', r.code===501 && r.json.error==='google_not_configured');

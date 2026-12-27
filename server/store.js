@@ -26,7 +26,7 @@ const newToken = () => crypto.randomBytes(32).toString('hex');
 const newId = (p) => p + crypto.randomBytes(8).toString('hex');
 const normName = (n) => String(n || '').trim().toLowerCase();
 
-let db = { accounts: {}, names: {}, google: {}, pix: {}, pixByKey: {}, pixByProviderTx: {} };
+let db = { accounts: {}, names: {}, google: {}, pix: {}, pixByKey: {}, pixByProviderTx: {}, pixByMerchant: {}, redeemCodes: {}, ledger: [] };
 let backend = 'json';
 let pool = null;
 let writeChain = Promise.resolve();
@@ -47,7 +47,7 @@ function flushJson() {
   clearTimeout(saveTimer);
   fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
   const tmp = DATA_FILE + '.tmp';
-  const { pixByKey, pixByProviderTx, ...persist } = db;
+  const { pixByKey, pixByProviderTx, pixByMerchant, ...persist } = db; // redeemCodes: só HASH, nunca o código
   fs.writeFileSync(tmp, JSON.stringify(persist));
   fs.renameSync(tmp, DATA_FILE); // atômico no mesmo filesystem
 }
@@ -95,6 +95,18 @@ CREATE TABLE IF NOT EXISTS gem_ledger (
   created_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS gem_ledger_account_idx ON gem_ledger(account_id);
+CREATE TABLE IF NOT EXISTS redeem_codes (
+  code_hash TEXT PRIMARY KEY,
+  reward_type TEXT NOT NULL,
+  char_id TEXT,
+  skin_idx INTEGER,
+  gems INTEGER,
+  note TEXT,
+  created_at BIGINT NOT NULL,
+  expires_at BIGINT,
+  redeemed_by TEXT REFERENCES accounts(id),
+  redeemed_at BIGINT
+);
 `;
 
 function rowToAccount(r) {
@@ -116,22 +128,36 @@ function indexPix(t) {
   db.pix[t.id] = t;
   if (t.idempotencyKey) db.pixByKey[t.idempotencyKey] = t.id;
   if (t.providerTxId) db.pixByProviderTx[t.providerTxId] = t.id;
+  if (t.merchantChargeId) db.pixByMerchant[t.merchantChargeId] = t.id;
 }
 
 async function initPostgres(p) {
   pool = p;
   await pool.query(SCHEMA_SQL); // migração automática na subida (idempotente)
   const accs = await pool.query('SELECT * FROM accounts');
-  db = { accounts: {}, names: {}, google: {}, pix: {}, pixByKey: {}, pixByProviderTx: {} };
+  db = { accounts: {}, names: {}, google: {}, pix: {}, pixByKey: {}, pixByProviderTx: {}, pixByMerchant: {}, redeemCodes: {}, ledger: [] };
   for (const r of accs.rows) indexAccount(rowToAccount(r));
   const pix = await pool.query('SELECT * FROM pix_transactions');
   for (const r of pix.rows) indexPix({ id: r.id, accountId: r.account_id,
     idempotencyKey: r.idempotency_key, provider: r.provider,
     providerTxId: r.provider_tx_id, amountCents: r.amount_cents, gems: r.gems,
     status: r.status, createdAt: Number(r.created_at),
-    paidAt: r.paid_at ? Number(r.paid_at) : null });
+    paidAt: r.paid_at ? Number(r.paid_at) : null,
+    ...((r.raw && typeof r.raw === 'object') ? r.raw : {}) });
+  const codes = await pool.query('SELECT * FROM redeem_codes');
+  for (const r of codes.rows) db.redeemCodes[r.code_hash] = {
+    hash: r.code_hash, rewardType: r.reward_type, charId: r.char_id,
+    skinIdx: r.skin_idx, gems: r.gems, note: r.note,
+    createdAt: Number(r.created_at),
+    expiresAt: r.expires_at ? Number(r.expires_at) : null,
+    redeemedBy: r.redeemed_by, redeemedAt: r.redeemed_at ? Number(r.redeemed_at) : null };
+  const led = await pool.query(
+    'SELECT * FROM gem_ledger ORDER BY created_at DESC LIMIT 5000');
+  db.ledger = led.rows.map(r => ({ id: r.id, accountId: r.account_id,
+    delta: r.delta, reason: r.reason, ref: r.ref,
+    createdAt: Number(r.created_at) })).reverse();
   backend = 'postgres';
-  console.log(`[store] Postgres conectado: ${accs.rows.length} contas, ${pix.rows.length} transações Pix`);
+  console.log(`[store] Postgres conectado: ${accs.rows.length} contas, ${pix.rows.length} transações Pix, ${codes.rows.length} códigos de resgate`);
 }
 
 function pgUpsertAccount(a) {
@@ -162,13 +188,41 @@ function pgUpsertPix(t) {
        status=EXCLUDED.status, paid_at=EXCLUDED.paid_at, raw=EXCLUDED.raw`,
     [t.id, t.accountId, t.idempotencyKey, t.provider || null, t.providerTxId || null,
      t.amountCents, t.gems, t.status, t.createdAt, t.paidAt || null,
-     t.raw ? JSON.stringify(t.raw) : null]);
+     JSON.stringify({ packageId: t.packageId || null,
+       merchantChargeId: t.merchantChargeId || null,
+       qrCode: t.qrCode || null, qrCodeBase64: t.qrCodeBase64 || null,
+       expiresAt: t.expiresAt || null })]);
 }
 function pgLedger(accountId, delta, reason, ref) {
   return pool.query(
     `INSERT INTO gem_ledger (id,account_id,delta,reason,ref,created_at)
      VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (ref) DO NOTHING`,
     [newId('led_'), accountId, delta, reason, ref || null, Date.now()]);
+}
+function pgUpsertRedeem(c) {
+  return pool.query(
+    `INSERT INTO redeem_codes (code_hash,reward_type,char_id,skin_idx,gems,note,
+       created_at,expires_at,redeemed_by,redeemed_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+     ON CONFLICT (code_hash) DO UPDATE SET redeemed_by=EXCLUDED.redeemed_by,
+       redeemed_at=EXCLUDED.redeemed_at`,
+    [c.hash, c.rewardType, c.charId || null, c.skinIdx ?? null, c.gems ?? null,
+     c.note || null, c.createdAt, c.expiresAt || null,
+     c.redeemedBy || null, c.redeemedAt || null]);
+}
+/* Extrato (ledger): registra em memória/JSON e no Postgres. ref único
+ * evita lançamento duplicado do mesmo evento. */
+function recordLedger(accountId, delta, reason, ref) {
+  if (ref && db.ledger.some(e => e.ref === ref)) return;
+  db.ledger.push({ id: newId('led_'), accountId, delta, reason,
+    ref: ref || null, createdAt: Date.now() });
+  if (db.ledger.length > 10000) db.ledger = db.ledger.slice(-10000);
+  if (backend === 'postgres') enqueue(() => pgLedger(accountId, delta, reason, ref));
+  else saveJson();
+}
+function ledgerOf(accountId, limit = 50) {
+  return db.ledger.filter(e => e.accountId === accountId)
+    .slice(-Math.min(200, Math.max(1, limit))).reverse();
 }
 /* Fila serializada: escrita nunca se atropela; erro loga e marca dirty
    pra tentar de novo no próximo save/flush. */
@@ -245,6 +299,16 @@ function rotateToken(a) { const t = newToken(); a.tokenHash = sha(t); persistAcc
 function setProgress(a, progress) {
   if (!progress || typeof progress !== 'object' || Array.isArray(progress)) return { error: 'invalid_progress' };
   if (JSON.stringify(progress).length > 200000) return { error: 'progress_too_large' };
+  const old = a.progress && a.progress.profile, neu = progress.profile;
+  if (old && neu && typeof neu === 'object') {
+    neu.owned = neu.owned && typeof neu.owned === 'object' ? neu.owned : {};
+    for (const [cid, skins] of Object.entries(old.owned || {})) {
+      const cur = Array.isArray(neu.owned[cid]) ? neu.owned[cid] : [];
+      neu.owned[cid] = [...new Set([...cur, ...(Array.isArray(skins) ? skins : [])])];
+    }
+    neu.unlocked = [...new Set([...(Array.isArray(neu.unlocked) ? neu.unlocked : []),
+      ...(Array.isArray(old.unlocked) ? old.unlocked : [])])];
+  }
   a.progress = progress; a.progressUpdatedAt = Date.now(); persistAccount(a);
   return { ok: true, updatedAt: a.progressUpdatedAt };
 }
@@ -269,10 +333,8 @@ function linkGoogle(guest, googleSub, { keepGuest = false } = {}) {
   if ((existing.gems | 0) > 0) {
     const moved = existing.gems | 0;
     existing.gems = 0; guest.gems = (guest.gems | 0) + moved;
-    if (backend === 'postgres') {
-      enqueue(() => pgLedger(existing.id, -moved, 'transfer_link_google', 'xfer_out_' + existing.id + '_' + guest.id));
-      enqueue(() => pgLedger(guest.id, moved, 'transfer_link_google', 'xfer_in_' + existing.id + '_' + guest.id));
-    }
+    recordLedger(existing.id, -moved, 'transfer_link_google', 'xfer_out_' + existing.id + '_' + guest.id);
+    recordLedger(guest.id, moved, 'transfer_link_google', 'xfer_in_' + existing.id + '_' + guest.id);
   }
   guest.kind = 'google'; guest.googleSub = googleSub; db.google[googleSub] = guest.id;
   persistAccount(existing); persistAccount(guest);
@@ -282,7 +344,7 @@ function linkGoogle(guest, googleSub, { keepGuest = false } = {}) {
 /* ---------------- gemas / Pix (estrutura pronta) ----------------
    Fluxo futuro: createPixOrder (pending) -> provedor confirma ->
    markPixPaid credita gemas 1x só, mesmo se o webhook repetir. */
-function createPixOrder(a, { amountCents, gems, provider = null, idempotencyKey }) {
+function createPixOrder(a, { amountCents, gems, provider = null, idempotencyKey, packageId = null, merchantChargeId = null }) {
   if (!a || a.kind === 'guest') return { error: 'google_login_required_to_buy' };
   if (!Number.isInteger(amountCents) || amountCents <= 0) return { error: 'invalid_amount' };
   if (!Number.isInteger(gems) || gems <= 0) return { error: 'invalid_gems' };
@@ -291,13 +353,21 @@ function createPixOrder(a, { amountCents, gems, provider = null, idempotencyKey 
   if (existingId) return { order: db.pix[existingId], duplicated: true };
   const t = { id: newId('tx_'), accountId: a.id, idempotencyKey: key, provider,
     providerTxId: null, amountCents, gems, status: 'pending',
-    createdAt: Date.now(), paidAt: null };
+    packageId, merchantChargeId, qrCode: null, qrCodeBase64: null,
+    expiresAt: null, createdAt: Date.now(), paidAt: null };
   indexPix(t);
   persistPix(t);
   return { order: t };
 }
-function markPixPaid({ idempotencyKey, providerTxId, raw } = {}) {
-  const id = (idempotencyKey && db.pixByKey[idempotencyKey]) ||
+function getPixOrder(id) { return db.pix[String(id || '')] || null; }
+function updatePixOrder(t, patch) {
+  Object.assign(t, patch || {});
+  indexPix(t); persistPix(t);
+  return t;
+}
+function markPixPaid({ idempotencyKey, providerTxId, merchantChargeId, raw } = {}) {
+  const id = (merchantChargeId && db.pixByMerchant[merchantChargeId]) ||
+             (idempotencyKey && db.pixByKey[idempotencyKey]) ||
              (providerTxId && db.pixByProviderTx[providerTxId]);
   if (!id) return { error: 'pix_order_not_found' };
   const t = db.pix[id];
@@ -307,18 +377,147 @@ function markPixPaid({ idempotencyKey, providerTxId, raw } = {}) {
   if (!a) return { error: 'account_not_found' };
   t.status = 'paid'; t.paidAt = Date.now();
   if (providerTxId) { t.providerTxId = providerTxId; db.pixByProviderTx[providerTxId] = t.id; }
-  if (raw) t.raw = raw;
   a.gems = (a.gems | 0) + t.gems;
   persistPix(t); persistAccount(a);
-  if (backend === 'postgres') enqueue(() => pgLedger(a.id, t.gems, 'pix_purchase', 'pix_' + t.id));
+  recordLedger(a.id, t.gems, 'pix_purchase', 'pix_' + t.id);
   return { ok: true, duplicated: false, order: t, gems: a.gems };
 }
 function spendGems(a, amount, reason = 'spend') {
   if (!Number.isInteger(amount) || amount <= 0) return { error: 'invalid_amount' };
   if ((a.gems | 0) < amount) return { error: 'insufficient_gems', gems: a.gems | 0 };
   a.gems -= amount; persistAccount(a);
-  if (backend === 'postgres') enqueue(() => pgLedger(a.id, -amount, reason, null));
+  recordLedger(a.id, -amount, reason, null);
   return { ok: true, gems: a.gems };
+}
+
+/* Skin premium com gemas: débito + entrega na MESMA operação no
+ * servidor (cliente não inventa saldo nem skin). Só conta Google —
+ * visitante não compra, pra não perder gemas/skin. Já tinha a skin?
+ * Não cobra de novo. */
+function buyPremiumSkin(a, { charId, skinIdx, priceGems, validCharIds } = {}) {
+  if (!a || a.kind === 'guest') return { error: 'google_login_required_to_buy' };
+  if (!Array.isArray(validCharIds) || !validCharIds.includes(charId) ||
+      ![3, 4].includes(skinIdx) || !Number.isInteger(priceGems) || priceGems <= 0)
+    return { error: 'invalid_skin' };
+  if (!a.progress || typeof a.progress !== 'object') a.progress = { profile: {} };
+  if (!a.progress.profile || typeof a.progress.profile !== 'object') a.progress.profile = {};
+  const prof = a.progress.profile;
+  prof.owned = prof.owned && typeof prof.owned === 'object' ? prof.owned : {};
+  prof.equipped = prof.equipped && typeof prof.equipped === 'object' ? prof.equipped : {};
+  prof.unlocked = Array.isArray(prof.unlocked) ? prof.unlocked : [];
+  const owned = Array.isArray(prof.owned[charId]) ? prof.owned[charId] : [];
+  if (owned.includes(skinIdx))
+    return { ok: true, alreadyOwned: true, gems: a.gems | 0, progress: a.progress };
+  if ((a.gems | 0) < priceGems)
+    return { error: 'insufficient_gems', gems: a.gems | 0, priceGems };
+  a.gems -= priceGems;
+  prof.owned[charId] = [...owned, skinIdx];
+  prof.equipped[charId] = skinIdx;
+  if (!prof.unlocked.includes(charId)) prof.unlocked.push(charId);
+  a.progressUpdatedAt = Date.now();
+  persistAccount(a);
+  recordLedger(a.id, -priceGems, 'premium_skin',
+    'skin_' + a.id + '_' + charId + '_' + skinIdx);
+  return { ok: true, alreadyOwned: false, gems: a.gems, progress: a.progress };
+}
+
+/* ---------------- códigos de resgate (presente) ----------------
+ * Código NÃO mora no HTML/cliente: é gerado no servidor, guardado só
+ * como HASH (sha256 + pepper opcional de ambiente), uso único,
+ * expiração opcional, vinculado a uma skin ou a gemas. Quem resgata
+ * precisa estar logado com Google. Rate-limit fica no server.js. */
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sem confusões
+function normalizeCode(code) {
+  return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+function hashCode(code) {
+  const pepper = process.env.REDEEM_CODE_PEPPER || '';
+  return sha(pepper + ':' + normalizeCode(code));
+}
+function generateCode() {
+  const group = () => Array.from({ length: 4 },
+    () => CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)]).join('');
+  return 'ARENA-' + group() + '-' + group() + '-' + group();
+}
+function publicRedeem(c) {
+  return { id: c.hash.slice(0, 8), rewardType: c.rewardType,
+    charId: c.charId || null, skinIdx: c.skinIdx ?? null,
+    gems: c.gems ?? null, note: c.note || null, createdAt: c.createdAt,
+    expiresAt: c.expiresAt || null,
+    status: c.redeemedBy ? 'redeemed'
+      : (c.expiresAt && Date.now() > c.expiresAt ? 'expired' : 'active'),
+    redeemedBy: c.redeemedBy || null, redeemedAt: c.redeemedAt || null };
+}
+function createRedeemCode({ rewardType, charId = null, skinIdx = null,
+    gems = null, expiresInDays = null, note = null, validCharIds } = {}) {
+  if (rewardType === 'skin') {
+    if (!Array.isArray(validCharIds) || !validCharIds.includes(charId) ||
+        ![1, 2, 3, 4].includes(skinIdx)) return { error: 'invalid_skin_reward' };
+    gems = null;
+  } else if (rewardType === 'gems') {
+    if (!Number.isInteger(gems) || gems <= 0 || gems > 100000)
+      return { error: 'invalid_gems_reward' };
+    charId = null; skinIdx = null;
+  } else return { error: 'invalid_reward_type' };
+  let expiresAt = null;
+  if (expiresInDays != null) {
+    const d = Number(expiresInDays);
+    if (!isFinite(d) || d <= 0 || d > 3650) return { error: 'invalid_expiration' };
+    expiresAt = Date.now() + Math.round(d * 86400000);
+  }
+  let code, hash;
+  do { code = generateCode(); hash = hashCode(code); } while (db.redeemCodes[hash]);
+  const entry = { hash, rewardType, charId, skinIdx, gems,
+    note: note ? String(note).slice(0, 80) : null,
+    createdAt: Date.now(), expiresAt, redeemedBy: null, redeemedAt: null };
+  db.redeemCodes[hash] = entry;
+  if (backend === 'postgres') enqueue(() => pgUpsertRedeem(entry));
+  else saveJson();
+  /* o código em claro só existe nesta resposta, uma vez */
+  return { code, redeem: publicRedeem(entry) };
+}
+function listRedeemCodes(limit = 100) {
+  return Object.values(db.redeemCodes)
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, Math.min(500, Math.max(1, limit))).map(publicRedeem);
+}
+function redeemCode(a, code) {
+  if (!a || a.kind === 'guest') return { error: 'google_login_required_to_redeem' };
+  const norm = normalizeCode(code);
+  if (norm.length < 12 || norm.length > 24) return { error: 'invalid_code' };
+  const entry = db.redeemCodes[hashCode(code)];
+  if (!entry) return { error: 'invalid_code' };
+  if (entry.redeemedBy) return { error: 'code_already_redeemed' };
+  if (entry.expiresAt && Date.now() > entry.expiresAt)
+    return { error: 'code_expired' };
+  /* marca usado ANTES de entregar: uso único mesmo em corrida */
+  entry.redeemedBy = a.id; entry.redeemedAt = Date.now();
+  if (backend === 'postgres') enqueue(() => pgUpsertRedeem(entry));
+  else saveJson();
+  if (entry.rewardType === 'gems') {
+    a.gems = (a.gems | 0) + entry.gems;
+    persistAccount(a);
+    recordLedger(a.id, entry.gems, 'redeem_code', 'redeem_' + entry.hash.slice(0, 16));
+    return { ok: true, rewardType: 'gems', gems: entry.gems, balance: a.gems };
+  }
+  if (!a.progress || typeof a.progress !== 'object') a.progress = { profile: {} };
+  if (!a.progress.profile || typeof a.progress.profile !== 'object') a.progress.profile = {};
+  const prof = a.progress.profile;
+  prof.owned = prof.owned && typeof prof.owned === 'object' ? prof.owned : {};
+  prof.equipped = prof.equipped && typeof prof.equipped === 'object' ? prof.equipped : {};
+  prof.unlocked = Array.isArray(prof.unlocked) ? prof.unlocked : [];
+  const owned = Array.isArray(prof.owned[entry.charId]) ? prof.owned[entry.charId] : [];
+  const alreadyOwned = owned.includes(entry.skinIdx);
+  if (!alreadyOwned) prof.owned[entry.charId] = [...owned, entry.skinIdx];
+  prof.equipped[entry.charId] = entry.skinIdx;
+  if (!prof.unlocked.includes(entry.charId)) prof.unlocked.push(entry.charId);
+  a.progressUpdatedAt = Date.now();
+  persistAccount(a);
+  recordLedger(a.id, 0, 'redeem_skin:' + entry.charId + ':' + entry.skinIdx,
+    'redeem_' + entry.hash.slice(0, 16));
+  return { ok: true, rewardType: 'skin', charId: entry.charId,
+    skinIdx: entry.skinIdx, alreadyOwned, balance: a.gems | 0,
+    progress: a.progress };
 }
 
 /* ---------------- amigos ----------------
@@ -396,7 +595,8 @@ function friendsOf(me, onlineIds) {
 module.exports = { createAccount, byToken, rotateToken, setProgress, linkGoogle,
   publicAccount, validateName, flush, ready, TERMS_VERSION, _db: () => db,
   backend: () => backend, SCHEMA_SQL,
-  createPixOrder, markPixPaid, spendGems,
+  createPixOrder, markPixPaid, spendGems, getPixOrder, updatePixOrder, buyPremiumSkin,
+  createRedeemCode, listRedeemCodes, redeemCode, ledgerOf,
   byId, searchPlayer, publicPlayer, friendState, requestFriend,
   acceptFriend, declineFriend, removeFriend, friendsOf,
   _initWithPool: initPostgres }; // testes com pool mockado

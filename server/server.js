@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const store = require('./store');
+const picpay = require('./picpay');
 
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1'; // local por padrão; não expõe nada
@@ -43,6 +44,26 @@ function pruneAppAuth() {
   const now = Date.now();
   for (const [k, v] of appAuthAttempts) if (v.exp < now) appAuthAttempts.delete(k);
   for (const [k, v] of appAuthCodes) if (v.exp < now) appAuthCodes.delete(k);
+}
+/* Resgate de código: limite de tentativas por conta+IP (força bruta
+ * não passa: 5 erros em 10 min = trava 10 min). */
+const redeemAttempts = new Map(); // chave -> {fails, windowStart, lockedUntil}
+function redeemRateCheck(key) {
+  const now = Date.now();
+  const e = redeemAttempts.get(key);
+  if (e && e.lockedUntil > now)
+    return { locked: true, retryInSec: Math.ceil((e.lockedUntil - now) / 1000) };
+  return { locked: false };
+}
+function redeemRateFail(key) {
+  const now = Date.now();
+  let e = redeemAttempts.get(key);
+  if (!e || now - e.windowStart > 10 * 60 * 1000)
+    e = { fails: 0, windowStart: now, lockedUntil: 0 };
+  e.fails++;
+  if (e.fails >= 5) e.lockedUntil = now + 10 * 60 * 1000;
+  redeemAttempts.set(key, e);
+  return e;
 }
 const conns = new Set();            // presença: conexões WS vivas
 const waitQueue = [];               // sala de espera: {conn, account, character, joinedAt, mode}
@@ -607,7 +628,8 @@ const server = http.createServer((req, res) => {
     if (url.pathname === '/health' || url.pathname === '/status') {
       return sendJson(200, { ok: true, service: 'arena-do-folego-online', rooms: rooms.size,
         online: onlineCount(), inQueue: waitQueue.length, rankedQueue: rankedQueue.length,
-        googleLogin: !!GOOGLE_CLIENT_ID, storage: store.backend(),
+        googleLogin: !!GOOGLE_CLIENT_ID, pixShop: picpay.enabled(),
+        storage: store.backend(),
         termsVersion: store.TERMS_VERSION, serverTime: Date.now() });
     }
     if (url.pathname === '/terms') {
@@ -786,11 +808,181 @@ const server = http.createServer((req, res) => {
       if (!delivered) return sendJson(404, { error: 'friend_offline' });
       return sendJson(200, { ok: true, delivered: true });
     }
-    if (url.pathname.startsWith('/shop/')) { // compra só logado; Pix entra depois
+    /* ---------------- loja de gemas (PicPay Pix) ----------------
+     * Pacotes e preços moram no servidor (picpay.js / GEM_PACKAGES_JSON);
+     * o cliente só escolhe o pacote. Compra só logado com Google.
+     * Sem credenciais PicPay no ambiente: catálogo visível, compra
+     * desligada com aviso — nada finge cobrar. */
+    const PREMIUM_SKIN_GEMS = { 3: 300, 4: 600 }; // Épica / Lendária
+    const CHAR_IDS = ['rafa','bia','caio','luna','theo','maya','igor','nina',
+      'otto','zara','enzo','pri','leo','pyra','nevia','mare','nox',
+      'trovao','machado','corrente'];
+    const publicOrder = (t, a) => ({ orderId: t.id, status: t.status,
+      packageId: t.packageId, gems: t.gems, amountCents: t.amountCents,
+      qrCode: t.status === 'pending' ? t.qrCode : null,
+      qrCodeBase64: t.status === 'pending' ? t.qrCodeBase64 : null,
+      expiresAt: t.expiresAt, createdAt: t.createdAt, paidAt: t.paidAt,
+      balance: a ? a.gems | 0 : null });
+    if (url.pathname === '/shop/gems' && req.method === 'GET') {
+      const a = authAcc();
+      return sendJson(200, { enabled: picpay.enabled(), provider: 'picpay',
+        packages: picpay.PACKAGES,
+        balance: a ? a.gems | 0 : null,
+        canBuy: !!(a && a.kind !== 'guest'),
+        notice: picpay.enabled() ? null
+          : 'Loja de gemas ainda não ligada: falta configurar o PicPay no servidor.' });
+    }
+    if (url.pathname === '/shop/gems/order' && req.method === 'POST') {
       const a = authAcc(); if (!a) return sendJson(401, { error: 'login_required_to_buy' });
       if (a.kind === 'guest') return sendJson(403, { error: 'google_login_required_to_buy',
         hint: 'vincule a conta Google pra não perder as gemas' });
-      return sendJson(501, { error: 'pix_not_configured_yet' });
+      if (!picpay.enabled()) return sendJson(501, { error: 'pix_not_configured',
+        hint: 'Loja de gemas ainda não ligada no servidor. Nenhuma cobrança foi gerada.' });
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const pack = picpay.packageById(String(b.packageId || ''));
+      if (!pack) return sendJson(400, { error: 'invalid_package' });
+      const v = picpay.validateBuyer(b.buyer);
+      if (v.error) return sendJson(400, v);
+      const clientKey = String(b.idempotencyKey || '').slice(0, 80);
+      if (!/^[A-Za-z0-9_-]{8,80}$/.test(clientKey))
+        return sendJson(400, { error: 'invalid_idempotency_key' });
+      const merchantChargeId = 'arena-' + crypto.randomBytes(12).toString('hex');
+      const created = store.createPixOrder(a, { amountCents: pack.amountCents,
+        gems: pack.gems, provider: 'picpay', packageId: pack.id,
+        merchantChargeId, idempotencyKey: a.id + ':' + clientKey });
+      if (created.error) return sendJson(400, created);
+      const order = created.order;
+      if (created.duplicated) {
+        if (order.accountId !== a.id) return sendJson(409, { error: 'order_conflict' });
+        if (order.qrCode || order.qrCodeBase64 || order.status !== 'pending')
+          return sendJson(200, { order: publicOrder(order, a), duplicated: true });
+        return sendJson(409, { error: 'order_in_progress',
+          hint: 'cobrança já sendo gerada; consulta o status em instantes' });
+      }
+      try {
+        const charge = await picpay.createPixCharge({
+          merchantChargeId: order.merchantChargeId,
+          amountCents: pack.amountCents, buyer: v.buyer,
+          description: 'Arena do Folego ' + pack.gems + ' gemas' });
+        store.updatePixOrder(order, { providerTxId: charge.providerTxId,
+          qrCode: charge.qrCode, qrCodeBase64: charge.qrCodeBase64,
+          expiresAt: Date.now() + charge.expiresInSec * 1000 });
+      } catch (e) {
+        store.updatePixOrder(order, { status: 'error' });
+        console.error('[shop] PicPay recusou a cobrança:', e.message);
+        return sendJson(502, { error: 'picpay_charge_failed',
+          hint: 'o PicPay não gerou a cobrança agora; nenhuma gemas nem cobrança foram feitas. Tenta de novo.' });
+      }
+      return sendJson(201, { order: publicOrder(order, a) });
+    }
+    if (url.pathname.startsWith('/shop/gems/order/') && req.method === 'GET') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'login_required_to_buy' });
+      const order = store.getPixOrder(decodeURIComponent(
+        url.pathname.slice('/shop/gems/order/'.length)));
+      if (!order || order.accountId !== a.id)
+        return sendJson(404, { error: 'order_not_found' });
+      if (order.status === 'pending' && order.expiresAt &&
+          Date.now() > order.expiresAt)
+        store.updatePixOrder(order, { status: 'expired' });
+      return sendJson(200, { order: publicOrder(order, a) });
+    }
+    if (url.pathname === '/shop/skin' && req.method === 'POST') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'login_required_to_buy' });
+      if (a.kind === 'guest') return sendJson(403, { error: 'google_login_required_to_buy',
+        hint: 'skin premium é com gemas e só na conta Google, pra não perder' });
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const skinIdx = Number(b.skinIdx);
+      const r = store.buyPremiumSkin(a, { charId: String(b.charId || ''),
+        skinIdx, priceGems: PREMIUM_SKIN_GEMS[skinIdx], validCharIds: CHAR_IDS });
+      return sendJson(r.error ? (r.error === 'insufficient_gems' ? 402 : 400) : 200, r);
+    }
+    /* Webhook do PicPay: token do painel no header Authorization.
+     * Crédito idempotente no store — aviso repetido credita 1x só.
+     * Valor divergente do pedido não credita. */
+    if (url.pathname === '/webhooks/picpay' && req.method === 'POST') {
+      if (!picpay.validWebhookToken(req.headers.authorization))
+        return sendJson(401, { error: 'invalid_webhook_token' });
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const ev = picpay.parseWebhook(b);
+      if (!ev.merchantChargeId) return sendJson(400, { error: 'missing_merchant_charge_id' });
+      const known = Object.values(store._db().pix)
+        .find(t => t.merchantChargeId === ev.merchantChargeId);
+      if (!known) return sendJson(404, { error: 'pix_order_not_found' });
+      if (ev.status !== 'PAID')
+        return sendJson(200, { ok: true, ignored: ev.status || 'unknown' });
+      if (ev.amountCents != null && ev.amountCents !== known.amountCents)
+        return sendJson(400, { error: 'amount_mismatch' });
+      const r = store.markPixPaid({ merchantChargeId: ev.merchantChargeId,
+        providerTxId: ev.providerTxId || ev.endToEndId });
+      if (r.error) return sendJson(404, r);
+      return sendJson(200, { ok: true, duplicated: !!r.duplicated,
+        orderId: r.order.id, gems: r.gems });
+    }
+    /* -------- códigos de resgate (presente) + admin --------
+     * Gerar código é só do Daniel: segredo de ambiente ADMIN_SECRET
+     * no header X-Admin-Secret (nunca no cliente). Sem o segredo
+     * configurado, admin desligado. Resgate só logado com Google,
+     * com limite de tentativas. */
+    const adminOk = () => {
+      const expected = process.env.ADMIN_SECRET || '';
+      const got = String(req.headers['x-admin-secret'] || '');
+      if (!expected || !got) return false;
+      const a = Buffer.from(got), b = Buffer.from(expected);
+      return a.length === b.length && crypto.timingSafeEqual(a, b);
+    };
+    if (url.pathname === '/admin/redeem-codes' && req.method === 'POST') {
+      if (!process.env.ADMIN_SECRET)
+        return sendJson(501, { error: 'admin_not_configured',
+          hint: 'defina ADMIN_SECRET no servidor pra gerar códigos' });
+      if (!adminOk()) return sendJson(401, { error: 'invalid_admin_secret' });
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const qty = Math.min(50, Math.max(1, Math.round(Number(b.quantity) || 1)));
+      const codes = [];
+      for (let i = 0; i < qty; i++) {
+        const r = store.createRedeemCode({ rewardType: b.rewardType,
+          charId: b.charId, skinIdx: Number(b.skinIdx),
+          gems: Number(b.gems), expiresInDays: b.expiresInDays,
+          note: b.note, validCharIds: CHAR_IDS });
+        if (r.error) return sendJson(400, r);
+        codes.push(r);
+      }
+      /* códigos em claro aparecem SÓ aqui, uma vez: guardar/presentear já */
+      return sendJson(201, { codes });
+    }
+    if (url.pathname === '/admin/redeem-codes' && req.method === 'GET') {
+      if (!process.env.ADMIN_SECRET)
+        return sendJson(501, { error: 'admin_not_configured' });
+      if (!adminOk()) return sendJson(401, { error: 'invalid_admin_secret' });
+      return sendJson(200, { codes: store.listRedeemCodes(200) });
+    }
+    if (url.pathname === '/redeem' && req.method === 'POST') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'login_required_to_redeem' });
+      if (a.kind === 'guest') return sendJson(403, { error: 'google_login_required_to_redeem',
+        hint: 'entra com Google pra resgatar e não perder o presente' });
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '')
+        .split(',')[0].trim();
+      const key = a.id + '|' + ip;
+      const gate = redeemRateCheck(key);
+      if (gate.locked) return sendJson(429, { error: 'too_many_attempts',
+        retryInSec: gate.retryInSec,
+        hint: 'muitas tentativas erradas; espera um pouco e tenta de novo' });
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const r = store.redeemCode(a, b.code);
+      if (r.error) {
+        if (r.error === 'invalid_code') redeemRateFail(key);
+        return sendJson(r.error === 'code_already_redeemed' ||
+          r.error === 'code_expired' ? 409 : 400, r);
+      }
+      redeemAttempts.delete(key);
+      return sendJson(200, r);
+    }
+    if (url.pathname === '/me/ledger' && req.method === 'GET') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      return sendJson(200, { balance: a.gems | 0,
+        entries: store.ledgerOf(a.id, 50) });
+    }
+    if (url.pathname.startsWith('/shop/')) {
+      return sendJson(404, { error: 'not_found' });
     }
     return sendJson(404, { error: 'not_found', hint: 'WS em /ws, saúde em /health, login em /auth/guest' });
   })().catch(() => sendJson(500, { error: 'internal' }));
