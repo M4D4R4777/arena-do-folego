@@ -19,9 +19,9 @@ const https = require('https');
 const crypto = require('crypto');
 
 const DEFAULT_PACKAGES = [
-  { id: 'gems100', gems: 100, amountCents: 499, label: '100 gemas' },
-  { id: 'gems550', gems: 550, amountCents: 1999, label: '550 gemas', badge: 'Popular' },
-  { id: 'gems1200', gems: 1200, amountCents: 3999, label: '1.200 gemas', badge: 'Melhor valor' },
+  { id: 'gems100', gems: 100, amountCents: 299, label: '100 gemas' },
+  { id: 'gems350', gems: 350, amountCents: 899, label: '350 gemas', badge: 'Popular' },
+  { id: 'gems800', gems: 800, amountCents: 1799, label: '800 gemas', badge: 'Melhor valor' },
 ];
 
 function loadPackages() {
@@ -123,6 +123,150 @@ async function accessToken() {
   return tok;
 }
 
+/* ---- BR Code (EMV) do copia-e-cola: valor embutido com segurança ----
+ * O PicPay devolve pix.qrCode como payload BR Code. Dois casos:
+ *  - DINÂMICO: campo 26-25 traz a URL "location" do PSP; o valor mora
+ *    no payload JSON (JWS) que o banco busca nessa URL. O Manual de
+ *    Padrões para Iniciação do Pix (§2.7) manda NÃO preencher o campo
+ *    54 no QR dinâmico e ignorá-lo se preenchido — então payload
+ *    dinâmico NUNCA é alterado aqui.
+ *  - ESTÁTICO: campo 26-01 traz a chave Pix e o valor vai no campo 54
+ *    (ex.: "54042.99"). Se o PicPay devolver estático sem 54, o banco
+ *    pede pro pagador digitar o valor; nesse caso (e só nesse)
+ *    inserimos o 54 na posição TLV correta e recalculamos o CRC16
+ *    (campo 63). Payload já com valor volta intacto.
+ *  - INVÁLIDO: se qrCode não for BR Code íntegro (token/URL de
+ *    carteira, truncado, CRC quebrado), ele NÃO é copia-e-cola: o
+ *    banco recusa como "chave inválida". Nesse caso o texto é
+ *    suprimido e sobra só a imagem qrCodeBase64 pra escanear; sem
+ *    imagem utilizável, a cobrança é recusada aqui (nada de exibir
+ *    código que o banco não aceita). Decodificar a imagem no
+ *    servidor exigiria lib de QR — fica como alternativa futura. */
+function crc16Ccitt(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let b = 0; b < 8; b++)
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc &= 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+/* Parse TLV estrito: devolve [{id, value, start, end}] ou null. */
+function parseTlv(str) {
+  const fields = [];
+  let i = 0;
+  while (i < str.length) {
+    if (i + 4 > str.length) return null;
+    const id = str.slice(i, i + 2), lenStr = str.slice(i + 2, i + 4);
+    if (!/^\d{2}$/.test(id) || !/^\d{2}$/.test(lenStr)) return null;
+    const len = Number(lenStr);
+    if (i + 4 + len > str.length) return null;
+    fields.push({ id, value: str.slice(i + 4, i + 4 + len),
+      start: i, end: i + 4 + len });
+    i += 4 + len;
+  }
+  return fields.length ? fields : null;
+}
+function ensurePixAmount(qrCode, amountCents) {
+  if (typeof qrCode !== 'string' || !qrCode.startsWith('000201') ||
+      !Number.isInteger(amountCents) || amountCents <= 0)
+    return qrCode;
+  const fields = parseTlv(qrCode);
+  if (!fields) return qrCode;
+  const crcField = fields[fields.length - 1];
+  if (crcField.id !== '63' || crcField.value.length !== 4) return qrCode;
+  /* CRC válido é pré-condição: payload adulterado/quebrado não se mexe */
+  if (crc16Ccitt(qrCode.slice(0, crcField.start) + '6304') !==
+      crcField.value.toUpperCase())
+    return qrCode;
+  if (fields.some(f => f.id === '54')) return qrCode; // já tem valor
+  /* acha o template Pix (26–51, GUI br.gov.bcb.pix) */
+  let isDynamic = false, isStatic = false;
+  for (const f of fields) {
+    const n = Number(f.id);
+    if (n < 26 || n > 51) continue;
+    const subs = parseTlv(f.value);
+    if (!subs) continue;
+    const gui = subs.find(s => s.id === '00');
+    if (!gui || gui.value.toLowerCase() !== 'br.gov.bcb.pix') continue;
+    if (subs.some(s => s.id === '25')) isDynamic = true;  // location
+    if (subs.some(s => s.id === '01')) isStatic = true;   // chave
+  }
+  if (isDynamic || !isStatic) return qrCode;
+  const amount = (amountCents / 100).toFixed(2);
+  const tlv54 = '54' + String(amount.length).padStart(2, '0') + amount;
+  /* insere mantendo a ordem crescente de IDs, antes do CRC */
+  const before = fields.find(f => f.id !== '63' && Number(f.id) > 54);
+  const cut = before ? before.start : crcField.start;
+  const body = qrCode.slice(0, cut) + tlv54 +
+    qrCode.slice(cut, crcField.start) + '6304';
+  return body + crc16Ccitt(body);
+}
+/* Classifica o payload: 'dynamic' (location 26-25), 'static' (chave
+ * 26-01) ou null (não é BR Code Pix íntegro). */
+function pixPayloadKind(qrCode) {
+  if (typeof qrCode !== 'string' || !qrCode.startsWith('000201'))
+    return null;
+  const fields = parseTlv(qrCode);
+  if (!fields) return null;
+  const crcField = fields[fields.length - 1];
+  if (crcField.id !== '63' || crcField.value.length !== 4 ||
+      crc16Ccitt(qrCode.slice(0, crcField.start) + '6304') !==
+        crcField.value.toUpperCase())
+    return null;
+  let kind = null;
+  for (const f of fields) {
+    const n = Number(f.id);
+    if (n < 26 || n > 51) continue;
+    const subs = parseTlv(f.value);
+    if (!subs) continue;
+    const gui = subs.find(x => x.id === '00');
+    if (!gui || gui.value.toLowerCase() !== 'br.gov.bcb.pix') continue;
+    if (subs.some(x => x.id === '25')) return 'dynamic';
+    if (subs.some(x => x.id === '01')) kind = 'static';
+  }
+  return kind;
+}
+/* Decide o que pode ser exibido ao jogador. */
+function normalizePixQr(qrCode, qrCodeBase64, amountCents) {
+  const kind = pixPayloadKind(qrCode);
+  if (!kind)
+    return { qrCode: null, qrCodeBase64: qrCodeBase64 || null, kind: null };
+  const fixed = ensurePixAmount(qrCode, amountCents);
+  if (fixed !== qrCode)
+    /* copia-e-cola ganhou o valor; a imagem antiga (sem valor)
+     * divergiria dele, então ela sai de cena */
+    return { qrCode: fixed, qrCodeBase64: null, kind };
+  return { qrCode, qrCodeBase64: qrCodeBase64 || null, kind };
+}
+
+/* Extrai QR da resposta sem confiar cegamente num campo: a doc só
+ * documenta transactions[].pix.qrCode/qrCodeBase64/endToEndId, e o
+ * exemplo oficial traz pix.qrCode como BR Code dinâmico. Na prática
+ * já vimos qrCode vir como token curto de carteira (32 chars, não
+ * EMV). Então: prefere a transação paymentType PIX e, entre os
+ * campos plausíveis, o primeiro que for BR Code Pix íntegro. */
+function extractPixQr(j) {
+  const root = (j && j.data && typeof j.data === 'object') ? j.data : (j || {});
+  const txs = Array.isArray(root.transactions) ? root.transactions : [];
+  const tx = txs.find(t => t && String(t.paymentType).toUpperCase() === 'PIX') ||
+    txs[0] || {};
+  const pix = tx.pix || root.pix || {};
+  const candidates = [pix.qrCode, pix.payload, pix.emvCode, pix.copyPaste,
+    pix.copiaECola, pix.qr_code, root.qrCode, root.payload, root.emvCode]
+    .filter(v => typeof v === 'string' && v);
+  const qrCode = candidates.find(v => pixPayloadKind(v)) ||
+    candidates[0] || null;
+  const qrCodeBase64 = pix.qrCodeBase64 || pix.qr_code_base64 ||
+    root.qrCodeBase64 || null;
+  return { qrCode, qrCodeBase64, tx,
+    diag: { paymentType: tx.paymentType || null,
+      pixKeys: Object.keys(pix),
+      candidateLengths: candidates.map(v => v.length),
+      hasBase64: !!qrCodeBase64 } };
+}
+
 /* Cria a cobrança Pix. Devolve QR (imagem base64 quando o PicPay manda)
  * + copia-e-cola. merchantChargeId é o nosso identificador único da
  * cobrança (volta no webhook). */
@@ -149,11 +293,13 @@ async function createPixCharge({ merchantChargeId, amountCents, buyer, descripti
   if (r.status < 200 || r.status >= 300 || !r.json)
     throw new Error('picpay_charge_failed_' + r.status);
   const j = r.json;
-  const tx = (Array.isArray(j.transactions) && j.transactions[0]) || {};
-  const pix = tx.pix || j.pix || {};
-  const qrCode = pix.qrCode || pix.qr_code || j.qrCode || null;         // copia-e-cola
-  const qrCodeBase64 = pix.qrCodeBase64 || pix.qr_code_base64 ||
-    j.qrCodeBase64 || null;                                             // imagem do QR
+  const extracted = extractPixQr(j);
+  const tx = extracted.tx;
+  const { qrCode, qrCodeBase64, kind } = normalizePixQr(
+    extracted.qrCode, extracted.qrCodeBase64, amountCents);
+  if (!kind)
+    /* diagnóstico sem valores: só nomes de campo e tamanhos */
+    console.error('[shop] PicPay devolveu qrCode nao-EMV', extracted.diag);
   if (!qrCode && !qrCodeBase64) throw new Error('picpay_charge_no_qr');
   return {
     providerTxId: j.id || tx.transactionId || tx.id || null,
@@ -190,4 +336,6 @@ function parseWebhook(body) {
 
 module.exports = { PACKAGES, packageById, enabled, validateBuyer, validCpf,
   createPixCharge, validWebhookToken, parseWebhook,
+  ensurePixAmount, pixPayloadKind, normalizePixQr, extractPixQr,
+  _crc16Ccitt: crc16Ccitt,
   _resetTokenCache: () => { tokenCache = { value: null, exp: 0 }; } };

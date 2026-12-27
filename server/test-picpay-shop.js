@@ -13,6 +13,76 @@ const ok = (name, cond, extra = '') => { cond ? pass++ : fail++;
   console.log((cond ? 'PASS' : 'FAIL'), name, extra); };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+/* ---- unit: BR Code do copia-e-cola (valor embutido / inválido) ---- */
+const picpayUnit = require('./picpay');
+const crc16Test = (str) => { let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) { crc ^= str.charCodeAt(i) << 8;
+    for (let b = 0; b < 8; b++)
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc &= 0xFFFF; }
+  return crc.toString(16).toUpperCase().padStart(4, '0'); };
+const withCrc = (body) => body + '6304' + crc16Test(body + '6304');
+const crcOk = (payload) =>
+  crc16Test(payload.slice(0, -4)) === payload.slice(-4);
+/* exemplo estático do manual do BCB: chave, sem campo 54 */
+const STATIC_NO_AMOUNT =
+  '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000' +
+  '5204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D';
+const STATIC_WITH_AMOUNT = withCrc(
+  '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000' +
+  '520400005303986540510.005802BR5913Fulano de Tal6008BRASILIA62070503***');
+/* dinâmico: location 26-25, sem 54 (valor vem do payload da URL) */
+const DYNAMIC_NO_AMOUNT = withCrc(
+  '00020101021226810014br.gov.bcb.pix' +
+  '2559qr-code.picpay.com/pix/d4700523-263b-4103-8a4c-ccfe2a80d03d' +
+  '5204000053039865802BR5907EMPRESA6003Itu62070503***');
+{
+  const fixed = picpayUnit.ensurePixAmount(STATIC_NO_AMOUNT, 299);
+  ok('estatico sem valor: insere 54042.99 com CRC valido',
+    fixed.includes('530398654042.995802BR') && crcOk(fixed) &&
+    picpayUnit.pixPayloadKind(fixed) === 'static');
+  ok('estatico ja com valor: inalterado',
+    picpayUnit.ensurePixAmount(STATIC_WITH_AMOUNT, 299) ===
+      STATIC_WITH_AMOUNT);
+  ok('dinamico com location: nunca altera (54 seria ignorado)',
+    picpayUnit.ensurePixAmount(DYNAMIC_NO_AMOUNT, 299) ===
+      DYNAMIC_NO_AMOUNT &&
+    picpayUnit.pixPayloadKind(DYNAMIC_NO_AMOUNT) === 'dynamic');
+  ok('nao-EMV (token/URL): ensure nao mexe, kind null',
+    picpayUnit.ensurePixAmount('token-carteira-123', 299) ===
+      'token-carteira-123' &&
+    picpayUnit.pixPayloadKind('token-carteira-123') === null);
+  const truncated = STATIC_NO_AMOUNT.slice(0, -12);
+  ok('truncado/CRC quebrado: kind null',
+    picpayUnit.pixPayloadKind(truncated) === null);
+  const n1 = picpayUnit.normalizePixQr('token-carteira-123', 'aGVsbG8=', 299);
+  ok('copia-e-cola invalido com imagem: texto suprimido, imagem fica',
+    n1.qrCode === null && n1.qrCodeBase64 === 'aGVsbG8=');
+  const n2 = picpayUnit.normalizePixQr(truncated, null, 299);
+  ok('copia-e-cola invalido sem imagem: nada utilizavel',
+    n2.qrCode === null && n2.qrCodeBase64 === null);
+  const n3 = picpayUnit.normalizePixQr(STATIC_NO_AMOUNT, 'aGVsbG8=', 899);
+  ok('estatico corrigido: imagem antiga sem valor sai de cena',
+    n3.qrCode.includes('54048.99') && n3.qrCodeBase64 === null);
+  const n4 = picpayUnit.normalizePixQr(DYNAMIC_NO_AMOUNT, 'aGVsbG8=', 299);
+  ok('dinamico valido: texto e imagem intactos',
+    n4.qrCode === DYNAMIC_NO_AMOUNT && n4.qrCodeBase64 === 'aGVsbG8=');
+  const TOKEN32 = 'AbC123xYz9QwErTyUiOpAsDfGhJkLzXc'; // 32 chars, nao-EMV
+  const e1 = picpayUnit.extractPixQr({ transactions: [
+    { paymentType: 'WALLET', wallet: { qrCode: TOKEN32 } },
+    { paymentType: 'PIX', pix: { qrCode: TOKEN32,
+      payload: DYNAMIC_NO_AMOUNT, qrCodeBase64: 'aGVsbG8=' } }] });
+  ok('extract: prefere transacao PIX e campo EMV valido',
+    e1.qrCode === DYNAMIC_NO_AMOUNT && e1.qrCodeBase64 === 'aGVsbG8=');
+  const e2 = picpayUnit.extractPixQr({ transactions: [
+    { paymentType: 'PIX', pix: { qrCode: TOKEN32,
+      qrCodeBase64: 'aGVsbG8=' } }] });
+  const n5 = picpayUnit.normalizePixQr(e2.qrCode, e2.qrCodeBase64, 299);
+  ok('extract+normalize: token 32 chars nao vira copia-e-cola',
+    e2.qrCode === TOKEN32 && n5.qrCode === null &&
+    n5.qrCodeBase64 === 'aGVsbG8=' && e2.diag.candidateLengths[0] === 32);
+}
+
 /* ---- mock PicPay + mock Google tokeninfo ---- */
 const picpayCalls = [];
 const mock = http.createServer((req, res) => {
@@ -38,7 +108,7 @@ const mock = http.createServer((req, res) => {
         merchantChargeId: body.merchantChargeId,
         transactions: [{ paymentType: 'PIX', amount: body.transactions[0].amount,
           transactionStatus: 'PENDING',
-          pix: { qrCode: '000201copia-e-cola-mock', qrCodeBase64: 'aGVsbG8=' } }] });
+          pix: { qrCode: STATIC_NO_AMOUNT, qrCodeBase64: 'aGVsbG8=' } }] });
     }
     return json(404, {});
   });
@@ -74,8 +144,8 @@ const mock = http.createServer((req, res) => {
   let r = await req('GET', '/shop/gems');
   ok('catalogo com 3 pacotes placeholder', r.code === 200 &&
     r.json.packages.length === 3 && r.json.packages[0].gems === 100 &&
-    r.json.packages[0].amountCents === 499 &&
-    r.json.packages[2].amountCents === 3999);
+    r.json.packages[0].amountCents === 299 &&
+    r.json.packages[2].amountCents === 1799);
   ok('sem credenciais: loja desligada com aviso', r.json.enabled === false &&
     /não ligada/.test(r.json.notice || ''));
   r = await req('GET', '/health');
@@ -111,17 +181,20 @@ const mock = http.createServer((req, res) => {
     r.json.balance === 0 && r.json.canBuy === true);
 
   r = await req('POST', '/shop/gems/order',
-    { packageId: 'gems550', buyer: { ...buyer, document: '111.111.111-11' },
+    { packageId: 'gems350', buyer: { ...buyer, document: '111.111.111-11' },
       idempotencyKey: 'compra-1' }, token);
   ok('CPF invalido recusado antes do PicPay', r.code === 400 &&
     r.json.error === 'invalid_buyer_document' && picpayCalls.length === 0);
 
   r = await req('POST', '/shop/gems/order',
-    { packageId: 'gems550', buyer, idempotencyKey: 'compra-1' }, token);
+    { packageId: 'gems350', buyer, idempotencyKey: 'compra-1' }, token);
   const order = r.json.order;
   ok('cobrança criada com QR e copia-e-cola', r.code === 201 &&
-    order.status === 'pending' && order.gems === 550 &&
-    order.amountCents === 1999 && !!order.qrCode && !!order.qrCodeBase64);
+    order.status === 'pending' && order.gems === 350 &&
+    order.amountCents === 899 && !!order.qrCode);
+  ok('copia-e-cola estatico sai com valor 8.99 e CRC valido',
+    order.qrCode.includes('54048.99') && crcOk(order.qrCode) &&
+    order.qrCodeBase64 === null);
   const oauth = picpayCalls.find(c => c.url === '/oauth2/token');
   const charge = picpayCalls.find(c => c.url === '/charge/pix');
   ok('OAuth client_credentials no servidor', !!oauth &&
@@ -129,13 +202,13 @@ const mock = http.createServer((req, res) => {
   ok('cobrança GATEWAY Pix com dados do comprador', !!charge &&
     charge.body.paymentSource === 'GATEWAY' &&
     charge.body.transactions[0].paymentType === 'PIX' &&
-    charge.body.transactions[0].amount === 1999 &&
+    charge.body.transactions[0].amount === 899 &&
     charge.body.customer.document === '52998224725' &&
     charge.body.customer.phone.areaCode === '11');
   const merchantChargeId = charge.body.merchantChargeId;
 
   r = await req('POST', '/shop/gems/order',
-    { packageId: 'gems550', buyer, idempotencyKey: 'compra-1' }, token);
+    { packageId: 'gems350', buyer, idempotencyKey: 'compra-1' }, token);
   ok('retry com mesma chave nao gera outra cobrança', r.code === 200 &&
     r.json.duplicated === true && r.json.order.orderId === order.orderId &&
     picpayCalls.filter(c => c.url === '/charge/pix').length === 1);
@@ -147,7 +220,7 @@ const mock = http.createServer((req, res) => {
 
   const hook = (headers, body) => req('POST', '/webhooks/picpay', body, null, headers);
   const paidBody = { data: { status: 'PAID', merchantChargeId, id: 'charge-1',
-    amount: 1999, transactions: [{ paymentType: 'PIX', amount: 1999,
+    amount: 899, transactions: [{ paymentType: 'PIX', amount: 899,
       pix: { endToEndId: 'E123' } }] } };
   r = await hook({ Authorization: 'token-errado' }, paidBody);
   ok('webhook com token errado recusado', r.code === 401);
@@ -160,32 +233,32 @@ const mock = http.createServer((req, res) => {
     { data: { status: 'PRE_AUTHORIZED', merchantChargeId } });
   ok('webhook nao-pago ignorado', r.code === 200 && r.json.ignored === 'PRE_AUTHORIZED');
   r = await hook({ Authorization: 'webhook-test-token' }, paidBody);
-  ok('webhook PAID credita 550', r.code === 200 && r.json.gems === 550 &&
+  ok('webhook PAID credita 350', r.code === 200 && r.json.gems === 350 &&
     r.json.duplicated === false);
   r = await hook({ Authorization: 'webhook-test-token' }, paidBody);
   ok('webhook repetido credita 1x so', r.code === 200 &&
-    r.json.duplicated === true && r.json.gems === 550);
+    r.json.duplicated === true && r.json.gems === 350);
   r = await req('GET', '/shop/gems/order/' + order.orderId, null, token);
-  ok('pedido pago, saldo 550, QR some', r.json.order.status === 'paid' &&
-    r.json.order.balance === 550 && r.json.order.qrCode === null);
+  ok('pedido pago, saldo 350, QR some', r.json.order.status === 'paid' &&
+    r.json.order.balance === 350 && r.json.order.qrCode === null);
 
-  /* skin premium: Lendária 600 > 550 recusa; Épica 300 compra e entrega */
+  /* skin premium: Lendária 600 > 350 recusa; Épica 300 compra e entrega */
   r = await req('POST', '/shop/skin', { charId: 'rafa', skinIdx: 4 }, token);
   ok('sem gemas pra lendaria: 402', r.code === 402 &&
     r.json.error === 'insufficient_gems' && r.json.priceGems === 600);
   r = await req('POST', '/shop/skin', { charId: 'rafa', skinIdx: 3 }, token);
   ok('epica comprada com gemas e entregue', r.code === 200 &&
-    r.json.gems === 250 &&
+    r.json.gems === 50 &&
     r.json.progress.profile.owned.rafa.includes(3) &&
     r.json.progress.profile.equipped.rafa === 3);
   r = await req('POST', '/shop/skin', { charId: 'rafa', skinIdx: 3 }, token);
   ok('comprar de novo nao cobra', r.code === 200 && r.json.alreadyOwned === true &&
-    r.json.gems === 250);
+    r.json.gems === 50);
   /* sync velho do aparelho nao apaga a skin comprada */
   await req('PUT', '/me/progress',
     { progress: { profile: { gold: 999, owned: {}, equipped: {}, unlocked: [] } } }, token);
   r = await req('GET', '/me', null, token);
-  ok('sync antigo nao apaga skin premium', r.json.gems === 250 &&
+  ok('sync antigo nao apaga skin premium', r.json.gems === 50 &&
     r.json.progress.profile.owned.rafa.includes(3));
 
   console.log(`\n${pass} passaram, ${fail} falharam`);
