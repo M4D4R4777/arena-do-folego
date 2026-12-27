@@ -12,6 +12,8 @@ const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const https = require('https');
+const store = require('./store');
 
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1'; // local por padrão; não expõe nada
@@ -20,6 +22,11 @@ const HEARTBEAT_MS = 15000;         // ping do servidor
 const TIMEOUT_MS = 40000;           // sem sinal de vida -> desconecta
 const RECONNECT_MS = 60000;         // janela para voltar para a mesma vaga
 const TEAM_SIZE = 3;                // 3v3
+const BOT_FILL_MS = Number(process.env.BOT_FILL_MS || 20000); // espera antes de completar com bots
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || ''; // definido pelo Daniel; sem isso, Google fica desligado
+const conns = new Set();            // presença: conexões WS vivas
+const waitQueue = [];               // sala de espera: {conn, account, character, joinedAt, mode}
+let queueTimer = null;
 
 // ---------------------------------------------------------------- estado
 const rooms = new Map();      // code -> room
@@ -53,7 +60,7 @@ function publicPlayer(p) {
   return {
     playerId: p.playerId, name: p.name, team: p.team, slot: p.slot,
     character: p.character, ready: p.ready, connected: !!p.conn,
-    rating: p.rating,
+    rating: p.rating, isBot: !!p.isBot,
   };
 }
 function roomState(room) {
@@ -170,6 +177,59 @@ function tryRankedMatchmaking() {
   }
 }
 
+
+// ------------------------------------------------- sala de espera / fila
+const BOT_NAMES = ['Sentinela','Guardião','Vigia','Escudo','Lança','Arco','Muralha','Flecha'];
+const BOT_CHARS = ['voltaje','vibora','berserk','astra','falcao','medusa'];
+function onlineCount() { return conns.size; }
+function queueStatus(entry) {
+  const waited = Math.floor((Date.now() - entry.joinedAt) / 1000);
+  return { type: 'queue_status', mode: entry.mode, online: onlineCount(),
+    inQueue: waitQueue.length, needed: TEAM_SIZE * 2,
+    position: waitQueue.indexOf(entry) + 1, waitedSec: waited,
+    botsInSec: Math.max(0, Math.ceil(BOT_FILL_MS / 1000) - waited),
+    serverTime: Date.now() };
+}
+function broadcastQueue() { for (const e of waitQueue) if (e.conn.alive) e.conn.send(queueStatus(e)); }
+function removeFromWaitQueue(conn) {
+  const i = waitQueue.findIndex(e => e.conn === conn);
+  if (i >= 0) { waitQueue.splice(i, 1); broadcastQueue(); }
+}
+function startQueuedMatch() {
+  const humans = waitQueue.splice(0, TEAM_SIZE * 2);
+  if (!humans.length) return;
+  const room = newRoom(humans[0].mode === 'ranked' ? 'ranked' : 'custom');
+  humans.forEach((e, i) => joinRoom(e.conn, room, {
+    name: e.account ? e.account.name : e.name,
+    team: i % 2 === 0 ? 'blue' : 'red', character: e.character, rating: e.rating || 0 }));
+  // completa com bots calmos: perfil 'steady' = acompanha onda, defende,
+  // recua com vida baixa, sem mergulhar em torre (lógica no cliente/servidor de jogo)
+  let bi = 0;
+  for (const team of ['blue', 'red']) {
+    while (freeSlot(room, team) >= 0) {
+      const bot = { playerId: makeId('bot_'), token: null, name: BOT_NAMES[bi % BOT_NAMES.length] + ' (bot)',
+        team, slot: freeSlot(room, team), character: BOT_CHARS[bi % BOT_CHARS.length],
+        ready: true, rating: 0, conn: null, isBot: true, botProfile: 'steady',
+        lastState: null, lastInput: null, disconnectedAt: null };
+      room.players.set(bot.playerId, bot); bi++;
+    }
+  }
+  broadcast(room, { type: 'match_found', roomCode: room.code, mode: room.mode,
+    humans: humans.length, bots: bi, room: roomState(room) });
+  startMatch(room);
+  broadcastQueue();
+}
+function armQueueTimer() {
+  if (queueTimer || !waitQueue.length) return;
+  queueTimer = setInterval(() => {
+    broadcastQueue();
+    if (!waitQueue.length) { clearInterval(queueTimer); queueTimer = null; return; }
+    if (waitQueue.length >= TEAM_SIZE * 2 ||
+        Date.now() - waitQueue[0].joinedAt >= BOT_FILL_MS) startQueuedMatch();
+  }, 1000);
+  queueTimer.unref();
+}
+
 // ------------------------------------------------------- WebSocket mínimo
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 
@@ -182,6 +242,7 @@ class Conn {
     this.fragments = [];
     this.playerId = null;
     this.roomCode = null;
+    conns.add(this);
     socket.on('data', (chunk) => this.onData(chunk));
     socket.on('close', () => this.onClose());
     socket.on('error', () => this.onClose());
@@ -267,6 +328,8 @@ class Conn {
   onClose() {
     if (!this.alive) return;
     this.alive = false;
+    conns.delete(this);
+    removeFromWaitQueue(this);
     // sai da fila ranqueada
     const qi = rankedQueue.findIndex(e => e.conn === this);
     if (qi >= 0) rankedQueue.splice(qi, 1);
@@ -393,34 +456,123 @@ function handleMessage(conn, msg) {
       if (i >= 0) rankedQueue.splice(i, 1);
       return conn.send({ type: 'left_queue' });
     }
+
+    case 'auth': { // {token} -> identifica a conexão (presença com nome)
+      const acc = store.byToken(msg.token);
+      if (!acc) return conn.send({ type: 'error', error: 'invalid_token' });
+      conn.account = acc;
+      return conn.send({ type: 'authed', account: store.publicAccount(acc), online: onlineCount() });
+    }
+    case 'status':
+      return conn.send({ type: 'status', online: onlineCount(), inQueue: waitQueue.length,
+        rooms: rooms.size, serverTime: Date.now() });
+    case 'join_queue': { // sala de espera com segundos + bots ao completar o tempo
+      if (waitQueue.some(e => e.conn === conn)) return conn.send({ type: 'error', error: 'already_in_queue' });
+      const entry = { conn, account: conn.account || null,
+        name: String(msg.name || 'Jogador').slice(0, 24),
+        character: msg.character || null, rating: Number(msg.rating) || 0,
+        mode: msg.mode === 'ranked' ? 'ranked' : 'custom', joinedAt: Date.now() };
+      waitQueue.push(entry); armQueueTimer(); broadcastQueue();
+      if (waitQueue.length >= TEAM_SIZE * 2) startQueuedMatch();
+      return;
+    }
+    case 'leave_queue':
+      removeFromWaitQueue(conn);
+      return conn.send({ type: 'left_queue' });
     default:
       return conn.send({ type: 'error', error: 'unknown_type', got: msg.type ?? null });
   }
 }
 
 // ------------------------------------------------------------------ HTTP
+function verifyGoogleIdToken(idToken) {
+  // Sem dependências: confere o token no endpoint oficial do Google e o
+  // público (aud) precisa ser o client ID do Daniel. Chave secreta nenhuma aqui:
+  // client ID é público; segredo de pagamento fica fora deste arquivo/servidor de jogo.
+  return new Promise((resolve) => {
+    if (!GOOGLE_CLIENT_ID) return resolve({ error: 'google_not_configured' });
+    https.get('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken || ''), (r) => {
+      let data = ''; r.on('data', c => data += c);
+      r.on('end', () => {
+        try {
+          const j = JSON.parse(data);
+          if (r.statusCode !== 200 || j.aud !== GOOGLE_CLIENT_ID || !j.sub) return resolve({ error: 'invalid_google_token' });
+          resolve({ sub: j.sub, email: j.email || null, name: j.name || null });
+        } catch { resolve({ error: 'invalid_google_token' }); }
+      });
+    }).on('error', () => resolve({ error: 'google_unreachable' }));
+  });
+}
 const server = http.createServer((req, res) => {
   const sendJson = (code, obj) => {
-    res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS' });
     res.end(JSON.stringify(obj));
   };
-  if (req.url === '/health') {
-    return sendJson(200, {
-      ok: true, service: 'arena-do-folego-online', rooms: rooms.size,
-      rankedQueue: rankedQueue.length, serverTime: Date.now(),
-    });
-  }
-  if (req.url === '/version.json') {
-    // Manifest que o APK futuro (casca fina) consulta para se atualizar.
-    const file = path.join(__dirname, 'version.json');
-    fs.readFile(file, 'utf8', (err, data) => {
-      if (err) return sendJson(404, { error: 'no_manifest' });
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(data);
-    });
-    return;
-  }
-  return sendJson(404, { error: 'not_found', hint: 'WebSocket em /ws, saúde em /health' });
+  if (req.method === 'OPTIONS') return sendJson(204, {});
+  const url = new URL(req.url, 'http://x');
+  const body = () => new Promise((resolve) => {
+    let d = ''; req.on('data', c => { d += c; if (d.length > 300000) req.destroy(); });
+    req.on('end', () => { try { resolve(JSON.parse(d || '{}')); } catch { resolve(null); } });
+  });
+  const authAcc = () => store.byToken((req.headers.authorization || '').replace(/^Bearer\s+/i, ''));
+
+  (async () => {
+    if (url.pathname === '/health' || url.pathname === '/status') {
+      return sendJson(200, { ok: true, service: 'arena-do-folego-online', rooms: rooms.size,
+        online: onlineCount(), inQueue: waitQueue.length, rankedQueue: rankedQueue.length,
+        googleLogin: !!GOOGLE_CLIENT_ID, termsVersion: store.TERMS_VERSION, serverTime: Date.now() });
+    }
+    if (url.pathname === '/terms') {
+      return sendJson(200, { version: store.TERMS_VERSION,
+        summary: 'Respeito entre jogadores, nada de trapaça, nome apropriado, compra de gemas só logado. Texto completo no plano-login-online.md.' });
+    }
+    if (url.pathname === '/version.json') {
+      const file = path.join(__dirname, 'version.json');
+      return fs.readFile(file, 'utf8', (err, data) => {
+        if (err) return sendJson(404, { error: 'no_manifest' });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(data);
+      });
+    }
+    if (req.method === 'POST' && url.pathname === '/auth/guest') {
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const r = store.createAccount({ name: b.name, kind: 'guest', termsAccepted: !!b.termsAccepted });
+      return sendJson(r.error ? 400 : 201, r);
+    }
+    if (req.method === 'POST' && url.pathname === '/auth/google') {
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const g = await verifyGoogleIdToken(b.idToken);
+      if (g.error) return sendJson(g.error === 'google_not_configured' ? 501 : 401, g);
+      const guest = b.guestToken ? store.byToken(b.guestToken) : null;
+      if (guest) { // migrar visitante -> Google (com confirmação se já existir conta)
+        const r = store.linkGoogle(guest, g.sub, { keepGuest: !!b.keepGuest });
+        if (r.error) return sendJson(409, r);
+        return sendJson(200, { ...r, token: store.rotateToken(store.byToken(b.guestToken) || guest) });
+      }
+      const existing = Object.values(store._db().accounts).find(a => a.googleSub === g.sub);
+      if (existing) return sendJson(200, { account: store.publicAccount(existing), token: store.rotateToken(existing) });
+      const r = store.createAccount({ name: b.name, kind: 'google', googleSub: g.sub, termsAccepted: !!b.termsAccepted });
+      return sendJson(r.error ? 400 : 201, r);
+    }
+    if (url.pathname === '/me' && req.method === 'GET') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      return sendJson(200, { account: store.publicAccount(a), progress: a.progress, gems: a.gems });
+    }
+    if (url.pathname === '/me/progress' && req.method === 'PUT') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const r = store.setProgress(a, b.progress);
+      return sendJson(r.error ? 400 : 200, r);
+    }
+    if (url.pathname.startsWith('/shop/')) { // compra só logado; Pix entra depois
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'login_required_to_buy' });
+      if (a.kind === 'guest') return sendJson(403, { error: 'google_login_required_to_buy',
+        hint: 'vincule a conta Google pra não perder as gemas' });
+      return sendJson(501, { error: 'pix_not_configured_yet' });
+    }
+    return sendJson(404, { error: 'not_found', hint: 'WS em /ws, saúde em /health, login em /auth/guest' });
+  })().catch(() => sendJson(500, { error: 'internal' }));
 });
 
 server.on('upgrade', (req, socket) => {
@@ -458,4 +610,4 @@ if (require.main === module) {
     console.log(`Arena do Fôlego online (base) em http://${HOST}:${PORT}  ws://${HOST}:${PORT}/ws`);
   });
 }
-module.exports = { server, rooms, rankedQueue };
+module.exports = { server, rooms, rankedQueue, waitQueue, conns, store };
