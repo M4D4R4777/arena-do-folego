@@ -565,6 +565,56 @@ const server = http.createServer((req, res) => {
       const r = store.setProgress(a, b.progress);
       return sendJson(r.error ? 400 : 200, r);
     }
+    // ---------------- amigos / grupo ----------------
+    const onlineIds = () => new Set([...conns].filter(c => c.account).map(c => c.account.id));
+    if (url.pathname === '/players/search' && req.method === 'GET') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      const found = store.searchPlayer(url.searchParams.get('q'));
+      if (!found) return sendJson(404, { error: 'player_not_found',
+        hint: 'busca é pelo nome exato ou pelo ID do perfil (acc_...)' });
+      return sendJson(200, { player: { ...store.publicPlayer(found, onlineIds()),
+        state: store.friendState(a, found) } });
+    }
+    if (url.pathname === '/friends' && req.method === 'GET') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      return sendJson(200, store.friendsOf(a, onlineIds()));
+    }
+    if (req.method === 'POST' && url.pathname.startsWith('/friends/')) {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const target = b.accountId ? store.byId(b.accountId) : store.searchPlayer(b.name);
+      if (!target) return sendJson(404, { error: 'player_not_found' });
+      const action = url.pathname.slice('/friends/'.length);
+      const r = action === 'request' ? store.requestFriend(a, target)
+        : action === 'accept' ? store.acceptFriend(a, target)
+        : action === 'decline' ? store.declineFriend(a, target)
+        : action === 'remove' ? store.removeFriend(a, target)
+        : { error: 'unknown_action' };
+      if (r.error) return sendJson(400, r);
+      // avisa o outro lado na hora, se estiver conectado
+      for (const c of conns) if (c.account && c.account.id === target.id) {
+        c.send({ type: 'friend_update', action, from: store.publicPlayer(a, onlineIds()) });
+      }
+      return sendJson(200, { ...r, player: { ...store.publicPlayer(target, onlineIds()),
+        state: store.friendState(a, target) } });
+    }
+    if (req.method === 'POST' && url.pathname === '/party/invite') {
+      const a = authAcc(); if (!a) return sendJson(401, { error: 'invalid_token' });
+      const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });
+      const target = store.byId(b.accountId);
+      if (!target) return sendJson(404, { error: 'player_not_found' });
+      if (store.friendState(a, target) !== 'friends')
+        return sendJson(403, { error: 'not_friends' });
+      const roomCode = String(b.roomCode || '').toUpperCase();
+      if (!rooms.has(roomCode)) return sendJson(404, { error: 'room_not_found' });
+      let delivered = false;
+      for (const c of conns) if (c.account && c.account.id === target.id) {
+        c.send({ type: 'party_invite', from: store.publicPlayer(a, onlineIds()), roomCode });
+        delivered = true;
+      }
+      if (!delivered) return sendJson(404, { error: 'friend_offline' });
+      return sendJson(200, { ok: true, delivered: true });
+    }
     if (url.pathname.startsWith('/shop/')) { // compra só logado; Pix entra depois
       const a = authAcc(); if (!a) return sendJson(401, { error: 'login_required_to_buy' });
       if (a.kind === 'guest') return sendJson(403, { error: 'google_login_required_to_buy',
