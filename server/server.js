@@ -15,6 +15,7 @@ const path = require('path');
 const https = require('https');
 const store = require('./store');
 const picpay = require('./picpay');
+const duel = require('./duel');
 
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '127.0.0.1'; // local por padrão; não expõe nada
@@ -91,6 +92,10 @@ function redeemRateFail(key, map = redeemAttempts) {
 }
 const conns = new Set();            // presença: conexões WS vivas
 const waitQueue = [];               // sala de espera: {conn, account, character, joinedAt, mode}
+const duelQueue = [];               // fila 1v1 online: {conn, account, pick, joinedAt}
+const duelChallenges = new Map();   // challengeId -> {from, to, pick, conn, timer}
+const duels = new Map();            // matchId -> partida 1v1 online
+const duelByAccount = new Map();    // accountId -> matchId (uma vaga por conta)
 let queueTimer = null;
 
 // ---------------------------------------------------------------- estado
@@ -252,6 +257,8 @@ const BOT_CHARS = ['voltaje','vibora','berserk','astra','falcao','medusa'];
  * quem estava em sala — conexão velha do lobby nunca expirava e o
  * Daniel via "2 online" sendo só ele. */
 function connStatus(c) {
+  if (duelQueue.some(e => e.conn === c)) return 'queue';
+  if (c.account && duelByAccount.has(c.account.id)) return 'playing';
   if (waitQueue.some(e => e.conn === c)) return 'queue';
   const room = c.roomCode ? rooms.get(c.roomCode) : null;
   if (room && c.playerId && room.players.has(c.playerId))
@@ -336,6 +343,232 @@ function armQueueTimer() {
         Date.now() - waitQueue[0].joinedAt >= BOT_FILL_MS) startQueuedMatch();
   }, 1000);
   queueTimer.unref();
+}
+
+
+// ------------------------------------------------- 1v1 online (duelo)
+/* Servidor autoritativo: simulação em duel.js a 20 ticks/s.
+ * Só conta Google (mesmo padrão de compra/resgate: ouro na conta).
+ * Sem bot: fila espera oponente humano ou cancela. Queda pausa a
+ * luta por 30s; voltou, retoma com contagem; não voltou, abandono. */
+const DUEL_PAUSE_MS = () => Number(process.env.DUEL_PAUSE_MS || 30000);
+const DUEL_COUNTDOWN_MS = () => Number(process.env.DUEL_COUNTDOWN_MS || 1500);
+const DUEL_RESUME_MS = () => Number(process.env.DUEL_RESUME_MS || 3000);
+let duelQueueTimer = null;
+
+function duelError(conn, error, hint) {
+  conn.send({ type: 'duel_error', error, hint: hint || null });
+}
+function duelAccount(conn) {
+  if (!conn.account) {
+    duelError(conn, 'duel_login_required',
+      'Entra na sua conta pra jogar o 1v1 online.');
+    return null;
+  }
+  if (conn.account.kind === 'guest') {
+    duelError(conn, 'duel_google_required',
+      'O 1v1 online vale ouro na conta, então é só com Google — vincula sua conta pra não perder nada. Contra bot continua liberado.');
+    return null;
+  }
+  return conn.account;
+}
+function connsOfAccount(accountId) {
+  return [...conns].filter(c => c.alive && c.account &&
+    c.account.id === accountId);
+}
+function removeFromDuelQueue(conn) {
+  const i = duelQueue.findIndex(e => e.conn === conn);
+  if (i >= 0) duelQueue.splice(i, 1);
+  return i >= 0;
+}
+function duelQueueStatus(entry) {
+  return { type: 'duel_queue_status',
+    waitedSec: Math.floor((Date.now() - entry.joinedAt) / 1000),
+    inQueue: duelQueue.length, online: onlineCount(),
+    serverTime: Date.now() };
+}
+function broadcastDuelQueue() {
+  for (const e of duelQueue) if (e.conn.alive) e.conn.send(duelQueueStatus(e));
+}
+function armDuelQueueTimer() {
+  if (duelQueueTimer || !duelQueue.length) return;
+  duelQueueTimer = setInterval(() => {
+    broadcastDuelQueue();
+    if (!duelQueue.length) {
+      clearInterval(duelQueueTimer); duelQueueTimer = null;
+    }
+  }, 1000);
+  duelQueueTimer.unref();
+}
+function cancelChallengesOf(accountId, exceptId) {
+  for (const [id, ch] of [...duelChallenges]) {
+    if (id === exceptId) continue;
+    if (ch.from.id === accountId || ch.to.id === accountId) {
+      clearTimeout(ch.timer);
+      duelChallenges.delete(id);
+      for (const c of connsOfAccount(ch.from.id))
+        c.send({ type: 'duel_challenge_expired', challengeId: id });
+      for (const c of connsOfAccount(ch.to.id))
+        c.send({ type: 'duel_challenge_expired', challengeId: id });
+    }
+  }
+}
+function publicDuelPlayer(p) {
+  return { accountId: p.account.id, name: p.account.name,
+    character: p.pick.character, skin: p.pick.skin, builds: p.pick.builds };
+}
+function startDuel(entryA, entryB) {
+  const matchId = duel.newMatchId();
+  const sim = new duel.DuelSim(entryA.pick, entryB.pick, {
+    killsToWin: Number(process.env.DUEL_KILLS_TO_WIN || 5),
+    timeSec: Number(process.env.DUEL_TIME_SEC || 180),
+  });
+  const match = {
+    id: matchId, sim, phase: 'countdown', tick: 0,
+    countdownEndsAt: Date.now() + DUEL_COUNTDOWN_MS(),
+    pauseEndsAt: 0, resumeEndsAt: 0, disconnected: new Set(),
+    players: [entryA, entryB].map((e, side) => ({
+      account: e.account, conn: e.conn, pick: e.pick, side,
+      ack: 0, lastSeq: 0, inputTimes: [], rematch: false,
+    })),
+    timer: null, cleanupTimer: null, goldCredited: false,
+  };
+  duels.set(matchId, match);
+  for (const p of match.players) {
+    duelByAccount.set(p.account.id, matchId);
+    cancelChallengesOf(p.account.id);
+    p.conn.send({ type: 'duel_found', matchId, map: 0, side: p.side,
+      startsInMs: DUEL_COUNTDOWN_MS(), serverTime: Date.now(),
+      you: publicDuelPlayer(p),
+      opponent: publicDuelPlayer(match.players[1 - p.side]) });
+  }
+  match.timer = setInterval(() => duelTick(match), duel.TICK_MS);
+  match.timer.unref();
+  broadcastPresence();
+  return match;
+}
+function duelSnapshotMsg(match, player) {
+  const now = Date.now();
+  return { type: 'duel_snapshot', matchId: match.id, tick: match.tick,
+    serverTime: now, ack: player.ack, phase: match.phase,
+    startsInMs: match.phase === 'countdown'
+      ? Math.max(0, match.countdownEndsAt - now) : 0,
+    pauseEndsInMs: match.phase === 'paused'
+      ? Math.max(0, match.pauseEndsAt - now) : 0,
+    resumeInMs: match.phase === 'resume'
+      ? Math.max(0, match.resumeEndsAt - now) : 0,
+    ...match.sim.snapshot(),
+    events: match.pendingEvents || [] };
+}
+function sendDuelSnapshots(match) {
+  for (const p of match.players)
+    if (p.conn && p.conn.alive) p.conn.send(duelSnapshotMsg(match, p));
+  match.pendingEvents = [];
+}
+function duelTick(match) {
+  if (match.phase === 'finished') return;
+  const now = Date.now();
+  match.tick++;
+  if (match.phase === 'countdown') {
+    if (now >= match.countdownEndsAt) match.phase = 'fighting';
+    match.pendingEvents = match.sim.drainEvents();
+    return sendDuelSnapshots(match);
+  }
+  if (match.phase === 'paused') {
+    if (now >= match.pauseEndsAt) {
+      const gone = [...match.disconnected];
+      if (gone.length >= 2) return finishDuel(match, -1, 'both_abandoned');
+      if (gone.length === 1)
+        return finishDuel(match, 1 - gone[0], 'abandoned');
+      match.phase = 'resume';
+      match.resumeEndsAt = now + DUEL_RESUME_MS();
+    }
+    match.pendingEvents = match.sim.drainEvents();
+    return sendDuelSnapshots(match);
+  }
+  if (match.phase === 'resume') {
+    if (now >= match.resumeEndsAt) match.phase = 'fighting';
+    match.pendingEvents = match.sim.drainEvents();
+    return sendDuelSnapshots(match);
+  }
+  match.sim.step(duel.TICK_MS / 1000);
+  match.pendingEvents = match.sim.drainEvents();
+  sendDuelSnapshots(match);
+  if (match.sim.finished)
+    finishDuel(match, match.sim.winner, match.sim.reason);
+}
+function finishDuel(match, winner, reason) {
+  if (match.phase === 'finished') return;
+  match.phase = 'finished';
+  if (match.timer) { clearInterval(match.timer); match.timer = null; }
+  const draw = winner < 0;
+  for (const p of match.players) {
+    const f = match.sim.fighters[p.side];
+    const won = !draw && winner === p.side;
+    const gold = duel.goldForResult(f.kills, won, draw);
+    /* crédito uma vez só por matchId+conta (store.creditDuelGold) */
+    const credit = store.creditDuelGold(p.account, match.id, gold.total);
+    p.gold = gold;
+    p.balance = credit.balance;
+    if (p.conn && p.conn.alive) p.conn.send({
+      type: 'duel_end', matchId: match.id, winnerSide: winner,
+      youWon: won, draw, reason: reason || 'kills',
+      score: [match.sim.fighters[0].kills, match.sim.fighters[1].kills],
+      stats: match.players.map(q => ({
+        name: q.account.name, character: q.pick.character,
+        kills: match.sim.fighters[q.side].kills,
+        deaths: match.sim.fighters[q.side].deaths })),
+      opponentName: match.players[1 - p.side].account.name,
+      gold, balance: credit.balance, serverTime: Date.now(),
+    });
+  }
+  match.goldCredited = true;
+  /* vaga fica guardada pra revanche/reconexão curta; depois limpa */
+  match.cleanupTimer = setTimeout(() => cleanupDuel(match),
+    Number(process.env.DUEL_CLEANUP_MS || 120000));
+  match.cleanupTimer.unref();
+  broadcastPresence();
+}
+function cleanupDuel(match) {
+  if (match.timer) clearInterval(match.timer);
+  if (match.cleanupTimer) clearTimeout(match.cleanupTimer);
+  duels.delete(match.id);
+  for (const p of match.players)
+    if (duelByAccount.get(p.account.id) === match.id)
+      duelByAccount.delete(p.account.id);
+}
+function duelOnConnClose(conn) {
+  removeFromDuelQueue(conn);
+  if (!conn.account) return;
+  /* desafio pendente morre se um lado some de vez (sem outra conexão) */
+  if (!connsOfAccount(conn.account.id).length)
+    cancelChallengesOf(conn.account.id);
+  const matchId = duelByAccount.get(conn.account.id);
+  const match = matchId ? duels.get(matchId) : null;
+  if (!match || match.phase === 'finished') return;
+  const p = match.players.find(q => q.account.id === conn.account.id);
+  if (!p || p.conn !== conn) return;
+  p.conn = null;
+  match.disconnected.add(p.side);
+  if (match.phase !== 'paused') {
+    match.phase = 'paused';
+    match.pauseEndsAt = Date.now() + DUEL_PAUSE_MS();
+  }
+  const other = match.players[1 - p.side];
+  if (other.conn && other.conn.alive) other.conn.send({
+    type: 'duel_opponent_gone', matchId: match.id,
+    secondsLeft: Math.ceil((match.pauseEndsAt - Date.now()) / 1000) });
+  sendDuelSnapshots(match);
+  broadcastPresence();
+}
+function tryDuelMatchmaking() {
+  while (duelQueue.length >= 2) {
+    const a = duelQueue[0], b = duelQueue[1];
+    if (a.account.id === b.account.id) { duelQueue.splice(1, 1); continue; }
+    duelQueue.splice(0, 2);
+    startDuel(a, b);
+  }
+  broadcastDuelQueue();
 }
 
 // ------------------------------------------------------- WebSocket mínimo
@@ -441,6 +674,7 @@ class Conn {
     const wasAuthed = !!this.account;
     conns.delete(this);
     removeFromWaitQueue(this);
+    duelOnConnClose(this);
     // sai da fila ranqueada
     const qi = rankedQueue.findIndex(e => e.conn === this);
     if (qi >= 0) rankedQueue.splice(qi, 1);
@@ -569,6 +803,197 @@ function handleMessage(conn, msg) {
       return conn.send({ type: 'left_queue' });
     }
 
+
+    case 'join_duel_queue': {
+      const acc = duelAccount(conn); if (!acc) return;
+      if (duelByAccount.has(acc.id))
+        return duelError(conn, 'duel_already_in_match',
+          'Você já está num duelo. Termina ele primeiro.');
+      const pick = duel.validatePick(acc, msg);
+      if (pick.error) return duelError(conn, pick.error, pick.hint);
+      removeFromDuelQueue(conn);
+      const dup = duelQueue.findIndex(e => e.account.id === acc.id);
+      if (dup >= 0) duelQueue.splice(dup, 1);
+      cancelChallengesOf(acc.id);
+      duelQueue.push({ conn, account: acc, pick, joinedAt: Date.now() });
+      armDuelQueueTimer();
+      conn.send(duelQueueStatus(duelQueue[duelQueue.length - 1]));
+      return tryDuelMatchmaking();
+    }
+    case 'leave_duel_queue':
+      removeFromDuelQueue(conn);
+      broadcastDuelQueue();
+      return conn.send({ type: 'duel_left_queue' });
+    case 'duel_challenge': {
+      const acc = duelAccount(conn); if (!acc) return;
+      if (duelByAccount.has(acc.id))
+        return duelError(conn, 'duel_already_in_match',
+          'Você já está num duelo. Termina ele primeiro.');
+      const target = store.byId(msg.accountId);
+      if (!target || target.id === acc.id)
+        return duelError(conn, 'duel_target_not_found',
+          'Jogador não encontrado pra desafiar.');
+      if (target.kind === 'guest')
+        return duelError(conn, 'duel_google_required',
+          target.name + ' está como visitante; o 1v1 online é só com conta Google.');
+      if (duelByAccount.has(target.id))
+        return duelError(conn, 'duel_target_busy',
+          target.name + ' já está num duelo agora.');
+      const pick = duel.validatePick(acc, msg);
+      if (pick.error) return duelError(conn, pick.error, pick.hint);
+      const targetConns = connsOfAccount(target.id);
+      if (!targetConns.length)
+        return duelError(conn, 'duel_target_offline',
+          target.name + ' ficou offline.');
+      removeFromDuelQueue(conn);
+      cancelChallengesOf(acc.id);
+      const challengeId = 'chal_' + crypto.randomBytes(8).toString('hex');
+      const timer = setTimeout(() => {
+        if (duelChallenges.delete(challengeId)) {
+          conn.send({ type: 'duel_challenge_expired', challengeId });
+          for (const c of connsOfAccount(target.id))
+            c.send({ type: 'duel_challenge_expired', challengeId });
+        }
+      }, 30000);
+      timer.unref();
+      duelChallenges.set(challengeId,
+        { from: acc, to: target, pick, conn, timer });
+      conn.send({ type: 'duel_challenge_sent', challengeId,
+        to: { accountId: target.id, name: target.name } });
+      for (const c of targetConns) c.send({
+        type: 'duel_challenge_received', challengeId, expiresSec: 30,
+        from: { accountId: acc.id, name: acc.name,
+          character: pick.character } });
+      return;
+    }
+    case 'duel_accept': {
+      const acc = duelAccount(conn); if (!acc) return;
+      const ch = duelChallenges.get(String(msg.challengeId || ''));
+      if (!ch || ch.to.id !== acc.id)
+        return duelError(conn, 'duel_challenge_gone',
+          'Esse desafio já venceu ou foi cancelado.');
+      if (duelByAccount.has(acc.id) || duelByAccount.has(ch.from.id))
+        return duelError(conn, 'duel_already_in_match',
+          'Um de vocês já entrou num duelo.');
+      const pick = duel.validatePick(acc, msg);
+      if (pick.error) return duelError(conn, pick.error, pick.hint);
+      clearTimeout(ch.timer);
+      duelChallenges.delete(String(msg.challengeId));
+      removeFromDuelQueue(conn);
+      removeFromDuelQueue(ch.conn);
+      return startDuel(
+        { conn: ch.conn, account: ch.from, pick: ch.pick },
+        { conn, account: acc, pick });
+    }
+    case 'duel_decline': {
+      const ch = duelChallenges.get(String(msg.challengeId || ''));
+      if (ch && conn.account && ch.to.id === conn.account.id) {
+        clearTimeout(ch.timer);
+        duelChallenges.delete(String(msg.challengeId));
+        if (ch.conn.alive) ch.conn.send({
+          type: 'duel_challenge_declined',
+          challengeId: String(msg.challengeId),
+          by: { accountId: conn.account.id, name: conn.account.name } });
+      }
+      return;
+    }
+    case 'duel_input': {
+      if (!conn.account) return;
+      const match = duels.get(String(msg.matchId || ''));
+      if (!match || match.phase === 'finished') return;
+      const p = match.players.find(q => q.account.id === conn.account.id);
+      if (!p) return;
+      const seq = Math.round(Number(msg.seq) || 0);
+      if (seq <= p.lastSeq) return; // repetido/atrasado: ignora
+      const now = Date.now();
+      p.inputTimes = p.inputTimes.filter(t => now - t < 1000);
+      if (p.inputTimes.length >= 30) return; // teto anti-spam 30/s
+      p.inputTimes.push(now);
+      p.lastSeq = seq;
+      p.ack = seq;
+      p.conn = conn;
+      /* só comandos: posição/vida/dano do cliente são ignorados */
+      match.sim.setInput(p.side, {
+        mx: msg.mx, mz: msg.mz, atk: msg.atk, blk: msg.blk,
+        dodge: msg.dodge, ability: msg.ability });
+      return;
+    }
+    case 'duel_quit': {
+      if (!conn.account) return;
+      const match = duels.get(String(msg.matchId || ''));
+      if (!match) return;
+      const p = match.players.find(q => q.account.id === conn.account.id);
+      if (!p) return;
+      if (match.phase === 'finished') {
+        const other = match.players[1 - p.side];
+        if (other.conn && other.conn.alive) other.conn.send({
+          type: 'duel_rematch_declined', matchId: match.id });
+        cleanupDuel(match);
+        return;
+      }
+      match.sim.forfeit(p.side, 'quit');
+      return finishDuel(match, 1 - p.side, 'quit');
+    }
+    case 'duel_rematch': {
+      if (!conn.account) return;
+      const match = duels.get(String(msg.matchId || ''));
+      if (!match || match.phase !== 'finished') return;
+      const p = match.players.find(q => q.account.id === conn.account.id);
+      if (!p) return;
+      p.rematch = true;
+      const other = match.players[1 - p.side];
+      if (other.rematch && other.conn && other.conn.alive) {
+        const entries = match.players.map(q => ({
+          conn: q.conn, account: q.account, pick: q.pick }));
+        cleanupDuel(match);
+        return startDuel(entries[0], entries[1]);
+      }
+      if (other.conn && other.conn.alive) other.conn.send({
+        type: 'duel_rematch_offer', matchId: match.id,
+        fromName: p.account.name });
+      return conn.send({ type: 'duel_rematch_waiting', matchId: match.id });
+    }
+    case 'rejoin_duel': {
+      const acc = duelAccount(conn); if (!acc) return;
+      const match = duels.get(String(msg.matchId || '')) ||
+        duels.get(duelByAccount.get(acc.id) || '');
+      if (!match) return duelError(conn, 'duel_not_found',
+        'Esse duelo já acabou ou não existe mais.');
+      const p = match.players.find(q => q.account.id === acc.id);
+      if (!p) return duelError(conn, 'duel_not_yours',
+        'Você não é jogador desse duelo.');
+      p.conn = conn;
+      p.lastSeq = 0; p.ack = 0; // cliente novo recomeça a sequência
+      match.disconnected.delete(p.side);
+      conn.send({ type: 'duel_found', matchId: match.id, map: 0,
+        side: p.side, rejoined: true, startsInMs: 0,
+        serverTime: Date.now(), you: publicDuelPlayer(p),
+        opponent: publicDuelPlayer(match.players[1 - p.side]) });
+      if (match.phase === 'paused' && match.disconnected.size === 0) {
+        match.phase = 'resume';
+        match.resumeEndsAt = Date.now() + DUEL_RESUME_MS();
+        const other = match.players[1 - p.side];
+        if (other.conn && other.conn.alive) other.conn.send({
+          type: 'duel_opponent_back', matchId: match.id,
+          resumeInMs: DUEL_RESUME_MS() });
+      }
+      match.pendingEvents = match.sim.drainEvents();
+      sendDuelSnapshots(match);
+      if (match.phase === 'finished' && p.gold) {
+        conn.send({ type: 'duel_end', matchId: match.id,
+          winnerSide: match.sim.winner,
+          youWon: match.sim.winner === p.side,
+          draw: match.sim.winner < 0, reason: match.sim.reason,
+          score: [match.sim.fighters[0].kills, match.sim.fighters[1].kills],
+          stats: match.players.map(q => ({
+            name: q.account.name, character: q.pick.character,
+            kills: match.sim.fighters[q.side].kills,
+            deaths: match.sim.fighters[q.side].deaths })),
+          opponentName: match.players[1 - p.side].account.name,
+          gold: p.gold, balance: p.balance, serverTime: Date.now() });
+      }
+      return broadcastPresence();
+    }
     case 'auth': { // {token} -> identifica a conexão (presença com nome)
       const acc = store.byToken(msg.token);
       if (!acc) return conn.send({ type: 'error', error: 'invalid_token' });
@@ -652,6 +1077,7 @@ const server = http.createServer((req, res) => {
     if (url.pathname === '/health' || url.pathname === '/status') {
       return sendJson(200, { ok: true, service: 'arena-do-folego-online', rooms: rooms.size,
         online: onlineCount(), inQueue: waitQueue.length, rankedQueue: rankedQueue.length,
+        duels: duels.size, inDuelQueue: duelQueue.length,
         googleLogin: !!GOOGLE_CLIENT_ID, pixShop: picpay.enabled(),
         storage: store.backend(),
         termsVersion: store.TERMS_VERSION, serverTime: Date.now() });
@@ -1095,4 +1521,4 @@ if (require.main === module) {
     });
   }).catch((e) => { console.error('Banco não subiu, servidor não abre:', e.message); process.exit(1); });
 }
-module.exports = { server, rooms, rankedQueue, waitQueue, conns, store };
+module.exports = { server, rooms, rankedQueue, waitQueue, conns, store, duels, duelQueue };

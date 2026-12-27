@@ -308,9 +308,37 @@ function setProgress(a, progress) {
     }
     neu.unlocked = [...new Set([...(Array.isArray(neu.unlocked) ? neu.unlocked : []),
       ...(Array.isArray(old.unlocked) ? old.unlocked : [])])];
+    /* registro de ouro de duelo já pago nunca some num sync antigo:
+       é a trava de idempotência do crédito do 1v1 online */
+    neu.duelPaid = [...new Set([...(Array.isArray(neu.duelPaid) ? neu.duelPaid : []),
+      ...(Array.isArray(old.duelPaid) ? old.duelPaid : [])])].slice(-100);
   }
   a.progress = progress; a.progressUpdatedAt = Date.now(); persistAccount(a);
   return { ok: true, updatedAt: a.progressUpdatedAt };
+}
+/* Ouro do 1v1 online: calculado e creditado pelo SERVIDOR, uma vez
+ * só por partida (matchId). A trava é dupla: lista duelPaid dentro
+ * do progresso da conta (sobrevive a sync, ver setProgress) + ledger
+ * com ref única. Reconexão/revanche/repetição nunca pagam 2x. */
+function creditDuelGold(a, matchId, amount) {
+  if (!a || !matchId || !Number.isInteger(amount) || amount < 0)
+    return { error: 'invalid_duel_gold' };
+  if (!a.progress || typeof a.progress !== 'object') a.progress = { profile: {} };
+  if (!a.progress.profile || typeof a.progress.profile !== 'object')
+    a.progress.profile = {};
+  const prof = a.progress.profile;
+  if (typeof prof.gold !== 'number' || !isFinite(prof.gold)) prof.gold = 350;
+  prof.duelPaid = Array.isArray(prof.duelPaid) ? prof.duelPaid : [];
+  if (prof.duelPaid.includes(matchId))
+    return { ok: true, duplicated: true, balance: Math.round(prof.gold) };
+  prof.duelPaid.push(matchId);
+  prof.duelPaid = prof.duelPaid.slice(-100);
+  prof.gold = Math.round(prof.gold) + amount;
+  a.progressUpdatedAt = Date.now();
+  persistAccount(a);
+  recordLedger(a.id, amount, 'duel_online_gold',
+    'duel_gold_' + matchId + '_' + a.id);
+  return { ok: true, duplicated: false, balance: prof.gold };
 }
 /* Vincula visitante -> Google. Se o Google já tem conta com progresso,
    NÃO apaga nada: devolve conflito pra tela perguntar qual manter. */
@@ -394,6 +422,14 @@ function spendGems(a, amount, reason = 'spend') {
  * servidor (cliente não inventa saldo nem skin). Só conta Google —
  * visitante não compra, pra não perder gemas/skin. Já tinha a skin?
  * Não cobra de novo. */
+/* Comprar skin NÃO libera o lutador (burla fechada): skin de
+ * lutador bloqueado é recusada sem debitar nada. Só o resgate por
+ * código de presente libera lutador + skin juntos (presente é
+ * presente) — ver redeemCode. */
+const FREE_FIGHTERS = new Set(['rafa', 'bia', 'caio', 'luna', 'theo', 'maya']);
+const FIGHTER_PRICE = { igor: 350, nina: 350, otto: 400, zara: 450,
+  enzo: 500, pri: 500, leo: 550, pyra: 600, nevia: 550, mare: 600,
+  nox: 700, trovao: 450, machado: 500, corrente: 650 };
 function buyPremiumSkin(a, { charId, skinIdx, priceGems, validCharIds } = {}) {
   if (!a || a.kind === 'guest') return { error: 'google_login_required_to_buy' };
   if (!Array.isArray(validCharIds) || !validCharIds.includes(charId) ||
@@ -408,12 +444,18 @@ function buyPremiumSkin(a, { charId, skinIdx, priceGems, validCharIds } = {}) {
   const owned = Array.isArray(prof.owned[charId]) ? prof.owned[charId] : [];
   if (owned.includes(skinIdx))
     return { ok: true, alreadyOwned: true, gems: a.gems | 0, progress: a.progress };
+  if (!FREE_FIGHTERS.has(charId) && !prof.unlocked.includes(charId))
+    return { error: 'fighter_locked', fighterPrice: FIGHTER_PRICE[charId] || 500,
+      hint: 'Desbloqueie o lutador primeiro — ' +
+        (FIGHTER_PRICE[charId] || 500) + ' de ouro. Comprar a skin ' +
+        'não libera o lutador.' };
   if ((a.gems | 0) < priceGems)
     return { error: 'insufficient_gems', gems: a.gems | 0, priceGems };
   a.gems -= priceGems;
   prof.owned[charId] = [...owned, skinIdx];
   prof.equipped[charId] = skinIdx;
-  if (!prof.unlocked.includes(charId)) prof.unlocked.push(charId);
+  /* NÃO desbloqueia o lutador: a trava acima já garantiu que ele
+     é do jogador (grátis ou desbloqueado com ouro antes) */
   a.progressUpdatedAt = Date.now();
   persistAccount(a);
   recordLedger(a.id, -priceGems, 'premium_skin',
@@ -611,7 +653,7 @@ function friendsOf(me, onlineIds) {
     .sort((x, y) => (y.online - x.online) || x.name.localeCompare(y.name));
   return { friends: list(me.friends), requests: list(me.friendRequestsIn) };
 }
-module.exports = { createAccount, byToken, rotateToken, setProgress, linkGoogle,
+module.exports = { createAccount, byToken, rotateToken, setProgress, creditDuelGold, linkGoogle,
   publicAccount, validateName, flush, ready, TERMS_VERSION, _db: () => db,
   backend: () => backend, SCHEMA_SQL,
   createPixOrder, markPixPaid, spendGems, getPixOrder, updatePixOrder, buyPremiumSkin,
