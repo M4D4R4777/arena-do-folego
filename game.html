@@ -3292,8 +3292,9 @@
      Médio = manchas no chão; Alto = manchas + cristais/pedrinhas.
      Nenhum efeito novo aloca objeto por frame depois que o pool aquece. */
   function makeFx(scene) {
-    var particles = [], rings = [], grounds = [], shards = [], flashes = [];
-    var spritePool = [], ringPool = [], groundPool = [], shardPool = [], flashPool = [];
+    var particles = [], rings = [], grounds = [], shards = [], flashes = [], slashes = [];
+    var spritePool = [], ringPool = [], groundPool = [], shardPool = [], flashPool = [], slashPool = [];
+    var slashGeos = {};
     var ringGeo = null, groundGeo = null, shardGeo = null;
     function cap(kind) {
       var q = settings.quality;
@@ -3352,6 +3353,48 @@
         grp.userData.cone.material.opacity = 0.8;
         scene.add(grp);
         flashes.push({ grp: grp, t: 0, dur: dur || 0.09, scale: sc });
+      },
+      /* ARCO DE CORTE: setor luminoso que varre o caminho da lâmina
+         (machadada vertical, varredura horizontal, giro completo).
+         kind: "chop" = plano vertical na frente · "sweep" = plano
+         horizontal varrendo de lado · "spin" = anel quase fechado. */
+      slash: function (x, y, z, angle, color, radius, kind, dur) {
+        if (slashes.length >= 10) {
+          var oldS = slashes.shift(); scene.remove(oldS.grp); slashPool.push(oldS.grp);
+        }
+        var arc = kind === "spin" ? Math.PI * 1.72 : kind === "sweep" ? 2.35 : 1.95;
+        var gkey = arc.toFixed(2);
+        if (!slashGeos[gkey]) slashGeos[gkey] = new THREE.RingGeometry(0.58, 1, segN(36), 1, -arc / 2, arc);
+        if (!slashGeos[gkey + "e"]) slashGeos[gkey + "e"] = new THREE.RingGeometry(0.93, 1.03, segN(36), 1, -arc / 2, arc);
+        var grp = slashPool.pop();
+        if (!grp) {
+          grp = new THREE.Group();
+          var sm = new THREE.Mesh(slashGeos[gkey], new THREE.MeshBasicMaterial({
+            transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false,
+            blending: THREE.AdditiveBlending }));
+          var edge = new THREE.Mesh(slashGeos[gkey], new THREE.MeshBasicMaterial({
+            transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false,
+            blending: THREE.AdditiveBlending }));
+          edge.scale.set(1, 1, 1);
+          grp.add(sm); grp.add(edge);
+          grp.userData.sm = sm; grp.userData.edge = edge;
+        }
+        grp.userData.sm.geometry = slashGeos[gkey];
+        grp.userData.edge.geometry = slashGeos[gkey + "e"];
+        grp.userData.sm.material.color.set(color);
+        grp.userData.edge.material.color.set(0xfff7d6);
+        grp.position.set(x, y, z);
+        grp.rotation.set(0, angle || 0, 0);
+        var baseZ = kind === "chop" ? 2.25 : -Math.PI / 2 + (kind === "spin" ? 1.3 : 0.85);
+        [grp.userData.sm, grp.userData.edge].forEach(function (mm) {
+          if (kind === "chop") mm.rotation.set(0, Math.PI / 2, baseZ);
+          else mm.rotation.set(-Math.PI / 2, 0, baseZ);
+        });
+        grp.scale.setScalar((radius || 3) * 0.55);
+        grp.visible = true;
+        scene.add(grp);
+        slashes.push({ grp: grp, t: 0, dur: dur || 0.3, radius: radius || 3,
+          baseZ: baseZ, sweepDir: kind === "sweep" ? -1 : 1, kind: kind });
       },
       burst: function (x, y, z, color, n, speed, size, up) {
         /* menos partículas nos gráficos baixos (celular fraco agradece) */
@@ -3444,6 +3487,18 @@
           fl.grp.userData.cone.scale.set(1 + fk * 0.6, 0.55 + fk * 0.85, 1 + fk * 0.6);
           fl.grp.userData.cone.material.opacity = 0.8 * Math.pow(1 - fk, 1.4);
         }
+        for (var si = slashes.length - 1; si >= 0; si--) {
+          var sl = slashes[si]; sl.t += dt;
+          var sk = sl.t / sl.dur;
+          if (sk >= 1) { scene.remove(sl.grp); sl.grp.visible = false; slashPool.push(sl.grp); slashes.splice(si, 1); continue; }
+          var growS = 0.55 + 0.5 * (1 - Math.pow(1 - sk, 2));
+          sl.grp.scale.setScalar(sl.radius * growS);
+          var rotS = sl.baseZ + sl.sweepDir * sk * (sl.kind === "spin" ? 2.6 : 1.55);
+          sl.grp.userData.sm.rotation.z = rotS;
+          sl.grp.userData.edge.rotation.z = rotS;
+          sl.grp.userData.sm.material.opacity = 0.8 * Math.pow(1 - sk, 1.3);
+          sl.grp.userData.edge.material.opacity = 0.95 * Math.pow(1 - sk, 1.6);
+        }
         for (var i = particles.length - 1; i >= 0; i--) {
           var p = particles[i]; p.t += dt;
           if (p.t >= p.life) { scene.remove(p.sp); p.sp.visible = false; spritePool.push(p.sp); particles.splice(i, 1); continue; }
@@ -3486,7 +3541,8 @@
         grounds.forEach(function (g) { scene.remove(g.m); groundPool.push(g.m); });
         shards.forEach(function (s) { scene.remove(s.m); shardPool.push(s.m); });
         flashes.forEach(function (f) { scene.remove(f.grp); flashPool.push(f.grp); });
-        particles = []; rings = []; grounds = []; shards = []; flashes = [];
+        slashes.forEach(function (f) { scene.remove(f.grp); slashPool.push(f.grp); });
+        particles = []; rings = []; grounds = []; shards = []; flashes = []; slashes = [];
       }
     };
   }
@@ -3861,28 +3917,41 @@
         glowMat(0xffffff, 0.95, 1.3));
       heartP.position.z = s * 0.5; spin.add(heartP);
       addTracer(grp, 0xa3e635, 2.0, 0.15, 0.95);
-    } else if (kind === "sickle") { /* foice da Corrente Viva voando com a corrente atrás */
-      var bladeK = new THREE.Mesh(new THREE.TorusGeometry(s * 1.7, s * 0.42, 8, 18, Math.PI * 1.05),
-        glowMat(0xe2e8f0, 1, 0.55));
-      bladeK.scale.z = 0.45; bladeK.rotation.z = -0.4; spin.add(bladeK);
-      var tipK = new THREE.Mesh(new THREE.ConeGeometry(s * 0.4, s * 1.5, 6),
-        glowMat(0xf8fafc, 1, 0.7));
-      tipK.position.set(s * 1.9, -s * 0.5, 0); tipK.rotation.z = 2.3; tipK.scale.z = 0.45;
-      spin.add(tipK);
-      var gripK = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.26, s * 0.3, s * 1.9, 8),
+    } else if (kind === "sickle") { /* foice da Corrente Viva voando:
+         a MESMA peça da mão dela — cabo, pescoço, cubo, lâmina e
+         argola do pomo tudo conectado; a corrente de verdade liga
+         a argola à mão dela (makeChainTether), sem elo solto */
+      var u = s * 1.65;
+      var gripK = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.3, s * 0.34, u * 1.15, 8),
         glowMat(0x134e4a, 1, 0.25));
-      gripK.position.set(-s * 0.7, -s * 1.1, 0); gripK.rotation.z = 0.5; spin.add(gripK);
-      var gemK = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.55), glowMat(0x2dd4bf, 1, 1.15));
-      gemK.position.set(-s * 0.2, s * 0.4, 0); spin.add(gemK);
-      for (var lk = 0; lk < 5; lk++) { /* elos da corrente arrastando atrás */
-        var linkK = new THREE.Mesh(new THREE.TorusGeometry(s * 0.42, s * 0.15, 6, 12),
-          glowMat(0x9ca3af, 1, 0.45));
-        linkK.position.set(-s * (1.1 + lk * 0.55), -s * (1.7 + lk * 0.3), -s * lk * 0.5);
-        linkK.rotation.y = lk * 0.85;
-        spin.add(linkK);
-      }
+      gripK.position.set(0, u * 0.34, 0); spin.add(gripK);
+      var collarK = new THREE.Mesh(new THREE.TorusGeometry(u * 0.1, u * 0.04, 6, 12),
+        glowMat(0xfacc15, 1, 0.5));
+      collarK.position.set(0, u * 0.88, 0); collarK.rotation.x = Math.PI / 2; spin.add(collarK);
+      var neckK = new THREE.Mesh(new THREE.CylinderGeometry(u * 0.08, u * 0.1, u * 0.42, 8),
+        glowMat(0x9ca3af, 1, 0.45));
+      neckK.position.set(-u * 0.07, u * 1.02, 0); neckK.rotation.z = 0.42; spin.add(neckK);
+      var hubK = new THREE.Mesh(new THREE.SphereGeometry(u * 0.14, 10, 8),
+        glowMat(0x6b7280, 1, 0.45));
+      hubK.position.set(-u * 0.15, u * 1.13, 0); hubK.scale.z = 0.6; spin.add(hubK);
+      var bladeK = new THREE.Mesh(new THREE.TorusGeometry(u * 0.52, u * 0.11, 8, 20, Math.PI * 1.05),
+        glowMat(0xe2e8f0, 1, 0.55));
+      bladeK.position.set(u * 0.34, u * 1.02, 0);
+      bladeK.scale.z = 0.45; bladeK.rotation.z = -0.35; spin.add(bladeK);
+      var edgeK = new THREE.Mesh(new THREE.TorusGeometry(u * 0.63, u * 0.035, 6, 20, Math.PI * 0.92),
+        glowMat(0xe0fdfa, 1, 0.8));
+      edgeK.position.set(u * 0.34, u * 1.02, 0);
+      edgeK.scale.z = 0.5; edgeK.rotation.z = -0.28; spin.add(edgeK);
+      var tipK = new THREE.Mesh(new THREE.ConeGeometry(u * 0.1, u * 0.44, 6),
+        glowMat(0xf8fafc, 1, 0.7));
+      tipK.position.set(u * 0.84, u * 0.82, 0); tipK.rotation.z = 2.35; tipK.scale.z = 0.45;
+      spin.add(tipK);
+      var gemK = new THREE.Mesh(new THREE.OctahedronGeometry(u * 0.1), glowMat(0x2dd4bf, 1, 1.15));
+      gemK.position.set(-u * 0.15, u * 1.13, u * 0.1); spin.add(gemK);
+      var ringK = new THREE.Mesh(new THREE.TorusGeometry(u * 0.11, u * 0.035, 6, 12),
+        glowMat(0xfacc15, 1, 0.6));
+      ringK.position.set(0, -u * 0.3, 0); spin.add(ringK);
       grp.userData.spinMode = "tumble";
-      addTracer(grp, 0x2dd4bf, 1.9, 0.2, 1.15);
     } else if (kind === "shuriken") { /* golpe 3 da Víbora: estrela girando */
       var gemS = new THREE.Mesh(new THREE.OctahedronGeometry(s * 0.7), glowMat(0xa78bfa, 1, 1.15));
       spin.add(gemS);
@@ -4007,6 +4076,68 @@
       addTracer(grp, color, 1.9, 0.26, 1.3);
     }
     return grp;
+  }
+  /* CORRENTE DE VERDADE (Corrente Viva): elos encostados ligando a
+     mão dela à foice voando. Estica quando a foice vai longe (menos
+     barriga), afrouxa quando volta — nunca um buraco entre as partes. */
+  var chainLinkGeo = null, chainLinkMat = null, chainGlowMat = null;
+  function makeChainTether(scene) {
+    if (!chainLinkGeo) {
+      chainLinkGeo = new THREE.TorusGeometry(0.13, 0.042, 6, 12);
+      chainLinkMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af,
+        roughness: 0.35, metalness: 0.7, flatShading: true });
+      chainGlowMat = glowMat(0x2dd4bf, 1, 0.55);
+    }
+    var grp = new THREE.Group();
+    var links = [];
+    for (var i = 0; i < 18; i++) {
+      var lk = new THREE.Mesh(chainLinkGeo, i % 5 === 4 ? chainGlowMat : chainLinkMat);
+      lk.castShadow = false;
+      grp.add(lk); links.push(lk);
+    }
+    scene.add(grp);
+    return { grp: grp, links: links, scene: scene };
+  }
+  var _chainA = null, _chainB = null, _chainM = null, _chainP = null, _chainN = null;
+  function updateChainTether(chain, fromV, toV, taut) {
+    if (!chain || !fromV || !toV) return;
+    if (!_chainA) { _chainA = new THREE.Vector3(); _chainB = new THREE.Vector3();
+      _chainM = new THREE.Vector3(); _chainP = new THREE.Vector3(); _chainN = new THREE.Vector3(); }
+    _chainA.copy(fromV); _chainB.copy(toV);
+    var dist = _chainA.distanceTo(_chainB);
+    var sag = Math.min(1.1, dist * 0.14) * (taut ? 0.35 : 1);
+    _chainM.addVectors(_chainA, _chainB).multiplyScalar(0.5);
+    _chainM.y -= sag;
+    var n = chain.links.length;
+    for (var i = 0; i < n; i++) {
+      var tt = n === 1 ? 0 : i / (n - 1);
+      /* bezier quadrática mão -> meio (com barriga) -> foice */
+      var a = (1 - tt) * (1 - tt), b = 2 * (1 - tt) * tt, c = tt * tt;
+      _chainP.set(a * _chainA.x + b * _chainM.x + c * _chainB.x,
+                  a * _chainA.y + b * _chainM.y + c * _chainB.y,
+                  a * _chainA.z + b * _chainM.z + c * _chainB.z);
+      var lk = chain.links[i];
+      lk.position.copy(_chainP);
+      var tt2 = Math.min(1, tt + 0.06);
+      var a2 = (1 - tt2) * (1 - tt2), b2 = 2 * (1 - tt2) * tt2, c2 = tt2 * tt2;
+      _chainN.set(a2 * _chainA.x + b2 * _chainM.x + c2 * _chainB.x,
+                  a2 * _chainA.y + b2 * _chainM.y + c2 * _chainB.y,
+                  a2 * _chainA.z + b2 * _chainM.z + c2 * _chainB.z);
+      lk.lookAt(_chainN);
+      lk.rotateY(i % 2 ? Math.PI / 2 : 0.2); /* elos alternados, como corrente */
+      var sc = clamp(dist / 7, 0.75, 1.5);
+      lk.scale.set(sc, sc * 1.35, sc);
+    }
+  }
+  function removeChainTether(chain) {
+    if (chain && chain.grp) chain.scene.remove(chain.grp);
+  }
+  function weaponHandWorld(model) {
+    if (!model || !model.weapon) return null;
+    model.root.updateMatrixWorld(true);
+    var v = new THREE.Vector3();
+    model.weapon.getWorldPosition(v);
+    return v;
   }
   function animateElementMesh(grp, dt, t) {
     if (!grp || !grp.userData) return;
@@ -5504,20 +5635,35 @@
           speed: 4.6, phase: 1.1, leanK: 0.3, flag: true });
         break;
       }
-      case "axe": { /* machado de duas mãos do Machado Cego: cabo longo,
-           lâminas crescentes dos dois lados e espinho no topo */
+      case "axe": { /* machado de duas mãos do Machado Cego: cabo longo
+           com DUAS pegadas enroladas (direita embaixo, esquerda logo
+           acima), cubo de aço prendendo as lâminas crescentes ao cabo
+           sem buraco, fio claro na borda e espinho no topo */
         var topAx = staffShaft(weapon, 2.35, 0x5b3a1e, 0x991b1b);
         fistGrip(weapon, 0.02);
+        gripWrap(weapon, 0.4, 0.09, 0x991b1b); /* pegada da mão esquerda */
+        var hubAx = DEC(0.21, 0.21, 0.34, M(0x4b5563, 0.35, 0.7), 0, topAx - 0.18, 0);
+        hubAx.rotation.x = Math.PI / 2; weapon.add(hubAx);
         [-1, 1].forEach(function (side) {
           var crescent = TOR(0.5, 0.19, M(0x9ca3af, 0.32, 0.72),
             0.3 * side, topAx - 0.18, 0, Math.PI * 0.95);
           crescent.rotation.z = side > 0 ? -Math.PI * 0.48 : Math.PI * 0.53;
           crescent.scale.z = 0.42;
           weapon.add(crescent);
+          /* fio da lâmina: arco claro colado na borda externa */
+          var edgeAx = TOR(0.68, 0.045, ME(0xe2e8f0, 0.55),
+            0.3 * side, topAx - 0.18, 0, Math.PI * 0.8);
+          edgeAx.rotation.z = side > 0 ? -Math.PI * 0.4 : Math.PI * 0.6;
+          edgeAx.scale.z = 0.5;
+          weapon.add(edgeAx);
           var axeEdge = CONE(0.13, 0.46, matSteel, 0.78 * side, topAx - 0.18, 0, 6);
           axeEdge.rotation.z = side > 0 ? -Math.PI / 2 : Math.PI / 2;
           axeEdge.scale.z = 0.45;
           weapon.add(axeEdge);
+          /* cunha ligando o cubo à lâmina: nada flutuando */
+          var wedgeAx = BOX(0.34, 0.2, 0.14, M(0x6b7280, 0.4, 0.65),
+            0.24 * side, topAx - 0.18, 0);
+          weapon.add(wedgeAx);
         });
         var axeSpike = CONE(0.11, 0.52, matSteel, 0, topAx + 0.42, 0, 8);
         weapon.add(axeSpike);
@@ -5525,25 +5671,45 @@
         weapon.add(GEM(0.11, 0xb45309, 0, topAx - 0.18, -0.2));
         break;
       }
-      case "sickle": { /* foice acorrentada da Corrente Viva: cabo curto,
-           lâmina curva e corrente com peso pendurada */
+      case "sickle": { /* foice acorrentada da Corrente Viva: UMA peça só —
+           cabo na mão, pescoço de aço ligando o topo do cabo à base da
+           lâmina curva, fio claro na borda, argola no pomo e corrente
+           de elos encostados descendo até o peso, sem buraco nenhum */
         weapon.add(DEC(0.065, 0.075, 1.15, M(0x134e4a, 0.7), 0, 0.34, 0));
         gripWrap(weapon, -0.08, 0.085, 0x2dd4bf);
         fistGrip(weapon, 0.04);
+        var collarSk = TOR(0.1, 0.04, matGold, 0, 0.88, 0);
+        collarSk.rotation.x = Math.PI / 2; weapon.add(collarSk);
+        /* pescoço: do topo do cabo (0,0.9) até a base da lâmina */
+        var neckSk = DEC(0.075, 0.09, 0.42, M(0x6b7280, 0.4, 0.65), -0.07, 1.02, 0);
+        neckSk.rotation.z = 0.42; weapon.add(neckSk);
+        weapon.add(SPH(0.13, M(0x4b5563, 0.35, 0.7), -0.15, 1.13, 0, 1, 1, 0.6));
         var sickleBlade = TOR(0.52, 0.11, matSteel, 0.34, 1.02, 0, Math.PI * 1.05);
         sickleBlade.rotation.z = -0.35; sickleBlade.scale.z = 0.45;
         weapon.add(sickleBlade);
+        var edgeSk = TOR(0.63, 0.035, ME(0xe0fdfa, 0.6), 0.34, 1.02, 0, Math.PI * 0.92);
+        edgeSk.rotation.z = -0.28; edgeSk.scale.z = 0.5;
+        weapon.add(edgeSk);
         var sickleTip = CONE(0.1, 0.44, matSteel, 0.84, 0.82, 0, 6);
         sickleTip.rotation.z = 2.35; sickleTip.scale.z = 0.45;
         weapon.add(sickleTip);
-        weapon.add(GEM(0.09, 0x2dd4bf, 0, 0.86, 0.1));
-        for (var sli = 0; sli < 5; sli++) {
-          var sLink = TOR(0.09, 0.032, M(0x9ca3af, 0.35, 0.7),
-            -0.1 - sli * 0.07, -0.26 - sli * 0.1, -0.04 - sli * 0.02);
-          sLink.rotation.y = sli * 0.8;
+        weapon.add(GEM(0.09, 0x2dd4bf, -0.15, 1.13, 0.1)); /* gema no cubo da lâmina */
+        /* argola do pomo: é daqui que a corrente sai */
+        var ringSk = TOR(0.1, 0.032, matGold, 0, -0.3, 0);
+        weapon.add(ringSk);
+        /* corrente: elos grandes encostados um no outro, em curva,
+           do pomo até o peso — espaçamento menor que o elo */
+        var chainPts = [[-0.05, -0.4], [-0.14, -0.5], [-0.24, -0.58],
+          [-0.34, -0.64], [-0.43, -0.7], [-0.5, -0.78]];
+        chainPts.forEach(function (pt, sli) {
+          var sLink = TOR(0.095, 0.034, M(0x9ca3af, 0.35, 0.7), pt[0], pt[1], -0.02 * sli);
+          sLink.rotation.y = sli % 2 ? Math.PI / 2 : 0.25;
+          sLink.rotation.z = -0.5;
           weapon.add(sLink);
-        }
-        weapon.add(SPH(0.15, matDark, -0.46, -0.82, -0.14)); /* peso da corrente */
+        });
+        var weightSk = SPH(0.16, matDark, -0.55, -0.9, -0.12, 1, 1.15, 1);
+        weapon.add(weightSk); /* peso encostado no último elo */
+        weapon.add(GEM(0.06, 0x2dd4bf, -0.55, -0.9, 0.03));
         break;
       }
     }
@@ -6373,18 +6539,24 @@
         armL = -0.62 + Math.sin(p * 0.9) * 0.05 * move; armLz = -0.12;
         elbowAddL = -0.3;
         break;
-      case "axe": /* machado de duas mãos de pé ao lado do corpo,
-           lâminas pra cima — nada de flutuar no ombro */
-        armR = -0.42 + Math.sin(p * 0.75) * 0.05; armRz = -0.62;
-        elbowAddR = 0.16; weaponPitch = 0.72 - move * 0.25; weaponYaw = 0;
-        armL = -0.66 + Math.sin(p * 0.75 + Math.PI) * 0.06 * move; armLz = -0.14;
-        elbowAddL = -0.32;
+      case "axe": /* machado de duas mãos em guarda pronta: cabo de pé
+           na frente-direita do corpo (fora do tronco), direita firme
+           na pegada de baixo e esquerda alcançando a pegada de cima —
+           pronto pra levantar e descer sem reposicionar a mão */
+        armR = -0.58 + Math.sin(p * 0.75) * 0.04; armRz = -0.3;
+        elbowAddR = 0.05; weaponPitch = 0.86 - move * 0.22; weaponYaw = 0;
+        weaponSpin = 0.24; /* cancela a abertura do braço: cabo reto */
+        armL = -0.82 + Math.sin(p * 0.75 + Math.PI) * 0.05 * move; armLz = -0.52;
+        elbowAddL = -0.18;
         break;
-      case "sickle": /* foice erguida na frente-lado, lâmina pra cima
-           e pra frente, corrente curta fora da perna */
-        armR = -0.74 + Math.sin(p * 1.1) * 0.07; armRz = -0.72;
-        elbowAddR = -0.18; weaponPitch = 1.82 - move * 0.15;
-        armL = -0.5; armLz = 0.55; elbowAddL = -0.45;
+      case "sickle": /* foice erguida na frente-lado com pegada firme:
+           cabo quase de pé, lâmina pra cima e pra fora, corrente
+           pendurada fora da perna e mão esquerda pronta pra puxar */
+        armR = -0.68 + Math.sin(p * 1.1) * 0.06; armRz = -0.66;
+        elbowAddR = -0.1; weaponPitch = 1.68 - move * 0.15;
+        weaponSpin = 0.53; /* cancela a abertura do braço: cabo reto */
+        armL = -0.55 + Math.sin(p * 1.1 + Math.PI) * 0.08 * move; armLz = 0.5;
+        elbowAddL = -0.5;
         break;
       case "mic": /* megafone perto da boca, boca pra cima e pra frente */
         armR = -0.95 + Math.sin(p * 1.25) * 0.1; armRz = -0.62;
@@ -7076,51 +7248,104 @@
             weaponPitch = mix(mix(0.74, -0.5, wind), 2.62, hit);
           }
           break;
-        case "axechop": /* Machado Cego: vertical · varredura · giro do carrasco */
+        case "axechop": /* Machado Cego: machadada vertical · varredura
+             cega · giro do carrasco. A LÂMINA lidera os três golpes:
+             cabo gira no pulso pra o fio apontar pro caminho do corte,
+             as duas mãos ficam no cabo e o tronco gira junto — nada de
+             socar o ar com o machado parado no alto. */
           if (step === 1) {
-            yaw = mix(-1.25, 1.35, seg(0.25, 0.55, at)) * (1 - seg(0.85, 1, at) * 0.4);
-            armR = -1.3 * k; armL = -1.18 * k; armRz = -1.1 * k; armLz = -0.18 * k;
-            elbowAddR = -0.2; elbowAddL = -0.25;
-            weaponPitch = mix(0.72, 1.3, hit); weaponYaw = 0;
-            lean += 0.32 * k; crouch += 0.2 * k; legL = -0.7 * k; legR = 0.65 * k;
+            /* VARREDURA: arma o golpe do lado direito (tronco torcido,
+               machado horizontal fora do corpo) e varre pra esquerda
+               com o corpo inteiro girando atrás da lâmina */
+            var sweep = seg(0.24, 0.52, at);
+            var sweepK = seg(0.05, 0.24, at) * (1 - seg(0.82, 1, at));
+            yaw = mix(-1.2, 1.3, sweep) * (1 - seg(0.85, 1, at) * 0.35);
+            armR = mix(-0.58, -1.02, sweepK); armL = mix(-0.82, -0.9, sweepK);
+            armRz = mix(-0.3, -0.95, sweepK); armLz = mix(-0.52, -0.05, sweepK);
+            elbowAddR = mix(0.05, -0.15, sweepK); elbowAddL = mix(-0.18, -0.3, sweepK);
+            weaponPitch = mix(0.86, 2.85, sweepK); /* cabo horizontal, lâmina na frente */
+            weaponYaw = -1.35 * sweepK; /* fio virado pro sentido da varredura */
+            lean += 0.34 * sweepK; crouch += 0.24 * sweepK;
+            roll += mix(0.22, -0.22, sweep) * sweepK;
+            legL = -0.72 * sweepK; legR = 0.62 * sweepK;
+            headTilt = mix(0.18, -0.18, sweep) * sweepK;
           } else if (step === 2) {
-            yaw = at * Math.PI * 2;
-            armR = -0.85 * k; armL = -0.78 * k; armRz = -1.85 * k; armLz = 0.25 * k;
-            elbowAddR = -0.25;
-            weaponPitch = mix(0.72, 1.45, k); weaponYaw = 0;
-            lean += 0.3 * k; crouch += 0.22 * k; bob += 0.16 * k;
-            legL = -0.7 * k; legR = 0.7 * k;
+            /* GIRO DO CARRASCO: agacha armando, gira 360° com o machado
+               esticado na horizontal longe do corpo e termina cravando
+               a lâmina pra baixo na frente */
+            var spinK = seg(0.08, 0.3, at) * (1 - seg(0.78, 0.96, at));
+            var plant = seg(0.78, 0.92, at) * (1 - seg(0.94, 1, at));
+            yaw = seg(0.18, 0.82, at) * Math.PI * 2;
+            armR = mix(mix(-0.58, -0.95, spinK), -1.3, plant);
+            armL = mix(mix(-0.82, -0.85, spinK), -1.18, plant);
+            armRz = mix(mix(-0.3, -1.55, spinK), 0.05, plant);
+            armLz = mix(mix(-0.52, 0.15, spinK), -0.45, plant);
+            elbowAddR = mix(0.05, -0.2, spinK) + 0.25 * plant;
+            elbowAddL = mix(-0.18, -0.3, spinK) + 0.2 * plant;
+            weaponPitch = mix(mix(0.86, 2.7, spinK), 3.3, plant);
+            weaponYaw = -1.4 * Math.max(spinK, plant); /* fio pra fora do giro e pra baixo no cravo */
+            lean += 0.3 * spinK + 0.55 * plant;
+            crouch += 0.3 * spinK + 0.38 * plant;
+            bob += 0.18 * spinK - 0.06 * plant;
+            legL = -0.75 * Math.max(spinK, plant); legR = 0.7 * Math.max(spinK, plant);
+            headTilt = -0.15 * spinK + 0.3 * plant;
           } else {
-            armR = mix(2.3, -1.65, hit); armL = mix(1.9, -1.35, hit);
-            armRz = mix(-0.7, 0.1, hit); armLz = mix(0.7, -0.5, hit);
-            elbowAddR = 0.3 * hit; elbowAddL = 0.2 * hit;
-            lean += -0.3 * wind + 0.58 * hit; crouch += 0.32 * hit;
-            legL = -0.68 * hit; legR = 0.58 * hit;
-            headTilt = -0.25 * wind + 0.3 * hit;
-            weaponPitch = mix(mix(0.72, -1.45, wind), 2.25, hit);
-            weaponYaw = 0.25 * (1 - k);
+            /* MACHADADA VERTICAL: levanta as duas mãos por cima da
+               cabeça (machado atrás, fio pra frente) e desce com o
+               tronco, cravando a lâmina na frente do corpo */
+            var chop = seg(0.3, 0.5, at) * (1 - seg(0.8, 1, at));
+            armR = mix(mix(-0.58, 2.5, wind), -1.38, chop);
+            armL = mix(mix(-0.82, 2.25, wind), -1.26, chop);
+            armRz = mix(mix(-0.3, -0.05, wind), 0.18, chop);
+            armLz = mix(mix(-0.52, -0.3, wind), -0.48, chop);
+            elbowAddR = mix(mix(0.05, -0.4, wind), 0.12, chop);
+            elbowAddL = mix(mix(-0.18, -0.4, wind), 0.08, chop);
+            weaponPitch = mix(mix(0.86, -1.7, wind), 3.35, chop);
+            weaponYaw = -1.4 * Math.max(wind, chop); /* fio alinhado com a descida */
+            lean += -0.34 * wind + 0.62 * chop;
+            crouch += 0.34 * chop;
+            bob += 0.24 * wind - 0.05 * chop;
+            yaw = 0.28 * wind - 0.18 * chop; /* tronco torce e destorce no golpe */
+            legL = -0.68 * Math.max(wind, chop); legR = 0.6 * Math.max(wind, chop);
+            headTilt = -0.3 * wind + 0.34 * chop;
           }
+          weaponSpin = -armRz * 0.8; /* cabo fica no plano do golpe */
           break;
-        case "chainthrow": /* Corrente Viva: foice · giro da corrente · foice que atravessa */
+        case "chainthrow": /* Corrente Viva: foice lançada · giro da
+             corrente · foice que atravessa. Ela segura o cabo firme,
+             gira a foice do lado do corpo (corrente esticada pelo giro)
+             e solta pra frente; a mão esquerda puxa a corrente de
+             volta no fim do gesto, quando a foice retorna pra mão. */
+          var pullBack = seg(0.62, 0.85, at) * (1 - seg(0.9, 1, at));
           if (step === 1) {
-            yaw = 1.0 * wind - 1.1 * hit;
-            armR = mix(1.2, -1.7, hit); armRz = mix(-1.3, -0.2, hit);
-            armL = -0.8 * k; armLz = 1.05 * k;
-            elbowAddR = 0.35 * hit;
-            lean += 0.34 * hit; crouch += 0.28 * k; bob += 0.14 * k;
-            weaponPitch = mix(mix(1.82, 0.2, wind), 2.6, hit);
-            weaponSpin = Math.sin(at * Math.PI * 2) * 0.3 * wind;
-            legL = -0.65 * k; legR = 0.55 * k;
+            yaw = 1.05 * wind - 1.15 * hit;
+            armR = mix(mix(-0.68, 1.25, wind), -1.75, hit);
+            armRz = mix(mix(-0.66, -1.35, wind), -0.25, hit);
+            armL = mix(-0.55, -0.85, k) + 0.55 * pullBack;
+            armLz = mix(0.5, 1.05, k);
+            elbowAddR = mix(-0.1, -0.45, wind) + 0.5 * hit;
+            elbowAddL = -0.5 - 0.35 * pullBack;
+            lean += -0.18 * wind + 0.38 * hit; crouch += 0.3 * k; bob += 0.16 * k;
+            weaponPitch = mix(mix(1.68, 0.1, wind), 2.7, hit);
+            weaponSpin = -armRz * 0.8 + Math.sin(at * Math.PI * 2) * 0.35 * wind;
+            legL = -0.68 * k; legR = 0.58 * k;
+            headTilt = 0.15 * wind - 0.1 * hit;
           } else {
-            armR = mix(1.85, step === 2 ? -2.0 : -1.75, hit);
-            armRz = mix(-0.9, -0.3, hit);
-            armL = -0.8 * k; armLz = 0.9 * k;
-            elbowAddR = 0.35 * hit;
-            yaw = 0.7 * wind - 0.65 * hit; lean += 0.34 * hit;
-            legL = -0.65 * hit; legR = 0.55 * hit; bob += 0.16 * hit;
-            crouch += 0.2 * k;
-            weaponPitch = mix(mix(1.82, -0.4, wind), 2.65, hit);
-            weaponSpin = Math.sin(at * Math.PI * 2) * 0.3 * wind;
+            armR = mix(mix(-0.68, step === 2 ? 2.1 : 1.85, wind),
+              step === 2 ? -2.05 : -1.8, hit);
+            armRz = mix(mix(-0.66, -0.95, wind), -0.3, hit);
+            armL = mix(-0.55, -0.85, k) + 0.6 * pullBack;
+            armLz = mix(0.5, 0.95, k);
+            elbowAddR = mix(-0.1, -0.5, wind) + 0.5 * hit;
+            elbowAddL = -0.5 - 0.4 * pullBack;
+            yaw = 0.75 * wind - 0.7 * hit;
+            lean += -0.22 * wind + 0.4 * hit;
+            legL = -0.68 * Math.max(wind, hit); legR = 0.58 * Math.max(wind, hit);
+            bob += 0.2 * wind + 0.1 * hit;
+            crouch += 0.22 * k;
+            weaponPitch = mix(mix(1.68, -0.55, wind), 2.75, hit);
+            weaponSpin = -armRz * 0.8 + Math.sin(at * Math.PI * 2) * 0.3 * wind;
+            headTilt = -0.18 * wind + 0.12 * hit;
           }
           break;
         default:
@@ -7155,6 +7380,22 @@
       if (ch.abiAnim === "armsup") abiPitch = 0.55; /* cajado pro céu, ponta pra cima */
       if (ch.id === "mare") abiPitch = 2.65;  /* tridente empurrando a onda */
       if (ch.id === "pri") abiPitch = 2.35;   /* cajado fincado pra frente nas raízes */
+      if (ch.id === "machado") { /* Giro Cego: machado esticado na
+           horizontal longe do corpo, fio pra fora do giro, duas mãos no cabo */
+        armR = -0.95 * s + armR * (1 - s); armRz = -1.5 * s + armRz * (1 - s);
+        armL = -0.85 * s + armL * (1 - s); armLz = 0.1 * s + armLz * (1 - s);
+        elbowAddR = -0.2 * s; elbowAddL = -0.3 * s;
+        abiPitch = 2.7; weaponYaw = -1.4 * s;
+        crouch += 0.26 * s; lean += 0.28 * s;
+      }
+      if (ch.id === "corrente") { /* Corrente que Puxa: direita lança a
+           foice pra frente e a esquerda puxa a corrente de volta */
+        armR = -1.75 * s + armR * (1 - s); armRz = -0.3 * s + armRz * (1 - s);
+        armL = (q < 0.45 ? -1.5 : 0.35) * s + armL * (1 - s);
+        armLz = 0.95 * s + armLz * (1 - s);
+        elbowAddR = 0.4 * s; elbowAddL = -0.7 * s;
+        abiPitch = 2.7;
+      }
       if (ch.id === "enzo") { /* grito sônico: megafone apontado pra frente */
         armR = -1.42 * s + armR * (1 - s); armRz = -0.35 * s + armRz * (1 - s);
         elbowAddR = 0.35 * s;
@@ -7192,7 +7433,7 @@
     /* haste/varinha: contra-inclinação compensa a abertura do braço,
        a ponta fica pra cima e pra fora, nunca sobre a cabeça/tronco */
     if (!dance && ["staff", "earthstaff", "firestaff", "trident", "hammer",
-        "spear", "lightwand", "icewand", "mic"].indexOf(ch.weapon) >= 0) {
+        "spear", "lightwand", "icewand", "mic", "axe", "sickle"].indexOf(ch.weapon) >= 0) {
       weaponSpin += armRz * 0.8;
     }
     /* arco sempre vertical na mão esquerda (compensa o braço) */
@@ -7923,7 +8164,7 @@
   var previewAtkCycle = 0; /* cada toque em Ataque mostra o próximo golpe do combo */
   var lobbyShots = [];
   function stopPreview() {
-    preview = null;
+    preview = null; /* foice/corrente da prévia termina o retorno sozinha */
     lobbyModels.forEach(function (lm) {
       lm.model.blockK = 0; lm.model.dashPoseT = 0;
       if (lm.model.weapon) lm.model.weapon.visible = true;
@@ -8110,7 +8351,9 @@
     var spd = kind === "pellet" ? 15 : 13.5;
     lobbyShots.push({ mesh: mesh, t: 0, life: 0.58, color: color, kind: kind,
       vx: Math.sin(yaw) * spd, vz: Math.cos(yaw) * spd, vy: 1.15,
-      hideWeapon: hideWeapon });
+      hideWeapon: hideWeapon, model: model,
+      chain: kind === "sickle" ? makeChainTether(lobbyScene) : null,
+      returning: false, returnT: 0 });
     /* mesmo som da arena: timbre do lutador + golpe do combo,
        no instante em que o projétil sai da arma */
     if (!quiet) sndAtk(ch, step || 0, 1, !!second);
@@ -8157,6 +8400,41 @@
   function updateLobbyShots(dt) {
     for (var i = lobbyShots.length - 1; i >= 0; i--) {
       var s = lobbyShots[i];
+      if (s.returning) {
+        /* foice da prévia voltando pra mão pela corrente */
+        s.returnT += dt;
+        var handL = s.model ? weaponHandWorld(s.model) : null;
+        if (!handL || s.returnT > 0.6) {
+          if (s.hideWeapon && !lobbyShots.some(function (q) {
+              return q !== s && q.kind === "sickle" && !q.returning; }))
+            s.hideWeapon.visible = true;
+          removeChainTether(s.chain);
+          lobbyScene.remove(s.mesh);
+          lobbyShots.splice(i, 1);
+          continue;
+        }
+        var dxl = handL.x - s.mesh.position.x,
+            dyl = handL.y - s.mesh.position.y,
+            dzl = handL.z - s.mesh.position.z;
+        var dl = Math.sqrt(dxl * dxl + dyl * dyl + dzl * dzl);
+        var stepL = 26 * dt;
+        if (dl <= Math.max(0.8, stepL)) {
+          if (s.hideWeapon && !lobbyShots.some(function (q) {
+              return q !== s && q.kind === "sickle" && !q.returning; }))
+            s.hideWeapon.visible = true;
+          lobbyFx.burst(handL.x, handL.y, handL.z, 0x2dd4bf, 10, 2.8, 0.45, 2.4);
+          removeChainTether(s.chain);
+          lobbyScene.remove(s.mesh);
+          lobbyShots.splice(i, 1);
+          continue;
+        }
+        s.mesh.position.x += dxl / dl * stepL;
+        s.mesh.position.y += dyl / dl * stepL;
+        s.mesh.position.z += dzl / dl * stepL;
+        animateElementMesh(s.mesh, dt, elapsed);
+        updateChainTether(s.chain, handL, s.mesh.position, true);
+        continue;
+      }
       s.t += dt;
       if (s.grenade) { /* arco, giro e fio de fumaça até cair */
         var gk = Math.min(1, s.t / s.life);
@@ -8183,6 +8461,8 @@
         s.mesh.position.y += (s.vy == null ? 1.1 : s.vy) * dt;
       }
       animateElementMesh(s.mesh, dt, elapsed);
+      if (s.chain && s.model)
+        updateChainTether(s.chain, weaponHandWorld(s.model), s.mesh.position, false);
       if (["fire", "water", "ice", "bolt", "seed", "light", "shadow", "orb"].indexOf(s.kind) >= 0 &&
           Math.random() < dt * 45)
         lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 1, 0.35, 0.62, 0.4);
@@ -8202,7 +8482,13 @@
           lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, s.color, 16, 4.5, 0.6, 3);
           lobbyFx.burst(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, 0xfff7d6, 6, 4.6, 0.42, 3.2);
         }
+        if (s.kind === "sickle" && s.chain) {
+          /* impacto feito: a corrente puxa a foice de volta pra mão */
+          s.returning = true; s.returnT = 0;
+          continue;
+        }
         if (s.hideWeapon) s.hideWeapon.visible = true;
+        removeChainTether(s.chain);
         lobbyScene.remove(s.mesh);
         lobbyShots.splice(i, 1);
       }
@@ -10393,7 +10679,7 @@
   }
   function clearMatch() {
     fighters.forEach(function (f) { arenaScene.remove(f.model.root); });
-    projectiles.forEach(function (p) { arenaScene.remove(p.mesh); });
+    projectiles.forEach(function (p) { arenaScene.remove(p.mesh); removeChainTether(p.chain); });
     bombs.forEach(function (b) { arenaScene.remove(b.mesh); arenaScene.remove(b.ringMesh); });
     fighters = []; projectiles = []; bombs = []; pendingStrikes = [];
     resetHealDrops();
@@ -11543,7 +11829,10 @@
       vx: Math.sin(angle) * speed, vz: Math.cos(angle) * speed,
       dmg: dmg, life: travel / speed, r: size + 0.55, pierce: !!pierce,
       hit: [], color: color, trailT: 0, fx: fx || {}, crit: !!crit,
-      hideWeapon: hideWeapon
+      hideWeapon: hideWeapon,
+      /* foice da Corrente Viva: corrente de elos mão->foice o voo todo */
+      chain: kind === "sickle" ? makeChainTether(arenaScene) : null,
+      returning: false, returnT: 0
     });
   }
 
@@ -11889,9 +12178,34 @@
       });
       /* som já tocou no topo do executeStrike (sndAtk) */
     } else if (st.kind === "melee") {
-      arenaFx.ring(f.x + Math.sin(st.angle) * 1.6, 1.15 + f.y, f.z + Math.cos(st.angle) * 1.6, ch.color, effRange * 0.85, 0.28);
-      envFx(ch, f.x + Math.sin(st.angle) * effRange * 0.72,
-        f.z + Math.cos(st.angle) * effRange * 0.72, power);
+      if (ch.id === "machado") {
+        /* ARCO DE CORTE + IMPACTO NA LÂMINA: setor luminoso varrendo
+           o caminho do machado e faísca/poeira exatamente onde a
+           ponta da lâmina está no instante do golpe */
+        var slashKind = st.step === 0 ? "chop" : st.step === 1 ? "sweep" : "spin";
+        arenaFx.slash(f.x, (st.step === 0 ? 1.9 : 1.45) + f.y, f.z, st.angle,
+          0xf59e0b, effRange * (st.step === 2 ? 1.02 : 0.95), slashKind,
+          st.step === 2 ? 0.42 : 0.3);
+        var tipAx = null;
+        if (f.model && f.model.tip) {
+          f.model.root.position.set(f.x, f.y, f.z);
+          f.model.root.rotation.y = f.angle;
+          tipAx = weaponTipWorld(f.model);
+        }
+        var impX = tipAx ? tipAx.x : f.x + Math.sin(st.angle) * effRange * 0.72;
+        var impY = tipAx ? Math.max(0.35, tipAx.y) : 1.2 + f.y;
+        var impZ = tipAx ? tipAx.z : f.z + Math.cos(st.angle) * effRange * 0.72;
+        arenaFx.flash(impX, impY, impZ, st.angle, 0xfbbf24, st.step === 2 ? 1.7 : 1.35, 0.13);
+        arenaFx.burst(impX, impY, impZ, 0xfff7d6, 7, 5, 0.4, 3.4);
+        arenaFx.burst(impX, impY, impZ, 0xf59e0b, 8, 4, 0.48, 2.8);
+        arenaFx.ring(impX, 0.22 + f.y, impZ, 0xa8a29e, 2.6 * power + 1.2, 0.38);
+        envFx(ch, impX, impZ, power);
+        if (f.isPlayer && st.step === 2) shake = Math.min(0.5, shake + 0.12);
+      } else {
+        arenaFx.ring(f.x + Math.sin(st.angle) * 1.6, 1.15 + f.y, f.z + Math.cos(st.angle) * 1.6, ch.color, effRange * 0.85, 0.28);
+        envFx(ch, f.x + Math.sin(st.angle) * effRange * 0.72,
+          f.z + Math.cos(st.angle) * effRange * 0.72, power);
+      }
       enemiesOf(f).forEach(function (o) {
         var d = dist2(f.x, f.z, o.x, o.z);
         var a = Math.atan2(o.x - f.x, o.z - f.z);
@@ -12739,6 +13053,38 @@
   function updateProjectiles(dt) {
     for (var i = projectiles.length - 1; i >= 0; i--) {
       var p = projectiles[i];
+      if (p.returning) {
+        /* foice voltando pra mão pela corrente (sem dano na volta) */
+        p.returnT += dt;
+        var handV = p.owner && p.owner.model ? weaponHandWorld(p.owner.model) : null;
+        if (!handV || p.returnT > 0.5) {
+          if (p.hideWeapon && !projectiles.some(function (q) {
+              return q !== p && q.owner === p.owner && q.kind === "sickle" && !q.returning; }))
+            p.hideWeapon.visible = true;
+          removeChainTether(p.chain);
+          arenaScene.remove(p.mesh);
+          projectiles.splice(i, 1);
+          continue;
+        }
+        var dxr = handV.x - p.x, dyr = handV.y - p.y, dzr = handV.z - p.z;
+        var dr = Math.sqrt(dxr * dxr + dyr * dyr + dzr * dzr);
+        var stepR = 46 * dt;
+        if (dr <= Math.max(0.85, stepR)) {
+          if (p.hideWeapon && !projectiles.some(function (q) {
+              return q !== p && q.owner === p.owner && q.kind === "sickle" && !q.returning; }))
+            p.hideWeapon.visible = true;
+          arenaFx.burst(handV.x, handV.y, handV.z, 0x2dd4bf, 8, 2.6, 0.4, 2.2);
+          removeChainTether(p.chain);
+          arenaScene.remove(p.mesh);
+          projectiles.splice(i, 1);
+          continue;
+        }
+        p.x += dxr / dr * stepR; p.y += dyr / dr * stepR; p.z += dzr / dr * stepR;
+        p.mesh.position.set(p.x, p.y, p.z);
+        animateElementMesh(p.mesh, dt, elapsed);
+        updateChainTether(p.chain, handV, p.mesh.position, true);
+        continue;
+      }
       if (p.kind === "blade") {
         /* lâmina da Miragem: voa girando até o dobro do alcance,
            cai, fica fincada no chão e 0,3s depois volta pra mão */
@@ -12791,6 +13137,8 @@
           arenaFx.burst(p.x, p.y, p.z, p.color, 1, 0.35, 0.62, 0.4);
         }
       }
+      if (p.chain && p.owner && p.owner.model)
+        updateChainTether(p.chain, weaponHandWorld(p.owner.model), p.mesh.position, false);
       var dead = p.kind !== "blade" && (p.life <= 0 || arenaQ(p.x, p.z) > 1.12);
       if (!dead && p.bladePhase !== "fall") {
         for (var oi = 0; oi < obstacles.length; oi++) {
@@ -12868,7 +13216,13 @@
         /* magia/tiro que morre no chão deixa a marca do elemento */
         if (p.owner && (isMagicWeapon(p.owner.ch) || p.owner.ch.element))
           envFx(p.owner.ch, p.x, p.z, [0.5, 0.75, 1.3][(p.fx && p.fx.step) || 0]);
-        if (p.hideWeapon) p.hideWeapon.visible = true; /* foice/shuriken volta pra mão */
+        if (p.kind === "sickle" && p.chain) {
+          /* a corrente puxa a foice de volta pra mão dela */
+          p.returning = true; p.returnT = 0;
+          continue;
+        }
+        if (p.hideWeapon) p.hideWeapon.visible = true; /* shuriken volta pra mão */
+        removeChainTether(p.chain);
         arenaScene.remove(p.mesh);
         projectiles.splice(i, 1);
       }
@@ -13797,6 +14151,16 @@
               lobbyFx.flash(fxX, fxY, fxZ, pvLm.model.root.rotation.y, pvCh.color, 1.35, 0.13);
               lobbyFx.ring(fxX, 0.75 + lobbyGroup.position.y, fxZ + 0.6, pvCh.color, 3.2, 0.4);
               lobbyFx.burst(fxX, fxY, fxZ, pvCh.color, 24, 5.5, 0.6, 4);
+              if (pvCh.id === "machado") {
+                /* mesmo arco de corte da arena, na vitrine */
+                var pvRoot = pvLm.model.root.getWorldPosition(new THREE.Vector3());
+                lobbyFx.slash(pvRoot.x, pvRoot.y + (preview.step === 0 ? 1.9 : 1.45), pvRoot.z,
+                  pvLm.model.root.rotation.y, 0xf59e0b,
+                  preview.step === 2 ? 3.9 : 3.5,
+                  preview.step === 0 ? "chop" : preview.step === 1 ? "sweep" : "spin",
+                  preview.step === 2 ? 0.5 : 0.38);
+                lobbyFx.burst(fxX, Math.max(0.4, fxY - 0.6), fxZ, 0xd6d3d1, 12, 4, 0.5, 3.5);
+              }
               sndAtk(pvCh, preview.step, 1);
             } else if (pvCh.id === "igor") {
               /* escopeta na prévia: leque de chumbo igual ao da arena */
