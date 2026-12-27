@@ -50,7 +50,8 @@ const cfg = () => ({
   base: (process.env.PICPAY_API_BASE || 'https://ecommerce-api.svcp.picpay.com')
     .replace(/\/+$/, ''),
 });
-const enabled = () => { const c = cfg(); return !!(c.clientId && c.clientSecret && c.webhookToken); };
+const suspended = () => process.env.PIX_SHOP_SUSPENDED === '1';
+const enabled = () => { const c = cfg(); return !suspended() && !!(c.clientId && c.clientSecret && c.webhookToken); };
 
 /* ---- validação dos dados que o PicPay exige do comprador ---- */
 function validCpf(digits) {
@@ -334,7 +335,7 @@ function parseWebhook(body) {
   };
 }
 
-module.exports = { PACKAGES, packageById, enabled, validateBuyer, validCpf,
+module.exports = { PACKAGES, packageById, enabled, suspended, validateBuyer, validCpf,
   createPixCharge, validWebhookToken, parseWebhook,
   ensurePixAmount, pixPayloadKind, normalizePixQr, extractPixQr,
   _crc16Ccitt: crc16Ccitt,

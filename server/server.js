@@ -860,17 +860,20 @@ const server = http.createServer((req, res) => {
       balance: a ? a.gems | 0 : null });
     if (url.pathname === '/shop/gems' && req.method === 'GET') {
       const a = authAcc();
-      return sendJson(200, { enabled: picpay.enabled(), provider: 'picpay',
+      return sendJson(200, { enabled: picpay.enabled(), suspended: picpay.suspended(), provider: 'picpay',
         packages: picpay.PACKAGES,
         balance: a ? a.gems | 0 : null,
         canBuy: !!(a && a.kind !== 'guest'),
-        notice: picpay.enabled() ? null
+        notice: picpay.suspended() ? 'Loja de gemas suspensa por enquanto.'
+          : picpay.enabled() ? null
           : 'Loja de gemas ainda não ligada: falta configurar o PicPay no servidor.' });
     }
     if (url.pathname === '/shop/gems/order' && req.method === 'POST') {
       const a = authAcc(); if (!a) return sendJson(401, { error: 'login_required_to_buy' });
       if (a.kind === 'guest') return sendJson(403, { error: 'google_login_required_to_buy',
         hint: 'vincule a conta Google pra não perder as gemas' });
+      if (picpay.suspended()) return sendJson(503, { error: 'pix_shop_suspended',
+        hint: 'Loja de gemas suspensa por enquanto. Nenhuma cobrança foi gerada.' });
       if (!picpay.enabled()) return sendJson(501, { error: 'pix_not_configured',
         hint: 'Loja de gemas ainda não ligada no servidor. Nenhuma cobrança foi gerada.' });
       const b = await body(); if (!b) return sendJson(400, { error: 'invalid_json' });

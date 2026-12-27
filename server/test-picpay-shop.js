@@ -180,6 +180,16 @@ const mock = http.createServer((req, res) => {
   ok('com credenciais: loja ligada, saldo 0', r.json.enabled === true &&
     r.json.balance === 0 && r.json.canBuy === true);
 
+  process.env.PIX_SHOP_SUSPENDED = '1';
+  r = await req('GET', '/shop/gems', null, token);
+  ok('loja suspensa: catalogo desligado e marcado', r.json.enabled === false &&
+    r.json.suspended === true);
+  r = await req('POST', '/shop/gems/order',
+    { packageId: 'gems100', buyer, idempotencyKey: 'suspensa-1' }, token);
+  ok('loja suspensa: pedido recusado sem cobrar', r.code === 503 &&
+    r.json.error === 'pix_shop_suspended' && picpayCalls.length === 0);
+  delete process.env.PIX_SHOP_SUSPENDED;
+
   r = await req('POST', '/shop/gems/order',
     { packageId: 'gems350', buyer: { ...buyer, document: '111.111.111-11' },
       idempotencyKey: 'compra-1' }, token);
