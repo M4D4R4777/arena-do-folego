@@ -910,7 +910,17 @@
     font-size:13px; font-weight:800; box-shadow:0 10px 26px rgba(0,0,0,.45);
   }
   #profileChip .pName { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #profileChip .pId { color:#7dd3fc; font-size:11px; font-weight:700; white-space:nowrap; }
+  #profileChip .pHint { color:#93a4c8; font-size:11px; font-weight:700; white-space:nowrap; }
+  .pingVal { font-size:11px; font-weight:900; white-space:nowrap; color:#94a3b8; }
+  .pingVal.good { color:#4ade80; } .pingVal.mid { color:#facc15; }
+  .pingVal.bad { color:#f87171; }
+  /* ping na partida: colado no minimapa (canto superior esquerdo) */
+  #pingHud { position:absolute; z-index:80; left:148px;
+    top:calc(54px + env(safe-area-inset-top,0px));
+    background:rgba(2,6,23,.62); border:1px solid rgba(148,163,184,.35);
+    border-radius:9px; padding:3px 8px; font:800 12px "Sora",sans-serif;
+    pointer-events:none; }
+  @media (max-height: 500px) { #pingHud { left:120px; } }
   #profileChip button {
     border:0; cursor:pointer; font-family:inherit; font-weight:800; font-size:11px;
     background:rgba(94,234,212,.18); color:#5eead4; border-radius:999px; padding:6px 10px;
@@ -1737,6 +1747,7 @@
   <div id="killfeed"></div>
   <div id="toast"></div>
   <div id="fpsCounter" hidden>— FPS</div>
+  <div id="pingHud" class="pingVal" hidden>— ms</div>
   <div id="respawnMsg" hidden>ELIMINADO!<small id="respawnTxt">Voltando em 3…</small></div>
   <div id="dmgLayer"></div>
 
@@ -1774,7 +1785,8 @@
       <button id="profileChip" type="button" aria-label="Sua conta e amigos">
         <span class="presenceDot" id="profileChipDot"></span>
         <span class="pName" id="profileChipName">Offline</span>
-        <span class="pId" id="profileChipId">toque pra entrar</span>
+        <span class="pHint" id="profileChipHint">toque pra entrar</span>
+        <span class="pingVal" id="profileChipPing" hidden>— ms</span>
       </button>
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
@@ -1959,6 +1971,8 @@
             <div class="socialSectionTitle">Pedidos recebidos</div>
             <div id="friendRequests"></div>
           </div>
+          <div class="socialSectionTitle">Quem está online agora</div>
+          <div id="onlineList"><p class="emptyLine">Carregando quem está online…</p></div>
           <div class="socialSectionTitle">Meus amigos</div>
           <div id="friendsList"></div>
           <div class="groupCard">
@@ -18321,6 +18335,9 @@
   var session = null;          /* {token, account:{accountId,name,kind}} */
   var serverInfo = null;       /* /health: online, googleLogin, termsVersion */
   var onlineWs = null, onlineWsReady = false, wsReconnectT = null;
+  var onlinePlayers = [];      /* outros jogadores online (sem eu) */
+  var pingMs = null, pingSentAt = 0, pingTimer = null;
+  var lastPresenceState = "";
   var groupRoom = null;        /* {code, players:[...]} */
   var pendingInvite = null;    /* {from, roomCode} */
   var queueActive = false;
@@ -18381,13 +18398,17 @@
       "presenceDot" + (session && onlineWsReady ? " on" : "");
     if (session && session.account) {
       chip.hidden = false;
+      /* lobby mostra só o nome online (+ ping) — o código/ID fica na
+         tela Amigos, pra compartilhar quando quiser */
       $("profileChipName").textContent = session.account.name;
-      $("profileChipId").textContent = session.account.accountId;
+      $("profileChipHint").hidden = true;
     } else {
       chip.hidden = false;
       $("profileChipName").textContent = "Offline";
-      $("profileChipId").textContent = "toque pra entrar";
+      $("profileChipHint").hidden = false;
+      $("profileChipHint").textContent = "toque pra entrar";
     }
+    refreshPingUI();
     var logged = !!(session && session.account);
     $("friendsLoggedOut").hidden = logged;
     $("friendsLoggedIn").hidden = !logged;
@@ -18407,8 +18428,11 @@
       txt.textContent = "Servidor no ar · " + serverInfo.online + " online agora" +
         (serverInfo.googleLogin ? " · Google ligado"
           : " · Google aguardando o servidor");
-      $("friendsOnlineTxt").textContent =
-        serverInfo.online + " online · buscar por nome ou ID";
+      $("friendsOnlineTxt").textContent = onlinePlayers.length
+        ? onlinePlayers.length + (onlinePlayers.length === 1
+            ? " jogador online · chamar pra jogar"
+            : " jogadores online · chamar pra jogar")
+        : "Ninguém online agora · buscar por nome ou ID";
     } else {
       dot.className = "presenceDot";
       txt.textContent = "Servidor acordando ou sem conexão — dá pra jogar offline";
@@ -18915,7 +18939,9 @@
       });
   }
   function doLogout() {
-    session = null; saveSession(); refreshProfileChip();
+    session = null; saveSession();
+    onlinePlayers = []; pingMs = null; renderOnlineList();
+    refreshProfileChip(); refreshServerLine();
     pendingGoogle = null; googleConflict = null;
     $("googleConflict").hidden = true;
     $("googleBtnFallback").hidden = true;
@@ -18951,15 +18977,20 @@
     onlineWs = ws; onlineWsReady = false;
     ws.onopen = function () {
       onlineWsReady = true;
+      lastPresenceState = "";
       ws.send(JSON.stringify({ type: "auth", token: session.token }));
       ws.send(JSON.stringify({ type: "status" }));
+      startPingLoop(); refreshProfileChip();
     };
     ws.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       handleOnlineMsg(m);
     };
     ws.onclose = function () {
-      if (onlineWs === ws) { onlineWs = null; onlineWsReady = false; }
+      if (onlineWs === ws) {
+        onlineWs = null; onlineWsReady = false; pingMs = null;
+        refreshPingUI(); refreshProfileChip();
+      }
       if (session && !wsReconnectT) {
         wsReconnectT = setTimeout(function () {
           wsReconnectT = null; connectOnlineWs();
@@ -18973,10 +19004,58 @@
     connectOnlineWs();
     return false;
   }
+  /* ---------- ping: ida e volta no WebSocket a cada 3s ---------- */
+  function pingClass(ms) { return ms == null ? "" : ms < 90 ? "good" : ms < 200 ? "mid" : "bad"; }
+  function refreshPingUI() {
+    var txt = pingMs == null ? "— ms" : pingMs + " ms";
+    var cls = "pingVal " + pingClass(pingMs);
+    var chipPing = $("profileChipPing");
+    if (chipPing) {
+      chipPing.hidden = !(session && onlineWsReady);
+      chipPing.textContent = txt; chipPing.className = cls;
+    }
+    var hud = $("pingHud");
+    if (hud) {
+      /* discreto na partida (online/Cerco e demais modos logado) */
+      hud.hidden = !(session && onlineWsReady &&
+        (state === "playing" || state === "paused"));
+      hud.textContent = "Ping " + txt; hud.className = cls;
+    }
+  }
+  function sendPing() {
+    if (!onlineWs || !onlineWsReady) { pingMs = null; refreshPingUI(); return; }
+    pingSentAt = performance.now();
+    try { onlineWs.send(JSON.stringify({ type: "ping", echo: pingSentAt })); }
+    catch (e) { /* onclose reconecta */ }
+    /* avisa lobby/partida pro status na lista de online */
+    var st = (state === "playing" || state === "paused") ? "playing" : "lobby";
+    if (st !== lastPresenceState) {
+      lastPresenceState = st;
+      try { onlineWs.send(JSON.stringify({ type: "presence", state: st })); }
+      catch (e) {}
+    }
+    refreshPingUI();
+  }
+  function startPingLoop() {
+    if (pingTimer) return;
+    sendPing();
+    pingTimer = setInterval(sendPing, 3000);
+  }
   function handleOnlineMsg(m) {
-    if (m.type === "status" || m.type === "authed") {
+    if (m.type === "pong") {
+      if (typeof m.echo === "number")
+        pingMs = Math.max(1, Math.round(performance.now() - m.echo));
+      refreshPingUI();
+    } else if (m.type === "status" || m.type === "authed" ||
+               m.type === "presence") {
       if (serverInfo) serverInfo.online = m.online;
       else serverInfo = { online: m.online, googleLogin: false };
+      if (Array.isArray(m.players)) {
+        onlinePlayers = m.players.filter(function (pl) {
+          return !session || pl.accountId !== session.account.accountId;
+        });
+        renderOnlineList();
+      }
       refreshServerLine();
     } else if (m.type === "party_invite") {
       pendingInvite = m;
@@ -19036,8 +19115,47 @@
       "O servidor ainda não tem a parte de amigos publicada. " +
       "Seu login e a sala de espera já funcionam; amigos ligam assim que o servidor atualizar.");
   }
+  var STATUS_TXT = { lobby: "No lobby", group: "Num grupo",
+    queue: "Na sala de espera", playing: "Em partida" };
+  function renderOnlineList() {
+    var el = $("onlineList"); if (!el) return;
+    if (!session) { el.innerHTML = ""; return; }
+    if (!onlinePlayers.length) {
+      el.innerHTML = '<p class="emptyLine">Ninguém online agora além de você. ' +
+        'Quando um amigo entrar, ele aparece aqui pra você chamar.</p>';
+      return;
+    }
+    el.innerHTML = onlinePlayers.map(function (pl) {
+      var add = pl.state === "none"
+        ? '<button class="miniBtn soft" data-friend-add="' +
+          escHtml(pl.accountId) + '">Adicionar</button>'
+        : pl.state === "incoming"
+          ? '<button class="miniBtn soft" data-friend-accept="' +
+            escHtml(pl.accountId) + '">Aceitar</button>' : "";
+      return '<div class="friendRow"><span class="presenceDot on"></span>' +
+        '<div class="fWho"><b>' + escHtml(pl.name) + '</b><span>' +
+        escHtml(STATUS_TXT[pl.status] || "Online") +
+        (pl.state === "friends" ? " · amigo" : "") + '</span></div>' +
+        '<span class="fState on">ONLINE</span>' + add +
+        '<button class="miniBtn" data-friend-invite="' +
+        escHtml(pl.accountId) + '">Chamar</button></div>';
+    }).join("");
+    wireFriendButtons();
+  }
+  function loadOnline() {
+    if (!session) return;
+    apiFetch("/players/online").then(function (r) {
+      if (r.code !== 200) return;
+      if (serverInfo) serverInfo.online = r.json.online;
+      onlinePlayers = (r.json.players || []).filter(function (pl) {
+        return pl.accountId !== session.account.accountId;
+      });
+      renderOnlineList(); refreshServerLine();
+    }).catch(function () { /* offline: mantém a lista como está */ });
+  }
   function loadFriends() {
     if (!session) return;
+    loadOnline();
     apiFetch("/friends").then(function (r) {
       if (r.code === 404) { friendsServerMissing(); return; }
       if (r.code !== 200) return;
@@ -19205,6 +19323,7 @@
     renderGroup();
     pollServer();
     setInterval(pollServer, 30000);
+    setInterval(function () { if (session) loadOnline(); }, 15000);
     if (session) { connectOnlineWs(); loadFriends(); validateSavedSession(); }
     else openLoginOverlay();
     /* app foi reaberto pelo deep link antes da página carregar:
