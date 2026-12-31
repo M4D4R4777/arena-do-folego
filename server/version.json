@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.8.1 Berserk corrigido: um par de bracos, maos no cabo, martelo fora da cabeca e capa atras. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "9924393b24ad376158b55e2f8e8ea5fc25395a4d45d3aed36e2409441e1db9f1",
-  "version": 51,
-  "versionName": "3.8.1"
+  "notes": "v3.8.2 Berserk padrao: removidas modelagens 3D dos pilotos e malha GLB; Berserk, Falcao e Machado Cego de volta ao boneco e animacao padrao. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "039b84e5312eefa3fad5947ffd963727d4c87a31bb20c98ba9d84a2443670a04",
+  "version": 52,
+  "versionName": "3.8.2"
 }
