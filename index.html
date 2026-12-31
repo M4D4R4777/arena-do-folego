@@ -1897,7 +1897,7 @@
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
         <div id="menuPatent"></div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.8.0 · Berserk GLB</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.8.1 · Berserk corrigido</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -8981,7 +8981,7 @@
     }
   }
 
-  /* ================= BERSERK GLB (v3.8.0) =================
+  /* ================= BERSERK GLB (v3.8.1 corrigido) =================
      Malha de verdade aprovada pelo Daniel (Blender, 15.486 triângulos),
      carregada uma vez e clonada por instância. O boneco procedural
      continua existindo por baixo como reserva: se o GLB falhar ao
@@ -9146,10 +9146,11 @@
     group.name = "BerserkGLB";
     group.scale.set(BERSERK_GLB_SCALE, BERSERK_GLB_SCALE, BERSERK_GLB_SCALE);
     group.add(scene);
-    model.body.add(group);
-    hammer.scale.set(BERSERK_GLB_SCALE, BERSERK_GLB_SCALE, BERSERK_GLB_SCALE);
-    model.body.add(hammer);
-    /* ossos + pose de referência (bind) pra dirigir por direção */
+    /* CORRECAO v3.8.1: capturar bind no espaco LOCAL do GLB, antes de
+       prender no corpo ja virado/animado. Na v3.8.0 a referencia era
+       capturada em espaco mundial com o boneco virado pra camera e
+       depois aplicada como local: bracos ficavam em T, capa entrava
+       no tronco e o martelo saia do lugar. */
     var bones = {};
     scene.traverse(function (o) { if (o.isBone) bones[o.name.replace(".", "")] = o; });
     scene.updateMatrixWorld(true);
@@ -9165,13 +9166,18 @@
         var cp = new THREE.Vector3(); childBone.getWorldPosition(cp);
         dir = cp.sub(pos).normalize();
       }
-      bind[name] = { quat: quat, dir: dir, pos: pos };
+      bind[name] = { quat: quat, dir: dir,
+        pos: pos.clone().divideScalar(BERSERK_GLB_SCALE) };
     });
     if (bind["handL"]) bind["handL"].dir = bind["forearmL"].dir.clone();
     if (bind["handR"]) bind["handR"].dir = bind["forearmR"].dir.clone();
     if (bind["head"]) bind["head"].dir = new THREE.Vector3(0, 1, 0);
+    model.body.add(group);
+    hammer.scale.set(0.64, 0.64, 0.64); /* martelo proporcional */
+    model.body.add(hammer);
     model.glb = { group: group, scene: scene, hammer: hammer,
-                  bones: bones, bind: bind, worldQuat: {} };
+                  bones: bones, bind: bind, worldQuat: {},
+                  proceduralMeshes: [] };
     /* esconde o boneco procedural (pivôs continuam vivos pra ponta da
        arma, anéis, escudo e efeitos); GLB assume o visual */
     model.body.traverse(function (o) {
@@ -9179,7 +9185,7 @@
           !(o.parent && o.parent.name === "BerserkHammerGLB")) {
         var inGlb = false, p = o;
         while (p) { if (p === group || p === hammer) { inGlb = true; break; } p = p.parent; }
-        if (!inGlb) o.visible = false;
+        if (!inGlb) { o.visible = false; model.glb.proceduralMeshes.push(o); }
       }
     });
     if (model._opApplied != null && model._opApplied < 1) {
@@ -9234,32 +9240,67 @@
     aimEuler("neck", "chest", P.headPitch * 0.5, P.headYaw * 0.5, P.headTilt * 0.5);
     aimEuler("head", "neck", P.headPitch, P.headYaw, P.headTilt);
     /* capa com atraso: abre pra trás correndo/inclinando, balança no ritmo */
-    var capeBack = 0.32 + P.move * 0.55 + Math.max(0, P.lean) * 0.45 +
+    var capeBack = 0.30 + P.move * 0.45 + Math.max(0, P.lean) * 0.45 +
       (P.dance ? 0.35 : 0);
     ["cape_1", "cape_2", "cape_3"].forEach(function (name, i) {
       var sway = Math.sin(P.t * (2.6 - i * 0.35) + i * 0.85 + model.phase) *
         (0.05 + i * 0.045) * (0.5 + P.move);
-      _bv2.set(sway, -1, -(capeBack + i * 0.14)).normalize();
+      _bv2.set(sway, -1, -(capeBack + i * 0.06)).normalize();
       aim(name, i === 0 ? "chest" : "cape_" + i, _bv2.clone());
     });
-    /* braços: ombro (clavícula acompanha), braço e antebraço por direção */
-    /* proporções do GLB são mais estreitas que o boneco: esquerda
-       cruza mais pra alcançar o cabo, direita fecha um pouco */
-    var armLzEff = P.armLz < 0.25 ? Math.max(P.armLz - 0.62, -1.05) : P.armLz;
-    var armRzEff = P.armRz < -0.25 ? P.armRz * 0.55 : P.armRz;
-    [["L", P.armL, armLzEff, P.elbowL], ["R", P.armR, armRzEff, P.elbowR]]
-      .forEach(function (s) {
-        var side = s[0], arm = s[1], armz = s[2], elbow = s[3];
-        _bv2.copy(bind["shoulder" + side].dir);
-        _be1.set(arm * 0.3, 0, armz * 0.35, "XYZ");
-        _bv2.applyEuler(_be1).normalize();
-        aim("shoulder" + side, "chest", _bv2.clone());
-        aim("upperarm" + side, "shoulder" + side, dirFromPitchSpread(arm, armz));
-        aim("forearm" + side, "upperarm" + side,
-            dirFromPitchSpread(arm + elbow, armz * 0.92));
-        aim("hand" + side, "forearm" + side,
-            dirFromPitchSpread(arm + elbow, armz * 0.92));
-      });
+    /* BRACOS + MARTELO (v3.8.1): IK de duas maos no cabo.
+       Nada de mao na barriga nem martelo na cabeca: as maos tem alvo
+       na empunhadura, fora do tronco (z positivo = frente), e o eixo
+       do martelo passa pelas duas maos. */
+    if (g.proceduralMeshes) {
+      for (var pm = 0; pm < g.proceduralMeshes.length; pm++)
+        g.proceduralMeshes[pm].visible = false;
+    }
+    var blockPose = P.armLz < -0.55 && P.armRz > 0.55;
+    var pitchTotal = P.armR + P.elbowR + P.weaponPitch;
+    _be1.set(pitchTotal, P.weaponYaw || 0, P.weaponSpin || 0, "XYZ");
+    var headDir = new THREE.Vector3(0, 1, 0).applyEuler(_be1).normalize();
+    var gripR = new THREE.Vector3(
+      -0.31 + Math.sin(P.t * 5.2 + model.phase) * 0.025 * P.move,
+      1.16 + clamp(P.armR, -1.45, 2.5) * 0.24 +
+        Math.abs(Math.sin(P.t * 6.4 + model.phase)) * 0.035 * P.move,
+      0.46 + clamp(-P.armR, 0, 1.45) * 0.10);
+    headDir.x -= 0.20; headDir.z += 0.10; headDir.normalize();
+    if (blockPose) {
+      gripR.set(-0.22, 1.10, 0.52);
+      headDir.set(-0.22, 0.90, 0.38).normalize();
+    } else if (P.dance) {
+      gripR.set(-0.50, 1.32 + Math.sin(P.t * 5.4 + model.phase) * 0.07, 0.44);
+      headDir.set(-0.38, 0.86, 0.34).normalize();
+    }
+    var gripL = gripR.clone().addScaledVector(headDir, 0.31);
+    function ikArm(side, target) {
+      /* clavicula leva o ombro em direcao ao alvo: mao esquerda
+         alcanca o cabo sem atravessar a barriga */
+      var shoulderPos = bind["shoulder" + side].pos.clone();
+      _bv2.copy(target).sub(shoulderPos).normalize()
+        .multiplyScalar(0.30)
+        .addScaledVector(bind["shoulder" + side].dir, 0.70).normalize();
+      aim("shoulder" + side, "chest", _bv2.clone());
+      var upperPos = shoulderPos.addScaledVector(_bv2, 0.34);
+      var L1 = 0.46, L2 = 0.40;
+      var toT = target.clone().sub(upperPos);
+      var dist = clamp(toT.length(), 0.28, L1 + L2 - 0.015);
+      var dirT = toT.normalize();
+      var a = (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist);
+      var h = Math.sqrt(Math.max(0.0001, L1 * L1 - a * a));
+      var pole = new THREE.Vector3(side === "L" ? 0.75 : -0.75, -1, -0.30);
+      pole.addScaledVector(dirT, -pole.dot(dirT)).normalize();
+      var elbowPos = upperPos.clone().addScaledVector(dirT, a)
+        .addScaledVector(pole, h);
+      aim("upperarm" + side, "shoulder" + side,
+          elbowPos.clone().sub(upperPos).normalize());
+      var foreDir = target.clone().sub(elbowPos).normalize();
+      aim("forearm" + side, "upperarm" + side, foreDir.clone());
+      aim("hand" + side, "forearm" + side, foreDir.clone());
+    }
+    ikArm("R", gripR);
+    ikArm("L", gripL);
     /* pernas: coxa, canela (joelho dobra pra trás), pé nivelado */
     [["L", P.legL, P.kneeL, 0.07], ["R", P.legR, P.kneeR, -0.07]]
       .forEach(function (s) {
@@ -9269,17 +9310,13 @@
         var footPitch = -1.45 + clamp(leg + knee, -1, 1) * 0.4;
         aim("foot" + side, "shin" + side, dirFromPitchSpread(footPitch, out));
       });
-    /* martelo preso à mão direita: posição da mão, eixo do golpe */
-    g.scene.updateMatrixWorld(true);
-    var handPos = new THREE.Vector3();
-    if (bones["handR"]) bones["handR"].getWorldPosition(handPos);
-    var foreDir = dirFromPitchSpread(P.armR + P.elbowR, armRzEff * 0.92);
-    model.body.worldToLocal(handPos);
-    handPos.addScaledVector(foreDir, 0.1);
-    g.hammer.position.copy(handPos);
-    var pitchTotal = P.armR + P.elbowR + P.weaponPitch;
-    _be1.set(pitchTotal, P.weaponYaw || 0, (P.weaponSpin || 0) + Math.PI, "XYZ");
-    g.hammer.quaternion.setFromEuler(_be1);
+    /* martelo: origem perto do pomo, cabeca na direcao headDir.
+       gripR (GLB local) -> corpo local multiplicando pela escala. */
+    var gripBody = gripR.clone().multiplyScalar(BERSERK_GLB_SCALE);
+    g.hammer.position.copy(gripBody).addScaledVector(headDir, 0.224);
+    _bq1.setFromUnitVectors(new THREE.Vector3(0, -1, 0), headDir);
+    _bq2.setFromAxisAngle(headDir, 1.05);
+    g.hammer.quaternion.copy(_bq2).multiply(_bq1);
   }
 
   /* ================= Construção do personagem 3D =================

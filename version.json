@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.8.0 Berserk GLB: malha de verdade com esqueleto. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "2296e3f2b306910f2d90b2ce9a876f832406cc7bfba711b923d700322502dad1",
-  "version": 50,
-  "versionName": "3.8.0"
+  "notes": "v3.8.1 Berserk corrigido: um par de bracos, maos no cabo, martelo fora da cabeca e capa atras. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "9924393b24ad376158b55e2f8e8ea5fc25395a4d45d3aed36e2409441e1db9f1",
+  "version": 51,
+  "versionName": "3.8.1"
 }
