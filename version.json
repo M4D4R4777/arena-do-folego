@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.7.0 pilotos 3D: Berserk, Falcao e Machado Cego. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "d83ee491e5d8d55d5ff7ec6c4e8fcefc78fd4321198c83b6d7293f2081de9a31",
-  "version": 49,
-  "versionName": "3.7.0"
+  "notes": "v3.8.0 Berserk GLB: malha de verdade com esqueleto. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "2296e3f2b306910f2d90b2ce9a876f832406cc7bfba711b923d700322502dad1",
+  "version": 50,
+  "versionName": "3.8.0"
 }
