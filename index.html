@@ -1896,7 +1896,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.11.0 · juice de combate</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.12.0 · mapa e VFX</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -3872,7 +3872,7 @@
        Numa tela 1440p isso corta ~44% dos pixels desenhados sem
        borrar a imagem — é o maior ganho de FPS que existe aqui.
        O Modo 60 ainda multiplica pelo degrau de alívio atual. */
-    var prCap = (IS_MOBILE ? [0.75, 1.0, 1.25] : [1, 1.5, 2])[settings.quality] *
+    var prCap = (IS_MOBILE ? [0.7, 0.95, 1.25] : [0.9, 1.35, 1.75])[settings.quality] *
       perfResScale();
     renderer.setPixelRatio(Math.max(0.4, Math.min(prCap, window.devicePixelRatio || 1)));
     renderer.setSize(v.w, v.h, false);
@@ -3936,6 +3936,81 @@
   }
   var softTex = circleTexture();
 
+  /* Orçamento VFX v3.12.0 (pesquisa em arena-orcamento-efeitos.md):
+     efeito bonito no S20 vem de forma/tempo/cor, não de empilhar
+     sprite transparente. Cada sprite é um draw e transparência
+     sobreposta gera overdraw; tetos por qualidade protegem FPS. */
+  var VFX_BUDGET = {
+    particle: [48, 84, 132], ring: [6, 10, 16],
+    ground: [0, 6, 12], shard: [0, 12, 28],
+    flash: [10, 14, 18], slash: [6, 8, 10],
+    strand: [0, 4, 8], petal: [0, 18, 36],
+    crack: [0, 3, 6], bloom: [0, 3, 6], light: [0, 1, 2],
+    atlasPx: 512, transparentDraws: [45, 75, 110]
+  };
+  /* Atlas único de efeitos 512x512: brilho, pétala, fita e rachadura.
+     Gerado em canvas, sem download; clones compartilham a imagem e
+     só mudam offset/repeat da célula. */
+  var fxAtlasCanvas = null;
+  function fxAtlasTexture(cell) {
+    if (!fxAtlasCanvas) {
+      fxAtlasCanvas = document.createElement("canvas");
+      fxAtlasCanvas.width = fxAtlasCanvas.height = VFX_BUDGET.atlasPx;
+      var g = fxAtlasCanvas.getContext("2d");
+      var grad = g.createRadialGradient(128, 128, 4, 128, 128, 124);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.5, "rgba(255,255,255,.72)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+      /* pétala */
+      g.save(); g.translate(384, 128); g.rotate(-0.5);
+      var pg = g.createRadialGradient(0, -30, 4, 0, 0, 105);
+      pg.addColorStop(0, "rgba(255,255,255,1)");
+      pg.addColorStop(1, "rgba(255,255,255,.08)");
+      g.fillStyle = pg; g.beginPath();
+      g.moveTo(0, -112); g.quadraticCurveTo(72, -34, 34, 72);
+      g.quadraticCurveTo(10, 112, 0, 112);
+      g.quadraticCurveTo(-10, 112, -34, 72);
+      g.quadraticCurveTo(-72, -34, 0, -112); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(0, -96); g.quadraticCurveTo(8, 0, 0, 96); g.stroke();
+      g.restore();
+      /* fita de energia afunilada */
+      var sg = g.createLinearGradient(0, 384, 256, 384);
+      sg.addColorStop(0, "rgba(255,255,255,0)");
+      sg.addColorStop(0.45, "rgba(255,255,255,.95)");
+      sg.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = sg; g.beginPath();
+      g.moveTo(4, 384); g.quadraticCurveTo(128, 318, 252, 384);
+      g.quadraticCurveTo(128, 438, 4, 384); g.fill();
+      /* rachadura radial para Break the Floor */
+      g.strokeStyle = "rgba(255,255,255,.96)"; g.lineCap = "round";
+      for (var ci = 0; ci < 11; ci++) {
+        var ca = ci / 11 * Math.PI * 2 + (ci % 3) * 0.13;
+        var cx = 384, cy = 384, len = 72 + (ci % 4) * 17;
+        g.lineWidth = ci % 3 ? 5 : 9; g.beginPath(); g.moveTo(cx, cy);
+        g.lineTo(cx + Math.cos(ca) * len * 0.45,
+          cy + Math.sin(ca) * len * 0.45 + (ci % 2 ? 9 : -9));
+        g.lineTo(cx + Math.cos(ca) * len, cy + Math.sin(ca) * len);
+        g.stroke();
+        g.lineWidth = 3; g.beginPath();
+        g.moveTo(cx + Math.cos(ca) * len * 0.55,
+          cy + Math.sin(ca) * len * 0.55);
+        g.lineTo(cx + Math.cos(ca + 0.55) * len * 0.82,
+          cy + Math.sin(ca + 0.55) * len * 0.82); g.stroke();
+      }
+      g.fillStyle = "rgba(255,255,255,.9)";
+      g.beginPath(); g.arc(384, 384, 13, 0, Math.PI * 2); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(fxAtlasCanvas);
+    tex.repeat.set(0.5, 0.5);
+    tex.offset.set((cell % 2) * 0.5, cell < 2 ? 0.5 : 0);
+    tex.anisotropy = IS_MOBILE ? 2 : 4;
+    return tex;
+  }
+  var fxTexGlow = fxAtlasTexture(0), fxTexPetal = fxAtlasTexture(1),
+      fxTexStrand = fxAtlasTexture(2), fxTexCrack = fxAtlasTexture(3);
+
   /* Sistema de efeitos (partículas + anéis + chão) reutilizável por cena.
      Tudo com REAPROVEITAMENTO (pool) e teto por qualidade gráfica:
      Baixo = poucas partículas e nada de mancha/cristal no chão;
@@ -3943,22 +4018,45 @@
      Nenhum efeito novo aloca objeto por frame depois que o pool aquece. */
   function makeFx(scene) {
     var particles = [], rings = [], grounds = [], shards = [], flashes = [], slashes = [];
+    var strands = [], petals = [], cracks = [], blooms = [], lightFx = [];
     var spritePool = [], ringPool = [], groundPool = [], shardPool = [], flashPool = [], slashPool = [];
+    var strandPool = [], petalPool = [], crackPool = [], bloomPool = [];
     var slashGeos = {};
-    var ringGeo = null, groundGeo = null, shardGeo = null;
+    var ringGeo = null, groundGeo = null, shardGeo = null, crackGeo = null;
+    /* pool fixo de luzes: nunca criar/remover PointLight por impacto
+       (mudança de contagem pode recompilar shaders). Intensidade
+       zero = desligada; teto real vem de VFX_BUDGET.light. */
+    var lightPool = [];
+    for (var li = 0; li < 2; li++) {
+      var pl = new THREE.PointLight(0xffffff, 0, 19, 2);
+      pl.castShadow = false; pl.position.set(0, -50, 0);
+      scene.add(pl); lightPool.push(pl);
+    }
     function cap(kind) {
       var q = settings.quality;
-      var ground = [0, 8, 14][q], shard = [0, 0, 30][q];
+      var ground = VFX_BUDGET.ground[q], shard = VFX_BUDGET.shard[q];
       if (settings.fxLevel === 0) { ground = 0; shard = 0; }
-      else if (settings.fxLevel === 1) { ground = Math.ceil(ground / 2); shard = 0; }
-      if (settings.mode60 && perfTier >= 2) shard = 0;
-      if (settings.mode60 && perfTier >= 3) ground = Math.ceil(ground / 2);
+      else if (settings.fxLevel === 1) {
+        ground = Math.ceil(ground / 2); shard = Math.ceil(shard / 2);
+      }
+      if (settings.mode60 && perfTier >= 2) shard = Math.ceil(shard / 2);
+      if (settings.mode60 && perfTier >= 3) { shard = 0; ground = Math.ceil(ground / 2); }
       if (settings.mode60 && perfTier >= 4) ground = 0;
       /* cada partícula é um desenho separado na GPU: teto menor =
          menos custo, e o efeito continua bonito porque as que
          ficam são as mais novas (as velhas são reaproveitadas) */
-      return { particle: [64, 110, 170][q], ring: [8, 14, 20][q],
-        ground: ground, shard: shard }[kind];
+      var extra = settings.fxLevel === 0 ? 0 :
+        settings.fxLevel === 1 ? 0.55 : 1;
+      if (settings.mode60 && perfTier >= 3) extra *= 0.55;
+      if (settings.mode60 && perfTier >= 4) extra = 0;
+      return { particle: VFX_BUDGET.particle[q], ring: VFX_BUDGET.ring[q],
+        ground: ground, shard: shard,
+        flash: VFX_BUDGET.flash[q], slash: VFX_BUDGET.slash[q],
+        strand: Math.floor(VFX_BUDGET.strand[q] * extra),
+        petal: Math.floor(VFX_BUDGET.petal[q] * extra),
+        crack: Math.floor(VFX_BUDGET.crack[q] * extra),
+        bloom: Math.floor(VFX_BUDGET.bloom[q] * extra),
+        light: Math.floor(VFX_BUDGET.light[q] * extra) }[kind];
     }
     function getSprite() {
       var sp = spritePool.pop();
@@ -3974,7 +4072,7 @@
          partícula solta sozinha sumia no meio da arena. */
       flash: function (x, y, z, angle, color, scale, dur) {
         if (!mobaFogPointSeen(x, z)) return;
-        if (flashes.length >= 18) {
+        if (flashes.length >= cap("flash")) {
           var oldF = flashes.shift(); scene.remove(oldF.grp); flashPool.push(oldF.grp);
         }
         var grp = flashPool.pop();
@@ -4011,7 +4109,7 @@
          horizontal varrendo de lado · "spin" = anel quase fechado. */
       slash: function (x, y, z, angle, color, radius, kind, dur) {
         if (!mobaFogPointSeen(x, z)) return;
-        if (slashes.length >= 10) {
+        if (slashes.length >= cap("slash")) {
           var oldS = slashes.shift(); scene.remove(oldS.grp); slashPool.push(oldS.grp);
         }
         var arc = kind === "spin" ? Math.PI * 1.72 : kind === "sweep" ? 2.35 : 1.95;
@@ -4111,7 +4209,7 @@
       shards: function (x, z, color, n, scale) {
         if (!mobaFogPointSeen(x, z)) return;
         if (cap("shard") <= 0) return;
-        n = Math.round(n * [0, 0, 1][settings.quality]);
+        n = Math.round(n * [0, 0.55, 1][settings.quality] * fxLevelMult());
         for (var i = 0; i < n; i++) {
           if (shards.length >= cap("shard")) {
             var oldS = shards.shift(); scene.remove(oldS.m); shardPool.push(oldS.m);
@@ -4131,6 +4229,144 @@
           scene.add(m);
           shards.push({ m: m, t: 0, dur: 1.1 + Math.random() * 0.7, h: h });
         }
+      },
+      /* TORN STRANDS: duas fitas de energia rasgando atrás do golpe.
+         Plano aditivo com textura do atlas, pool e teto por qualidade. */
+      strands: function (x, y, z, angle, color, radius, dur) {
+        if (!mobaFogPointSeen(x, z) || cap("strand") <= 0) return;
+        if (strands.length >= cap("strand")) {
+          var oldSt = strands.shift(); scene.remove(oldSt.grp); strandPool.push(oldSt.grp);
+        }
+        var grp = strandPool.pop();
+        if (!grp) {
+          grp = new THREE.Group();
+          for (var i = 0; i < 2; i++) {
+            var ribbon = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.22),
+              new THREE.MeshBasicMaterial({ map: fxTexStrand, transparent: true,
+                opacity: 0.9, depthWrite: false, side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending }));
+            ribbon.position.y = i ? 0.34 : -0.18;
+            ribbon.rotation.z = i ? 0.34 : -0.22;
+            grp.add(ribbon);
+          }
+        }
+        grp.children.forEach(function (m) {
+          m.material.color.set(color); m.material.opacity = 0.9;
+        });
+        grp.position.set(x, y, z);
+        grp.rotation.set(0, angle || 0, 0);
+        grp.scale.set((radius || 3) * 1.25, (radius || 3) * 0.8, 1);
+        grp.visible = true; scene.add(grp);
+        strands.push({ grp: grp, t: 0, dur: dur || 0.34, angle: angle || 0 });
+      },
+      /* PETALS: pétalas pequenas com flutter, só onde combina. */
+      petals: function (x, y, z, color, n, spread) {
+        if (!mobaFogPointSeen(x, z) || cap("petal") <= 0) return;
+        n = Math.max(1, Math.round(n * [0, 0.65, 1][settings.quality] * fxLevelMult()));
+        for (var i = 0; i < n; i++) {
+          if (petals.length >= cap("petal")) {
+            var oldP = petals.shift(); scene.remove(oldP.sp); petalPool.push(oldP.sp);
+          }
+          var sp = petalPool.pop();
+          if (!sp) sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: fxTexPetal, transparent: true, opacity: 0.95,
+            depthWrite: false }));
+          var a = Math.random() * Math.PI * 2;
+          var d = Math.random() * (spread || 1.6);
+          sp.position.set(x + Math.cos(a) * d, y + Math.random() * 0.8,
+            z + Math.sin(a) * d);
+          var sc = 0.34 + Math.random() * 0.34;
+          sp.scale.set(sc, sc * 1.35, 1);
+          sp.material.color.set(color);
+          sp.material.opacity = 0.95;
+          sp.material.rotation = Math.random() * Math.PI * 2;
+          sp.visible = true; scene.add(sp);
+          petals.push({ sp: sp, vx: Math.cos(a) * (0.7 + Math.random()),
+            vz: Math.sin(a) * (0.7 + Math.random()),
+            vy: 1.1 + Math.random() * 1.5, phase: Math.random() * 7,
+            spin: (Math.random() - 0.5) * 5, t: 0,
+            life: 0.85 + Math.random() * 0.65 });
+        }
+      },
+      /* WHITE HIT: clarão branco curto no impacto forte. */
+      whiteHit: function (x, y, z, angle, scale) {
+        this.flash(x, y, z, angle, 0xffffff, (scale || 1.5) * 1.25, 0.13);
+        this.burst(x, y, z, 0xffffff, 9, 5.8, 0.34, 3.2);
+        this.ring(x, 0.32, z, 0xffffff, 2.8 * (scale || 1), 0.34);
+      },
+      /* BREAK THE FLOOR: rachadura temporária + fragmentos/poeira.
+         Não muda colisão, rota nem geometria do mapa. */
+      breakFloor: function (x, z, color, scale) {
+        if (!mobaFogPointSeen(x, z)) return;
+        var sc = scale || 1;
+        if (cap("crack") > 0) {
+          if (cracks.length >= cap("crack")) {
+            var oldC = cracks.shift(); scene.remove(oldC.m); crackPool.push(oldC.m);
+          }
+          if (!crackGeo) crackGeo = new THREE.PlaneGeometry(1, 1);
+          var m = crackPool.pop();
+          if (!m) m = new THREE.Mesh(crackGeo, new THREE.MeshBasicMaterial({
+            map: fxTexCrack, transparent: true, opacity: 0.92,
+            depthWrite: false, side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending }));
+          m.material.color.set(color || 0xfbbf24);
+          m.material.opacity = 0.92;
+          m.rotation.set(-Math.PI / 2, 0, Math.random() * Math.PI * 2);
+          m.position.set(x, 0.09, z);
+          m.scale.set(0.4, 0.4, 1); m.visible = true; scene.add(m);
+          cracks.push({ m: m, t: 0, dur: 1.35, r: 4.6 * sc });
+        }
+        this.ground(x, z, 0x292524, 2.1 * sc, 1.5, 0.5);
+        this.shards(x, z, 0x9ca3af, Math.round(8 * sc), 0.95 * sc);
+        this.burst(x, 0.5, z, 0xd6d3d1, Math.round(11 * sc), 4.6, 0.72, 3.4);
+        this.ring(x, 0.24, z, color || 0xfbbf24, 4.4 * sc, 0.48);
+      },
+      /* GROUND BLOOMS: flores/energia brotando do chão e subindo. */
+      blooms: function (x, z, color, scale) {
+        if (!mobaFogPointSeen(x, z) || cap("bloom") <= 0) return;
+        if (blooms.length >= cap("bloom")) {
+          var oldB = blooms.shift(); scene.remove(oldB.grp); bloomPool.push(oldB.grp);
+        }
+        var grp = bloomPool.pop();
+        if (!grp) {
+          grp = new THREE.Group();
+          for (var i = 0; i < 7; i++) {
+            var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+              map: fxTexPetal, transparent: true, opacity: 0.95,
+              depthWrite: false, blending: THREE.AdditiveBlending }));
+            var a = i / 7 * Math.PI * 2;
+            sp.position.set(Math.cos(a) * 0.85, 0.25 + (i % 3) * 0.22,
+              Math.sin(a) * 0.85);
+            sp.scale.set(0.55, 0.75, 1);
+            grp.add(sp);
+          }
+        }
+        grp.children.forEach(function (sp, i) {
+          sp.material.color.set(i % 2 ? 0xffffff : color);
+          sp.material.opacity = 0.95;
+        });
+        grp.position.set(x, 0.12, z);
+        grp.scale.setScalar(0.25);
+        grp.visible = true; scene.add(grp);
+        blooms.push({ grp: grp, t: 0, dur: 1.15, scale: scale || 1 });
+        this.petals(x, 0.55, z, color, 7, 1.5 * (scale || 1));
+        this.ring(x, 0.18, z, color, 3.2 * (scale || 1), 0.55);
+      },
+      /* ADD LIGHT: luz pontual curta do pool fixo, sem sombra. */
+      lightPulse: function (x, y, z, color, intensity, dur) {
+        if (!mobaFogPointSeen(x, z) || cap("light") <= 0) return;
+        if (lightFx.length >= cap("light")) {
+          var oldL = lightFx.shift(); oldL.light.intensity = 0;
+          oldL.light.position.set(0, -50, 0); lightPool.push(oldL.light);
+        }
+        var light = lightPool.pop();
+        if (!light) return;
+        light.color.set(color);
+        light.position.set(x, y || 2, z);
+        light.distance = 17 + (intensity || 1) * 4;
+        light.intensity = 0.85 * (intensity || 1);
+        lightFx.push({ light: light, t: 0, dur: dur || 0.24,
+          power: 0.85 * (intensity || 1) });
       },
       update: function (dt) {
         for (var fi = flashes.length - 1; fi >= 0; fi--) {
@@ -4190,6 +4426,55 @@
           sh.m.position.y = sh.m.scale.y * 0.42;
           sh.m.material.opacity = hk > 0.8 ? 1 - (hk - 0.8) / 0.2 : 1;
         }
+        for (var sti = strands.length - 1; sti >= 0; sti--) {
+          var stn = strands[sti]; stn.t += dt;
+          var stk = stn.t / stn.dur;
+          if (stk >= 1) { scene.remove(stn.grp); stn.grp.visible = false; strandPool.push(stn.grp); strands.splice(sti, 1); continue; }
+          stn.grp.rotation.y = stn.angle + stk * 0.85;
+          stn.grp.children.forEach(function (m, mi) {
+            m.material.opacity = 0.9 * Math.pow(1 - stk, 1.35);
+            m.rotation.z = (mi ? 0.34 : -0.22) + stk * (mi ? -0.5 : 0.42);
+          });
+        }
+        for (var pti = petals.length - 1; pti >= 0; pti--) {
+          var pt = petals[pti]; pt.t += dt;
+          if (pt.t >= pt.life) { scene.remove(pt.sp); pt.sp.visible = false; petalPool.push(pt.sp); petals.splice(pti, 1); continue; }
+          pt.vy -= 2.1 * dt;
+          pt.sp.position.x += (pt.vx + Math.sin(pt.t * 7 + pt.phase) * 0.55) * dt;
+          pt.sp.position.y = Math.max(0.22, pt.sp.position.y + pt.vy * dt);
+          pt.sp.position.z += (pt.vz + Math.cos(pt.t * 6 + pt.phase) * 0.45) * dt;
+          pt.sp.material.rotation += pt.spin * dt;
+          pt.sp.material.opacity = 0.95 * (1 - pt.t / pt.life);
+        }
+        for (var cri = cracks.length - 1; cri >= 0; cri--) {
+          var cr = cracks[cri]; cr.t += dt;
+          var crk = cr.t / cr.dur;
+          if (crk >= 1) { scene.remove(cr.m); cr.m.visible = false; crackPool.push(cr.m); cracks.splice(cri, 1); continue; }
+          var crs = cr.r * Math.min(1, 0.18 + cr.t * 5.2);
+          cr.m.scale.set(crs, crs, 1);
+          cr.m.material.opacity = 0.92 * (crk < 0.62 ? 1 : 1 - (crk - 0.62) / 0.38);
+        }
+        for (var bli = blooms.length - 1; bli >= 0; bli--) {
+          var bl = blooms[bli]; bl.t += dt;
+          var blk = bl.t / bl.dur;
+          if (blk >= 1) { scene.remove(bl.grp); bl.grp.visible = false; bloomPool.push(bl.grp); blooms.splice(bli, 1); continue; }
+          var bls = bl.scale * (0.25 + 0.95 * (1 - Math.pow(1 - blk, 2)));
+          bl.grp.scale.setScalar(bls);
+          bl.grp.position.y = 0.12 + blk * 0.75;
+          bl.grp.rotation.y += dt * 1.7;
+          bl.grp.children.forEach(function (sp) {
+            sp.material.opacity = 0.95 * Math.pow(1 - blk, 1.25);
+          });
+        }
+        for (var lfi = lightFx.length - 1; lfi >= 0; lfi--) {
+          var lf = lightFx[lfi]; lf.t += dt;
+          var lfk = lf.t / lf.dur;
+          if (lfk >= 1) {
+            lf.light.intensity = 0; lf.light.position.set(0, -50, 0);
+            lightPool.push(lf.light); lightFx.splice(lfi, 1); continue;
+          }
+          lf.light.intensity = lf.power * Math.pow(1 - lfk, 1.6);
+        }
       },
       clear: function () {
         particles.forEach(function (p) { scene.remove(p.sp); spritePool.push(p.sp); });
@@ -4198,7 +4483,16 @@
         shards.forEach(function (s) { scene.remove(s.m); shardPool.push(s.m); });
         flashes.forEach(function (f) { scene.remove(f.grp); flashPool.push(f.grp); });
         slashes.forEach(function (f) { scene.remove(f.grp); slashPool.push(f.grp); });
+        strands.forEach(function (f) { scene.remove(f.grp); strandPool.push(f.grp); });
+        petals.forEach(function (f) { scene.remove(f.sp); petalPool.push(f.sp); });
+        cracks.forEach(function (f) { scene.remove(f.m); crackPool.push(f.m); });
+        blooms.forEach(function (f) { scene.remove(f.grp); bloomPool.push(f.grp); });
+        lightFx.forEach(function (f) {
+          f.light.intensity = 0; f.light.position.set(0, -50, 0);
+          lightPool.push(f.light);
+        });
         particles = []; rings = []; grounds = []; shards = []; flashes = []; slashes = [];
+        strands = []; petals = []; cracks = []; blooms = []; lightFx = [];
       }
     };
   }
@@ -9197,7 +9491,7 @@
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else if (gameMode === "moba") {
-      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>caverna</b>, com túneis curvos, matos nas bocas, acampamentos espelhados e dois guardiões diferentes: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro da caverna <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
+      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>caverna</b>, com túneis curvos, matos nas bocas, acampamentos alternados na diagonal — oeste com lobo ao norte e golem ao sul, leste com golem ao norte e lobo ao sul — e dois guardiões diferentes: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. Há ainda <b>pontos verdes de recuperar vida</b>: nas duas rotas curam <b>18%</b> e voltam em 30s; na caverna curam <b>22%</b> e voltam em 35s. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro da caverna <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO VALE 3V3";
     }
     if (gameMode !== "team" && !isFighterUnlocked(CHARS[selectedIdx])) {
@@ -10140,11 +10434,22 @@
   /* cura ATRÁS do cristal, encostada na borda da própria base */
   var MOBA_FOUNTAIN_POS = [{ x: 0, z: 52 }, { x: 0, z: -52 }];
   var MOBA_CAVE = { x: 0, z: 0, halfX: 25, halfZ: 30 };
+  /* camps alternados na diagonal (pedido do Daniel): oeste tem
+     lobo ao norte e golem ao sul; leste inverte, golem ao norte
+     e lobo ao sul. Nenhum lado repete o mesmo par na mesma ordem. */
   var MOBA_CAMP_SPOTS = [
     { kind: "wolf", x: -14, z: -13, respawnEvery: 50 },
-    { kind: "wolf", x: 14, z: -13, respawnEvery: 50 },
+    { kind: "golem", x: 14, z: -13, respawnEvery: 60 },
     { kind: "golem", x: -14, z: 13, respawnEvery: 60 },
-    { kind: "golem", x: 14, z: 13, respawnEvery: 60 }
+    { kind: "wolf", x: 14, z: 13, respawnEvery: 50 }
+  ];
+  /* pontos de recuperar vida do Vale: rota cura menos e volta
+     antes; caverna cura um pouco mais e demora mais. Formato:
+     [x, z, fração da vida máxima, respawn em segundos, zona] */
+  var MOBA_HEAL_SPOTS = [
+    [-42, 0, 0.18, 30, "rota"], [42, 0, 0.18, 30, "rota"],
+    [-21, 0, 0.22, 35, "caverna"], [21, 0, 0.22, 35, "caverna"],
+    [-8, 0, 0.22, 35, "caverna"], [8, 0, 0.22, 35, "caverna"]
   ];
   var MOBA_BOSS_SPOTS = [
     { kind: "bossNorth", x: 0, z: -20, name: "Guardião da Brasa",
@@ -10264,7 +10569,7 @@
         [-22,12,-17,8,2.1,1],[22,-12,17,-8,2.1,1]],
       drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }    ,
     { name: "Vale das Duas Curvas", decor: "sky", square: true,
-      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, caverna central com túneis, acampamentos espelhados e um guardião diferente em cada metade da caverna.",
+      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, caverna central com túneis, acampamentos alternados na diagonal (lobo/golem de um lado, golem/lobo do outro), pontos verdes de recuperar vida nas rotas e na caverna e um guardião diferente em cada metade da caverna.",
       skyBg: 0x14261f, fog: [0x1d3a2c, 130, 310], hemi: [0xffe0b3, 0x1e3328], sun: 0xffd9a0,
       floor: ["#2e4a3a", "#27402f", "#1a2c22"], lane: "rgba(214,199,160,.17)",
       laneEdge: "rgba(245,197,66,.5)", accentCss: "rgba(245,197,66,.9)",
@@ -10300,7 +10605,7 @@
          e guardam as entradas do rio, sem tocar nas estradas */
       walls: [], /* geradas em mobaWallSegments(): laterais das
          estradas + frente das bases, já em coordenadas finais */
-      drops: [[-8,0],[8,0]] }
+      drops: MOBA_HEAL_SPOTS }
   ];
   /* Vale das Duas Curvas: coordenadas do tema já finais; MOBA_SCALE
      só dimensiona plataforma/borda do mapa quadrado. */
@@ -11584,7 +11889,8 @@
       mapGroup.add(group);
       healDrops.push({ kind: "hp", x: d[0], z: d[1], group: group,
         orbGroup: orbGroup, beam: beamDrop, padRing: padRing, padDisc: padDisc,
-        active: true, timer: 0, t: di * 1.7 });
+        pct: d[2] || HEAL_DROP_PCT, respawn: d[3] || HEAL_DROP_RESPAWN,
+        zone: d[4] || "arena", active: true, timer: 0, t: di * 1.7 });
     });
 
     /* cenário parado congelado: CPU livre pro jogo */
@@ -13596,6 +13902,35 @@
       return g;
     }
     var latSlot = ((f.spawnIdx % 3) - 1) * 2.1; /* cada um no seu ladinho */
+    /* ----- 0. ponto de vida perto e seguro: cura sem voltar à base.
+       Vida muito baixa continua sendo fonte da base; inimigo ou
+       torre colada no ponto cancela a ideia. ----- */
+    if (!ai.shopping && hpFrac >= 0.36 && hpFrac < 0.68) {
+      var bestHeal = null, bestHealD = 36;
+      healDrops.forEach(function (d) {
+        if (!d.active) return;
+        var dd = dist2(f.x, f.z, d.x, d.z);
+        if (dd >= bestHealD) return;
+        var foeNear = fighters.some(function (o) {
+          return o && !o.dead && o.team !== team &&
+            dist2(o.x, o.z, d.x, d.z) < 9.5;
+        });
+        var towerNear = mobaStructs.some(function (st) {
+          return st && !st.dead && st.team !== team &&
+            dist2(st.x, st.z, d.x, d.z) < (st.range || 11) + 1;
+        });
+        if (!foeNear && !towerNear) { bestHeal = d; bestHealD = dd; }
+      });
+      if (bestHeal) {
+        ai.healing = false;
+        return { x: bestHeal.x, z: bestHeal.z, range: 0.7,
+          lane: bestHeal.zone === "rota" ? (bestHeal.x < 0 ? 0 : 1) : null,
+          prog: bestHeal.zone === "rota"
+            ? mobaPathProgress(bestHeal.x < 0 ? 0 : 1, team, bestHeal.x, bestHeal.z)
+            : null,
+          healDrop: true, noFight: true, retreat: true };
+      }
+    }
     /* ----- 1. base: curar e comprar ----- */
     if (hpFrac < 0.36) ai.healing = true;
     if (!ai.shopping && matchT > 65 && hpFrac < 0.74 &&
@@ -13900,6 +14235,21 @@
     MOBA_FOUNTAIN_POS.forEach(function (fp) {
       g.strokeStyle = "rgba(74,222,128,.9)"; g.lineWidth = 1.6;
       g.beginPath(); g.arc(mx(fp.x), mz(fp.z), 3.2, 0, Math.PI * 2); g.stroke();
+    });
+    /* pontos de recuperar vida: cruz verde cheia = ativo;
+       anel apagado = esperando respawn */
+    healDrops.forEach(function (d) {
+      var hx = mx(d.x), hz = mz(d.z);
+      if (d.active) {
+        g.fillStyle = "#4ade80";
+        g.fillRect(hx - 1.1, hz - 3.4, 2.2, 6.8);
+        g.fillRect(hx - 3.4, hz - 1.1, 6.8, 2.2);
+        g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1;
+        g.beginPath(); g.arc(hx, hz, 4.4, 0, Math.PI * 2); g.stroke();
+      } else {
+        g.strokeStyle = "rgba(74,222,128,.38)"; g.lineWidth = 1.3;
+        g.beginPath(); g.arc(hx, hz, 3.4, 0, Math.PI * 2); g.stroke();
+      }
     });
     mobaUnits.forEach(function (u) {
       if (u.dead || u.team < 0) return;
@@ -15656,8 +16006,11 @@
      ao golpe (1 fraco, 2 médio, 3/habilidade forte). Não altera
      dano, hitbox, cooldown, knockback nem resultado. Reaproveita os
      pools/tetos do makeFx e respeita qualidade + nível de efeitos. */
-  var JUICE_CAPS = { particle: [64, 110, 170], ring: [8, 14, 20],
-    flash: 18, slash: 10 };
+  var JUICE_CAPS = { particle: VFX_BUDGET.particle, ring: VFX_BUDGET.ring,
+    flash: VFX_BUDGET.flash, slash: VFX_BUDGET.slash,
+    strand: VFX_BUDGET.strand, petal: VFX_BUDGET.petal,
+    crack: VFX_BUDGET.crack, bloom: VFX_BUDGET.bloom,
+    light: VFX_BUDGET.light, atlasPx: VFX_BUDGET.atlasPx };
   var JUICE_STYLES = {
     rafa:     { style:"lightning", element:"Raio", color:0xfde047, spark:9,  shake:0.05, stop:0.35, react:0.75, trail:"arc" },
     bia:      { style:"dagger",    element:"Trevas", color:0xc4b5fd, spark:6, shake:0.015, stop:0.12, react:0.55, trail:"thin" },
@@ -15691,8 +16044,17 @@
   }
   function juiceProfile(ch, step, ability, crit) {
     var st = juiceStyleOf(ch), inten = juiceIntensity(step, ability, crit);
+    var id = ch && ch.id;
     return { style: st.style, element: st.element, color: st.color,
       trail: st.trail, shock: !!st.shock, intensity: inten,
+      strands: ["blade", "dagger", "chain", "chainblade", "heavyblade",
+        "magic", "lightning"].indexOf(st.style) >= 0,
+      petals: id === "pri" || id === "leo" || id === "theo",
+      breakFloor: st.style === "mass" || st.style === "heavyblade" ||
+        st.style === "grenade" || st.element === "Terra",
+      blooms: id === "pri" || id === "leo",
+      whiteHit: inten >= 1.25 || !!crit || !!ability,
+      light: inten >= 1.1 || !!ability,
       spark: Math.max(2, Math.round(st.spark * inten)),
       shake: st.shake * inten, stop: st.stop * inten,
       react: st.react * inten };
@@ -15763,6 +16125,19 @@
       if (prof.intensity >= 1.25)
         arenaFx.ground(x, z, 0x292524, 1.7 * prof.intensity, 1.15, 0.42);
     }
+    if (prof.whiteHit)
+      arenaFx.whiteHit(x, y, z, Math.atan2(x - attacker.x, z - attacker.z),
+        clamp(prof.intensity, 0.9, 1.7));
+    if (prof.light)
+      arenaFx.lightPulse(x, y + 0.5, z, prof.color,
+        clamp(prof.intensity, 0.8, 1.7), ability ? 0.34 : 0.24);
+    if (prof.breakFloor && prof.intensity >= 1.05)
+      arenaFx.breakFloor(x, z, prof.color, clamp(prof.intensity * 0.82, 0.85, 1.45));
+    if (prof.petals && prof.intensity >= 0.8)
+      arenaFx.petals(x, y, z, attacker.ch.id === "leo" ? 0xfde68a : 0xf9a8d4,
+        Math.round(6 * prof.intensity), 1.7);
+    if (prof.blooms && (ability || prof.intensity >= 1.3))
+      arenaFx.blooms(x, z, prof.color, clamp(prof.intensity * 0.8, 0.9, 1.35));
     if (target && target.model && !target.isStruct) {
       target.model.juiceReactT = 0.28;
       target.model.juiceReactPow = clamp(prof.react * (opts.blocked ? 0.45 : 1), 0.25, 1.7);
@@ -15810,6 +16185,13 @@
     } else if (prof.style === "sonic") {
       arenaFx.ring(ix, 0.55 + f.y, iz, prof.color, 2.6 + prof.intensity, 0.36);
     }
+    if (prof.strands)
+      arenaFx.strands(f.x + Math.sin(st.angle) * range * 0.48,
+        1.65 + f.y, f.z + Math.cos(st.angle) * range * 0.48,
+        st.angle, prof.color, range, 0.34);
+    if (prof.petals && st.step >= 1)
+      arenaFx.petals(ix, 1.55 + f.y, iz,
+        f.ch.id === "leo" ? 0xfde68a : 0xf9a8d4, 5, 1.35);
     if ((f.ch.id === "nina" || f.ch.id === "igor") && f.model)
       f.model.recoilT = f.ch.id === "igor" ? 0.2 : 0.14;
   }
@@ -15818,6 +16200,18 @@
     var prof = juiceProfile(f.ch, 2, true, false);
     arenaFx.flash(f.x, 2 + f.y, f.z, f.angle, prof.color, 1.65, 0.14);
     arenaFx.burst(f.x, 1.8 + f.y, f.z, prof.color, prof.spark, 5.5, 0.55, 4.5);
+    arenaFx.whiteHit(f.x, 2 + f.y, f.z, f.angle, 1.35);
+    arenaFx.lightPulse(f.x, 2.4 + f.y, f.z, prof.color, 1.45, 0.36);
+    if (prof.strands)
+      arenaFx.strands(f.x, 1.8 + f.y, f.z, f.angle, prof.color,
+        Math.max(3.2, f.ch.range), 0.42);
+    if (prof.petals)
+      arenaFx.petals(f.x, 1.8 + f.y, f.z,
+        f.ch.id === "leo" ? 0xfde68a : 0xf9a8d4, 11, 2.1);
+    if (prof.breakFloor)
+      arenaFx.breakFloor(f.x + Math.sin(f.angle) * 1.6,
+        f.z + Math.cos(f.angle) * 1.6, prof.color, 1.25);
+    if (prof.blooms) arenaFx.blooms(f.x, f.z, prof.color, 1.25);
     if (prof.shock)
       arenaFx.ring(f.x, 0.28, f.z, prof.color, 5.8, 0.5);
   }
@@ -15828,6 +16222,10 @@
     arenaFx.ring(ent.x, 0.3, ent.z, 0xd6d3d1, ent.kind === "nexus" ? 12 : 9, 0.8);
     arenaFx.burst(ent.x, 0.7, ent.z, 0xd6d3d1, 26, 6.5, 1.05, 3.2);
     arenaFx.ground(ent.x, ent.z, 0x292524, ent.kind === "nexus" ? 6 : 4.5, 2.2, 0.55);
+    arenaFx.whiteHit(ent.x, 3.4, ent.z, 0, ent.kind === "nexus" ? 2.1 : 1.7);
+    arenaFx.breakFloor(ent.x, ent.z, 0xfbbf24, ent.kind === "nexus" ? 2 : 1.55);
+    arenaFx.lightPulse(ent.x, 3.6, ent.z, 0xfde047,
+      ent.kind === "nexus" ? 2 : 1.6, 0.42);
     shake = Math.min(0.85, shake + (ent.kind === "nexus" ? 0.5 : 0.38) * rel * fxLevelMult());
     if (settings.fxLevel > 0 && elapsed - lastHitStopAt > 0.38) {
       lastHitStopAt = elapsed;
@@ -17344,14 +17742,16 @@
       var p = healDrops[i];
       if (!p.active || f.hp >= f.maxHp) continue;
       if (dist2(f.x, f.z, p.x, p.z) < 2.1) {
-        heal(f, Math.round(f.maxHp * HEAL_DROP_PCT));
-        p.active = false; p.timer = HEAL_DROP_RESPAWN;
+        heal(f, Math.round(f.maxHp * (p.pct || HEAL_DROP_PCT)));
+        p.active = false; p.timer = p.respawn || HEAL_DROP_RESPAWN;
         p.orbGroup.visible = false; p.beam.visible = false;
         p.padDisc.material.opacity = 0.08;
         arenaFx.ring(p.x, 0.3, p.z, 0x4ade80, 3.4, 0.5);
+        arenaFx.blooms(p.x, p.z, 0x4ade80, 1.05);
+        arenaFx.lightPulse(p.x, 2.2, p.z, 0x4ade80, 1.05, 0.32);
         if (f.isPlayer) {
           sndPickup();
-          toast("+25% DE VIDA!", "teal");
+          toast("+" + Math.round((p.pct || HEAL_DROP_PCT) * 100) + "% DE VIDA!", "teal");
           updateHUD();
         }
         break;
@@ -17674,7 +18074,7 @@
       d.t += dt;
       if (!d.active && state === "playing") {
         d.timer -= dt;
-        var prog = clamp(1 - d.timer / HEAL_DROP_RESPAWN, 0, 1);
+        var prog = clamp(1 - d.timer / (d.respawn || HEAL_DROP_RESPAWN), 0, 1);
         var sc = 0.35 + prog * 0.65;
         d.padRing.scale.set(sc, sc, 1);
         d.padRing.material.opacity = 0.35 + prog * 0.6;
@@ -17685,6 +18085,7 @@
           d.padDisc.material.opacity = 0.22;
           arenaFx.ring(d.x, 0.3, d.z, 0x4ade80, 3.2, 0.55);
           arenaFx.burst(d.x, 1.6, d.z, 0x4ade80, 16, 4.5, 0.55, 6);
+          arenaFx.blooms(d.x, d.z, 0x4ade80, 0.9);
           if (player && dist2(player.x, player.z, d.x, d.z) < 20)
             setCombatStatus("Drop de vida voltou no ponto verde!", "good", 1.6);
         }
