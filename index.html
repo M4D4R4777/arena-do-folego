@@ -1934,7 +1934,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.14.1 · HUD limpo</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.14.2 · monstros nas quinas</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -10000,7 +10000,7 @@
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else if (gameMode === "moba") {
-      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>arena central</b> aberta pra lutar, com muros de pedra dos dois lados das pistas com duas entradas por lateral e duas na frente de cada base, cura disputada no meio, buffs aleatórios curtos que só valem lá dentro e <b>ouro extra por abate lá</b>, acampamentos alternados na diagonal — oeste com lobo ao norte e golem ao sul, leste com golem ao norte e lobo ao sul — e dois guardiões diferentes: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. Há ainda <b>pontos verdes de recuperar vida</b>: nas duas rotas curam <b>18%</b> e voltam em 30s; no centro da arena cura <b>22%</b> e volta em 35s. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro do centro <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
+      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>arena central</b> aberta pra lutar, com muros de pedra dos dois lados das pistas com duas entradas por lateral e duas na frente de cada base, cura disputada no meio, buffs aleatórios curtos que só valem lá dentro e <b>ouro extra por abate lá</b>, acampamentos alternados na diagonal encostados nas quinas do centro — oeste com lobo ao norte e golem ao sul, leste com golem ao norte e lobo ao sul — e dois guardiões diferentes nas bordas norte e sul da arena central: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. Há ainda <b>pontos verdes de recuperar vida</b>: nas duas rotas curam <b>18%</b> e voltam em 30s; no centro da arena cura <b>22%</b> e volta em 35s. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro do centro <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO VALE 3V3";
     }
     if (gameMode !== "team" && !isFighterUnlocked(CHARS[selectedIdx])) {
@@ -10955,12 +10955,18 @@
   var MOBA_CAVE = { x: 0, z: 0, halfX: 25, halfZ: 30 };
   /* camps alternados na diagonal (pedido do Daniel): oeste tem
      lobo ao norte e golem ao sul; leste inverte, golem ao norte
-     e lobo ao sul. Nenhum lado repete o mesmo par na mesma ordem. */
+     e lobo ao sul. Nenhum lado repete o mesmo par na mesma ordem.
+     MONSTROS NAS QUINAS DO CENTRO (v3.14.2, pedido do Daniel):
+     camps encostados nas quatro quinas internas da arena/selva
+     central (±21, ±24; arena tem halfX 25/halfZ 30) e guardiões
+     nas bordas norte/sul do centro (0, ∓25) — miolo da luta,
+     cura central, entradas laterais (z=±16) e frontais (x=±9,
+     z=±36) livres, sem bloquear rota nem arbusto. */
   var MOBA_CAMP_SPOTS = [
-    { kind: "wolf", x: -14, z: -13, respawnEvery: 50 },
-    { kind: "golem", x: 14, z: -13, respawnEvery: 60 },
-    { kind: "golem", x: -14, z: 13, respawnEvery: 60 },
-    { kind: "wolf", x: 14, z: 13, respawnEvery: 50 }
+    { kind: "wolf", x: -21, z: -24, respawnEvery: 50 },
+    { kind: "golem", x: 21, z: -24, respawnEvery: 60 },
+    { kind: "golem", x: -21, z: 24, respawnEvery: 60 },
+    { kind: "wolf", x: 21, z: 24, respawnEvery: 50 }
   ];
   /* pontos de recuperar vida do Vale: rota cura menos e volta
      antes; caverna cura um pouco mais e demora mais. Formato:
@@ -10989,9 +10995,9 @@
       Math.abs(z) <= MOBA_CENTER.halfZ;
   }
   var MOBA_BOSS_SPOTS = [
-    { kind: "bossNorth", x: 0, z: -20, name: "Guardião da Brasa",
+    { kind: "bossNorth", x: 0, z: -25, name: "Guardião da Brasa",
       shortName: "Brasa", color: 0xa855f7, accent: 0xf97316 },
-    { kind: "bossSouth", x: 0, z: 20, name: "Guardião da Maré",
+    { kind: "bossSouth", x: 0, z: 25, name: "Guardião da Maré",
       shortName: "Maré", color: 0x14b8a6, accent: 0x38bdf8 }
   ];
   /* VALE SEM ILHA FLUTUANTE (v3.13.6, decisão do Daniel):
@@ -11188,7 +11194,7 @@
         [-22,12,-17,8,2.1,1],[22,-12,17,-8,2.1,1]],
       drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }    ,
     { name: "Vale das Duas Curvas", decor: "sky", square: true,
-      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, arena central aberta com cura e buffs aleatórios, acampamentos alternados na diagonal (lobo/golem de um lado, golem/lobo do outro), pontos verdes de recuperar vida nas rotas e no centro da arena, um guardião diferente em cada metade do centro e borda retangular de pedra grossa, sem ilha flutuante.",
+      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, arena central aberta com cura e buffs aleatórios, acampamentos alternados na diagonal encostados nas quinas do centro (lobo/golem de um lado, golem/lobo do outro), pontos verdes de recuperar vida nas rotas e no centro da arena, um guardião diferente em cada borda norte/sul do centro e borda retangular de pedra grossa, sem ilha flutuante.",
       skyBg: 0x14261f, fog: [0x1d3a2c, 130, 310], hemi: [0xffe0b3, 0x1e3328], sun: 0xffd9a0,
       floor: ["#2e4a3a", "#27402f", "#1a2c22"], lane: "rgba(214,199,160,.17)",
       laneEdge: "rgba(245,197,66,.5)", accentCss: "rgba(245,197,66,.9)",
@@ -13933,8 +13939,10 @@
   function spawnCamp(camp) {
     camp.units = [];
     if (camp.kind === "wolf") {
+      var zDir = camp.z < 0 ? -1 : 1; /* alcateia encostada na quina */
       [[0, 0], [-1.9, 1.4], [1.9, 1.4]].forEach(function (off) {
-        var u = spawnUnit("wolf", -1, -1, camp.x + off[0], camp.z + off[1]);
+        var u = spawnUnit("wolf", -1, -1, camp.x + off[0],
+          camp.z + off[1] * zDir);
         u.camp = camp; camp.units.push(u);
       });
     } else {
@@ -14046,7 +14054,7 @@
       }
       spawnStruct("nexus", team, -1, 2);
     }
-    /* camps espelhados nos quatro quadrantes da caverna */
+    /* camps espelhados nas quatro quinas internas do centro */
     mobaCamps = MOBA_CAMP_SPOTS.map(function (c) {
       return { kind: c.kind, x: c.x, z: c.z, alive: false,
         respawnT: 0, units: [], respawnEvery: c.respawnEvery };
