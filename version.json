@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.13.0 ilha flutuante: borda externa do Vale das Duas Curvas circular/oval acompanhando a estrada, muro grosso de pedra com 72 blocos instanciados e tampa legivel, piso oval, face rochosa afunilando sob a arena com rochas penduradas e nuvens embaixo, colisao oval para lutador/tropas/granada/salto e minimapa oval. Rotas, bases, caverna, camps alternados, curas, bots, tropas e nevoa preservados. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "8a4061cdc2eb6cf4115f9187b7831f628d69634ceb7fcf5797c232eedc10e0aa",
-  "version": 58,
-  "versionName": "3.13.0"
+  "notes": "v3.13.1 camera e culling: camera da partida um pouco mais perto (arena 24,5->21,5, Vale 28->24,5, FOV 48), frustum culling pela visao de cima do jogador com margem anti-pop-in, chunks de mapa/decoracao, entidades, projeteis e FX fora do enquadramento nao desenham nem animam (gameplay, IA, nevoa e minimapa intactos), estrada externa colada no muro sem faixa, e embaixo da ilha em LOD bem baixo com culling agressivo. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "c0d0ecab6c8edde68baf00449f534e56ecb49702673d61f680a154205672154d",
+  "version": 59,
+  "versionName": "3.13.1"
 }

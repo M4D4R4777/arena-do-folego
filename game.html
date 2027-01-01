@@ -1897,7 +1897,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.0 · ilha flutuante</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.1 · câmera e culling</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -4374,6 +4374,8 @@
           var fl = flashes[fi]; fl.t += dt;
           var fk = fl.t / fl.dur;
           if (fk >= 1) { scene.remove(fl.grp); fl.grp.visible = false; flashPool.push(fl.grp); flashes.splice(fi, 1); continue; }
+          fl.grp.visible = viewSphereVisible(fl.grp.position.x,
+            fl.grp.position.y, fl.grp.position.z, 2.2);
           var grow = 0.65 + fk * 1.15;
           fl.grp.userData.sp.scale.set(grow * 1.7, grow * 1.7, 1);
           fl.grp.userData.sp.material.opacity = 0.95 * (1 - fk);
@@ -4384,6 +4386,8 @@
           var sl = slashes[si]; sl.t += dt;
           var sk = sl.t / sl.dur;
           if (sk >= 1) { scene.remove(sl.grp); sl.grp.visible = false; slashPool.push(sl.grp); slashes.splice(si, 1); continue; }
+          sl.grp.visible = viewSphereVisible(sl.grp.position.x,
+            sl.grp.position.y, sl.grp.position.z, sl.radius || 3);
           var growS = 0.55 + 0.5 * (1 - Math.pow(1 - sk, 2));
           sl.grp.scale.setScalar(sl.radius * growS);
           var rotS = sl.baseZ + sl.sweepDir * sk * (sl.kind === "spin" ? 2.6 : 1.55);
@@ -4400,12 +4404,15 @@
           p.sp.position.y += p.vy * dt;
           p.sp.position.z += p.vz * dt;
           if (p.sp.position.y < 0.15) p.sp.position.y = 0.15;
+          p.sp.visible = viewSphereVisible(p.sp.position.x,
+            p.sp.position.y, p.sp.position.z, 1.2);
           p.sp.material.opacity = 0.95 * (1 - p.t / p.life);
         }
         for (var j = rings.length - 1; j >= 0; j--) {
           var r = rings[j]; r.t += dt;
           var k = r.t / r.dur;
           if (k >= 1) { scene.remove(r.m); r.m.visible = false; ringPool.push(r.m); rings.splice(j, 1); continue; }
+          r.m.visible = viewPointVisible(r.m.position.x, r.m.position.z, r.maxR);
           var s = 0.4 + (r.maxR - 0.4) * (1 - Math.pow(1 - k, 2));
           r.m.scale.set(s, s, 1);
           r.m.material.opacity = 0.9 * (1 - k);
@@ -4414,6 +4421,7 @@
           var gd = grounds[g]; gd.t += dt;
           var gk = gd.t / gd.dur;
           if (gk >= 1) { scene.remove(gd.m); gd.m.visible = false; groundPool.push(gd.m); grounds.splice(g, 1); continue; }
+          gd.m.visible = viewPointVisible(gd.m.position.x, gd.m.position.z, gd.r);
           var gs = gd.r * Math.min(1, gd.t * 5);
           gd.m.scale.set(gs, gs, 1);
           gd.m.material.opacity = gd.op * (gk < 0.55 ? Math.min(1, gd.t * 6) : 1 - (gk - 0.55) / 0.45);
@@ -4422,6 +4430,7 @@
           var sh = shards[h2]; sh.t += dt;
           var hk = sh.t / sh.dur;
           if (hk >= 1) { scene.remove(sh.m); sh.m.visible = false; shardPool.push(sh.m); shards.splice(h2, 1); continue; }
+          sh.m.visible = viewPointVisible(sh.m.position.x, sh.m.position.z, 2);
           var grow = hk < 0.22 ? hk / 0.22 : hk > 0.75 ? 1 - (hk - 0.75) / 0.25 : 1;
           sh.m.scale.y = Math.max(0.01, sh.h * grow);
           sh.m.position.y = sh.m.scale.y * 0.42;
@@ -4431,6 +4440,8 @@
           var stn = strands[sti]; stn.t += dt;
           var stk = stn.t / stn.dur;
           if (stk >= 1) { scene.remove(stn.grp); stn.grp.visible = false; strandPool.push(stn.grp); strands.splice(sti, 1); continue; }
+          stn.grp.visible = viewSphereVisible(stn.grp.position.x,
+            stn.grp.position.y, stn.grp.position.z, 3);
           stn.grp.rotation.y = stn.angle + stk * 0.85;
           stn.grp.children.forEach(function (m, mi) {
             m.material.opacity = 0.9 * Math.pow(1 - stk, 1.35);
@@ -4444,6 +4455,8 @@
           pt.sp.position.x += (pt.vx + Math.sin(pt.t * 7 + pt.phase) * 0.55) * dt;
           pt.sp.position.y = Math.max(0.22, pt.sp.position.y + pt.vy * dt);
           pt.sp.position.z += (pt.vz + Math.cos(pt.t * 6 + pt.phase) * 0.45) * dt;
+          pt.sp.visible = viewSphereVisible(pt.sp.position.x,
+            pt.sp.position.y, pt.sp.position.z, 1);
           pt.sp.material.rotation += pt.spin * dt;
           pt.sp.material.opacity = 0.95 * (1 - pt.t / pt.life);
         }
@@ -4451,6 +4464,7 @@
           var cr = cracks[cri]; cr.t += dt;
           var crk = cr.t / cr.dur;
           if (crk >= 1) { scene.remove(cr.m); cr.m.visible = false; crackPool.push(cr.m); cracks.splice(cri, 1); continue; }
+          cr.m.visible = viewPointVisible(cr.m.position.x, cr.m.position.z, cr.r);
           var crs = cr.r * Math.min(1, 0.18 + cr.t * 5.2);
           cr.m.scale.set(crs, crs, 1);
           cr.m.material.opacity = 0.92 * (crk < 0.62 ? 1 : 1 - (crk - 0.62) / 0.38);
@@ -4459,6 +4473,8 @@
           var bl = blooms[bli]; bl.t += dt;
           var blk = bl.t / bl.dur;
           if (blk >= 1) { scene.remove(bl.grp); bl.grp.visible = false; bloomPool.push(bl.grp); blooms.splice(bli, 1); continue; }
+          bl.grp.visible = viewPointVisible(bl.grp.position.x,
+            bl.grp.position.z, 3);
           var bls = bl.scale * (0.25 + 0.95 * (1 - Math.pow(1 - blk, 2)));
           bl.grp.scale.setScalar(bls);
           bl.grp.position.y = 0.12 + blk * 0.75;
@@ -4474,7 +4490,9 @@
             lf.light.intensity = 0; lf.light.position.set(0, -50, 0);
             lightPool.push(lf.light); lightFx.splice(lfi, 1); continue;
           }
-          lf.light.intensity = lf.power * Math.pow(1 - lfk, 1.6);
+          lf.light.intensity = viewSphereVisible(lf.light.position.x,
+            lf.light.position.y, lf.light.position.z, 9)
+            ? lf.power * Math.pow(1 - lfk, 1.6) : 0;
         }
       },
       clear: function () {
@@ -10918,7 +10936,33 @@
      mover nenhum conteúdo interno. */
   var MOBA_ISLAND = { rx: 58.5, rz: 62.5, wallRx: 57.2, wallRz: 61.2,
     playRx: 55.2, playRz: 59.2, wallThick: 3.2, wallH: 2.25,
-    borderBlocks: 72, hangingRocks: 28 };
+    borderBlocks: 72, hangingRocks: 8 };
+  /* Estrada externa colada no muro (v3.13.1, pedido do Daniel):
+     a faixa de areia desenhada tem meia-largura 6,65m e terminava
+     ~2m antes da face interna do muro. O acostamento visual
+     estende só o desenho da estrada até encostar (e entrar 0,35m
+     sob o muro, sem faixa de grama); centro da rota, área
+     jogável, colisão, torres e tropas não mudam. */
+  var MOBA_ROAD = { halfOuter: 6.65, shoulderMax: 3.0, wallOverlap: 0.35 };
+  function mobaRoadOuterPoint(pt) {
+    var len = Math.sqrt(pt.x * pt.x + pt.z * pt.z) || 1;
+    var ux = pt.x / len, uz = pt.z / len;
+    var innerRx = MOBA_ISLAND.wallRx - MOBA_ISLAND.wallThick / 2;
+    var innerRz = MOBA_ISLAND.wallRz - MOBA_ISLAND.wallThick / 2;
+    var q = Math.sqrt((pt.x / innerRx) * (pt.x / innerRx) +
+      (pt.z / innerRz) * (pt.z / innerRz)) || 1;
+    var distWall = Math.sqrt(Math.pow(pt.x / q - pt.x, 2) +
+      Math.pow(pt.z / q - pt.z, 2));
+    var reach = Math.min(distWall + MOBA_ROAD.wallOverlap,
+      MOBA_ROAD.halfOuter + MOBA_ROAD.shoulderMax);
+    return { x: pt.x + ux * reach, z: pt.z + uz * reach,
+      gap: Math.max(0, distWall - MOBA_ROAD.halfOuter), reach: reach };
+  }
+  /* Embaixo da ilha quase não se vê da câmera de cima: LOD bem
+     baixo (poucos segmentos/instâncias) + culling agressivo. */
+  var UNDER_ISLAND_LOD = { baseSeg: 24, underSeg: 18, rocksMobile: 8,
+    rocksDesktop: 12, clouds: 12, cloudSegW: 7, cloudSegH: 5,
+    islets: 5, isletConeSeg: 5, isletTopSeg: 6 };
   function mobaIslandQ(x, z, pad) {
     var rx = MOBA_ISLAND.playRx - (pad || 0);
     var rz = MOBA_ISLAND.playRz - (pad || 0);
@@ -11439,6 +11483,20 @@
         g.lineWidth = 4; g.beginPath();
         g.ellipse(X(bp.x), Y(bp.z), SX(8.2), SY(8.2), 0, 0, Math.PI * 2); g.stroke();
       });
+      /* acostamento externo: areia da borda da estrada até o muro,
+         sem faixa de grama entre estrada circular e pedra */
+      MOBA_ROUTE_POINTS.forEach(function (pts) {
+        g.fillStyle = "rgba(160,128,84,.95)";
+        g.beginPath();
+        pts.forEach(function (pt, pi) {
+          var outer = mobaRoadOuterPoint(pt);
+          if (pi === 0) g.moveTo(X(outer.x), Y(outer.z));
+          else g.lineTo(X(outer.x), Y(outer.z));
+        });
+        for (var ri = pts.length - 1; ri >= 0; ri--)
+          g.lineTo(X(pts[ri].x), Y(pts[ri].z));
+        g.closePath(); g.fill();
+      });
       /* estradas em C: borda, areia e miolo, dos mesmos pontos da IA */
       [[13.3, "rgba(122,94,58,.95)"], [11.5, "#dec79f"],
        [6.9, "rgba(243,226,184,.65)"]].forEach(function (pass) {
@@ -11722,25 +11780,30 @@
        a face externa de pedra desce da borda circular e afunila
        sob a arena; textura/material compartilhados, sem luz nova. */
     var base = new THREE.Mesh(
-      new THREE.CylinderGeometry(1, theme.square ? 0.88 : 0.82, 7, segN(64)),
+      new THREE.CylinderGeometry(1, theme.square ? 0.88 : 0.82, 7,
+        theme.square ? UNDER_ISLAND_LOD.baseSeg : segN(64)),
       theme.square ? stoneDarkMat : mat(theme.base, 0.95));
     if (theme.square) base.scale.set(MOBA_ISLAND.rx + 1.4, 1, MOBA_ISLAND.rz + 1.4);
     else base.scale.set(ARENA_RX + 2.2, 1, ARENA_RZ + 2.2);
     base.position.y = -3.55;
+    if (theme.square) base.userData.underIsland = true;
     mapGroup.add(base);
     var under = new THREE.Mesh(
-      new THREE.ConeGeometry(1, theme.square ? 24 : 17, segN(56)),
+      new THREE.ConeGeometry(1, theme.square ? 24 : 17,
+        theme.square ? UNDER_ISLAND_LOD.underSeg : segN(56)),
       theme.square ? stoneDarkMat : mat(theme.under, 0.95));
     if (theme.square) under.scale.set(MOBA_ISLAND.rx - 5, 1, MOBA_ISLAND.rz - 5);
     else under.scale.set(ARENA_RX - 7, 1, ARENA_RZ - 5);
     under.rotation.x = Math.PI;
     under.position.y = theme.square ? -18.8 : -15.5;
+    if (theme.square) under.userData.underIsland = true;
     mapGroup.add(under);
     if (theme.square) {
       /* rochas penduradas sob a ilha: um InstancedMesh só, pedras
          variadas reaproveitando geometria/material; qualidade
          baixa/mobile usa menos instâncias do mesmo desenho. */
-      var rockCount = IS_MOBILE ? 18 : MOBA_ISLAND.hangingRocks;
+      var rockCount = IS_MOBILE ? UNDER_ISLAND_LOD.rocksMobile
+        : UNDER_ISLAND_LOD.rocksDesktop;
       var hangingRocks = new THREE.InstancedMesh(
         new THREE.DodecahedronGeometry(1, 0), stoneDarkMat, rockCount);
       for (var hri = 0; hri < rockCount; hri++) {
@@ -11757,6 +11820,7 @@
         if (hangingRocks.setColorAt)
           hangingRocks.setColorAt(hri, hri % 3 ? toneB : toneA);
       }
+      hangingRocks.userData.underIsland = true;
       mapGroup.add(hangingRocks);
     }
 
@@ -12105,10 +12169,14 @@
       var cloudMat = new THREE.MeshStandardMaterial({ color: theme.cloud,
         roughness: 1, flatShading: true, transparent: true,
         opacity: theme.decor === "lava" ? 0.82 : 0.94 });
+      var cloudCount = theme.square ? UNDER_ISLAND_LOD.clouds : 26;
       var clouds = new THREE.InstancedMesh(
-        new THREE.SphereGeometry(1, segN(10), segN(8)), cloudMat, 26);
-      for (var cli = 0; cli < 26; cli++) {
-        var cla = cli / 26 * Math.PI * 2 + (cli % 3) * 0.14;
+        new THREE.SphereGeometry(1,
+          theme.square ? UNDER_ISLAND_LOD.cloudSegW : segN(10),
+          theme.square ? UNDER_ISLAND_LOD.cloudSegH : segN(8)),
+        cloudMat, cloudCount);
+      for (var cli = 0; cli < cloudCount; cli++) {
+        var cla = cli / cloudCount * Math.PI * 2 + (cli % 3) * 0.14;
         var clr = 50 + (cli % 5) * 7;
         if (theme.square) {
           /* nuvens sob a ilha do Vale, acompanhando a elipse */
@@ -12123,6 +12191,7 @@
         dummy.updateMatrix();
         clouds.setMatrixAt(cli, dummy.matrix);
       }
+      if (theme.square) clouds.userData.underIsland = true;
       mapGroup.add(clouds);
       /* árvores em canteiros (tronco + copa instanciados) */
       if (theme.trees.length) {
@@ -12313,10 +12382,13 @@
     mapGroup.add(poles);
 
     /* ilhotas ao fundo, instanciadas */
-    var rocks = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), mat(theme.rock, 0.95), 9);
-    var tops = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1.2, 9), mat(theme.rockTop, 0.95), 9);
-    for (var isl = 0; isl < 9; isl++) {
-      var ia = isl / 9 * Math.PI * 2 + 0.4,
+    var isletCount = theme.square ? UNDER_ISLAND_LOD.islets : 9;
+    var rocks = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1,
+      theme.square ? UNDER_ISLAND_LOD.isletConeSeg : 7), mat(theme.rock, 0.95), isletCount);
+    var tops = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1.2,
+      theme.square ? UNDER_ISLAND_LOD.isletTopSeg : 9), mat(theme.rockTop, 0.95), isletCount);
+    for (var isl = 0; isl < isletCount; isl++) {
+      var ia = isl / isletCount * Math.PI * 2 + 0.4,
         id = theme.square ? rand(88, 122) : rand(62, 96);
       var ix = Math.cos(ia) * id, iz = Math.sin(ia) * id, iy = rand(-16, 8);
       var rw = rand(4, 8), rh2 = rand(7, 13);
@@ -12331,6 +12403,9 @@
       dummy.scale.set(tw2, 1, tw2);
       dummy.updateMatrix();
       tops.setMatrixAt(isl, dummy.matrix);
+    }
+    if (theme.square) {
+      rocks.userData.underIsland = true; tops.userData.underIsland = true;
     }
     mapGroup.add(rocks); mapGroup.add(tops);
     var moon = ball(6, theme.moon, -72, 52, -95, 0.4);
@@ -12384,6 +12459,7 @@
 
     /* cenário parado congelado: CPU livre pro jogo */
     freezeStatic(mapGroup, ["crystal", "arenaCrystal", "arenaFlag", "arenaFlame", "healDrop"]);
+    registerCullChunks(mapGroup, "map");
     crystalMesh = mapGroup.getObjectByName("crystal");
     arenaCrystals = []; arenaFlags = [];
     mapGroup.traverse(function (o) {
@@ -12430,9 +12506,164 @@
   var slowMoT = 0, hitStopT = 0, lastHitStopAt = -9, lastJuiceSndAt = -9, lastStamWarn = -9;
   var player = null, matchTime = MATCH_TIME, elapsed = 0, shake = 0;
   var camPos = new THREE.Vector3(0, 30, 40);
+  /* Câmera um pouco mais perto (v3.13.1, pedido do Daniel):
+     arena 24,5 -> 21,5 e Vale 28 -> 24,5 (-12% de distância,
+     FOV 48 mantido; altura cai na mesma proporção porque é
+     d*1,26). Zoom manual continua, faixa 13-34 (antes 15-38). */
+  var CAM_DIST_ARENA = 21.5, CAM_DIST_MOBA = 24.5;
+  var CAM_DIST_MIN = 13, CAM_DIST_MAX = 34, CAM_FOV = 48;
   /* câmera movimentável: yaw gira ao redor, dist é o zoom */
-  var camYaw = 0, camDist = 24.5, camYawTarget = 0, camDistTarget = 24.5;
-  function resetCamera() { camYawTarget = 0; camDistTarget = 24.5; }
+  var camYaw = 0, camDist = CAM_DIST_ARENA, camYawTarget = 0,
+    camDistTarget = CAM_DIST_ARENA;
+  function resetCamera() { camYawTarget = 0; camDistTarget = CAM_DIST_ARENA; }
+
+  /* ===== RENDER SÓ O QUE A CÂMERA DO JOGADOR VÊ (v3.13.1) =====
+     Frustum culling pela visão de cima do Daniel no celular —
+     NÃO é a visão/névoa do boneco: gameplay, IA, colisão e
+     minimapa continuam enxergando tudo; só o desenho e a
+     animação visual do que está fora do enquadramento param.
+     Margem anti-pop-in nas bordas + distância só para detalhe
+     pequeno/efeito, conforme a qualidade. */
+  var VIEW_CULL = { margin: 6, entityMargin: 4,
+    detailDist: [40, 50, 62], fxDist: [46, 56, 68],
+    underShowQ: 0.32, underHideQ: 0.27, chunkEvery: 0.12 };
+  function sphereInPlanes(planes, x, y, z, r) {
+    for (var i = 0; i < planes.length; i++) {
+      var pl = planes[i];
+      if (pl.nx * x + pl.ny * y + pl.nz * z + pl.d < -r) return false;
+    }
+    return true;
+  }
+  var viewFrustum = new THREE.Frustum();
+  var viewProjMat = new THREE.Matrix4();
+  var viewFrustumReady = false;
+  var _cullSphere = new THREE.Sphere();
+  function refreshViewFrustum() {
+    camera.updateMatrixWorld();
+    viewProjMat.multiplyMatrices(camera.projectionMatrix,
+      camera.matrixWorldInverse);
+    viewFrustum.setFromProjectionMatrix(viewProjMat);
+    viewFrustumReady = true;
+  }
+  function viewSphereVisible(x, y, z, r, margin) {
+    if (!viewFrustumReady) return true;
+    _cullSphere.center.set(x, y, z);
+    _cullSphere.radius = r + (margin == null ? VIEW_CULL.margin : margin);
+    return viewFrustum.intersectsSphere(_cullSphere);
+  }
+  function viewPointVisible(x, z, r) {
+    return viewSphereVisible(x, 1.2, z, r || 2, VIEW_CULL.entityMargin);
+  }
+  function viewDetailVisible(x, z, r) {
+    return viewPointVisible(x, z, r) &&
+      dist2(x, z, camPos.x, camPos.z) <=
+        VIEW_CULL.detailDist[settings.quality] + (r || 0);
+  }
+  /* Chunks estáticos do mapa/decoração: esfera do mundo calculada
+     uma vez na construção. InstancedMesh entra com esfera das
+     instâncias (a nativa do Three é a da geometria na origem e
+     sumiria com o anel inteiro quando a origem sai da tela);
+     por isso o culling dele é nosso, com frustumCulled=false. */
+  var camCullChunks = [], underIslandShown = true, camCullT = 0;
+  var camCullStats = { chunks: 0, visible: 0, underShown: true };
+  function chunkWorldSphere(obj) {
+    obj.updateWorldMatrix(true, true);
+    var box = new THREE.Box3(), has = false;
+    var v = new THREE.Vector3();
+    obj.traverse(function (o) {
+      if (o.isInstancedMesh) {
+        o.frustumCulled = false;
+        var arr = o.instanceMatrix && o.instanceMatrix.array;
+        if (!arr) return;
+        if (o.geometry && !o.geometry.boundingSphere)
+          o.geometry.computeBoundingSphere();
+        var gr = o.geometry && o.geometry.boundingSphere
+          ? o.geometry.boundingSphere.radius : 1;
+        for (var i = 0; i < o.count; i++) {
+          var o16 = i * 16;
+          v.set(arr[o16 + 12], arr[o16 + 13], arr[o16 + 14])
+            .applyMatrix4(o.matrixWorld);
+          var sc = Math.max(Math.abs(arr[o16]), Math.abs(arr[o16 + 5]),
+            Math.abs(arr[o16 + 10]), 1);
+          box.expandByPoint(v.clone().addScalar(gr * sc));
+          box.expandByPoint(v.clone().addScalar(-gr * sc));
+          has = true;
+        }
+      } else if (o.geometry) {
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        var bs = o.geometry.boundingSphere;
+        if (!bs) return;
+        var sp = bs.clone().applyMatrix4(o.matrixWorld);
+        box.expandByPoint(sp.center.clone().addScalar(sp.radius));
+        box.expandByPoint(sp.center.clone().addScalar(-sp.radius));
+        has = true;
+      } else if (o.isLight) {
+        box.expandByPoint(o.getWorldPosition(v.clone()));
+        has = true;
+      }
+    });
+    if (!has || box.isEmpty()) return null;
+    var c = box.getCenter(new THREE.Vector3());
+    var size = box.getSize(new THREE.Vector3());
+    return { x: c.x, y: c.y, z: c.z,
+      r: Math.max(0.5, size.length() / 2) };
+  }
+  function registerCullChunks(root, tag) {
+    if (typeof camCullChunks === "undefined") return; /* build inicial */
+    camCullChunks = camCullChunks.filter(function (c) {
+      return c.tag !== tag;
+    });
+    if (!root) return;
+    root.children.forEach(function (child) {
+      /* chama e drop têm visibilidade própria (animação/ativo) */
+      if (child.name === "healDrop" || child.name === "arenaFlame") return;
+      if (child.userData && child.userData.dynamicCull) return;
+      var sph = chunkWorldSphere(child);
+      if (!sph) return;
+      var kind = child.isLight ? "light"
+        : (child.userData && child.userData.underIsland) ? "under"
+        : sph.r > 34 ? "landmark" : "detail";
+      camCullChunks.push({ obj: child, tag: tag, kind: kind,
+        x: sph.x, y: sph.y, z: sph.z, r: sph.r,
+        baseIntensity: child.isLight ? child.intensity : 0 });
+    });
+    camCullT = 0;
+  }
+  function updateViewCulling(dt) {
+    camCullT -= dt;
+    if (camCullT > 0) return;
+    camCullT = VIEW_CULL.chunkEvery;
+    /* embaixo da ilha: do centro do Vale o piso/muro escondem a
+       parte inferior; só desenha perto da borda (histerese pra
+       não piscar). Fora do Vale, sempre mostra. */
+    if (matchMode === "moba" && player) {
+      var q = mobaIslandQ(camPos.x, camPos.z);
+      if (underIslandShown && q < VIEW_CULL.underHideQ)
+        underIslandShown = false;
+      else if (!underIslandShown && q > VIEW_CULL.underShowQ)
+        underIslandShown = true;
+    } else underIslandShown = true;
+    var visible = 0;
+    camCullChunks.forEach(function (c) {
+      var vis = viewSphereVisible(c.x, c.y, c.z, c.r);
+      if (vis && c.kind === "detail")
+        vis = dist2(c.x, c.z, camPos.x, camPos.z) <=
+          VIEW_CULL.detailDist[settings.quality] + c.r;
+      if (c.kind === "under") vis = vis && underIslandShown;
+      if (c.kind === "light") {
+        /* luz fora da tela: intensidade 0, sem tirar da cena
+           (remover luz recompila shader e dá tranco) */
+        c.obj.intensity = vis ? c.baseIntensity : 0;
+      } else c.obj.visible = vis;
+      if (vis) visible++;
+    });
+    camCullStats = { chunks: camCullChunks.length, visible: visible,
+      underShown: underIslandShown, camDist: camDist };
+    if (typeof window !== "undefined") window.__arenaCullStats = camCullStats;
+  }
+  /* o mapa inicial é construído antes destas variáveis existirem */
+  if (typeof mapGroup !== "undefined" && mapGroup)
+    registerCullChunks(mapGroup, "map");
 
   function makeHpBar(f) {
     var c = document.createElement("canvas"); c.width = 176; c.height = 92;
@@ -13165,6 +13396,7 @@
   function mobaEntBase(kind, team, x, z) {
     var group = new THREE.Group();
     group.position.set(x, 0, z);
+    group.userData.dynamicCull = true; /* tropa/torre: mobaCull manda */
     mobaGroup.add(group);
     return {
       kind: kind, team: team, x: x, z: z, y: 0, vx: 0, vz: 0, angle: 0,
@@ -13447,6 +13679,7 @@
     });
     mobaCamps.forEach(spawnCamp);
     mobaDecor();
+    registerCullChunks(mobaGroup, "moba");
     refreshMobaShields();
     mobaFogT = 0;
     updateMobaFog(0, true); /* ninguém nasce enxergando o outro lado */
@@ -13455,11 +13688,14 @@
     $("mobaGoldBtn").hidden = false;
     $("recallBtn").hidden = false;
     $("btnCamReset").hidden = true; /* câmera fixa no Cerco */
-    camYaw = camYawTarget = 0; camDist = camDistTarget = 28;
+    camYaw = camYawTarget = 0; camDist = camDistTarget = CAM_DIST_MOBA;
     refreshMatchGoldUI(); refreshQuickBuy();
     drawMinimap();
   }
   function clearMoba() {
+    camCullChunks = camCullChunks.filter(function (c) {
+      return c.tag !== "moba";
+    });
     if (mobaGroup) {
       arenaScene.remove(mobaGroup);
       mobaGroup.traverse(function (o) {
@@ -13843,6 +14079,7 @@
       if (!t || t.dead) {
         mobaGroup.remove(b.mesh); mobaBolts.splice(i, 1); continue;
       }
+      b.mesh.visible = viewSphereVisible(b.x, b.y, b.z, 1.4);
       var ty = t.isStruct ? 3.2 : 1.5;
       var dx = t.x - b.x, dy = ty - b.y, dz = t.z - b.z;
       var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -14240,6 +14477,7 @@
       d.group.position.y = 1.1 + Math.sin(d.t * 3.6) * 0.24;
       d.group.rotation.y += dt * 2.6;
       d.group.visible = mobaFogPointSeen(d.x, d.z) &&
+        viewDetailVisible(d.x, d.z, 1.6) &&
         (d.life >= 2.5 || Math.sin(d.t * 14) > -0.2);
       var taken = false;
       fighters.forEach(function (f) {
@@ -15106,41 +15344,40 @@
     }
   }
   /* ---------- update geral do modo ---------- */
-  /* CULLING: fora da visão da câmera fixa, não renderiza — unidade,
-     torre, lutador, mato e chama longe somem do desenho (a lógica
-     e o minimapa continuam enxergando tudo). É o que permite o
-     mapa maior sem pedir 100% do celular o tempo todo. */
+  /* CULLING pela câmera do jogador: fora do enquadramento de
+     cima não renderiza — unidade, torre, lutador, mato e chama
+     somem do desenho (lógica e minimapa continuam enxergando
+     tudo). Névoa do time continua valendo por cima disso. */
   function mobaCull() {
     if (!player) return;
-    var cx = camPos.x, cz = camPos.z;
+    /* frustum da câmera do jogador (visão de cima) + névoa do
+       time: os dois precisam deixar ver. Fora do enquadramento
+       não desenha nem anima; lógica/minimapa seguem inteiros. */
     mobaUnits.forEach(function (u) {
-      /* névoa: soldado/monstro inimigo fora de visão some do 3D */
       var uSeen = u.team === 0 || (u.seenByTeam && u.seenByTeam[0]);
-      u.group.visible = !u.dead && uSeen &&
-        ((u === lockedTarget && uSeen) || dist2(u.x, u.z, cx, cz) < 52);
+      u.group.visible = !u.dead && uSeen && viewPointVisible(u.x, u.z, 2.2);
     });
-    mobaStructs.forEach(function (s) {
-      /* torre/núcleo: localização conhecida, sempre no mapa perto;
-         a barra de vida só aparece com visão do nosso time */
-      s.group.visible = dist2(s.x, s.z, cx, cz) < 58;
-      if (s.barSprite) s.barSprite.visible = !s.dead &&
-        (s.team === 0 || (s.seenByTeam && s.seenByTeam[0]));
+    mobaStructs.forEach(function (st) {
+      st.group.visible = viewSphereVisible(st.x, 4, st.z,
+        st.kind === "nexus" ? 7 : 5);
+      if (st.barSprite) st.barSprite.visible = st.group.visible && !st.dead &&
+        (st.team === 0 || (st.seenByTeam && st.seenByTeam[0]));
     });
     wallMeshes.forEach(function (wm) {
-      wm.mesh.visible = dist2(wm.x, wm.z, cx, cz) < 48 + wm.len / 2;
+      wm.mesh.visible = viewPointVisible(wm.x, wm.z, wm.len / 2);
     });
     fighters.forEach(function (f) {
       if (f.isPlayer) { f.model.root.visible = !f.dead; return; }
       var fSeen = f.team === 0 || (f.seenByTeam && f.seenByTeam[0]);
       f.model.root.visible = !f.dead && fSeen &&
-        ((f === lockedTarget && fSeen) || dist2(f.x, f.z, cx, cz) < 48);
+        viewPointVisible(f.x, f.z, 2.6);
       if (f.model.hpSprite) f.model.hpSprite.visible = f.model.root.visible;
     });
     bushes.forEach(function (b) {
-      if (b.group) b.group.visible = dist2(b.x, b.z, cx, cz) < 52;
+      if (b.group) b.group.visible = viewDetailVisible(b.x, b.z, 4);
     });
     torchFlames.forEach(function (fl) {
-      fl.visible = dist2(fl.position.x, fl.position.z, cx, cz) < 48;
+      fl.visible = viewDetailVisible(fl.position.x, fl.position.z, 1.2);
     });
   }
   /* ===== RENDIÇÃO POR VOTAÇÃO =====
@@ -15302,9 +15539,11 @@
   }
   function updateMobaVisual(dt) {
     /* fim de partida: dragão e soldados continuam vivos na tela */
-    mobaUnits.forEach(function (u) { if (!u.dead) animateUnitModel(u, dt, 0); });
+    mobaUnits.forEach(function (u) {
+      if (!u.dead && u.group.visible) animateUnitModel(u, dt, 0);
+    });
     mobaStructs.forEach(function (s) {
-      if (s.dead) return;
+      if (s.dead || !s.group.visible) return;
       if (s.crystal) {
         s.crystal.rotation.y += dt * 1.6;
         s.crystal.position.y = (s.kind === "nexus" ? 4.6 : 8.7) + Math.sin(elapsed * 1.9 + s.x) * 0.22;
@@ -15436,7 +15675,7 @@
       ? "Derrube as 2 torres de uma rota e destrua o cristal principal · guardiões a cada 1 min" : "";
     $("scoreboard").classList.toggle("ranked", matchMode === "ranked");
     $("rankResult").hidden = true;
-    camYaw = camYawTarget = 0; camDist = camDistTarget = 24.5;
+    camYaw = camYawTarget = 0; camDist = camDistTarget = CAM_DIST_ARENA;
     camPos.set(player.x, 31, player.z + 24.5);
     attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     var mapName = MAPS[currentMapIdx].name;
@@ -15868,15 +16107,17 @@
     }
   }
   function updateFighterVisibility(f) {
-    if (f.dead) { f.model.root.visible = true; return; }
+    if (f.dead) {
+      f.model.root.visible = f.isPlayer || viewPointVisible(f.x, f.z, 2.6);
+      return;
+    }
     var hidden = false, op = 1;
     if (f.invisT > 0) op = f.isPlayer || isAlly(player, f) ? 0.35 : 0.08;
     /* névoa: inimigo fora da visão do time some (modelo + barra);
        longe da câmera também não desenha (culling do Cerco) */
     if (matchMode === "moba" && !f.isPlayer && f.team === 1 &&
         !(f.seenByTeam && f.seenByTeam[0])) hidden = true;
-    else if (matchMode === "moba" && !f.isPlayer &&
-        dist2(f.x, f.z, camPos.x, camPos.z) > 56) hidden = true;
+    else if (!f.isPlayer && !viewPointVisible(f.x, f.z, 2.6)) hidden = true;
     if (f.inBush && !f.isPlayer && !isAlly(player, f) && !bushKnownTo(player, f)) hidden = true;
     else if (f.inBush) op = Math.min(op, f.isPlayer || isAlly(player, f) ? 0.62 : 0.9);
     f.model.root.visible = !hidden;
@@ -18113,7 +18354,9 @@
           "s (cresce com o tempo de partida)" : "") +
         " · " + f.kills + "K · " + f.deaths + "M · " + f.assists + "A";
       if (f.respawnT <= 0) respawn(f);
-      animateCharacter(f.model, f.ch, dt, elapsed, 0, -1, -1, true);
+      updateFighterVisibility(f);
+      if (f.model.root.visible)
+        animateCharacter(f.model, f.ch, dt, elapsed, 0, -1, -1, true);
       return;
     }
     var mx = 0, mz = 0;
@@ -18278,12 +18521,15 @@
         0.65 + Math.sin(elapsed * 16) * 0.35 : 1) * (f.invisT > 0 ? 0.25 : 1);
     if (f.model.ring2Mat) f.model.ring2Mat.opacity = f.model.ringMat.opacity * 0.85;
     updateFighterVisibility(f);
-    animateCharacter(f.model, f.ch, dt, elapsed, f.moveAmt, f.atkT, f.abiT, false);
+    if (f.model.root.visible)
+      animateCharacter(f.model, f.ch, dt, elapsed, f.moveAmt, f.atkT, f.abiT, false);
   }
 
   function updateProjectiles(dt) {
     for (var i = projectiles.length - 1; i >= 0; i--) {
       var p = projectiles[i];
+      if (p.mesh) p.mesh.visible = viewSphereVisible(p.x, p.y || 1.2, p.z, 1.6);
+      if (p.chain && p.chain.grp) p.chain.grp.visible = p.mesh.visible;
       if (p.returning) {
         /* foice voltando pra mão pela corrente (sem dano na volta) */
         p.returnT += dt;
@@ -18492,6 +18738,9 @@
             b.mesh.position.z, 0xd6d3d1, 1, 0.3, 0.5, 0.6);
         }
       }
+      b.mesh.visible = viewSphereVisible(b.mesh.position.x,
+        b.mesh.position.y, b.mesh.position.z, 1.6);
+      b.ringMesh.visible = viewPointVisible(b.x, b.z, b.radius || 3);
       b.ringMesh.material.opacity = 0.45 + Math.sin(elapsed * 18) * 0.3;
       if (k >= 1) {
         if (b.smoke) {
@@ -18568,6 +18817,10 @@
   function updateHealDrops(dt) {
     healDrops.forEach(function (d) {
       d.t += dt;
+      var dropSeen = viewDetailVisible(d.x, d.z, 3);
+      d.padRing.visible = dropSeen; d.padDisc.visible = dropSeen;
+      if (!d.active) { d.orbGroup.visible = false; d.beam.visible = false; }
+      else { d.orbGroup.visible = dropSeen; d.beam.visible = dropSeen; }
       if (!d.active && state === "playing") {
         d.timer -= dt;
         var prog = clamp(1 - d.timer / (d.respawn || HEAL_DROP_RESPAWN), 0, 1);
@@ -18576,7 +18829,7 @@
         d.padRing.material.opacity = 0.35 + prog * 0.6;
         if (d.timer <= 0) {
           d.active = true;
-          d.orbGroup.visible = true; d.beam.visible = true;
+          d.orbGroup.visible = dropSeen; d.beam.visible = dropSeen;
           d.padRing.scale.set(1, 1, 1); d.padRing.material.opacity = 0.95;
           d.padDisc.material.opacity = 0.22;
           arenaFx.ring(d.x, 0.3, d.z, 0x4ade80, 3.2, 0.55);
@@ -19210,12 +19463,12 @@
     if (camPointerCount() === 2) {
       var pts = Object.keys(camPointers).map(function (id) { return camPointers[id]; });
       var nd = dist2(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
-      if (pinchDist > 0) camDistTarget = clamp(camDistTarget * pinchDist / Math.max(20, nd), 15, 38);
+      if (pinchDist > 0) camDistTarget = clamp(camDistTarget * pinchDist / Math.max(20, nd), CAM_DIST_MIN, CAM_DIST_MAX);
       pinchDist = nd;
     } else {
       /* sensibilidade da câmera vem das Configurações */
       camYawTarget -= dx * 0.0052 * settings.camSens;
-      camDistTarget = clamp(camDistTarget + dy * 0.045 * settings.camSens, 15, 38);
+      camDistTarget = clamp(camDistTarget + dy * 0.045 * settings.camSens, CAM_DIST_MIN, CAM_DIST_MAX);
     }
   });
   function camPointerEnd(e) {
@@ -19238,7 +19491,7 @@
   canvas.addEventListener("wheel", function (e) {
     if (state !== "playing" || matchMode === "moba") return;
     e.preventDefault();
-    camDistTarget = clamp(camDistTarget + e.deltaY * 0.02, 15, 38);
+    camDistTarget = clamp(camDistTarget + e.deltaY * 0.02, CAM_DIST_MIN, CAM_DIST_MAX);
   }, { passive: false });
   $("btnCamReset").addEventListener("click", function () {
     resetCamera();
@@ -19593,6 +19846,7 @@
         cr.position.y = cr.userData.baseY + Math.sin(elapsed * 1.7 + ci * 1.3) * 0.32;
       });
       lobbyFx.update(dt);
+      refreshViewFrustum();
       renderer.render(lobbyScene, camera);
       return;
     }
@@ -19643,6 +19897,8 @@
     }
     updateHealDrops(dt);
     torchFlames.forEach(function (fl, i) {
+      if (matchMode !== "moba")
+        fl.visible = viewDetailVisible(fl.position.x, fl.position.z, 1.2);
       if (!fl.visible) return; /* chama fora da visão não anima */
       var bs = fl.userData.baseScale || 0.72;
       var flick = 1 + Math.sin(elapsed * 11 + i * 1.7) * 0.17 +
@@ -19650,18 +19906,18 @@
       fl.scale.set(bs * (2 - flick) * 0.97, bs * flick, bs * (2 - flick) * 0.97);
       fl.rotation.z = Math.sin(elapsed * 5 + i * 2.1) * 0.12;
     });
-    if (crystalMesh) {
+    if (crystalMesh && crystalMesh.visible) {
       crystalMesh.rotation.y += dt * (crystalMesh.userData.spin || 0.9);
       crystalMesh.position.y = (crystalMesh.userData.baseY || 3.6) +
         Math.sin(elapsed * 1.6) * 0.35;
     }
     arenaCrystals.forEach(function (cr, ci) {
-      if (matchMode === "moba" &&
-          dist2(cr.position.x, cr.position.z, camPos.x, camPos.z) > 58) return;
+      if (!viewDetailVisible(cr.position.x, cr.position.z, 2)) return;
       cr.rotation.y += dt * (0.7 + ci * 0.05);
       cr.position.y = cr.userData.baseY + Math.sin(elapsed * 1.4 + ci * 1.1) * 0.55;
     });
     arenaFlags.forEach(function (fl, fi) {
+      if (!viewDetailVisible(fl.position.x, fl.position.z, 2)) return;
       fl.rotation.x = Math.sin(elapsed * 3.2 + fi * 1.4) * 0.1;
     });
     arenaFx.update(dt);
@@ -19671,7 +19927,7 @@
        livre pesando nem vantagem de visão. O minimapa conta o resto. */
     if (player) {
       if (matchMode === "moba" && state === "playing") {
-        camYawTarget = 0; camDistTarget = 28;
+        camYawTarget = 0; camDistTarget = CAM_DIST_MOBA; /* fixa, mais perto */
       }
       var vs2 = viewportSize();
       var aspect = vs2.w / vs2.h;
@@ -19692,6 +19948,8 @@
         camPos.z + Math.cos(camYaw) * d);
       camera.lookAt(camPos.x, 0.9, camPos.z);
     }
+    refreshViewFrustum();
+    updateViewCulling(dt);
     renderer.render(arenaScene, camera);
   }
 
@@ -20579,7 +20837,7 @@
     $("scoreTitle").textContent = "1v1 Online — placar";
     $("scoreSub").textContent = "Você × " + m.opponent.name +
       " · primeiro a 5 · 3 minutos";
-    camYaw = camYawTarget = 0; camDist = camDistTarget = 24.5;
+    camYaw = camYawTarget = 0; camDist = camDistTarget = CAM_DIST_ARENA;
     camPos.set(player.x, 31, player.z + 24.5);
     attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     setCombatStatus("1v1 ONLINE contra " + m.opponent.name + " (" +
