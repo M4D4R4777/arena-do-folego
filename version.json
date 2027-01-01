@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.9.0 selecao leve: so o lutador selecionado e construido/animado na escolha; modos Online e Ranqueada removidos da interface. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "28904436e5cf4cd85daee46e35ed97ad393c92d165675b428b4dc8edbca033c7",
-  "version": 53,
-  "versionName": "3.9.0"
+  "notes": "v3.10.0 Vale das Duas Curvas: mapa novo com 2 rotas em C, caverna central, guardioes da Brasa e da Mare, monstros/tropas/torres mais rapidos de derrubar, aggro justo e cura atras do cristal. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "75d1fd6db91a39442f2bd2fe4231506d62a0ad05664763930e2bb7e52358e5db",
+  "version": 54,
+  "versionName": "3.10.0"
 }

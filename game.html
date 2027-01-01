@@ -91,7 +91,7 @@
     font-size: 12px; font-weight: 800; backdrop-filter: blur(6px);
   }
   #lockChip[hidden] { display: none; }
-  /* minimapa + objetivo do Cerco às Torres */
+  /* minimapa + objetivo do Vale das Duas Curvas */
   #mobaMap {
     position: absolute; left: 8px; top: calc(54px + env(safe-area-inset-top,0px));
     z-index: 5; width: 132px; height: 132px; border-radius: 12px;
@@ -1828,7 +1828,7 @@
   <div id="lockChip" hidden></div>
 
   <div id="scoreboard"><h4 id="scoreTitle">Placar</h4><div id="scoreSub"></div><div id="scoreRows"></div></div>
-  <canvas id="mobaMap" width="264" height="264" hidden aria-label="Minimapa do cerco"></canvas>
+  <canvas id="mobaMap" width="264" height="264" hidden aria-label="Minimapa do Vale das Duas Curvas"></canvas>
   <button id="mobaGoldBtn" type="button" hidden aria-label="Abrir a loja de itens da partida">
     <span class="coinDot"></span><span id="mobaGoldVal">350</span><small>LOJA</small>
   </button>
@@ -1843,7 +1843,7 @@
       <span class="shopGold" id="shopGoldVal">350 ouro</span>
       <button class="shopClose" id="btnShopClose" type="button" aria-label="Fechar a loja">✕</button>
     </div>
-    <p class="shopNote">Ouro <b>da partida</b> (separado do ouro da conta): ganha matando soldado, monstro da selva, torre, dragão e lutador — e um pouquinho por segundo. Item vale até o fim da partida. Só dá pra comprar <b>dentro da base</b> (na fonte, antes do cristal — lá você também se cura). Fora dela, usa o <b>RECALL</b> pra voltar. O jogo pausa enquanto a loja está aberta.</p>
+    <p class="shopNote">Ouro <b>da partida</b> (separado do ouro da conta): ganha matando soldado, monstro da caverna, torre, guardião e lutador — e um pouquinho por segundo. Item vale até o fim da partida. Só dá pra comprar <b>dentro da base</b>. A cura fica no anel verde <b>atrás do cristal principal</b>. Fora dela, usa o <b>RECALL</b> pra voltar. O jogo pausa enquanto a loja está aberta.</p>
     <p class="shopLegend"><b>D.A</b> dano de ataque · <b>D.M</b> dano de magia · <b>VDA</b> velocidade de ataque · <b>VDM</b> velocidade de movimento · <b>VAMP</b> vampirismo · <b>C-CURA</b> corta-cura · <b>DEF</b> defesa · <b>VIDA</b> vida/cura · <b>REC</b> recarga da habilidade</p>
     <div id="shopBody"></div>
   </div>
@@ -1896,7 +1896,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.9.0 · seleção leve</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.10.0 · Vale das Duas Curvas</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -1927,7 +1927,7 @@
         <div id="modeSeg" role="group" aria-label="Escolha o modo">
           <button type="button" data-mode="duel"><strong>1v1</strong><small>Você x 1 bot · primeiro a 5</small></button>
           <button type="button" data-mode="team"><strong>3v3</strong><small>Escolha em turnos · sem repetir</small></button>
-          <button type="button" data-mode="moba" class="sel"><strong>Cerco às Torres</strong><small>3v3 · torres, soldados e dragão</small></button>
+          <button type="button" data-mode="moba" class="sel"><strong>Vale das Duas Curvas</strong><small>3v3 · 2 rotas em C e caverna central</small></button>
         </div>
         <p id="modeDesc"></p>
         <div id="mapLabel">Mapa</div>
@@ -2352,7 +2352,7 @@
     <div class="card">
       <h2 class="panelTitle" style="color:#fff;text-shadow:0 3px 0 #334155">PAUSADO</h2>
       <div id="pauseStats"></div>
-      <p class="tagline">Os bots estão esperando…<br>WASD move · <b id="pkAtk">Espaço</b> ataca (segurar, gasta stamina) · segure <b id="pkBlock">Q</b> ou o botão <b>Defesa</b> pra bloquear 50% do dano (gasta stamina; sem stamina a defesa quebra e você fica exausto) · <b id="pkDodge">Shift</b> esquiva com invencibilidade (esquiva perfeita recupera stamina e mana) · <b id="pkAbi">E</b> habilidade gasta mana · clique esquerdo trava o alvo · arraste com o botão direito ou o dedo na tela pra girar a câmera · rodinha ou pinça dá zoom · <b>C</b> reseta a câmera (no Cerco a câmera é fixa, igual pra todos).</p>
+      <p class="tagline">Os bots estão esperando…<br>WASD move · <b id="pkAtk">Espaço</b> ataca (segurar, gasta stamina) · segure <b id="pkBlock">Q</b> ou o botão <b>Defesa</b> pra bloquear 50% do dano (gasta stamina; sem stamina a defesa quebra e você fica exausto) · <b id="pkDodge">Shift</b> esquiva com invencibilidade (esquiva perfeita recupera stamina e mana) · <b id="pkAbi">E</b> habilidade gasta mana · clique esquerdo trava o alvo · arraste com o botão direito ou o dedo na tela pra girar a câmera · rodinha ou pinça dá zoom · <b>C</b> reseta a câmera (no Vale das Duas Curvas a câmera é fixa, igual pra todos).</p>
       <button class="bigBtn" id="btnResume">CONTINUAR</button>
       <button class="ghostBtn" id="btnPauseSettings" type="button">⚙️ Configurações</button>
       <button class="ghostBtn" id="btnSurrender" hidden>🏳 Votar rendição do time</button>
@@ -2393,20 +2393,19 @@
    4. Lobby ......... vitrine 3D; o selecionado fica na área livre
                       da tela (esquerda no PC, topo no celular),
                       nunca atrás do painel de cards.
-   5. Modos ......... Cerco às Torres (MOBA 3v3 no Vale do Cerco:
-                      mapa quadrado, bases nos cantos opostos, rotas
-                      pelas bordas + meio na diagonal + rio, ondas
-                      intercaladas a cada 25s, 2 torres por rota,
-                      núcleo protegido até abrir uma rota, selva com
-                      lobos/golem de território próprio dando buff,
-                      drops dos soldados e dragão no fosso do rio a
-                      cada 1 minuto; BOTS COM ESTRATÉGIA: avançam
-                      com a onda, focam a torre com soldados
-                      tankando, recuam quando a torre mira neles,
-                      rotacionam pra defender, agrupam na rota
-                      mais fraca, contestam o dragão e progridem
-                      sozinhos até o núcleo — código na seção
-                      CERCO ÀS TORRES, mobaBotGoal),
+   5. Modos ......... Vale das Duas Curvas (3v3: bases norte/sul,
+                      somente rotas oeste/leste em C, caverna central
+                      com túneis, camps espelhados, Guardião da Brasa
+                      ao norte e Guardião da Maré ao sul, ondas
+                      alternando rota a cada 25s, 2 torres por rota,
+                      cristal principal protegido até abrir uma rota;
+                      BOTS COM ESTRATÉGIA: avançam com a onda, focam
+                      a torre com soldados tankando, recuam quando a
+                      torre mira neles, rotacionam pra defender,
+                      agrupam na rota mais fraca, contestam os
+                      guardiões e progridem sozinhos até o cristal —
+                      código na seção VALE DAS DUAS CURVAS,
+                      mobaBotGoal),
                       3v3 (você + 2 aliados bots x 3 inimigos bots,
                       primeiro time a 10, sem fogo amigo) e a
                       ESCOLHA DE TIMES em turnos:
@@ -2745,7 +2744,7 @@
   /* arena oval (principalmente o 3v3): 38 x 27, com paredes de
      cobertura e matos de emboscada em todos os modos */
   function arenaQ(x, z) {
-    /* Vale do Cerco (mapa 3) é QUADRADO, bases nos cantos opostos:
+    /* Vale das Duas Curvas (mapa 3) é QUADRADO, bases norte/sul:
        fora do quadrado = q > 1, igual à elipse dos outros mapas */
     if (typeof currentMapIdx !== "undefined" && currentMapIdx === 3) {
       var qm = Math.max(Math.abs(x), Math.abs(z)) / (34 * 1.75);
@@ -3312,7 +3311,7 @@
     if (player.assists) lines.push(["Assistências × " + player.assists, player.assists * 6]);
     if (matchMode === "moba") {
       if (mobaStats.towers[0]) lines.push(["Torres derrubadas pelo seu time × " + mobaStats.towers[0], mobaStats.towers[0] * 30]);
-      if (mobaStats.dragons[0]) lines.push(["Dragões do seu time × " + mobaStats.dragons[0], mobaStats.dragons[0] * 35]);
+      if (mobaStats.bosses[0]) lines.push(["Guardiões do seu time × " + mobaStats.bosses[0], mobaStats.bosses[0] * 35]);
       if (mobaGoldBonus) lines.push(["Ouro de soldados e objetivos", mobaGoldBonus]);
     }
     if (matchMode === "ranked") {
@@ -9181,8 +9180,8 @@
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else if (gameMode === "moba") {
-      desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: mapa <b>quadrado</b>, sua base num canto e a inimiga no oposto. <b>Rota de cima e de baixo</b> contornam as bordas, o <b>meio</b> corta a diagonal e o <b>rio</b> cruza a selva. Soldados intercalados marcham pela estrada <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma rota pra expor o <b>núcleo</b>. Estradas largas de areia com <b>muros grossos de pedra nas laterais</b> (ombro baixo pra estrada, crista alta pra selva) e aberturas pra selva, base com muro de pedra na frente e portões nas saídas das rotas, rio só dentro da selva (<b>quem anda na água fica lento</b>) e matos dentro da selva pra emboscada. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b>: farmando onda, monstro, torre e dragão você sobe devagar — nível + itens da loja dão a força pra derrubar tropas, torres e, em trio, o dragão. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. <b>Lobos e golem</b> da selva dão buff, mas têm território: saiu da região deles, eles voltam e se regeneram. O <b>dragão</b> do fosso do rio nasce aos 55s e <b>volta a cada 1 minuto</b>. Matando soldado, monstro, torre e dragão você ganha <b>ouro da partida</b> — toque no ouro junto do minimapa e compre itens (dano, magia, vampirismo, corta-cura, velocidade) na <b>mini-loja</b>. Os <b>bots jogam com estratégia</b>: avançam com a onda, focam a torre quando os soldados tankam, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam o dragão — a partida progride mesmo sem você. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
-      $("btnPlay").textContent = "ENTRAR NO CERCO 3V3";
+      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>caverna</b>, com túneis curvos, matos nas bocas, acampamentos espelhados e dois guardiões diferentes: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro da caverna <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
+      $("btnPlay").textContent = "ENTRAR NO VALE 3V3";
     }
     if (gameMode !== "team" && !isFighterUnlocked(CHARS[selectedIdx])) {
       desc += "<br>🔒 <b>" + CHARS[selectedIdx].name + "</b> ainda está bloqueado (" +
@@ -9198,7 +9197,7 @@
     $("diffSeg").classList.remove("disabled");
     Array.prototype.forEach.call($("diffSeg").children, function (b) { b.disabled = false; });
     $("diffLabel").textContent = "IA";
-    /* o cerco tem mapa próprio (Vale do Cerco): some o seletor */
+    /* o Vale tem mapa próprio: some o seletor */
     var mobaMode = gameMode === "moba";
     $("mapLabel").style.display = mobaMode ? "none" : "";
     $("mapSeg").style.display = mobaMode ? "none" : "grid";
@@ -10094,6 +10093,52 @@
   var walls = [];     /* segmentos {x1,z1,x2,z2,r}: paredes retas/curvadas */
   var wallMeshes = []; /* meshes dos muros p/ culling no Cerco */
   var bushes = [];    /* matos {x,z,rx,rz,group,mats} */
+  /* ===== VALE DAS DUAS CURVAS (v3.10.0) =====
+     Uma única fonte de geometria para textura do piso, muros,
+     rotas das tropas, bots, minimapa e objetivos: bases norte/sul,
+     duas rotas laterais em C e caverna central com túneis curvos.
+     O nome fica numa constante para trocar depois sem caçar texto. */
+  var MOBA_MODE_NAME = "Vale das Duas Curvas";
+  function mobaRoutePoints(side) {
+    var pts = [{ x: 0, z: 44 }, { x: side * 17, z: 43 },
+               { x: side * 29, z: 39 }];
+    for (var i = 0; i <= 16; i++) {
+      var t = i / 16, z = 32 - t * 64;
+      pts.push({ x: side * (38 + Math.sin(t * Math.PI) * 9), z: z });
+    }
+    pts.push({ x: side * 29, z: -39 }, { x: side * 17, z: -43 },
+             { x: 0, z: -44 });
+    return pts;
+  }
+  var MOBA_ROUTE_POINTS = [mobaRoutePoints(-1), mobaRoutePoints(1)];
+  function mobaRouteLaneSegments() {
+    var out = [];
+    MOBA_ROUTE_POINTS.forEach(function (pts) {
+      for (var i = 1; i < pts.length; i++)
+        out.push([pts[i - 1].x, pts[i - 1].z, pts[i].x, pts[i].z, 11.5]);
+    });
+    return out;
+  }
+  var MOBA_BASE_POS = [{ x: 0, z: 44 }, { x: 0, z: -44 }];
+  /* cura ATRÁS do cristal, encostada na borda da própria base */
+  var MOBA_FOUNTAIN_POS = [{ x: 0, z: 52 }, { x: 0, z: -52 }];
+  var MOBA_CAVE = { x: 0, z: 0, halfX: 25, halfZ: 30 };
+  var MOBA_CAMP_SPOTS = [
+    { kind: "wolf", x: -14, z: -13, respawnEvery: 50 },
+    { kind: "wolf", x: 14, z: -13, respawnEvery: 50 },
+    { kind: "golem", x: -14, z: 13, respawnEvery: 60 },
+    { kind: "golem", x: 14, z: 13, respawnEvery: 60 }
+  ];
+  var MOBA_BOSS_SPOTS = [
+    { kind: "bossNorth", x: 0, z: -20, name: "Guardião da Brasa",
+      shortName: "Brasa", color: 0xa855f7, accent: 0xf97316 },
+    { kind: "bossSouth", x: 0, z: 20, name: "Guardião da Maré",
+      shortName: "Maré", color: 0x14b8a6, accent: 0x38bdf8 }
+  ];
+  function isMobaBossKind(kind) {
+    return kind === "bossNorth" || kind === "bossSouth";
+  }
+  function mobaBossIndex(kind) { return kind === "bossSouth" ? 1 : 0; }
   /* ================= OS 3 MAPAS =================
      Mesmo tamanho de arena e mesmos pontos de nascimento; o que
      muda é a estratégia: o clássico tem rotas cruzando e briga em
@@ -10201,8 +10246,8 @@
         [-22,-12,-17,-8,2.1,1],[22,12,17,8,2.1,1],
         [-22,12,-17,8,2.1,1],[22,-12,17,-8,2.1,1]],
       drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }    ,
-    { name: "Vale do Cerco", decor: "sky", square: true,
-      desc: "Mapa do <b>Cerco às Torres</b>: quadrado com as bases nos cantos opostos, rota de cima e de baixo pelas bordas, meio na diagonal, rio cruzando a selva e o fosso do dragão no rio de baixo.",
+    { name: "Vale das Duas Curvas", decor: "sky", square: true,
+      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, caverna central com túneis, acampamentos espelhados e um guardião diferente em cada metade da caverna.",
       skyBg: 0x14261f, fog: [0x1d3a2c, 130, 310], hemi: [0xffe0b3, 0x1e3328], sun: 0xffd9a0,
       floor: ["#2e4a3a", "#27402f", "#1a2c22"], lane: "rgba(214,199,160,.17)",
       laneEdge: "rgba(245,197,66,.5)", accentCss: "rgba(245,197,66,.9)",
@@ -10222,33 +10267,26 @@
       floatCols: [0x2dd4bf, 0xfacc15, 0x38bdf8], floatEmis: [0x0f766e, 0x92600a, 0x0369a1],
       glowA: 0x2dd4bf, glowB: 0xf59e0b, glowC: 0x38bdf8,
       cloud: 0xffe8d6, canopy: [0x1e7a46, 0x2f9e44, 0x37b24d], trunk: 0x6b4423,
-      trees: [[-16,-18],[16,18],[18,-16],[-18,16],[-20,-4],[20,4],[4,-20],[-4,20]],
-      /* estradas: cima e baixo contornam o quadrado, meio corta a
-         diagonal; o rio (desenhado na textura) cruza a outra diagonal */
-      lanes: [[-27,27,-27,-27,7.5],[-27,-27,27,-27,7.5],
-        [-27,27,27,-27,7.5],
-        [-27,27,27,27,7.5],[27,27,27,-27,7.5]],
-      /* mato SÓ em canto estratégico: boca de cada rota lateral e
-         nas duas margens do rio perto do meio — estrada livre */
-      /* matos DENTRO da selva (coordenadas da planta, escaladas
-         abaixo): perto das aberturas dos muros, das margens do
-         rio e dos acampamentos — nunca sobre estrada nem muro */
-      bushes: [[-19.43,10.29,3.2,2.6],[19.43,-10.29,3.2,2.6],
-        [-10.29,19.43,3.2,2.6],[10.29,-19.43,3.2,2.6],
-        [-10.29,-5.14,3.2,2.6],[10.29,5.14,3.2,2.6],
-        [-17.14,2.29,3.2,2.6],[17.14,-2.29,3.2,2.6],
-        [2.29,17.14,3.2,2.6],[-2.29,-17.14,3.2,2.6]],
-      pillars: [[-9,-16],[9,16],[15,-6],[-15,6]],
+      trees: [[-33,-18],[33,18],[33,-18],[-33,18],[-34,8],[34,-8],[34,8],[-34,-8]],
+      /* somente as duas rotas em C; segmentos gerados dos mesmos
+         pontos que tropas e bots percorrem */
+      lanes: mobaRouteLaneSegments(),
+      /* matos nas bocas da caverna, curvas das rotas e saídas das
+         bases — nunca sobre a estrada nem dentro dos acampamentos */
+      bushes: [[-29,0,4.2,3.4],[29,0,4.2,3.4],
+        [-39,-24,4.2,3.4],[39,24,4.2,3.4],
+        [39,-24,4.2,3.4],[-39,24,4.2,3.4],
+        [-12,31,4.2,3.4],[12,-31,4.2,3.4],
+        [12,31,4.2,3.4],[-12,-31,4.2,3.4]],
+      pillars: [[-21,-25],[21,25],[21,-25],[-21,25]],
       /* paredes da selva: fecham os acampamentos com boca estreita
          e guardam as entradas do rio, sem tocar nas estradas */
       walls: [], /* geradas em mobaWallSegments(): laterais das
          estradas + frente das bases, já em coordenadas finais */
-      drops: [[0,-18],[0,18]] }
+      drops: [[-8,0],[8,0]] }
   ];
-  /* Vale do Cerco ~1,75x maior no linear (área ~3x): rotas com
-     espaço pra onda + lutadores, selva de verdade entre elas.
-     As coordenadas do tema acima são a planta antiga; aqui elas
-     são escaladas uma vez, e as estradas nascem bem mais largas. */
+  /* Vale das Duas Curvas: coordenadas do tema já finais; MOBA_SCALE
+     só dimensiona plataforma/borda do mapa quadrado. */
   var MOBA_SCALE = 1.75;
   var MOBA_GATES = []; /* aberturas dos muros (bots passam por elas) */
   /* MUROS DO CERCO (pedido do Daniel): nenhum muro atravessado nas
@@ -10270,79 +10308,54 @@
      lado = sinal da normal (-uz,ux) que aponta pra selva/campo. */
   function mobaWallSegments() {
     var walls = [], gates = [];
-    var L = 27 * MOBA_SCALE;        /* centro das estradas da borda */
-    var W = L - 7.85;               /* linha central do muro grosso */
-    function run(x1, z1, x2, z2, gapDists, hRoad, hJungle, side) {
-      var dx = x2 - x1, dz = z2 - z1;
-      var len = Math.sqrt(dx * dx + dz * dz), ux = dx / len, uz = dz / len;
-      var cuts = [0];
-      (gapDists || []).forEach(function (gd) {
-        cuts.push(gd - 3.55, gd + 3.55);
-        gates.push({ x: x1 + ux * gd, z: z1 + uz * gd });
-      });
-      cuts.push(len);
-      for (var i = 0; i + 1 < cuts.length; i += 2) {
-        if (cuts[i + 1] - cuts[i] < 1.2) continue;
-        walls.push([x1 + ux * cuts[i], z1 + uz * cuts[i],
-                    x1 + ux * cuts[i + 1], z1 + uz * cuts[i + 1],
-                    hRoad, 1, hJungle, side]);
-      }
+    function seg(x1, z1, x2, z2, hRoad, hCave, side) {
+      walls.push([x1, z1, x2, z2, hRoad, 1, hCave, side]);
     }
-    /* rota de cima: lateral interna do trecho vertical + do topo,
-       encontrando no canto (a estrada dobra por dentro do muro);
-       selva fica pra dentro do quadrado (lado +1 nos dois trechos) */
-    run(-W, 28, -W, -W, [16, 36, 56], 2.0, 3.1, 1);
-    /* ponta em 28,5 (não 30): com a grossura nova, a face não
-       invade a areia da diagonal perto da base vermelha */
-    run(-W, -W, 28.5, -W, [12.35, 32.35, 52.35], 2.0, 3.1, 1);
-    /* rota de baixo (espelho 180 graus) */
-    run(W, -28, W, W, [16, 36, 56], 2.0, 3.1, 1);
-    run(W, W, -28.5, W, [12.35, 32.35, 52.35], 2.0, 3.1, 1);
-    /* rota do meio: muros dos dois lados da diagonal, mais altos;
-       a selva de cada muro é o lado de fora da diagonal */
-    var o = 7.85 / Math.SQRT2, d = 1 / Math.SQRT2;
-    [-1, 1].forEach(function (side) {
-      var cx = side * o, cz = side * o;
-      run(cx - 44 * d, cz + 44 * d, cx + 44 * d, cz - 44 * d,
-          [11, 27.5, 44, 60.5, 77], 2.3, 3.6, side);
-    });
-    /* frente das bases: cunhas entre as rotas ligando os muros
-       laterais; portões = as próprias saídas das 3 rotas. Crista
-       alta virada pro campo (longe da base), ombro baixo pra base */
-    function baseWall(x1, z1, x2, z2) {
-      var dx = x2 - x1, dz = z2 - z1;
-      var len = Math.sqrt(dx * dx + dz * dz);
-      var nx = -dz / len, nz = dx / len;
-      var mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
-      var side = (nx * -mx + nz * -mz) >= 0 ? 1 : -1; /* pro centro */
-      walls.push([x1, z1, x2, z2, 2.6, 1, 3.9, side]);
-    }
-    /* pontas junto ao meio recuadas 0,35m pra face grossa não
-       invadir a areia da diagonal (a cápsula de colisão ainda
-       encosta no muro do meio: sem fresta) */
-    baseWall(-W, 28, -36.35, 25.85);   /* base azul, cima/meio */
-    baseWall(-25.85, 36.35, -28.5, W); /* base azul, meio/baixo */
-    baseWall(W, -28, 36.35, -25.85);   /* base vermelha */
-    baseWall(25.85, -36.35, 28.5, -W);
-    [[-L, 30], [-35.4, 35.4], [-30, L],
-     [L, -30], [35.4, -35.4], [30, -L]].forEach(function (g) {
-      gates.push({ x: g[0], z: g[1] });
-    });
+    function gate(x, z) { gates.push({ x: x, z: z }); }
+    var cx = MOBA_CAVE.halfX, cz = MOBA_CAVE.halfZ;
+    /* perímetro da caverna: entradas largas oeste/leste e norte/sul.
+       A crista alta fica virada para dentro da caverna. */
+    seg(-cx, -cz, -cx, -6, 2.7, 3.9, 1);
+    seg(-cx, 6, -cx, cz, 2.7, 3.9, 1);
+    seg(cx, -cz, cx, -6, 2.7, 3.9, -1);
+    seg(cx, 6, cx, cz, 2.7, 3.9, -1);
+    seg(-cx, -cz, -6, -cz, 2.7, 3.9, 1);
+    seg(6, -cz, cx, -cz, 2.7, 3.9, 1);
+    seg(-cx, cz, -6, cz, 2.7, 3.9, -1);
+    seg(6, cz, cx, cz, 2.7, 3.9, -1);
+    gate(-cx, 0); gate(cx, 0); gate(0, -cz); gate(0, cz);
+    /* túneis curvos internos: paredes em arco parcial ao redor dos
+       guardiões e uma espinha curva no centro, sempre com passagem */
+    seg(-18, -24, -9, -15, 2.45, 3.45, 1);
+    seg(18, -24, 9, -15, 2.45, 3.45, -1);
+    seg(-18, 24, -9, 15, 2.45, 3.45, -1);
+    seg(18, 24, 9, 15, 2.45, 3.45, 1);
+    seg(-19, 8, -12, 2, 2.45, 3.45, 1);
+    seg(-12, -5, -19, -8, 2.45, 3.45, 1);
+    seg(19, -8, 12, -2, 2.45, 3.45, -1);
+    seg(12, 5, 19, 8, 2.45, 3.45, -1);
+    gate(-7, -18); gate(7, -18); gate(-7, 18); gate(7, 18);
+    gate(-12, -1.5); gate(12, 1.5);
+    /* esporões de pedra entre rota e caverna: cobertura estratégica
+       sem fechar o campo nem invadir a estrada em C */
+    seg(-33, -23, -28, -15, 2.1, 3.1, 1);
+    seg(33, -23, 28, -15, 2.1, 3.1, -1);
+    seg(-33, 23, -28, 15, 2.1, 3.1, -1);
+    seg(33, 23, 28, 15, 2.1, 3.1, 1);
+    gate(-28, -12); gate(28, -12); gate(-28, 12); gate(28, 12);
+    /* frente das bases: portão central livre; rotas saem pelos lados */
+    seg(-18, 34, -7, 34, 2.6, 3.9, -1);
+    seg(7, 34, 18, 34, 2.6, 3.9, -1);
+    seg(-18, -34, -7, -34, 2.6, 3.9, 1);
+    seg(7, -34, 18, -34, 2.6, 3.9, 1);
+    gate(0, 34); gate(0, -34);
+    gate(-24, 40); gate(24, 40); gate(-24, -40); gate(24, -40);
     return { walls: walls, gates: gates };
   }
   (function scaleMobaMap() {
-    var t = MAPS[3], S = MOBA_SCALE;
-    t.trees = t.trees.map(function (a) { return [a[0] * S, a[1] * S]; });
-    t.lanes = t.lanes.map(function (L) {
-      return [L[0] * S, L[1] * S, L[2] * S, L[3] * S, 11.5];
-    });
-    t.bushes = t.bushes.map(function (b) {
-      return [b[0] * S, b[1] * S, b[2] * 1.3, b[3] * 1.3];
-    });
-    t.pillars = t.pillars.map(function (a) { return [a[0] * S, a[1] * S]; });
+    /* coordenadas do Vale já são finais; só muros/portões são gerados */
     var mw = mobaWallSegments();
-    t.walls = mw.walls; MOBA_GATES = mw.gates;
-    t.drops = t.drops.map(function (a) { return [a[0] * S, a[1] * S]; });
+    MAPS[3].walls = mw.walls; MOBA_GATES = mw.gates;
   })();
   var currentMapIdx = -1, mapGroup = null;
   var BUSH_SPOTS = MAPS[0].bushes, PILLAR_SPOTS = MAPS[0].pillars;
@@ -10586,58 +10599,71 @@
       g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
     }
     if (theme.square) {
-      /* VALE DO CERCO: quadrado estilo MOBA — selva verde escura,
-         RIO na diagonal contrária, ESTRADAS de pedra clara bem
-         marcadas (cima/baixo pelas bordas, meio na diagonal) e
-         plataforma da base em cada canto oposto. A canalização
-         das torres se lê de longe: estrada livre, mato só no canto. */
-      g.fillStyle = "#22402e"; g.fillRect(0, 0, 1024, 1024);
+      /* VALE DAS DUAS CURVAS: campo escuro, caverna central de pedra
+         com túneis curvos e somente duas estradas laterais em C. */
+      g.fillStyle = "#203b2c"; g.fillRect(0, 0, 1024, 1024);
       var jgrad = g.createRadialGradient(512, 512, 80, 512, 512, 560);
-      jgrad.addColorStop(0, "rgba(74,140,90,.35)");
-      jgrad.addColorStop(1, "rgba(10,26,18,.55)");
+      jgrad.addColorStop(0, "rgba(74,140,90,.30)");
+      jgrad.addColorStop(1, "rgba(8,24,16,.58)");
       g.fillStyle = jgrad; g.fillRect(0, 0, 1024, 1024);
-      /* clareiras dos acampamentos e fosso do dragão */
-      [[-15,-2,9.5],[15,2,9.5],[-2,15,10],[2,-15,10]].forEach(function (cp) {
-        cp = [cp[0] * MOBA_SCALE, cp[1] * MOBA_SCALE, cp[2]];
-        g.fillStyle = "rgba(58,44,30,.55)";
-        g.beginPath(); g.ellipse(X(cp[0]), Y(cp[1]), SX(cp[2]), SY(cp[2]), 0, 0, Math.PI * 2); g.fill();
+      /* caverna: laje arredondada, veios de pedra e túneis escuros */
+      function caveRect(x, z, w, h, r, fill) {
+        g.fillStyle = fill; g.beginPath();
+        if (g.roundRect) g.roundRect(X(x), Y(z), SX(w), SY(h), SX(r));
+        else g.rect(X(x), Y(z), SX(w), SY(h));
+        g.fill();
+      }
+      caveRect(-MOBA_CAVE.halfX, -MOBA_CAVE.halfZ,
+        MOBA_CAVE.halfX * 2, MOBA_CAVE.halfZ * 2, 7, "#4a3d35");
+      caveRect(-MOBA_CAVE.halfX + 2, -MOBA_CAVE.halfZ + 2,
+        (MOBA_CAVE.halfX - 2) * 2, (MOBA_CAVE.halfZ - 2) * 2, 6,
+        "rgba(84,68,58,.92)");
+      g.lineCap = "round"; g.lineJoin = "round";
+      [[-25,0,-11,0,11,0,25,0],[0,-30,0,-12,0,12,0,30],
+       [-18,-24,-8,-13,8,-13,18,-24],[-18,24,-8,13,8,13,18,24],
+       [-19,-6,-11,0,-11,0,-19,6],[19,-6,11,0,11,0,19,6]
+      ].forEach(function (tn) {
+        g.strokeStyle = "rgba(35,29,27,.88)"; g.lineWidth = SX(6.4);
+        g.beginPath(); g.moveTo(X(tn[0]), Y(tn[1]));
+        g.quadraticCurveTo(X(tn[2]), Y(tn[3]), X(tn[4]), Y(tn[5]));
+        g.lineTo(X(tn[6]), Y(tn[7])); g.stroke();
+        g.strokeStyle = "rgba(151,124,96,.35)"; g.lineWidth = SX(1.1);
+        g.beginPath(); g.moveTo(X(tn[0]), Y(tn[1]));
+        g.quadraticCurveTo(X(tn[2]), Y(tn[3]), X(tn[4]), Y(tn[5]));
+        g.lineTo(X(tn[6]), Y(tn[7])); g.stroke();
       });
-      g.fillStyle = "rgba(67,20,7,.6)";
-      g.beginPath(); g.ellipse(X(13 * MOBA_SCALE), Y(13 * MOBA_SCALE), SX(9.5), SY(9.5), 0, 0, Math.PI * 2); g.fill();
-      /* RIO SÓ DENTRO DA SELVA: dois trechos entre as rotas, sem
-         atravessar estrada nenhuma (gap no meio e nos cantos) */
-      g.lineCap = "round";
-      [[-21, -21, -8, -8], [8, 8, 21, 21]].forEach(function (rv) {
-        var x1 = rv[0] * MOBA_SCALE, z1 = rv[1] * MOBA_SCALE;
-        var x2 = rv[2] * MOBA_SCALE, z2 = rv[3] * MOBA_SCALE;
-        g.strokeStyle = "rgba(14,90,130,.85)"; g.lineWidth = SX(8.2);
-        g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
-        g.strokeStyle = "rgba(56,150,200,.78)"; g.lineWidth = SX(6.0);
-        g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
-        g.strokeStyle = "rgba(165,220,250,.38)"; g.lineWidth = SX(1.5);
-        g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
+      /* clareiras espelhadas + covis dos dois guardiões */
+      MOBA_CAMP_SPOTS.forEach(function (cp) {
+        g.fillStyle = cp.kind === "wolf" ? "rgba(58,72,48,.72)" : "rgba(74,52,34,.72)";
+        g.beginPath(); g.ellipse(X(cp.x), Y(cp.z), SX(8.5), SY(8.5), 0, 0, Math.PI * 2); g.fill();
       });
-      /* ESTRADAS DE AREIA bem largas: borda de terra, areia clara,
-         miolo mais claro e grão de areia espalhado */
-      theme.lanes.forEach(function (L) {
-        g.strokeStyle = "rgba(122,94,58,.95)"; g.lineWidth = SX(L[4] + 1.8);
-        g.beginPath(); g.moveTo(X(L[0]), Y(L[1])); g.lineTo(X(L[2]), Y(L[3])); g.stroke();
+      MOBA_BOSS_SPOTS.forEach(function (bp) {
+        g.fillStyle = bp.kind === "bossNorth" ? "rgba(88,28,135,.62)" : "rgba(13,84,90,.68)";
+        g.beginPath(); g.ellipse(X(bp.x), Y(bp.z), SX(9.5), SY(9.5), 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = bp.kind === "bossNorth" ? "rgba(249,115,22,.75)" : "rgba(56,189,248,.75)";
+        g.lineWidth = 4; g.beginPath();
+        g.ellipse(X(bp.x), Y(bp.z), SX(8.2), SY(8.2), 0, 0, Math.PI * 2); g.stroke();
       });
-      theme.lanes.forEach(function (L) {
-        g.strokeStyle = "#dec79f"; g.lineWidth = SX(L[4]);
-        g.beginPath(); g.moveTo(X(L[0]), Y(L[1])); g.lineTo(X(L[2]), Y(L[3])); g.stroke();
-      });
-      theme.lanes.forEach(function (L) {
-        g.strokeStyle = "rgba(243,226,184,.65)"; g.lineWidth = SX(L[4] * 0.6);
-        g.beginPath(); g.moveTo(X(L[0]), Y(L[1])); g.lineTo(X(L[2]), Y(L[3])); g.stroke();
+      /* estradas em C: borda, areia e miolo, dos mesmos pontos da IA */
+      [[13.3, "rgba(122,94,58,.95)"], [11.5, "#dec79f"],
+       [6.9, "rgba(243,226,184,.65)"]].forEach(function (pass) {
+        g.strokeStyle = pass[1]; g.lineWidth = SX(pass[0]);
+        MOBA_ROUTE_POINTS.forEach(function (pts) {
+          g.beginPath();
+          pts.forEach(function (pt, pi) {
+            if (pi === 0) g.moveTo(X(pt.x), Y(pt.z));
+            else g.lineTo(X(pt.x), Y(pt.z));
+          });
+          g.stroke();
+        });
       });
       var sandRnd = seededRand(777);
       theme.lanes.forEach(function (L) {
         var dx = L[2] - L[0], dz = L[3] - L[1];
         var len = Math.sqrt(dx * dx + dz * dz) || 1;
         var px = -dz / len, pz = dx / len;
-        for (var si = 0; si < 150; si++) {
-          var tt = sandRnd(), off = (sandRnd() * 2 - 1) * (L[4] / 2 - 0.7);
+        for (var si = 0; si < 34; si++) {
+          var tt = sandRnd(), off = (sandRnd() * 2 - 1) * 4.8;
           var sx2 = L[0] + dx * tt + px * off, sz2 = L[1] + dz * tt + pz * off;
           g.fillStyle = sandRnd() < 0.5 ? "rgba(160,128,84,.4)" : "rgba(255,244,214,.45)";
           g.beginPath();
@@ -10646,11 +10672,9 @@
           g.fill();
         }
       });
-      /* SINALIZAÇÃO da estrada: setas douradas apontando pro lado
-         inimigo em cada rota + nome da rota pintado perto da base */
       function roadArrow(wx, wz, dx, dz) {
         var px = -dz, pz = dx;
-        g.fillStyle = "rgba(245,197,66,.85)";
+        g.fillStyle = "rgba(245,197,66,.88)";
         g.beginPath();
         g.moveTo(X(wx + dx * 2.1), Y(wz + dz * 2.1));
         g.lineTo(X(wx - dx * 1.1 + px * 1.5), Y(wz - dz * 1.1 + pz * 1.5));
@@ -10658,39 +10682,34 @@
         g.lineTo(X(wx - dx * 1.1 - px * 1.5), Y(wz - dz * 1.1 - pz * 1.5));
         g.closePath(); g.fill();
       }
-      /* rota de cima: sobe pela esquerda, atravessa o topo */
-      roadArrow(-27 * MOBA_SCALE, 14 * MOBA_SCALE, 0, -1); roadArrow(-27 * MOBA_SCALE, -14 * MOBA_SCALE, 0, -1);
-      roadArrow(-14 * MOBA_SCALE, -27 * MOBA_SCALE, 1, 0); roadArrow(14 * MOBA_SCALE, -27 * MOBA_SCALE, 1, 0);
-      /* rota do meio: diagonal */
-      roadArrow(-13.5 * MOBA_SCALE, 13.5 * MOBA_SCALE, 0.707, -0.707); roadArrow(13.5 * MOBA_SCALE, -13.5 * MOBA_SCALE, 0.707, -0.707);
-      /* rota de baixo: atravessa embaixo, sobe pela direita */
-      roadArrow(-14 * MOBA_SCALE, 27 * MOBA_SCALE, 1, 0); roadArrow(14 * MOBA_SCALE, 27 * MOBA_SCALE, 1, 0);
-      roadArrow(27 * MOBA_SCALE, 14 * MOBA_SCALE, 0, -1); roadArrow(27 * MOBA_SCALE, -14 * MOBA_SCALE, 0, -1);
+      roadArrow(-43, 20, -0.25, -0.97); roadArrow(-47, 0, 0, -1);
+      roadArrow(-43, -20, 0.25, -0.97);
+      roadArrow(43, 20, 0.25, -0.97); roadArrow(47, 0, 0, -1);
+      roadArrow(43, -20, -0.25, -0.97);
       g.textAlign = "center";
-      g.font = "800 30px Sora, sans-serif";
-      g.shadowColor = "rgba(0,0,0,.75)"; g.shadowBlur = 5;
+      g.font = "800 27px Sora, sans-serif";
+      g.shadowColor = "rgba(0,0,0,.78)"; g.shadowBlur = 5;
       g.fillStyle = "rgba(255,243,196,.95)";
-      g.save(); g.translate(X(-27 * MOBA_SCALE), Y(18 * MOBA_SCALE)); g.rotate(-Math.PI / 2);
-      g.fillText("ROTA DE CIMA", 0, 10); g.restore();
-      g.save(); g.translate(X(-16 * MOBA_SCALE), Y(16 * MOBA_SCALE)); g.rotate(-Math.PI / 4);
-      g.fillText("ROTA DO MEIO", 0, 10); g.restore();
-      g.fillText("ROTA DE BAIXO", X(-16 * MOBA_SCALE), Y(27 * MOBA_SCALE) + 10);
-      g.shadowBlur = 0; /* sem nome do rio no chão (pedido do Daniel) */
-      /* plataformas das bases nos cantos (azul embaixo-esquerda,
-         vermelha em cima-direita), com anel da fonte */
-      [[-27 * MOBA_SCALE, 27 * MOBA_SCALE, "rgba(56,189,248,"], [27 * MOBA_SCALE, -27 * MOBA_SCALE, "rgba(248,113,113,"]].forEach(function (b) {
-        /* plataforma da base MAIOR só em design (14,5); o anel verde
-           de 10,5 continua sendo a zona real de cura/loja */
-        g.fillStyle = b[2] + ".22)";
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(14.5), SY(14.5), 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = b[2] + ".85)"; g.lineWidth = 7;
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(14.5), SY(14.5), 0, 0, Math.PI * 2); g.stroke();
-        g.fillStyle = b[2] + ".18)";
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(10.5), SY(10.5), 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "rgba(74,222,128,.8)"; g.lineWidth = 5;
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(10.5), SY(10.5), 0, 0, Math.PI * 2); g.stroke();
-        g.strokeStyle = b[2] + ".5)"; g.lineWidth = 4;
-        g.beginPath(); g.ellipse(X(b[0]), Y(b[1]), SX(7.8), SY(7.8), 0, 0, Math.PI * 2); g.stroke();
+      g.save(); g.translate(X(-47), Y(0)); g.rotate(-Math.PI / 2);
+      g.fillText("ROTA OESTE", 0, 9); g.restore();
+      g.save(); g.translate(X(47), Y(0)); g.rotate(Math.PI / 2);
+      g.fillText("ROTA LESTE", 0, 9); g.restore();
+      g.font = "800 24px Sora, sans-serif";
+      g.fillStyle = "rgba(254,215,170,.92)";
+      g.fillText("CAVERNA", X(0), Y(-27.5));
+      g.shadowBlur = 0;
+      /* bases norte/sul; anel verde da cura atrás do cristal */
+      MOBA_BASE_POS.forEach(function (b, team) {
+        var css = team === 0 ? "rgba(56,189,248," : "rgba(248,113,113,";
+        g.fillStyle = css + ".20)";
+        g.beginPath(); g.ellipse(X(b.x), Y(b.z), SX(15), SY(13), 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = css + ".85)"; g.lineWidth = 7;
+        g.beginPath(); g.ellipse(X(b.x), Y(b.z), SX(15), SY(13), 0, 0, Math.PI * 2); g.stroke();
+        var fp = MOBA_FOUNTAIN_POS[team];
+        g.fillStyle = "rgba(74,222,128,.20)";
+        g.beginPath(); g.ellipse(X(fp.x), Y(fp.z), SX(6.5), SY(6.5), 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "rgba(74,222,128,.88)"; g.lineWidth = 5;
+        g.beginPath(); g.ellipse(X(fp.x), Y(fp.z), SX(6.5), SY(6.5), 0, 0, Math.PI * 2); g.stroke();
       });
     } else {
       theme.lanes.forEach(function (L) { lane(L[0], L[1], L[2], L[3], L[4]); });
@@ -10907,7 +10926,7 @@
     floor.receiveShadow = true;
     mapGroup.add(floor);
     /* plataforma / ilha flutuante: oval nos mapas de arena,
-       QUADRADA no Vale do Cerco (bases nos cantos opostos) */
+       QUADRADA no Vale das Duas Curvas (bases norte/sul) */
     var base = theme.square
       ? new THREE.Mesh(new THREE.BoxGeometry(72.4 * MOBA_SCALE, 7, 72.4 * MOBA_SCALE), mat(theme.base, 0.95))
       : new THREE.Mesh(new THREE.CylinderGeometry(1, 0.82, 7, segN(56)), mat(theme.base, 0.95));
@@ -11468,7 +11487,7 @@
       if (theme.square) {
         var sqF = [[-17.5,-35.1],[17.5,-35.1],[35.1,-17.5],[35.1,17.5],
                    [17.5,35.1],[-17.5,35.1],[-35.1,17.5],[-35.1,-17.5]][bi];
-        bx2 = sqF[0]; bz2 = sqF[1];
+        bx2 = sqF[0] * MOBA_SCALE; bz2 = sqF[1] * MOBA_SCALE;
       }
       dummy.position.set(bx2, 3.1, bz2);
       dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
@@ -11745,68 +11764,30 @@
     $("teamIcons").innerHTML = ""; topIconEls = [];
     setScoreOpen(false);
   }
-  /* ================= CERCO ÀS TORRES (modo MOBA 3v3) =================
-     Mapa QUADRADO estilo MOBA: base azul num canto, vermelha no
-     canto oposto. Rota de cima e de baixo contornam as bordas do
-     quadrado, a do meio corta a diagonal e o RIO cruza a outra
-     diagonal pela selva. Estrada principal de cada rota livre —
-     mato só em canto estratégico (boca de rota e margem do rio).
-     Ondas de soldados intercalados a cada 25s (tempo padrão, pra
-     sempre), 2 torres por rota em cada time sobre a estrada,
-     núcleo protegido até abrir uma rota, selva com lobos/golem
-     que dão buff e o DRAGÃO no fosso do rio de baixo: nasce aos
-     55s, volta 1 minuto depois de cair e o time que mata ganha
-     buff de dano/velocidade/regeneração por 50s.
-     Monstro da selva tem TERRITÓRIO: luta na região dele, persegue
-     só um pouco além do limite e volta pra casa; se ninguém estiver
-     lutando com ele no local, a vida dele se regenera.
-     Estruturas e criaturas são entidades próprias (não lutadores):
-     recebem dano dos mesmos golpes (corpo a corpo, cone, projétil,
-     granada, habilidade) pelos ganchos mobaArcHit/mobaAoE/
-     mobaProjectileHit, e batem nos lutadores pelo dealDamage de
-     sempre — defesa, esquiva e builds valem contra torre e dragão. */
+  /* ================= VALE DAS DUAS CURVAS (modo 3v3) =================
+     Bases norte/sul, somente duas rotas laterais em C e caverna
+     central com túneis curvos. Ondas alternam oeste/leste a cada
+     25s, 2 torres por rota em cada time e cristal protegido até
+     abrir uma rota. Camps espelhados e dois guardiões distintos
+     dão buffs diferentes. Monstro só entra em luta se for atacado
+     ou se houver luta no território dele; passar perto não chama.
+     Estruturas e criaturas recebem dano pelos ganchos mobaArcHit/
+     mobaAoE/mobaProjectileHit e batem pelo dealDamage de sempre —
+     defesa, esquiva e builds valem contra torre e guardião. */
   /* Cerco SEM teto de tempo: relógio em contagem crescente e a
      partida só acaba derrubando o núcleo ou por rendição votada */
   var MOBA_HALF = 34 * MOBA_SCALE;     /* meio-lado do quadrado (mapa maior) */
   var MOBA_WAVE_EVERY = 25;            /* onda padrão: a cada 25s, sempre */
-  var MOBA_LANE_NAMES = ["rota de cima", "rota do meio", "rota de baixo"];
-  /* caminho de cada rota, da base azul pra vermelha */
-  var MOBA_PATHS = [
-    [{ x: -27, z: 27 }, { x: -27, z: -27 }, { x: 27, z: -27 }],   /* cima */
-    [{ x: -27, z: 27 }, { x: 27, z: -27 }],                        /* meio */
-    [{ x: -27, z: 27 }, { x: 27, z: 27 }, { x: 27, z: -27 }]     /* baixo */
-  ].map(function (pts) {
-    return pts.map(function (pt) {
-      return { x: pt.x * MOBA_SCALE, z: pt.z * MOBA_SCALE };
-    });
-  });
-  var MOBA_NEXUS = [{ x: -27 * MOBA_SCALE, z: 27 * MOBA_SCALE },
-                    { x: 27 * MOBA_SCALE, z: -27 * MOBA_SCALE }];
-  /* nascimento por time e rota: cada um sai pela sua estrada */
+  var MOBA_LANE_NAMES = ["rota oeste", "rota leste"];
+  var MOBA_PATHS = MOBA_ROUTE_POINTS;
+  var MOBA_NEXUS_POS = MOBA_BASE_POS;
   var MOBA_SPAWNS = [
-    [{ x: -27, z: 20 }, { x: -22.5, z: 22.5 }, { x: -20, z: 27 }],
-    [{ x: 20, z: -27 }, { x: 22.5, z: -22.5 }, { x: 27, z: -20 }]
-  ].map(function (row) {
-    return row.map(function (pt) {
-      return { x: pt.x * MOBA_SCALE, z: pt.z * MOBA_SCALE };
-    });
-  });
-  var DRAGON_POS = { x: 13 * MOBA_SCALE, z: 13 * MOBA_SCALE }; /* fosso no rio da selva */
-  /* RIO: mesmos trechos desenhados na textura; quem anda na água
-     fica lento (jogador, bots e criaturas; o dragão mora no fosso
-     e não é afetado). Sem nome escrito no chão. */
-  var MOBA_RIVER = [[-21, -21, -8, -8], [8, 8, 21, 21]].map(function (rv) {
-    return [rv[0] * MOBA_SCALE, rv[1] * MOBA_SCALE,
-            rv[2] * MOBA_SCALE, rv[3] * MOBA_SCALE];
-  });
-  var MOBA_RIVER_SLOW = 0.65; /* -35% de velocidade na água */
-  function inMobaRiver(x, z) {
-    for (var i = 0; i < MOBA_RIVER.length; i++) {
-      var rv = MOBA_RIVER[i];
-      if (pointSeg(x, z, rv[0], rv[1], rv[2], rv[3]).d <= 3.6) return true;
-    }
-    return false;
-  }
+    [{ x: -8, z: 40 }, { x: 8, z: 40 }, { x: 0, z: 38 }],
+    [{ x: -8, z: -40 }, { x: 8, z: -40 }, { x: 0, z: -38 }]
+  ];
+  var MOBA_NEXUS = MOBA_BASE_POS;
+  var MOBA_RIVER_SLOW = 1;
+  function inMobaRiver(x, z) { return false; }
   /* comprimento de cada rota e ponto a X metros da base do time */
   var MOBA_PATH_LEN = MOBA_PATHS.map(function (pts) {
     var L = 0;
@@ -11844,9 +11825,11 @@
   }
   var mobaGroup = null, mobaStructs = [], mobaUnits = [], mobaBolts = [],
       mobaDrops = [], mobaCamps = [];
-  var mobaWaveT = 0, mobaWaveN = 0, mobaDragonT = 0, mobaDragon = null,
-      mobaDragonAliveSince = 0, mobaDragonWarned = false;
-  var mobaStats = { towers: [0, 0], dragons: [0, 0] }; /* destruídos POR time */
+  var mobaWaveT = 0, mobaWaveN = 0;
+  var mobaBosses = [null, null], mobaBossT = [0, 0],
+      mobaBossAliveSince = [0, 0], mobaBossWarned = [false, false];
+  var mobaBossBuffs = [null, null]; /* {kind,until} por time */
+  var mobaStats = { towers: [0, 0], bosses: [0, 0] }; /* destruídos POR time */
   var mobaTeamBuffUntil = [0, 0], mobaGoldBonus = 0, mobaResult = null;
   var mobaMapT = 0, mobaObjT = 0, mobaCullT = 0, mobaPassiveT = 0, mobaBotShopT = 6, mobaShieldMsgAt = -9, mobaTowerWarnAt = -9;
   var MOBA_TEAM_HEX = [0x38bdf8, 0xef4444];
@@ -11978,6 +11961,10 @@
   function mobaTeamBuffActive(team) {
     return team >= 0 && elapsed < mobaTeamBuffUntil[team];
   }
+  function mobaBossBuffKind(team) {
+    return mobaTeamBuffActive(team) && mobaBossBuffs[team]
+      ? mobaBossBuffs[team].kind : null;
+  }
   /* multiplicadores do atacante lutador sobre estrutura/criatura:
      os mesmos do dealDamage (dificuldade do bot, build, buffs) */
   function mobaAtkMult(attacker) {
@@ -11987,7 +11974,7 @@
     if (attacker.bs) m *= attacker.bs.dmg;
     if (attacker.it) m *= (attacker.ch && attacker.ch.role === "mago" &&
       attacker.ch.dmgKind !== "fisico") ? attacker.it.magic : attacker.it.phys;
-    if (mobaTeamBuffActive(attacker.team)) m *= 1.18;
+    if (mobaBossBuffKind(attacker.team) === "bossNorth") m *= 1.18;
     if (attacker.buffDmgT > 0) m *= 1.2;
     return m;
   }
@@ -12039,7 +12026,7 @@
       }
     }
     ent.barTex.needsUpdate = true;
-    if (ent.isUnit && ent.kind !== "dragon") {
+    if (ent.isUnit && !ent.isBoss) {
       ent.barSprite.visible = !ent.dead &&
         (ent.hp < ent.maxHp || ent === lockedTarget);
     }
@@ -12242,20 +12229,21 @@
     g.add(mobaRing(1.15, 0xfacc15, 0.55));
     ent.parts = parts;
   }
-  function buildGolemModel(ent) {
+  function buildGolemModel(ent, palette, scaleMul) {
     var g = ent.group, parts = {};
     var body = new THREE.Group(); g.add(body); parts.body = body;
-    var rock = mobaMat(0x78716c, 0.95), rockDark = mobaMat(0x57534e, 0.95);
+    var rock = mobaMat(palette ? palette.body : 0x78716c, 0.95),
+        rockDark = mobaMat(palette ? palette.dark : 0x57534e, 0.95);
     var torso = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15), rock);
     torso.position.y = 1.85; torso.scale.set(1.05, 1.1, 0.9);
     torso.castShadow = true; body.add(torso);
-    var core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), glowMat(0xf97316, 1, 0.95));
+    var core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), glowMat(palette ? palette.core : 0xf97316, 1, 0.95));
     core.position.set(0, 1.95, 0.92); body.add(core); parts.core = core;
     var head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55), rockDark);
     head.position.y = 3.25; head.castShadow = true; body.add(head);
     [-0.2, 0.2].forEach(function (sx) {
       var eye = ball(0.09, 0xf97316, sx, 3.35, 0.48, 0.3);
-      eye.material = glowMat(0xf97316, 1, 1); body.add(eye);
+      eye.material = glowMat(palette ? palette.core : 0xf97316, 1, 1); body.add(eye);
     });
     [-1, 1].forEach(function (s) {
       var arm = new THREE.Group(); arm.position.set(s * 1.25, 2.5, 0); body.add(arm);
@@ -12267,14 +12255,17 @@
       var leg = box(0.55, 1.0, 0.6, 0x57534e, s * 0.55, 0.5, 0, 0.95);
       leg.material = rockDark; body.add(leg);
     });
-    g.add(mobaRing(1.7, 0xf97316, 0.6));
+    g.add(mobaRing(1.7, palette ? palette.core : 0xf97316, 0.6));
+    if (scaleMul) g.scale.setScalar(scaleMul);
     ent.parts = parts;
   }
-  function buildDragonModel(ent) {
+  function buildDragonModel(ent, palette) {
     var g = ent.group, parts = {};
     var body = new THREE.Group(); g.add(body); parts.body = body;
-    var hide = mobaMat(0x155e63, 0.75), hideDark = mobaMat(0x0d3f4a, 0.8),
-        belly = mobaMat(0xd9c9a3, 0.85), hornM = mobaMat(0xf59e0b, 0.45);
+    var hide = mobaMat(palette ? palette.body : 0x155e63, 0.75),
+        hideDark = mobaMat(palette ? palette.wing : 0x0d3f4a, 0.8),
+        belly = mobaMat(palette ? palette.belly : 0xd9c9a3, 0.85),
+        hornM = mobaMat(palette ? palette.accent : 0xf59e0b, 0.45);
     var torso = ball(1.5, 0x155e63, 0, 2.0, -0.4, 0.75);
     torso.material = hide; torso.scale.set(1.05, 0.92, 1.75); torso.castShadow = true;
     body.add(torso);
@@ -12319,7 +12310,7 @@
       var armBone = box(2.9, 0.22, 0.34, 0x0d3f4a, s * 1.45, 0.25, 0, 0.8);
       armBone.material = hideDark; armBone.rotation.z = s * 0.16; wing.add(armBone);
       var membrane = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.6, 4),
-        new THREE.MeshStandardMaterial({ color: 0x7c2d4e, roughness: 0.85,
+        new THREE.MeshStandardMaterial({ color: palette ? palette.wing : 0x7c2d4e, roughness: 0.85,
           flatShading: true, side: THREE.DoubleSide, transparent: true, opacity: 0.94 }));
       membrane.scale.set(1, 1, 0.16);
       membrane.position.set(s * 2.5, -0.75, -0.55);
@@ -12355,7 +12346,7 @@
       }
       parts["leg" + li] = leg;
     });
-    g.add(mobaRing(3.1, 0xf97316, 0.75));
+    g.add(mobaRing(3.1, palette ? palette.accent : 0xf97316, 0.75));
     ent.parts = parts;
   }
   /* ---------- criação ---------- */
@@ -12388,10 +12379,10 @@
     var ent = mobaEntBase(kind, team, x, z);
     ent.isStruct = true; ent.lane = lane; ent.tier = tier;
     ent.r = kind === "nexus" ? 3.1 : 2.05;
-    ent.maxHp = ent.hp = kind === "nexus" ? 1700 : tier === 0 ? 1000 : 1300;
+    ent.maxHp = ent.hp = kind === "nexus" ? 1450 : tier === 0 ? 730 : 980;
     ent.range = 11;
     ent.ch.name = kind === "nexus"
-      ? (team === 0 ? "Seu Núcleo" : "Núcleo Inimigo")
+      ? (team === 0 ? "Seu Cristal Principal" : "Cristal Principal Inimigo")
       : (team === 0 ? "Sua Torre" : "Torre Inimiga");
     ent.ch.color = MOBA_TEAM_HEX[team];
     ent.rampTarget = null; ent.rampStacks = 0; ent.shielded = false;
@@ -12418,43 +12409,56 @@
             o.tier === 0 && !o.dead;
         });
       } else if (s.kind === "nexus") {
-        shielded = ![0, 1, 2].some(function (lane) { return mobaLaneOpen(s.team, lane); });
+        shielded = ![0, 1].some(function (lane) { return mobaLaneOpen(s.team, lane); });
       }
       if (shielded !== s.shielded) { s.shielded = shielded; drawEntBar(s); }
       if (s.shieldMesh) s.shieldMesh.visible = shielded;
     });
   }
   var MOBA_UNIT_STATS = {
-    melee:  { hp: 215, dmg: 3,  speed: 5.0, range: 2.0, rate: 1.05, r: 0.62, name: "Soldado" },
-    ranged: { hp: 140, dmg: 4,  speed: 5.0, range: 6.4, rate: 1.15, r: 0.58, name: "Arqueiro" },
-    siege:  { hp: 540, dmg: 7,  speed: 4.1, range: 2.6, rate: 1.5,  r: 1.05, name: "Aríete" },
-    wolf:   { hp: 150, dmg: 5,  speed: 4.2, range: 1.9, rate: 1.05, r: 0.75, name: "Lobo da Selva" },
-    golem:  { hp: 680, dmg: 11, speed: 3.1, range: 2.4, rate: 1.35, r: 1.25, name: "Golem Ancestral" },
-    dragon: { hp: 1550, dmg: 14, speed: 3.4, range: 3.6, rate: 1.5, r: 2.5, name: "Dragão do Fosso" }
+    melee:  { hp: 165, dmg: 5.5, speed: 4.6, range: 1.9, rate: 1.1, r: 0.62, name: "Soldado" },
+    ranged: { hp: 110, dmg: 5, speed: 4.4, range: 7.5, rate: 1.25, r: 0.55, name: "Arqueiro" },
+    siege:  { hp: 430, dmg: 9, speed: 3.4, range: 3.2, rate: 1.7, r: 0.95, name: "Aríete" },
+    wolf:   { hp: 120, dmg: 7, speed: 5.6, range: 1.8, rate: 0.9, r: 0.62, name: "Lobo da Caverna" },
+    golem:  { hp: 520, dmg: 13, speed: 3.2, range: 2.4, rate: 1.5, r: 1.05, name: "Golem da Caverna" },
+    bossNorth: { hp: 1350, dmg: 17, speed: 3.1, range: 3.4, rate: 1.45, r: 1.7, name: "Guardião da Brasa" },
+    bossSouth: { hp: 1250, dmg: 15, speed: 3.35, range: 3.2, rate: 1.35, r: 1.55, name: "Guardião da Maré" }
   };
+  /* lutador bate mais forte em monstro/tropa; torre e cristal não
+     recebem multiplicador, só vida menor (ver spawnStruct) */
+  var MOBA_FIGHTER_DMG_VS_MONSTER = 1.6;
+  var MOBA_FIGHTER_DMG_VS_TROOP = 1.25;
   function spawnUnit(kind, team, lane, x, z) {
     var st = MOBA_UNIT_STATS[kind];
     var ent = mobaEntBase(kind, team, x, z);
     ent.isUnit = true; ent.lane = lane;
+    ent.isBoss = isMobaBossKind(kind);
+    ent.displayName = st.name;
+    ent.aggroTeam = -1; ent.aggroUntil = 0;
     var scale = 1 + Math.min(0.65, mobaElapsed() / 60 * 0.07); /* ondas crescem */
-    if (kind === "dragon") {
-      scale = 1 + (mobaStats.dragons[0] + mobaStats.dragons[1]) * 0.16;
+    if (ent.isBoss) {
+      scale = 1 + (mobaStats.bosses[0] + mobaStats.bosses[1]) * 0.14;
+      ent.bossIndex = mobaBossIndex(kind);
     }
-    ent.maxHp = ent.hp = Math.round(st.hp * (kind === "wolf" || kind === "golem" ? 1 : scale));
-    ent.dmg = st.dmg * (kind === "wolf" || kind === "golem" ? 1 : scale);
+    ent.maxHp = ent.hp = Math.round(st.hp * (team < 0 && !ent.isBoss ? 1 : scale));
+    ent.dmg = st.dmg * (team < 0 && !ent.isBoss ? 1 : scale);
     ent.speed = st.speed; ent.range = st.range; ent.rate = st.rate; ent.r = st.r;
     ent.homeX = x; ent.homeZ = z; ent.wpIdx = 0;
     /* território do monstro da selva: região dele + folga de perseguição */
-    ent.territory = kind === "dragon" ? 10.5 : kind === "golem" ? 9.5 : kind === "wolf" ? 9 : 0;
+    ent.territory = ent.isBoss ? 10.5 : kind === "golem" ? 8.5 : kind === "wolf" ? 8 : 0;
     ent.returning = false; ent.regenFxT = 0;
     ent.ch.name = st.name;
-    ent.ch.color = team >= 0 ? MOBA_TEAM_HEX[team] : 0xf97316;
+    ent.ch.color = team >= 0 ? MOBA_TEAM_HEX[team] : ent.isBoss ? MOBA_BOSS_SPOTS[ent.bossIndex].color : 0xf97316;
     ent.angle = team === 0 ? Math.PI / 4 : team === 1 ? -Math.PI * 0.75 : -Math.PI / 4;
     if (kind === "wolf") buildWolfModel(ent);
     else if (kind === "golem") buildGolemModel(ent);
-    else if (kind === "dragon") buildDragonModel(ent);
+    else if (kind === "bossNorth") buildDragonModel(ent, {
+      body: 0x581c87, belly: 0xf59e0b, wing: 0x2e1065, accent: 0xf97316 });
+    else if (kind === "bossSouth") buildGolemModel(ent, {
+      body: 0x115e59, dark: 0x134e4a, core: 0x38bdf8,
+      emissive: 0x0e7490 }, 1.65);
     else buildMinionModel(ent);
-    if (kind === "dragon") { mobaBarSprite(ent, 260, 66, 8.4); ent.barSprite.position.y = 7.6; }
+    if (ent.isBoss) { mobaBarSprite(ent, 260, 66, 8.4); ent.barSprite.position.y = 7.6; }
     else if (kind === "golem") { mobaBarSprite(ent, 200, 58, 4.6); ent.barSprite.position.y = 4.6; }
     else if (kind === "wolf") { mobaBarSprite(ent, 170, 52, 3.4); ent.barSprite.position.y = 2.9; }
     else { mobaBarSprite(ent, 150, 48, 2.9); ent.barSprite.position.y = kind === "siege" ? 3.9 : 3.1; }
@@ -12466,7 +12470,8 @@
       return u.team === team && !u.dead && u.lane >= 0;
     }).length;
     if (alive > 42) return;
-    for (var lane = 0; lane < 3; lane++) {
+    var lane = mobaWaveN % 2;
+    {
       /* formação INTERCALADA marchando em fila pela estrada:
          soldado, arqueiro, soldado, arqueiro, soldado e o aríete
          fechando a onda a cada 3 ondas */
@@ -12479,7 +12484,7 @@
         var u = spawnUnit(kind, team, lane,
           pp.x + (team === 0 ? -pp.dz : pp.dz) * side,
           pp.z + (team === 0 ? pp.dx : -pp.dx) * side);
-        u.laneOff = side;
+        u.laneOff = side; u.pathT = ahead;
         u.angle = Math.atan2(team === 0 ? pp.dx : -pp.dx, team === 0 ? pp.dz : -pp.dz);
       });
     }
@@ -12497,75 +12502,94 @@
     }
     camp.alive = true; camp.respawnT = 0;
   }
-  function spawnDragon() {
-    mobaDragon = spawnUnit("dragon", -1, -1, DRAGON_POS.x, DRAGON_POS.z);
-    mobaDragon.breathCd = 2;
-    mobaDragonAliveSince = elapsed;
-    arenaFx.burst(DRAGON_POS.x, 3, DRAGON_POS.z, 0xf97316, 60, 10, 0.9, 10);
-    arenaFx.ring(DRAGON_POS.x, 0.3, DRAGON_POS.z, 0xf97316, 7, 0.7);
-    toast("O DRAGÃO DESPERTOU!", "red");
-    setCombatStatus("O dragão acordou no fosso do rio — quem matar leva o buff do time!", "gold", 3.4);
-    feed("<b>Dragão do Fosso</b> despertou — buff pra quem matar");
-    beep(98, 0.7, "sawtooth", 0.09, 55);
-    setTimeout(function () { beep(73, 0.8, "sawtooth", 0.08, 49); }, 220);
+  function spawnBoss(idx) {
+    var spot = MOBA_BOSS_SPOTS[idx];
+    var boss = spawnUnit(spot.kind, -1, -1, spot.x, spot.z);
+    boss.breathCd = 2; boss.homeX = spot.x; boss.homeZ = spot.z;
+    mobaBosses[idx] = boss;
+    mobaBossAliveSince[idx] = elapsed;
+    arenaFx.burst(spot.x, 3, spot.z, spot.accent, 60, 10, 0.9, 10);
+    arenaFx.ring(spot.x, 0.3, spot.z, spot.accent, 7, 0.7);
+    toast("O " + spot.name.toUpperCase() + " DESPERTOU!", "red");
+    setCombatStatus(spot.name + " acordou na caverna — quem derrotar leva o buff dele pro time!",
+      "gold", 3.4);
+    feed("<b>" + spot.name + "</b> despertou na caverna");
+    beep(idx === 0 ? 98 : 82, 0.7, "sawtooth", 0.09, 55);
   }
   function mobaDecor() {
-    /* fosso do dragão: anel de pedras, ossos e tochas */
+    /* decoração com geometrias/materiais compartilhados: covis dos
+       guardiões, cristais da caverna, placas e territórios */
     var rockM = mobaMat(0x4a4238, 0.95);
-    for (var i = 0; i < 13; i++) {
-      var a = i / 13 * Math.PI * 2;
-      if (Math.cos(a) < -0.35 && Math.sin(a) < -0.35) continue; /* entrada pro rio/meio */
-      var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.8, 1.5)), rockM);
-      rock.position.set(DRAGON_POS.x + Math.cos(a) * 7.6, rand(0.3, 0.8),
-        DRAGON_POS.z + Math.sin(a) * 7.6);
-      rock.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-      rock.castShadow = true; mobaGroup.add(rock);
-    }
-    var pitFloor = new THREE.Mesh(new THREE.CircleGeometry(6.2, segN(36)),
-      new THREE.MeshBasicMaterial({ color: 0x431407, transparent: true, opacity: 0.5,
-        depthWrite: false }));
-    pitFloor.rotation.x = -Math.PI / 2;
-    pitFloor.position.set(DRAGON_POS.x, 0.04, DRAGON_POS.z);
-    mobaGroup.add(pitFloor);
-    /* anel do TERRITÓRIO do dragão: passou daqui, ele volta */
-    var pitRing = mobaRing(8, 0xf97316, 0.4);
-    pitRing.position.set(DRAGON_POS.x, 0.06, DRAGON_POS.z);
-    mobaGroup.add(pitRing);
-    [[-6.4, -1.2], [-1.2, -6.4]].forEach(function (off) {
-      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 3.2, 8),
-        mobaMat(0x3d2a18, 0.9));
-      post.position.set(DRAGON_POS.x + off[0], 1.6, DRAGON_POS.z + off[1]);
-      post.castShadow = true; mobaGroup.add(post);
-      var flame = flameMesh(0.62, 0xea580c, 0xf59e0b, 0xfde047);
-      flame.position.set(DRAGON_POS.x + off[0], 3.45, DRAGON_POS.z + off[1]);
-      flame.name = "arenaFlame"; flame.userData.baseScale = 0.62;
-      flame.userData.moba = true;
-      mobaGroup.add(flame); torchFlames.push(flame);
+    var rockGeo = new THREE.DodecahedronGeometry(1);
+    var postGeo = new THREE.CylinderGeometry(0.16, 0.22, 2.7, 7);
+    var postM = mobaMat(0x5a3a20, 0.9);
+    MOBA_BOSS_SPOTS.forEach(function (spot) {
+      for (var i = 0; i < 11; i++) {
+        var a = i / 11 * Math.PI * 2;
+        var gapA = spot.kind === "bossNorth" ? -Math.PI / 2 : Math.PI / 2;
+        var da = Math.atan2(Math.sin(a - gapA), Math.cos(a - gapA));
+        if (Math.abs(da) < 0.42) continue; /* entrada do covil livre */
+        var rock = new THREE.Mesh(rockGeo, rockM);
+        var rs = rand(0.75, 1.35);
+        rock.scale.set(rs, rs, rs);
+        rock.position.set(spot.x + Math.cos(a) * 7.6, rand(0.3, 0.8),
+          spot.z + Math.sin(a) * 7.6);
+        rock.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+        rock.castShadow = !IS_MOBILE; mobaGroup.add(rock);
+      }
+      var pitFloor = new THREE.Mesh(new THREE.CircleGeometry(6.4, segN(32)),
+        new THREE.MeshBasicMaterial({
+          color: spot.kind === "bossNorth" ? 0x2e1065 : 0x083344,
+          transparent: true, opacity: 0.5, depthWrite: false }));
+      pitFloor.rotation.x = -Math.PI / 2;
+      pitFloor.position.set(spot.x, 0.04, spot.z);
+      mobaGroup.add(pitFloor);
+      var pitRing = mobaRing(8, spot.accent, 0.4);
+      pitRing.position.set(spot.x, 0.06, spot.z);
+      mobaGroup.add(pitRing);
+      [-6.4, 6.4].forEach(function (off) {
+        var post = new THREE.Mesh(postGeo, postM);
+        post.position.set(spot.x + off, 1.35, spot.z);
+        post.castShadow = !IS_MOBILE; mobaGroup.add(post);
+        var flame = flameMesh(0.62, spot.accent, spot.color, 0xfde047);
+        flame.position.set(spot.x + off, 3.0, spot.z);
+        flame.name = "arenaFlame"; flame.userData.baseScale = 0.62;
+        flame.userData.moba = true;
+        mobaGroup.add(flame); torchFlames.push(flame);
+      });
     });
-    /* placas de sinalização nas entradas da selva e do rio */
+    /* cristais/estalagmites da caverna, fora das passagens */
+    var crystalGeo = new THREE.ConeGeometry(0.55, 2.4, 6);
+    var crystalMats = [mobaMat(0xa855f7, 0.45), mobaMat(0x14b8a6, 0.45),
+                       mobaMat(0xf59e0b, 0.45)];
+    [[-22,-27],[22,-27],[-22,27],[22,27],[-22,-4],[22,4],
+     [-22,4],[22,-4],[-7,-27],[7,27],[7,-27],[-7,27]
+    ].forEach(function (cp, ci) {
+      var cr = new THREE.Mesh(crystalGeo, crystalMats[ci % 3]);
+      cr.position.set(cp[0], 1.1, cp[1]);
+      cr.rotation.z = (ci % 2 ? -1 : 1) * 0.12;
+      cr.castShadow = !IS_MOBILE; mobaGroup.add(cr);
+    });
     function signpost(x, z, ry, color) {
-      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 2.6, 7),
-        mobaMat(0x5a3a20, 0.9));
-      post.position.set(x, 1.3, z); post.castShadow = true; mobaGroup.add(post);
+      var post = new THREE.Mesh(postGeo, postM);
+      post.position.set(x, 1.35, z); post.castShadow = !IS_MOBILE;
+      mobaGroup.add(post);
       var board = box(1.9, 0.55, 0.12, color, x, 2.35, z, 0.8);
-      board.rotation.y = ry; board.castShadow = true; mobaGroup.add(board);
+      board.rotation.y = ry; board.castShadow = !IS_MOBILE; mobaGroup.add(board);
       var tip = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.7, 4), mobaMat(color, 0.8));
       tip.position.set(x + Math.sin(ry) * 1.15, 2.35, z + Math.cos(ry) * 1.15);
       tip.rotation.z = -Math.PI / 2; tip.rotation.y = ry;
       mobaGroup.add(tip);
     }
-    signpost(-20.5 * MOBA_SCALE, 13.5 * MOBA_SCALE, Math.PI / 4, 0xf59e0b);      /* saída da base azul */
-    signpost(20.5 * MOBA_SCALE, -13.5 * MOBA_SCALE, -Math.PI * 0.75, 0xef4444);  /* saída da base vermelha */
-    signpost(-6 * MOBA_SCALE, -6 * MOBA_SCALE, Math.PI / 4, 0x38bdf8);       /* boca do rio (cima) */
-    signpost(6 * MOBA_SCALE, 6 * MOBA_SCALE, Math.PI / 4, 0x38bdf8);         /* boca do rio (baixo/dragão) */
-    signpost(-19 * MOBA_SCALE, -11 * MOBA_SCALE, -Math.PI / 2, 0xfacc15);         /* lobos azuis */
-    signpost(19 * MOBA_SCALE, 11 * MOBA_SCALE, Math.PI / 2, 0xfacc15);            /* lobos vermelhos */
-    /* clareira = TERRITÓRIO do acampamento, com anel no limite:
-       dentro dele o monstro luta; saiu, ele persegue um pouco,
-       volta pra casa e se regenera */
+    signpost(-24, 40, -Math.PI / 2, 0xf59e0b); /* rota oeste */
+    signpost(24, 40, Math.PI / 2, 0xf59e0b);   /* rota leste */
+    signpost(-24, -40, -Math.PI / 2, 0xef4444);
+    signpost(24, -40, Math.PI / 2, 0xef4444);
+    signpost(-29, 5, Math.PI / 2, 0xa855f7);   /* boca oeste da caverna */
+    signpost(29, -5, -Math.PI / 2, 0x14b8a6);  /* boca leste da caverna */
     mobaCamps.forEach(function (camp) {
-      var terr = camp.kind === "wolf" ? 7 : 7.5;
-      var disc = new THREE.Mesh(new THREE.CircleGeometry(terr, segN(32)),
+      var terr = camp.kind === "wolf" ? 8 : 8.5;
+      var disc = new THREE.Mesh(new THREE.CircleGeometry(terr, segN(28)),
         new THREE.MeshBasicMaterial({ color: camp.kind === "wolf" ? 0x1e3a2f : 0x3a2a1e,
           transparent: true, opacity: 0.4, depthWrite: false }));
       disc.rotation.x = -Math.PI / 2; disc.position.set(camp.x, 0.04, camp.z);
@@ -12573,12 +12597,13 @@
       var ring = mobaRing(terr, camp.kind === "wolf" ? 0xfacc15 : 0xfb923c, 0.38);
       ring.position.set(camp.x, 0.06, camp.z);
       mobaGroup.add(ring);
-      for (var j = 0; j < 6; j++) {
-        var a2 = j / 6 * Math.PI * 2 + camp.x;
-        var stone = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.45, 0.8)), rockM);
+      for (var j = 0; j < 5; j++) {
+        var a2 = j / 5 * Math.PI * 2 + camp.x;
+        var stone = new THREE.Mesh(rockGeo, rockM);
+        var ss = rand(0.45, 0.8); stone.scale.set(ss, ss, ss);
         stone.position.set(camp.x + Math.cos(a2) * (terr - 0.6), 0.3,
           camp.z + Math.sin(a2) * (terr - 0.6));
-        stone.castShadow = true; mobaGroup.add(stone);
+        stone.castShadow = !IS_MOBILE; mobaGroup.add(stone);
       }
     });
   }
@@ -12586,29 +12611,28 @@
     clearMoba();
     mobaGroup = new THREE.Group();
     arenaScene.add(mobaGroup);
-    mobaStats = { towers: [0, 0], dragons: [0, 0] };
-    mobaTeamBuffUntil = [0, 0]; mobaGoldBonus = 0; mobaResult = null;
+    mobaStats = { towers: [0, 0], bosses: [0, 0] };
+    mobaTeamBuffUntil = [0, 0]; mobaBossBuffs = [null, null];
+    mobaGoldBonus = 0; mobaResult = null;
     mobaWaveT = 8; mobaWaveN = 0; mobaPassiveT = 0; mobaBotShopT = 6;
     fighters.forEach(function (f) {
       f.matchGold = 350; f.items = {}; recomputeItems(f); f.recallT = 0;
       f.antiHealT = 0; f.antiHealPct = 0;
     });
-    mobaDragonT = 55; mobaDragon = null; mobaDragonWarned = false;
+    mobaBossT = [55, 55]; mobaBosses = [null, null];
+    mobaBossWarned = [false, false]; mobaBossAliveSince = [0, 0];
     for (var team = 0; team < 2; team++) {
-      for (var lane = 0; lane < 3; lane++) {
+      for (var lane = 0; lane < 2; lane++) {
         spawnStruct("tower", team, lane, 0);
         spawnStruct("tower", team, lane, 1);
       }
       spawnStruct("nexus", team, -1, 2);
     }
-    /* acampamentos na selva de cada lado, entre as estradas:
-       lobos do lado de cima, golem do lado de baixo (e o espelho) */
-    mobaCamps = [
-      { kind: "wolf", x: -15, z: -2, alive: false, respawnT: 0, units: [], respawnEvery: 50 },
-      { kind: "golem", x: -2, z: 15, alive: false, respawnT: 0, units: [], respawnEvery: 60 },
-      { kind: "wolf", x: 15, z: 2, alive: false, respawnT: 0, units: [], respawnEvery: 50 },
-      { kind: "golem", x: 2, z: -15, alive: false, respawnT: 0, units: [], respawnEvery: 60 }
-    ].map(function (c) { c.x *= MOBA_SCALE; c.z *= MOBA_SCALE; return c; });
+    /* camps espelhados nos quatro quadrantes da caverna */
+    mobaCamps = MOBA_CAMP_SPOTS.map(function (c) {
+      return { kind: c.kind, x: c.x, z: c.z, alive: false,
+        respawnT: 0, units: [], respawnEvery: c.respawnEvery };
+    });
     mobaCamps.forEach(spawnCamp);
     mobaDecor();
     refreshMobaShields();
@@ -12633,7 +12657,7 @@
     }
     torchFlames = torchFlames.filter(function (fl) { return !fl.userData.moba; });
     mobaStructs = []; mobaUnits = []; mobaBolts = []; mobaDrops = [];
-    mobaCamps = []; mobaDragon = null;
+    mobaCamps = []; mobaBosses = [null, null]; mobaBossBuffs = [null, null];
     var mapEl = $("mobaMap"), objEl = $("mobaObj");
     if (mapEl) mapEl.hidden = true;
     if (objEl) objEl.hidden = true;
@@ -12692,13 +12716,17 @@
       if (attacker && attacker.isPlayer && elapsed - mobaShieldMsgAt > 2.4) {
         mobaShieldMsgAt = elapsed;
         setCombatStatus(ent.kind === "nexus"
-          ? "Núcleo protegido! Derrube as 2 torres de uma mesma rota primeiro."
+          ? "Cristal principal protegido! Derrube as 2 torres de uma mesma rota primeiro."
           : "Torre protegida! Derrube a torre da frente dessa rota primeiro.", "bad", 2.2);
         beep(220, 0.12, "square", 0.04, 165);
       }
       return false;
     }
     var dmg = amount * mobaAtkMult(attacker) * levelDmgMult(attacker);
+    if (attacker && !attacker.isUnit && !attacker.isStruct && ent.isUnit) {
+      dmg *= ent.team === -1 ? MOBA_FIGHTER_DMG_VS_MONSTER
+                             : MOBA_FIGHTER_DMG_VS_TROOP;
+    }
     if (opts.crit) dmg *= 2;
     if (ent.isStruct && opts.structMult) dmg *= opts.structMult;
     /* REGRA DA TORRE: nenhum ataque de lutador alcança a torre de
@@ -12729,18 +12757,31 @@
     if (attacker && !attacker.isUnit && !attacker.isStruct) {
       ent.lastAttacker = attacker;
       if (ent.isUnit && ent.team === -1) {
-        ent.aggroFighter = attacker; ent.aggroT = 4;
+        ent.aggroFighter = attacker; ent.aggroT = 5;
+        ent.aggroTeam = attacker.team; ent.aggroUntil = elapsed + 5;
         /* bateu dentro do território: ele fica e luta; de fora,
            ele continua voltando pra casa e se regenerando */
         if (dist2(attacker.x, attacker.z, ent.homeX, ent.homeZ) <= ent.territory + 1.5) {
           ent.returning = false;
           if (ent.camp) ent.camp.units.forEach(function (mate) {
-            if (!mate.dead) { mate.aggroFighter = attacker; mate.aggroT = 4; mate.returning = false; }
+            if (!mate.dead) {
+              mate.aggroFighter = attacker; mate.aggroT = 5;
+              mate.aggroTeam = attacker.team; mate.aggroUntil = elapsed + 5;
+              mate.returning = false;
+            }
           });
         }
       }
       if (ent.isUnit && ent.team >= 0 && ent.team !== attacker.team) {
-        ent.aggroFighter = attacker; ent.aggroT = 2.5; /* soldado revida */
+        var troopFightNear = mobaUnits.some(function (o) {
+          return !o.dead && o.team === attacker.team && o.team >= 0 &&
+            dist2(o.x, o.z, ent.x, ent.z) <= 9.5;
+        });
+        if (!troopFightNear) {
+          ent.aggroFighter = attacker; ent.aggroT = 2.5;
+        } else if (ent.aggroFighter === attacker) {
+          ent.aggroFighter = null; ent.aggroT = 0;
+        }
       }
     }
     drawEntBar(ent);
@@ -12809,9 +12850,9 @@
         })[0];
         if (nexus && !nexus.shielded && !nexus.dead) {
           setCombatStatus(ent.team === 1
-            ? "Rota aberta! O núcleo inimigo está EXPOSTO — avança com os soldados!"
-            : "Abriram uma rota! Seu núcleo está exposto — defende!", ent.team === 1 ? "good" : "bad", 3.2);
-          toast(ent.team === 1 ? "NÚCLEO EXPOSTO!" : "DEFENDE O NÚCLEO!", ent.team === 1 ? "teal" : "red");
+            ? "Rota aberta! O cristal principal inimigo está EXPOSTO — avança com os soldados!"
+            : "Abriram uma rota! Seu cristal principal está exposto — defende!", ent.team === 1 ? "good" : "bad", 3.2);
+          toast(ent.team === 1 ? "CRISTAL EXPOSTO!" : "DEFENDE O CRISTAL!", ent.team === 1 ? "teal" : "red");
         }
         updateHUD(); updateScoreboard();
       } else {
@@ -12824,38 +12865,46 @@
       return;
     }
     /* criatura */
-    arenaFx.burst(ent.x, 1.4, ent.z, ent.ch.color, ent.kind === "dragon" ? 80 : 24,
-      ent.kind === "dragon" ? 11 : 6, 0.8, 8);
-    arenaFx.ring(ent.x, 0.25, ent.z, ent.ch.color, ent.kind === "dragon" ? 8 : 3, 0.55);
+    arenaFx.burst(ent.x, 1.4, ent.z, ent.ch.color, ent.isBoss ? 80 : 24,
+      ent.isBoss ? 11 : 6, 0.8, 8);
+    arenaFx.ring(ent.x, 0.25, ent.z, ent.ch.color, ent.isBoss ? 8 : 3, 0.55);
     ent.group.visible = false;
-    if (ent.kind === "dragon") {
-      mobaDragon = null;
-      mobaDragonT = 60; mobaDragonWarned = false;
+    if (ent.isBoss) {
+      var bossIdx = ent.bossIndex, spot = MOBA_BOSS_SPOTS[bossIdx];
+      mobaBosses[bossIdx] = null;
+      mobaBossT[bossIdx] = 60; mobaBossWarned[bossIdx] = false;
       if (killerTeam >= 0) {
-        mobaStats.dragons[killerTeam]++;
+        mobaStats.bosses[killerTeam]++;
         mobaTeamBuffUntil[killerTeam] = elapsed + 50;
+        mobaBossBuffs[killerTeam] = { kind: ent.kind, until: elapsed + 50 };
         fighters.forEach(function (f) {
-          if (f.team === killerTeam && !f.dead) {
-            heal(f, Math.round(f.maxHp * 0.25));
-            arenaFx.ring(f.x, 0.3, f.z, 0xf97316, 3.6, 0.6);
+          if (f.team !== killerTeam) return;
+          grantMatchGold(f, 150);
+          if (!f.dead) {
+            if (ent.kind === "bossNorth") heal(f, Math.round(f.maxHp * 0.25));
+            else {
+              f.mana = f.maxMana; f.stamina = f.maxStamina;
+              heal(f, Math.round(f.maxHp * 0.12));
+            }
+            arenaFx.ring(f.x, 0.3, f.z, spot.accent, 3.6, 0.6);
           }
         });
-        fighters.forEach(function (f) {
-          if (f.team === killerTeam) grantMatchGold(f, 150);
-        });
         teamXp(killerTeam, 130);
+        var buffTxt = ent.kind === "bossNorth"
+          ? "+18% dano e regeneração por 50s"
+          : "+12% velocidade, fôlego/mana cheios e regeneração por 50s";
         if (killerTeam === 0) {
           mobaGoldBonus += 40;
-          toast("BUFF DO DRAGÃO!", "teal");
-          setCombatStatus("Seu time matou o dragão: +18% dano, +velocidade e regeneração por 50s!", "good", 3.4);
+          toast("BUFF DO " + spot.shortName.toUpperCase() + "!", "teal");
+          setCombatStatus("Seu time derrotou " + spot.name + ": " + buffTxt + "!", "good", 3.4);
           sndWin();
         } else {
-          toast("O INIMIGO LEVOU O DRAGÃO!", "red");
-          setCombatStatus("Time inimigo com buff do dragão por 50s — joga recuado!", "bad", 3.2);
+          toast("O INIMIGO LEVOU O " + spot.shortName.toUpperCase() + "!", "red");
+          setCombatStatus("Time inimigo derrotou " + spot.name + ": " + buffTxt + " — joga recuado!", "bad", 3.2);
           sndLose();
         }
         feed("<b>" + (killerTeam === 0 ? "Seu time" : "Time inimigo") +
-          "</b> matou o <b>Dragão do Fosso</b> — buff de 50s, ele volta em 1 minuto",
+          "</b> derrotou <b>" + spot.name + "</b> — buff de 50s, ele volta em 1 minuto",
           killerTeam === 0 ? "rgba(56,189,248,.75)" : "rgba(248,113,113,.75)");
       }
       noiseHit(0.8, 0.14, "lowpass", 700, 70);
@@ -12875,7 +12924,7 @@
           grantMatchGold(attacker, camp.kind === "wolf" ? 70 : 90);
           if (attacker.isPlayer) mobaGoldBonus += 20;
         }
-        feed("<b>" + (camp.kind === "wolf" ? "Lobos da selva" : "Golem Ancestral") +
+        feed("<b>" + (camp.kind === "wolf" ? "Lobos da caverna" : "Golem da caverna") +
           "</b> derrotado" + (attacker && attacker.isPlayer ? " por você — buff ativo!" :
           attacker && attacker.team === 0 ? " por " + attacker.ch.name : ""));
       }
@@ -13017,31 +13066,51 @@
   /* ---------- IA das criaturas ---------- */
   function mobaUnitTarget(u) {
     if (u.team === -1) {
-      /* MONSTRO DA SELVA: o território é a região dele. Luta com
-         quem entra ou bate de perto, persegue só um pouco além do
-         limite e, se o alvo sai de vez, desiste e volta pra casa. */
+      /* MONSTRO DA CAVERNA: passar perto NÃO chama. Ele só luta se
+         foi atacado (aggroFighter) ou se há luta dentro do
+         território dele; fora disso fica no covil e se regenera. */
       if (u.returning) return null;
-      var leash = u.territory + 4.5; /* até onde ele persegue */
+      var leash = u.territory + 4.5;
       if (dist2(u.x, u.z, u.homeX, u.homeZ) > leash) return null;
-      if (u.aggroFighter && !u.aggroFighter.dead && u.aggroT > 0 &&
+      function visibleFighter(f) {
+        return f && !f.dead &&
+          !(f.inBush && !f.bushRevealed &&
+            dist2(u.x, u.z, f.x, f.z) > MOBA_VISION.bushReveal);
+      }
+      if (visibleFighter(u.aggroFighter) && u.aggroT > 0 &&
           dist2(u.aggroFighter.x, u.aggroFighter.z, u.homeX, u.homeZ) <= leash + 2 &&
           dist2(u.x, u.z, u.aggroFighter.x, u.aggroFighter.z) < 14) {
         return u.aggroFighter;
       }
+      var fightHere = elapsed < (u.aggroUntil || 0) ||
+        elapsed - (u.lastDmgAt || -99) < 5;
+      if (!fightHere) {
+        fightHere = fighters.some(function (f) {
+          return visibleFighter(f) &&
+            dist2(f.x, f.z, u.homeX, u.homeZ) <= u.territory &&
+            elapsed - (f.lastDmgAt || -99) < 2.5;
+        });
+      }
+      if (!fightHere) return null;
       var bestF = null, bdF = u.territory + 1.5;
       fighters.forEach(function (f) {
-        if (f.dead) return;
-        /* escondido no mato o monstro não fareja (só se bateu nele) */
-        if (f.inBush && !f.bushRevealed &&
-            dist2(u.x, u.z, f.x, f.z) > MOBA_VISION.bushReveal) return;
+        if (!visibleFighter(f)) return;
+        if (u.aggroTeam >= 0 && f.team !== u.aggroTeam) return;
         if (dist2(f.x, f.z, u.homeX, u.homeZ) > u.territory + 1.5) return;
         var d = dist2(u.x, u.z, f.x, f.z);
         if (d < bdF) { bdF = d; bestF = f; }
       });
       return bestF;
     }
-    /* quem revidou nele ganha prioridade por um instante */
-    if (u.aggroFighter && !u.aggroFighter.dead && u.aggroT > 0 &&
+    /* Tropa inimiga lutando perto vem antes do lutador: enquanto
+       houver soldados dos dois lados se batendo, a tropa NÃO troca
+       o foco para o jogador que bateu nela. */
+    var troopNear = mobaUnits.some(function (o) {
+      return !o.dead && o.team >= 0 && o.team !== u.team &&
+        dist2(o.x, o.z, u.x, u.z) <= 9.5 &&
+        !(o.seenByTeam && !o.seenByTeam[u.team]);
+    });
+    if (!troopNear && u.aggroFighter && !u.aggroFighter.dead && u.aggroT > 0 &&
         dist2(u.x, u.z, u.aggroFighter.x, u.aggroFighter.z) < 13 &&
         canTarget(u, u.aggroFighter)) {
       return u.aggroFighter;
@@ -13087,7 +13156,7 @@
     u.atkCd = Math.max(0, u.atkCd - dt);
     u.aggroT = Math.max(0, u.aggroT - dt);
     u.atkAnimT = Math.max(0, u.atkAnimT - dt);
-    if (u.kind === "dragon") u.breathCd = Math.max(0, (u.breathCd || 0) - dt);
+    if (u.isBoss) u.breathCd = Math.max(0, (u.breathCd || 0) - dt);
     u.thinkT -= dt;
     if (u.thinkT <= 0) {
       u.thinkT = 0.28;
@@ -13126,7 +13195,7 @@
       });
       if (u.hp < u.maxHp && (u.returning ||
           (!someoneHere && elapsed - u.lastDmgAt > 4))) {
-        var regenRate = u.returning ? 0.11 : u.kind === "dragon" ? 0.04 : 0.06;
+        var regenRate = u.returning ? 0.11 : u.isBoss ? 0.04 : 0.06;
         u.hp = Math.min(u.maxHp, u.hp + u.maxHp * regenRate * dt);
         drawEntBar(u);
         u.regenFxT -= dt;
@@ -13140,12 +13209,11 @@
     var moving = 0;
     if (d > wantDist + 0.15) {
       var sp = u.speed;
-      if (u.kind !== "dragon" && inMobaRiver(u.x, u.z)) sp *= MOBA_RIVER_SLOW;
       u.vx = (gx - u.x) / d * sp; u.vz = (gz - u.z) / d * sp;
       u.x += u.vx * dt; u.z += u.vz * dt;
       u.angle = angLerp(u.angle, Math.atan2(u.vx, u.vz), Math.min(1, dt * 7));
       moving = 1;
-      u.walkPhase += dt * (u.kind === "dragon" ? 5 : 9);
+      u.walkPhase += dt * (u.isBoss ? 5 : 9);
     } else {
       u.vx = 0; u.vz = 0;
       if (t) u.angle = angLerp(u.angle, Math.atan2(t.x - u.x, t.z - u.z), Math.min(1, dt * 9));
@@ -13189,9 +13257,9 @@
           MOBA_TEAM_HEX[u.team], 24, 0);
         if (player && dist2(player.x, player.z, u.x, u.z) < 20)
           beep(880, 0.07, "triangle", 0.018, 620);
-      } else if (u.kind === "dragon" && d > 4.2) {
+      } else if (u.isBoss && d > 4.2) {
         u.boltY = 5.2;
-        spawnMobaBolt(u, t, dmg * 1.25, 0xf97316, 21, 3.4);
+        spawnMobaBolt(u, t, dmg * 1.25, MOBA_BOSS_SPOTS[u.bossIndex].accent, 21, 3.4);
         beep(140, 0.4, "sawtooth", 0.05, 70);
       } else if (t.isUnit || t.isStruct) {
         damageMoba(t, dmg, u, {});
@@ -13200,12 +13268,12 @@
         /* soldado machuca pouco lutador (o perigo é a torre e o
            lutador inimigo); selva e dragão batem cheio */
         dealDamage(t, u.team >= 0 ? dmg * 0.45 : dmg, u, { fromX: u.x, fromZ: u.z,
-          burn: u.kind === "dragon" ? 2.2 : 0, burnDps: u.kind === "dragon" ? 5 : 0,
-          knock: u.kind === "golem" || u.kind === "dragon" ? 7 : 2.5 });
+          burn: u.kind === "bossNorth" ? 2.2 : 0, burnDps: u.kind === "bossNorth" ? 5 : 0,
+          knock: u.kind === "golem" || u.isBoss ? 7 : 2.5 });
       }
     }
-    /* sopro do dragão: cone de fogo periódico em quem está no fosso */
-    if (u.kind === "dragon" && t && u.breathCd <= 0 &&
+    /* golpe de área do guardião: brasa ao norte, onda da maré ao sul */
+    if (u.isBoss && t && u.breathCd <= 0 &&
         dist2(u.x, u.z, t.x, t.z) < 11) {
       u.breathCd = 3.1;
       u.atkAnimT = 0.55;
@@ -13214,15 +13282,15 @@
         var spread = rand(-0.42, 0.42), bd2 = rand(3.5, 9.5);
         arenaFx.burst(u.x + Math.sin(ba + spread) * bd2, rand(0.7, 2.4),
           u.z + Math.cos(ba + spread) * bd2,
-          [0xf97316, 0xf59e0b, 0xfde047][bi % 3], 3, 2.4, 0.55, 3.4);
+          (u.kind === "bossNorth" ? [0xf97316, 0xf59e0b, 0xfde047] : [0x38bdf8, 0x14b8a6, 0xa5f3fc])[bi % 3], 3, 2.4, 0.55, 3.4);
       }
-      arenaFx.ring(u.x + Math.sin(ba) * 6, 0.3, u.z + Math.cos(ba) * 6, 0xf97316, 5.2, 0.5);
+      arenaFx.ring(u.x + Math.sin(ba) * 6, 0.3, u.z + Math.cos(ba) * 6, MOBA_BOSS_SPOTS[u.bossIndex].accent, 5.2, 0.5);
       fighters.forEach(function (f) {
         if (f.dead) return;
         var fd = dist2(u.x, u.z, f.x, f.z);
         var fa = Math.atan2(f.x - u.x, f.z - u.z);
         if (fd < 10.5 && angDiff(fa, ba) < 0.55) {
-          dealDamage(f, 15, u, { burn: 2.4, burnDps: 5, fromX: u.x, fromZ: u.z });
+          dealDamage(f, 15, u, { burn: u.kind === "bossNorth" ? 2.4 : 0, burnDps: u.kind === "bossNorth" ? 5 : 0, fromX: u.x, fromZ: u.z });
         }
       });
       mobaUnits.forEach(function (o) {
@@ -13245,7 +13313,7 @@
     if (p.body) {
       var bob = moving ? Math.abs(Math.sin(u.walkPhase)) * 0.13 : Math.sin(elapsed * 2.2 + u.walkPhase) * 0.045;
       p.body.position.y = bob;
-      p.body.position.z = lunge * (u.kind === "dragon" ? 0.5 : 0.34);
+      p.body.position.z = lunge * (u.isBoss ? 0.5 : 0.34);
       p.body.rotation.x = moving ? 0.06 : 0;
     }
     if (p.armR) p.armR.rotation.x = -lunge * 2.1 + (moving ? Math.sin(u.walkPhase) * 0.35 : 0);
@@ -13255,7 +13323,7 @@
     for (var li = 0; li < 4; li++) {
       if (p["leg" + li]) {
         p["leg" + li].rotation.x = moving
-          ? Math.sin(u.walkPhase + (li % 2 ? Math.PI : 0)) * (u.kind === "dragon" ? 0.3 : 0.65) : 0;
+          ? Math.sin(u.walkPhase + (li % 2 ? Math.PI : 0)) * (u.isBoss ? 0.3 : 0.65) : 0;
       }
     }
     if (p.tail) p.tail.rotation.y = Math.sin(elapsed * 2.6 + u.walkPhase) * 0.28;
@@ -13469,7 +13537,7 @@
     /* rota mais fraca do inimigo: aberta > torre de trás > torre
        machucada; onda nossa avançada ajuda, defensor esperando atrapalha */
     var best = 1, bestScore = 1e18;
-    for (var lane = 0; lane < 3; lane++) {
+    for (var lane = 0; lane < 2; lane++) {
       var info = infos[lane], score;
       if (!info.foeTower) score = -4000 - (info.allyFront || 0) * 2;
       else {
@@ -13486,11 +13554,11 @@
   }
   function mobaBotGoal(f) {
     var ai = f.ai, team = f.team, hpFrac = f.hp / f.maxHp;
-    var homeLane = f.mobaLane == null ? 1 : f.mobaLane;
+    var homeLane = f.mobaLane == null ? 1 : clamp(f.mobaLane, 0, 1);
     var curLane = ai.curLane == null ? homeLane : ai.curLane;
     var nexusPos = MOBA_NEXUS[team];
     var matchT = mobaElapsed();
-    var infos = [mobaLaneInfo(team, 0), mobaLaneInfo(team, 1), mobaLaneInfo(team, 2)];
+    var infos = [mobaLaneInfo(team, 0), mobaLaneInfo(team, 1)];
     var foeNexus = null, myNexus = null;
     mobaStructs.forEach(function (st) {
       if (st.kind !== "nexus") return;
@@ -13521,8 +13589,8 @@
         }
       }
       if (ai.healing || ai.shopping) {
-        return { x: nexusPos.x + (team === 0 ? 4.8 : -4.8),
-                 z: nexusPos.z + (team === 0 ? -4.8 : 4.8),
+        var fountain = MOBA_FOUNTAIN_POS[team];
+        return { x: fountain.x, z: fountain.z,
                  range: 1.2, lane: curLane, prog: 6,
                  retreat: true, noFight: true };
       }
@@ -13552,7 +13620,7 @@
     }
     /* ----- defesa urgente (calculada antes do dragão) ----- */
     var defendLane = -1, defendNeed = 0, defendThreat = 0;
-    for (var dl = 0; dl < 3; dl++) {
+    for (var dl = 0; dl < 2; dl++) {
       var dinfo = infos[dl], dThreat = 0, dNeed = 1;
       if (dinfo.myTower && dinfo.enemyFront != null &&
           dinfo.enemyFront < dinfo.myTowerProg + 8) {
@@ -13592,47 +13660,56 @@
       iDefend = myRank >= 0 && myRank < defendNeed &&
         !(playerDefending && defendNeed === 1 && defendersHere >= 2);
     }
-    /* ----- 3. dragão: contestar e fazer com número ----- */
-    if (mobaDragon && !mobaDragon.dead && hpFrac > 0.5 &&
-        !(iDefend && defendThreat > 16)) {
-      /* vida do dragão só se o time está vendo o fosso */
-      var dHpFrac = mobaDragon.seenByTeam && mobaDragon.seenByTeam[team]
-        ? mobaDragon.hp / mobaDragon.maxHp : 1;
-      var alliesPit = mobaCountNear(team, DRAGON_POS.x, DRAGON_POS.z, 19);
-      var foesPit = mobaCountNear(1 - team, DRAGON_POS.x, DRAGON_POS.z, 19, team);
-      var playerPit = team === 0 && player && !player.dead &&
-        dist2(player.x, player.z, DRAGON_POS.x, DRAGON_POS.z) < 17;
-      var botsByPit = fighters.filter(function (o) {
-        return !o.dead && !o.isPlayer && o.team === team && o.hp > o.maxHp * 0.5;
-      }).sort(function (a, b) {
-        return dist2(a.x, a.z, DRAGON_POS.x, DRAGON_POS.z) -
-               dist2(b.x, b.z, DRAGON_POS.x, DRAGON_POS.z);
-      });
-      var pitRank = botsByPit.indexOf(f);
-      var idleLong = elapsed - mobaDragonAliveSince > 18;
-      var contesting = foesPit > 0;
-      var pitLimit = (matchT > 150 || foesPit >= 2) ? 3 : 2;
-      var wantsDragon = pitRank >= 0 && pitRank < pitLimit &&
-        (contesting || idleLong || dHpFrac < 0.75 || playerPit);
-      if (wantsDragon) {
-        /* dragão focando em mim e vida apertando: sai e troca o tanque */
-        var pitAngle = Math.atan2(f.x - DRAGON_POS.x, f.z - DRAGON_POS.z);
-        if (mobaDragon.targetEnt === f && hpFrac < 0.6 && dHpFrac > 0.18) {
-          return { x: DRAGON_POS.x + Math.sin(pitAngle) * 11,
-                   z: DRAGON_POS.z + Math.cos(pitAngle) * 11,
-                   range: 1.2, ent: mobaDragon, focus: false, dragon: true };
+    /* ----- 3. guardiões da caverna: contestar com número ----- */
+    if (hpFrac > 0.5 && !(iDefend && defendThreat > 16)) {
+      var bossGoal = null, bossScore = 1e18;
+      MOBA_BOSS_SPOTS.forEach(function (spot, bossIdx) {
+        var boss = mobaBosses[bossIdx];
+        if (!boss || boss.dead) return;
+        var bossHpFrac = boss.seenByTeam && boss.seenByTeam[team]
+          ? boss.hp / boss.maxHp : 1;
+        var alliesPit = mobaCountNear(team, spot.x, spot.z, 19);
+        var foesPit = mobaCountNear(1 - team, spot.x, spot.z, 19, team);
+        var playerPit = team === 0 && player && !player.dead &&
+          dist2(player.x, player.z, spot.x, spot.z) < 17;
+        var botsByPit = fighters.filter(function (o) {
+          return !o.dead && !o.isPlayer && o.team === team && o.hp > o.maxHp * 0.5;
+        }).sort(function (a, b) {
+          return dist2(a.x, a.z, spot.x, spot.z) -
+                 dist2(b.x, b.z, spot.x, spot.z);
+        });
+        var pitRank = botsByPit.indexOf(f);
+        var idleLong = elapsed - mobaBossAliveSince[bossIdx] > 18;
+        var contesting = foesPit > 0;
+        var pitLimit = (matchT > 150 || foesPit >= 2) ? 3 : 2;
+        var wantsBoss = pitRank >= 0 && pitRank < pitLimit &&
+          (contesting || idleLong || bossHpFrac < 0.75 || playerPit);
+        if (!wantsBoss) return;
+        var score = dist2(f.x, f.z, spot.x, spot.z) -
+          (playerPit ? 35 : 0) - (contesting ? 25 : 0) +
+          bossHpFrac * 12;
+        if (score >= bossScore) return;
+        var pitAngle = Math.atan2(f.x - spot.x, f.z - spot.z);
+        if (boss.targetEnt === f && hpFrac < 0.6 && bossHpFrac > 0.18) {
+          bossGoal = { x: spot.x + Math.sin(pitAngle) * 11,
+            z: spot.z + Math.cos(pitAngle) * 11,
+            range: 1.2, ent: boss, focus: false, boss: true };
+          bossScore = score;
+          return;
         }
-        var canFocus = alliesPit >= 2 || playerPit || dHpFrac < 0.45 ||
-          (alliesPit >= 1 && dHpFrac < 0.65 && foesPit === 0);
-        var focusDragon = canFocus &&
-          (foesPit === 0 || dHpFrac < 0.55 || alliesPit > foesPit);
-        var pitR = (f.ch.atkKind === "melee" ? 4.9 : 8.4) + (focusDragon ? 0 : 2.6);
-        return { x: DRAGON_POS.x + Math.sin(pitAngle) * pitR,
-                 z: DRAGON_POS.z + Math.cos(pitAngle) * pitR,
-                 range: 1.1, ent: mobaDragon, focus: focusDragon, dragon: true };
-      }
+        var canFocus = alliesPit >= 2 || playerPit || bossHpFrac < 0.45 ||
+          (alliesPit >= 1 && bossHpFrac < 0.65 && foesPit === 0);
+        var focusBoss = canFocus &&
+          (foesPit === 0 || bossHpFrac < 0.55 || alliesPit > foesPit);
+        var pitR = (f.ch.atkKind === "melee" ? 4.9 : 8.4) + (focusBoss ? 0 : 2.6);
+        bossGoal = { x: spot.x + Math.sin(pitAngle) * pitR,
+          z: spot.z + Math.cos(pitAngle) * pitR,
+          range: 1.1, ent: boss, focus: focusBoss, boss: true };
+        bossScore = score;
+      });
+      if (bossGoal) return bossGoal;
     }
-    /* ----- 4. defender a torre/núcleo ameaçado ----- */
+    /* ----- 4. defender a torre/cristal ameaçado ----- */
     if (iDefend) {
       var dinfo2 = infos[defendLane];
       if (dinfo2.myTower) {
@@ -13652,7 +13729,7 @@
     var assigned = groupPhase ? mobaPushLane(team, infos) : homeLane;
     /* aliado acompanha o jogador quando ele está mergulhado numa rota */
     if (team === 0 && player && !player.dead) {
-      for (var pl = 0; pl < 3; pl++) {
+      for (var pl = 0; pl < 2; pl++) {
         var pTower = infos[pl].foeTower;
         if (pTower && dist2(player.x, player.z, pTower.x, pTower.z) < 16) {
           assigned = pl; break;
@@ -13747,15 +13824,18 @@
     if (g.roundRect) g.roundRect(0, 0, W, H, 12); else g.rect(0, 0, W, H);
     g.fill();
     g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1.5; g.stroke();
-    /* rio na diagonal + as 3 estradas do quadrado */
+    /* caverna central + somente as duas rotas em C */
+    g.fillStyle = "rgba(74,61,53,.95)";
+    g.beginPath();
+    if (g.roundRect) g.roundRect(mx(-MOBA_CAVE.halfX), mz(-MOBA_CAVE.halfZ),
+      mx(MOBA_CAVE.halfX) - mx(-MOBA_CAVE.halfX),
+      mz(MOBA_CAVE.halfZ) - mz(-MOBA_CAVE.halfZ), 10);
+    else g.rect(mx(-MOBA_CAVE.halfX), mz(-MOBA_CAVE.halfZ),
+      mx(MOBA_CAVE.halfX) - mx(-MOBA_CAVE.halfX),
+      mz(MOBA_CAVE.halfZ) - mz(-MOBA_CAVE.halfZ));
+    g.fill();
+    g.strokeStyle = "rgba(214,178,132,.65)"; g.lineWidth = 1.5; g.stroke();
     g.lineCap = "round"; g.lineJoin = "round";
-    g.strokeStyle = "rgba(56,150,200,.55)"; g.lineWidth = 7; g.lineCap = "round";
-    [[-21, -21, -8, -8], [8, 8, 21, 21]].forEach(function (rv) {
-      g.beginPath();
-      g.moveTo(mx(rv[0] * MOBA_SCALE), mz(rv[1] * MOBA_SCALE));
-      g.lineTo(mx(rv[2] * MOBA_SCALE), mz(rv[3] * MOBA_SCALE));
-      g.stroke();
-    });
     g.strokeStyle = "rgba(222,199,159,.85)"; g.lineWidth = 8;
     MOBA_PATHS.forEach(function (pts) {
       g.beginPath();
@@ -13782,16 +13862,23 @@
         g.beginPath(); g.arc(mx(camp.x), mz(camp.z), 3, 0, Math.PI * 2); g.stroke();
       }
     });
-    if (mobaDragon && !mobaDragon.dead &&
-        mobaDragon.seenByTeam && mobaDragon.seenByTeam[0]) {
-      var pulse = 3.6 + Math.sin(elapsed * 5) * 1.1;
-      g.fillStyle = "#f97316";
-      g.beginPath(); g.arc(mx(DRAGON_POS.x), mz(DRAGON_POS.z), pulse, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "#fde68a"; g.lineWidth = 1.6; g.stroke();
-    } else if (mobaDragonT > 0 && mobaDragonT < 15) {
-      g.fillStyle = "rgba(249,115,22,.55)";
-      g.beginPath(); g.arc(mx(DRAGON_POS.x), mz(DRAGON_POS.z), 3, 0, Math.PI * 2); g.fill();
-    }
+    MOBA_BOSS_SPOTS.forEach(function (spot, bossIdx) {
+      var boss = mobaBosses[bossIdx];
+      if (boss && !boss.dead && boss.seenByTeam && boss.seenByTeam[0]) {
+        var pulse = 3.6 + Math.sin(elapsed * 5) * 1.1;
+        g.fillStyle = spot.kind === "bossNorth" ? "#f97316" : "#38bdf8";
+        g.beginPath(); g.arc(mx(spot.x), mz(spot.z), pulse, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#ffffff"; g.lineWidth = 1.4; g.stroke();
+      } else if (mobaBossT[bossIdx] > 0 && mobaBossT[bossIdx] < 15) {
+        g.fillStyle = spot.kind === "bossNorth"
+          ? "rgba(249,115,22,.55)" : "rgba(56,189,248,.55)";
+        g.beginPath(); g.arc(mx(spot.x), mz(spot.z), 3, 0, Math.PI * 2); g.fill();
+      }
+    });
+    MOBA_FOUNTAIN_POS.forEach(function (fp) {
+      g.strokeStyle = "rgba(74,222,128,.9)"; g.lineWidth = 1.6;
+      g.beginPath(); g.arc(mx(fp.x), mz(fp.z), 3.2, 0, Math.PI * 2); g.stroke();
+    });
     mobaUnits.forEach(function (u) {
       if (u.dead || u.team < 0) return;
       if (u.team === 1 && !(u.seenByTeam && u.seenByTeam[0])) return;
@@ -13840,16 +13927,20 @@
           Math.round(clamp((player.xp - xpForLevel(lv)) /
             Math.max(1, xpForLevel(lv + 1) - xpForLevel(lv)), 0, 1) * 100) + "%");
     }
-    if (mobaDragon && !mobaDragon.dead) {
-      parts.push(mobaDragon.seenByTeam && mobaDragon.seenByTeam[0]
-        ? "🐉 Dragão VIVO no fosso do rio (baixo)"
-        : "🐉 Dragão no fosso — sem visão");
-    } else if (mobaDragonT > 0) {
-      var t = Math.ceil(mobaDragonT);
-      parts.push("🐉 Dragão em " + Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
-    }
+    MOBA_BOSS_SPOTS.forEach(function (spot, bossIdx) {
+      var boss = mobaBosses[bossIdx];
+      if (boss && !boss.dead) {
+        parts.push((spot.kind === "bossNorth" ? "🔥 " : "🌊 ") + spot.shortName +
+          (boss.seenByTeam && boss.seenByTeam[0] ? " VIVO" : " sem visão"));
+      } else if (mobaBossT[bossIdx] > 0) {
+        var t = Math.ceil(mobaBossT[bossIdx]);
+        parts.push((spot.kind === "bossNorth" ? "🔥 " : "🌊 ") + spot.shortName +
+          " em " + Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
+      }
+    });
     if (mobaTeamBuffActive(0)) {
-      parts.push("Buff do dragão: " + Math.ceil(mobaTeamBuffUntil[0] - elapsed) + "s");
+      parts.push("Buff " + (mobaBossBuffKind(0) === "bossNorth" ? "da Brasa" : "da Maré") +
+        ": " + Math.ceil(mobaTeamBuffUntil[0] - elapsed) + "s");
     } else if (mobaTeamBuffActive(1)) {
       parts.push("Inimigo com buff: " + Math.ceil(mobaTeamBuffUntil[1] - elapsed) + "s");
     }
@@ -13904,7 +13995,7 @@
       cat: "velocidade", name: "🧤 Luvas de Fúria", cost: 350, max: 5,
       desc: "Velocidade de ataque (bate mais rápido)", fx: { atkSpd: 1.12 } },
     { id: "botas", attr: "VDM", buff: "+6%", attrName: "velocidade de movimento",
-      cat: "velocidade", name: "👟 Botas do Cerco", cost: 300, max: 4,
+      cat: "velocidade", name: "👟 Botas do Vale", cost: 300, max: 4,
       desc: "Velocidade de movimento (corre mais rápido)", fx: { move: 1.06 } }
   ];
   var MATCH_ITEM_CATS = [
@@ -14029,13 +14120,19 @@
       shopWasPlaying = false;
     }
   }
-  /* área da base: a plataforma da fonte, antes do cristal (núcleo).
-     É lá que se cura e é SÓ lá que a loja vende. */
-  var MOBA_BASE_R = 10.5;
+  /* loja/recall usam a área da base; a CURA fica só no anel verde
+     atrás do cristal (MOBA_FOUNTAIN_POS), como Daniel pediu. */
+  var MOBA_BASE_R = 12;
+  var MOBA_FOUNTAIN_R = 6.5;
   function inMobaBase(f) {
     if (!f || f.team < 0) return false;
     var n = MOBA_NEXUS[f.team];
     return dist2(f.x, f.z, n.x, n.z) <= MOBA_BASE_R;
+  }
+  function inMobaFountain(f) {
+    if (!f || f.team < 0) return false;
+    var fp = MOBA_FOUNTAIN_POS[f.team];
+    return dist2(f.x, f.z, fp.x, fp.z) <= MOBA_FOUNTAIN_R;
   }
   function recommendedItems(f) {
     var prefs = f.ch.role === "mago" ? ["cajado", "luvas", "tomo", "vampiro", "botas", "coracao"]
@@ -14113,10 +14210,9 @@
     }
   }
   function finishRecall() {
-    var n = MOBA_NEXUS[player.team];
+    var fp = MOBA_FOUNTAIN_POS[player.team];
     arenaFx.burst(player.x, 2, player.z, 0x2dd4bf, 34, 7, 0.7, 9);
-    player.x = n.x + (player.team === 0 ? 3.2 : -3.2);
-    player.z = n.z + (player.team === 0 ? -3.2 : 3.2);
+    player.x = fp.x; player.z = fp.z;
     player.vx = 0; player.vz = 0; player.recallT = 0;
     $("recallBar").hidden = true;
     $("recallBtn").classList.remove("channeling");
@@ -14164,20 +14260,20 @@
         (s.team === 0 || (s.seenByTeam && s.seenByTeam[0]));
     });
     wallMeshes.forEach(function (wm) {
-      wm.mesh.visible = dist2(wm.x, wm.z, cx, cz) < 56 + wm.len / 2;
+      wm.mesh.visible = dist2(wm.x, wm.z, cx, cz) < 48 + wm.len / 2;
     });
     fighters.forEach(function (f) {
       if (f.isPlayer) { f.model.root.visible = !f.dead; return; }
       var fSeen = f.team === 0 || (f.seenByTeam && f.seenByTeam[0]);
       f.model.root.visible = !f.dead && fSeen &&
-        ((f === lockedTarget && fSeen) || dist2(f.x, f.z, cx, cz) < 54);
+        ((f === lockedTarget && fSeen) || dist2(f.x, f.z, cx, cz) < 48);
       if (f.model.hpSprite) f.model.hpSprite.visible = f.model.root.visible;
     });
     bushes.forEach(function (b) {
-      if (b.group) b.group.visible = dist2(b.x, b.z, cx, cz) < 60;
+      if (b.group) b.group.visible = dist2(b.x, b.z, cx, cz) < 52;
     });
     torchFlames.forEach(function (fl) {
-      fl.visible = dist2(fl.position.x, fl.position.z, cx, cz) < 56;
+      fl.visible = dist2(fl.position.x, fl.position.z, cx, cz) < 48;
     });
   }
   /* ===== RENDIÇÃO POR VOTAÇÃO =====
@@ -14196,7 +14292,7 @@
     return (mobaStats.towers[foe] - mobaStats.towers[team]) * 2 +
       (teamKills[foe] - teamKills[team]) * 0.7 +
       (foeLv - myLv) * 0.8 +
-      (mobaStats.dragons[foe] - mobaStats.dragons[team]) * 1.5;
+      (mobaStats.bosses[foe] - mobaStats.bosses[team]) * 1.5;
   }
   function botSurrenderVote(f) {
     var score = teamLosingScore(f.team);
@@ -14240,7 +14336,7 @@
       if (mobaElapsed() > 360 && teamLosingScore(1) >= 11) {
         mobaResult = { winnerTeam: 0, reason: "surrender" };
         toast("O TIME INIMIGO SE RENDEU!", "teal");
-        feed("<b>Time inimigo</b> votou e desistiu do cerco 🏳",
+        feed("<b>Time inimigo</b> votou e desistiu do Vale 🏳",
           "rgba(56,189,248,.8)");
         endMatch(null);
         return;
@@ -14248,7 +14344,7 @@
     }
     updateMobaFog(dt); /* névoa de guerra: visão do time a cada 0,12s */
     mobaCullT -= dt;
-    if (mobaCullT <= 0) { mobaCullT = 0.25; mobaCull(); }
+    if (mobaCullT <= 0) { mobaCullT = 0.35; mobaCull(); }
     /* sombra acompanha o jogador no mapa grande */
     if (player && arenaSun.castShadow &&
         dist2(player.x, player.z, shadowCenter.x, shadowCenter.z) > 7) {
@@ -14277,20 +14373,21 @@
       mobaWaveT = MOBA_WAVE_EVERY; mobaWaveN++; /* tempo padrão, pra sempre */
       spawnWave(0); spawnWave(1);
       if (mobaWaveN === 1) {
-        setCombatStatus("Soldados marchando pelas 3 rotas — acompanha sua onda e derruba as torres!", "good", 3.2);
+        setCombatStatus("Soldados marchando pela rota oeste — a próxima onda vai pela leste. Acompanha sua onda!", "good", 3.2);
         beep(392, 0.25, "triangle", 0.06, 587);
       }
     }
-    /* dragão: nasce aos 55s e volta 1 minuto depois de cair */
-    if (!mobaDragon && mobaDragonT > 0) {
-      mobaDragonT -= dt;
-      if (mobaDragonT <= 10 && !mobaDragonWarned) {
-        mobaDragonWarned = true;
-        setCombatStatus("O dragão volta em 10s no fosso do rio — se posiciona com o time!", "gold", 3);
-        feed("<b>Dragão</b> volta em 10s");
+    /* guardiões: nascem aos 55s e voltam 1 minuto depois de cair */
+    MOBA_BOSS_SPOTS.forEach(function (spot, bossIdx) {
+      if (mobaBosses[bossIdx] || mobaBossT[bossIdx] <= 0) return;
+      mobaBossT[bossIdx] -= dt;
+      if (mobaBossT[bossIdx] <= 10 && !mobaBossWarned[bossIdx]) {
+        mobaBossWarned[bossIdx] = true;
+        setCombatStatus(spot.name + " volta em 10s na caverna — se posiciona com o time!", "gold", 3);
+        feed("<b>" + spot.name + "</b> volta em 10s");
       }
-      if (mobaDragonT <= 0) spawnDragon();
-    }
+      if (mobaBossT[bossIdx] <= 0) spawnBoss(bossIdx);
+    });
     mobaCamps.forEach(function (camp) {
       if (!camp.alive && camp.respawnT > 0) {
         camp.respawnT -= dt;
@@ -14312,9 +14409,8 @@
     /* fonte da base: cura e fôlego de quem volta pra casa */
     fighters.forEach(function (f) {
       if (f.dead || f.team < 0) return;
-      var nexus = MOBA_NEXUS[f.team];
-      if (dist2(f.x, f.z, nexus.x, nexus.z) <= MOBA_BASE_R) {
-        /* FONTE da base: a área antes do cristal cura firme */
+      if (inMobaFountain(f)) {
+        /* FONTE atrás do cristal: só o anel verde cura */
         if (f.hp < f.maxHp) {
           f.hp = Math.min(f.maxHp, f.hp + f.maxHp * 0.12 * dt);
           if (Math.random() < dt * 8) arenaFx.burst(f.x, 1.4, f.z, 0x4ade80, 2, 1.6, 0.6, 3);
@@ -14322,7 +14418,7 @@
         f.mana = Math.min(f.maxMana, f.mana + f.maxMana * 0.25 * dt);
         f.stamina = Math.min(f.maxStamina, f.stamina + f.maxStamina * 0.3 * dt);
       }
-      /* regeneração do buff do dragão */
+      /* regeneração do buff do guardião */
       if (mobaTeamBuffActive(f.team) && f.hp < f.maxHp) {
         f.hp = Math.min(f.maxHp, f.hp + f.maxHp * 0.012 * dt);
       }
@@ -14388,27 +14484,27 @@
             diff: rankedBotDiff(matchFloor, rb), scale: botScale }));
       }
     } else if (matchMode === "moba") {
-      /* CERCO ÀS TORRES: você no meio, aliados nas rotas de cima e
-         de baixo, 3 inimigos (um por rota). Sem draft: entra direto. */
+      /* VALE DAS DUAS CURVAS: você e um aliado na rota leste, um
+         aliado na oeste; inimigos divididos oeste/leste/oeste. */
       var allyDiffM = { name: "Aliado", dmg: 0.92, hpMult: 1, speed: 1, react: 0.3, aimErr: 0.08,
             abiChance: 0.75, block: 0.5, dodge: 0.4, cdMult: 1 };
       player = createFighter(CHARS[selectedIdx], true, 0,
         { team: 0, spawn: MOBA_SPAWNS[0][1] });
       player.mobaLane = 1;
       fighters.push(player);
-      [0, 2].forEach(function (lane, ai3) {
+      [0, 1].forEach(function (lane, ai3) {
         var ally = createFighter(pool[ai3], false, ai3 + 1,
           { team: 0, spawn: MOBA_SPAWNS[0][lane === 0 ? 0 : 2], diff: allyDiffM });
         ally.mobaLane = lane;
         fighters.push(ally);
       });
-      for (var e2 = 0; e2 < 3; e2++) {
+      [0, 1, 0].forEach(function (lane, e2) {
         var foe2 = createFighter(pool[2 + e2], false, e2 + 3,
           { team: 1, spawn: MOBA_SPAWNS[1][e2],
             diff: DIFFS[difficulty] });
-        foe2.mobaLane = e2;
+        foe2.mobaLane = lane;
         fighters.push(foe2);
-      }
+      });
       matchTime = 0;
       spawnMoba();
     } else {
@@ -14465,12 +14561,12 @@
     setScoreOpen(false);
     $("scoreTitle").textContent =
       matchMode === "duel" ? "1v1 — placar" :
-      matchMode === "moba" ? "Cerco às Torres — placar" :
+      matchMode === "moba" ? "Vale das Duas Curvas — placar" :
       matchMode === "ranked" ? "Andar " + matchFloor + " — classificação" : "3v3 — placar";
     $("scoreSub").textContent = matchMode === "ranked"
       ? "10 lutadores · respawn · só o TOP 3 sobe"
       : matchMode === "moba"
-      ? "Derrube as 2 torres de uma rota e destrua o núcleo · dragão a cada 1 min" : "";
+      ? "Derrube as 2 torres de uma rota e destrua o cristal principal · guardiões a cada 1 min" : "";
     $("scoreboard").classList.toggle("ranked", matchMode === "ranked");
     $("rankResult").hidden = true;
     camYaw = camYawTarget = 0; camDist = camDistTarget = 24.5;
@@ -14481,8 +14577,8 @@
       setCombatStatus(mapName + " · Andar " + matchFloor + ": termine no TOP 3! Drops verdes curam 25%", "gold", 3.4);
       toast("TOP 3 SOBEM!", "teal");
     } else if (matchMode === "moba") {
-      setCombatStatus("Vale do Cerco · Base azul no canto · você vai pela rota do meio (diagonal) · onda de soldados a cada 25s — derrube as torres e o núcleo!", "good", 4.2);
-      toast("CERCO ÀS TORRES!", "teal");
+      setCombatStatus("Vale das Duas Curvas · Base azul ao sul · você vai pela rota leste · ondas alternam oeste/leste a cada 25s — derrube as torres e o cristal principal!", "good", 4.2);
+      toast("VALE DAS DUAS CURVAS!", "teal");
     } else if (matchMode === "team") {
       setCombatStatus(mapName + " · Seu time é o azul · drops verdes fixos curam 25% da vida", "good", 3.4);
       toast("3V3!", "teal");
@@ -14659,7 +14755,7 @@
         html2 += '<div class="sTeam" style="color:' + TEAM_COLORS[t] +
           '"><span class="dot" style="background:' + TEAM_COLORS[t] + '"></span>' + TEAM_NAMES[t] +
           (matchMode === "moba"
-            ? ' · torres ' + (6 - mobaStats.towers[1 - t]) + "/6 · dragões " + mobaStats.dragons[t]
+            ? ' · torres ' + (4 - mobaStats.towers[1 - t]) + "/4 · guardiões " + mobaStats.bosses[t]
             : "") +
           '<span class="ts">' + teamKills[t] +
           (matchMode === "moba" ? " kills" : " / " + TEAM_KILLS_TO_WIN) + "</span></div>";
@@ -15184,8 +15280,8 @@
         if (o.team !== player.team) consider(o, 3.6, 26);
       });
       mobaUnits.forEach(function (o) {
-        if (o.team !== player.team) consider(o, o.kind === "dragon" ? 2.6 : 1.5,
-          o.kind === "dragon" ? 18 : 4);
+        if (o.team !== player.team) consider(o, o.isMobaBossKind(kind) ? 2.6 : 1.5,
+          o.isMobaBossKind(kind) ? 18 : 4);
       });
     }
     if (best) toggleLock(best);
@@ -15267,7 +15363,7 @@
     if (attacker && attacker.it) /* item da partida: físico x mágico */
       dmg *= magicDmg ? attacker.it.magic : attacker.it.phys;
     if (matchMode === "moba" && attacker && attacker.team >= 0) {
-      if (mobaTeamBuffActive(attacker.team)) dmg *= 1.18;  /* buff do dragão */
+      if (mobaBossBuffKind(attacker.team) === "bossNorth") dmg *= 1.18;  /* Brasa */
       if (attacker.buffDmgT > 0) dmg *= 1.2;               /* golem/fúria */
     }
     if (opts.crit) dmg *= 2;
@@ -16448,7 +16544,7 @@
       pointSeg(cx, cz, ax, az, bx, bz).d, pointSeg(dx, dz, ax, az, bx, bz).d);
   }
   function clampToArena(f) {
-    if (matchMode === "moba") { /* quadrado do Vale do Cerco */
+    if (matchMode === "moba") { /* quadrado do Vale das Duas Curvas */
       f.x = clamp(f.x, -MOBA_HALF + 0.9, MOBA_HALF - 0.9);
       f.z = clamp(f.z, -MOBA_HALF + 0.9, MOBA_HALF - 0.9);
     } else {
@@ -16845,7 +16941,7 @@
     if (f.slowT > 0) s *= 0.45;
     if (f.turboT > 0) s *= 1.5;
     if (f.buffSpdT > 0) s *= 1.16;              /* buff dos lobos */
-    if (matchMode === "moba" && mobaTeamBuffActive(f.team)) s *= 1.12; /* dragão */
+    if (matchMode === "moba" && mobaBossBuffKind(f.team) === "bossSouth") s *= 1.12; /* Maré */
     if (f.invisT > 0) s *= 1.12;
     if (f.it) s *= f.it.move; /* botas da loja */
     if (matchMode === "moba") s *= 1.16 * (1 + 0.008 * ((f.level || 1) - 1));
@@ -17015,15 +17111,6 @@
     });
     clampToArena(f);
     updateBushState(f);
-    if (matchMode === "moba") {
-      var inRiverNow = inMobaRiver(f.x, f.z);
-      if (inRiverNow && !f.inRiver && f.isPlayer)
-        setCombatStatus("🌊 No rio você anda mais lento — atravessa rápido ou usa a abertura do muro!", "", 1.8);
-      f.inRiver = inRiverNow;
-      if (inRiverNow && Math.sqrt(f.vx * f.vx + f.vz * f.vz) > 2 &&
-          Math.random() < dt * 14)
-        arenaFx.burst(f.x, 0.35, f.z, 0x7dd3fc, 2, 1.6, 0.4, 2.6);
-    }
     var spd = Math.sqrt(f.vx * f.vx + f.vz * f.vz);
     f.moveAmt = clamp(spd / 10, 0, 1.25);
     if (f.isPlayer && spd > 1.6 && f.atkT < 0) {
@@ -17402,24 +17489,24 @@
       draw = mWinner < 0;
       playerWon = mWinner === 0;
       var mScore = "torres <b>" + mobaStats.towers[0] + " × " + mobaStats.towers[1] +
-        "</b> · dragões <b>" + mobaStats.dragons[0] + " × " + mobaStats.dragons[1] +
+        "</b> · guardiões <b>" + mobaStats.bosses[0] + " × " + mobaStats.bosses[1] +
         "</b> · eliminações <b>" + teamKills[0] + " × " + teamKills[1] + "</b>";
       var surrendered = mobaResult && mobaResult.reason === "surrender";
       title.textContent = surrendered
         ? (playerWon ? "ELES SE RENDERAM!" : "SEU TIME SE RENDEU")
-        : playerWon ? "NÚCLEO DESTRUÍDO!" : "SEU NÚCLEO CAIU";
+        : playerWon ? "CRISTAL DESTRUÍDO!" : "SEU CRISTAL CAIU";
       $("endText").innerHTML = surrendered
         ? (playerWon
-            ? "O time inimigo votou e desistiu do cerco! Placar: " + mScore +
+            ? "O time inimigo votou e desistiu do Vale! Placar: " + mScore +
               ". Você fez <b>" + player.kills + " eliminações</b> de " + player.ch.name + "."
             : "Seu time votou e desistiu do cerco. Placar: " + mScore +
-              ". Você fez <b>" + player.kills + " eliminações</b>. Na próxima, defenda as torres e pegue o dragão antes de desistir.")
+              ". Você fez <b>" + player.kills + " eliminações</b>. Na próxima, defenda as torres e pegue um guardião antes de desistir.")
         : playerWon
-          ? "Seu time destruiu o núcleo inimigo! Placar do cerco: " + mScore +
+          ? "Seu time destruiu o cristal principal inimigo! Placar do Vale: " + mScore +
             ". Você fez <b>" + player.kills + " eliminações</b> de " + player.ch.name + "."
-          : "O time inimigo destruiu seu núcleo. Placar do cerco: " + mScore +
-            ". Você fez <b>" + player.kills + " eliminações</b>. Defenda as torres, pegue o dragão e avance junto com os soldados.";
-      $("btnRematch").textContent = "REVANCHE NO CERCO";
+          : "O time inimigo destruiu seu cristal principal. Placar do Vale: " + mScore +
+            ". Você fez <b>" + player.kills + " eliminações</b>. Defenda as torres, pegue um guardião e avance junto com os soldados.";
+      $("btnRematch").textContent = "REVANCHE NO VALE";
     } else if (matchMode === "team") {
       var winnerTeam = winner && winner.team >= 0 ? winner.team
         : teamKills[0] > teamKills[1] ? 0 : teamKills[1] > teamKills[0] ? 1 : -1;
