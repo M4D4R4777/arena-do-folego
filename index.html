@@ -1897,7 +1897,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.12.1 · retratos seleção</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.0 · ilha flutuante</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -9208,6 +9208,7 @@
     });
     var floorTex = new THREE.CanvasTexture(floorCanvas);
     if (THREE.sRGBEncoding) floorTex.encoding = THREE.sRGBEncoding;
+    var toneA = new THREE.Color(0xffffff), toneB = new THREE.Color(0xb9c6ee);
     var floor = new THREE.Mesh(new THREE.CircleGeometry(17, 64),
       new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.88 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
@@ -10909,6 +10910,25 @@
     { kind: "bossSouth", x: 0, z: 20, name: "Guardião da Maré",
       shortName: "Maré", color: 0x14b8a6, accent: 0x38bdf8 }
   ];
+  /* ILHA FLUTUANTE DO VALE (v3.13.0, pedido do Daniel): a borda
+     externa acompanha a estrada circular/oval, sem leitura
+     quadrada. Uma elipse só manda em piso, muro grosso de pedra,
+     face rochosa, colisão, câmera e minimapa. Os raios contêm
+     rotas, bases, fontes de cura, camps e pontos de vida sem
+     mover nenhum conteúdo interno. */
+  var MOBA_ISLAND = { rx: 58.5, rz: 62.5, wallRx: 57.2, wallRz: 61.2,
+    playRx: 55.2, playRz: 59.2, wallThick: 3.2, wallH: 2.25,
+    borderBlocks: 72, hangingRocks: 28 };
+  function mobaIslandQ(x, z, pad) {
+    var rx = MOBA_ISLAND.playRx - (pad || 0);
+    var rz = MOBA_ISLAND.playRz - (pad || 0);
+    return (x * x) / (rx * rx) + (z * z) / (rz * rz);
+  }
+  function clampMobaIslandPoint(pt, pad) {
+    var q = mobaIslandQ(pt.x, pt.z, pad || 0);
+    if (q > 1) { var sc = 1 / Math.sqrt(q); pt.x *= sc; pt.z *= sc; }
+    return pt;
+  }
   function isMobaBossKind(kind) {
     return kind === "bossNorth" || kind === "bossSouth";
   }
@@ -11021,7 +11041,7 @@
         [-22,12,-17,8,2.1,1],[22,-12,17,-8,2.1,1]],
       drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }    ,
     { name: "Vale das Duas Curvas", decor: "sky", square: true,
-      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, caverna central com túneis, acampamentos alternados na diagonal (lobo/golem de um lado, golem/lobo do outro), pontos verdes de recuperar vida nas rotas e na caverna e um guardião diferente em cada metade da caverna.",
+      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, caverna central com túneis, acampamentos alternados na diagonal (lobo/golem de um lado, golem/lobo do outro), pontos verdes de recuperar vida nas rotas e na caverna, um guardião diferente em cada metade da caverna e borda circular de pedra grossa sobre uma ilha flutuante rochosa.",
       skyBg: 0x14261f, fog: [0x1d3a2c, 130, 310], hemi: [0xffe0b3, 0x1e3328], sun: 0xffd9a0,
       floor: ["#2e4a3a", "#27402f", "#1a2c22"], lane: "rgba(214,199,160,.17)",
       laneEdge: "rgba(245,197,66,.5)", accentCss: "rgba(245,197,66,.9)",
@@ -11060,7 +11080,8 @@
       drops: MOBA_HEAL_SPOTS }
   ];
   /* Vale das Duas Curvas: coordenadas do tema já finais; MOBA_SCALE
-     só dimensiona plataforma/borda do mapa quadrado. */
+     é legado de dimensionamento e não define mais a borda externa,
+     que agora é a elipse MOBA_ISLAND. */
   var MOBA_SCALE = 1.75;
   var MOBA_GATES = []; /* aberturas dos muros (bots passam por elas) */
   /* MUROS DO CERCO (pedido do Daniel): nenhum muro atravessado nas
@@ -11353,8 +11374,8 @@
   function arenaFloorTexture(theme) {
     var c = document.createElement("canvas"); c.width = c.height = 1024;
     var g = c.getContext("2d");
-    var RX = theme.square ? 35.6 * MOBA_SCALE : ARENA_RX + 1.6;
-    var RZ = theme.square ? 35.6 * MOBA_SCALE : ARENA_RZ + 1.6;
+    var RX = theme.square ? MOBA_ISLAND.rx : ARENA_RX + 1.6;
+    var RZ = theme.square ? MOBA_ISLAND.rz : ARENA_RZ + 1.6;
     function X(wx) { return 512 + wx / RX * 512; }
     function Y(wz) { return 512 + wz / RZ * 512; }
     function SX(w) { return w / RX * 512; }
@@ -11690,97 +11711,113 @@
     sky.renderOrder = -1;
     mapGroup.add(sky);
 
-    var floor = theme.square
-      ? new THREE.Mesh(new THREE.PlaneGeometry(71.2 * MOBA_SCALE, 71.2 * MOBA_SCALE),
-          new THREE.MeshStandardMaterial({ map: arenaFloorTexture(theme), roughness: 0.92 }))
-      : new THREE.Mesh(new THREE.CircleGeometry(1, segN(72)),
+    var floor = new THREE.Mesh(new THREE.CircleGeometry(1, segN(80)),
           new THREE.MeshStandardMaterial({ map: arenaFloorTexture(theme), roughness: 0.92 }));
     floor.rotation.x = -Math.PI / 2;
-    if (!theme.square) floor.scale.set(ARENA_RX + 1.6, ARENA_RZ + 1.6, 1);
+    if (theme.square) floor.scale.set(MOBA_ISLAND.rx, MOBA_ISLAND.rz, 1);
+    else floor.scale.set(ARENA_RX + 1.6, ARENA_RZ + 1.6, 1);
     floor.receiveShadow = true;
     mapGroup.add(floor);
-    /* plataforma / ilha flutuante: oval nos mapas de arena,
-       QUADRADA no Vale das Duas Curvas (bases norte/sul) */
-    var base = theme.square
-      ? new THREE.Mesh(new THREE.BoxGeometry(72.4 * MOBA_SCALE, 7, 72.4 * MOBA_SCALE), mat(theme.base, 0.95))
-      : new THREE.Mesh(new THREE.CylinderGeometry(1, 0.82, 7, segN(56)), mat(theme.base, 0.95));
-    if (!theme.square) base.scale.set(ARENA_RX + 2.2, 1, ARENA_RZ + 2.2);
+    /* plataforma / ilha flutuante oval em todos os mapas. No Vale,
+       a face externa de pedra desce da borda circular e afunila
+       sob a arena; textura/material compartilhados, sem luz nova. */
+    var base = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, theme.square ? 0.88 : 0.82, 7, segN(64)),
+      theme.square ? stoneDarkMat : mat(theme.base, 0.95));
+    if (theme.square) base.scale.set(MOBA_ISLAND.rx + 1.4, 1, MOBA_ISLAND.rz + 1.4);
+    else base.scale.set(ARENA_RX + 2.2, 1, ARENA_RZ + 2.2);
     base.position.y = -3.55;
     mapGroup.add(base);
-    var under = theme.square
-      ? new THREE.Mesh(new THREE.ConeGeometry(1, 17, 4), mat(theme.under, 0.95))
-      : new THREE.Mesh(new THREE.ConeGeometry(1, 17, segN(44)), mat(theme.under, 0.95));
-    if (theme.square) { under.scale.set(47 * MOBA_SCALE, 1, 47 * MOBA_SCALE); under.rotation.y = Math.PI / 4; }
+    var under = new THREE.Mesh(
+      new THREE.ConeGeometry(1, theme.square ? 24 : 17, segN(56)),
+      theme.square ? stoneDarkMat : mat(theme.under, 0.95));
+    if (theme.square) under.scale.set(MOBA_ISLAND.rx - 5, 1, MOBA_ISLAND.rz - 5);
     else under.scale.set(ARENA_RX - 7, 1, ARENA_RZ - 5);
     under.rotation.x = Math.PI;
-    under.position.y = -15.5;
+    under.position.y = theme.square ? -18.8 : -15.5;
     mapGroup.add(under);
-
-    /* Muro da borda: 48 segmentos de pedra com acabamento, num
-       desenho só (instancing), alternando dois tons de azul. */
-    var borderGeo = new THREE.BoxGeometry(5.4, 1.5, 0.9);
-    var border = new THREE.InstancedMesh(borderGeo, wallMat, theme.square ? 96 : 48);
-    var toneA = new THREE.Color(0xffffff), toneB = new THREE.Color(0xb9c6ee);
     if (theme.square) {
-      /* muro reto nos 4 lados do quadrado */
-      var bi3 = 0;
-      for (var side = 0; side < 4; side++) {
-        for (var bs = 0; bs < 24; bs++) {
-          var tPos = (-33.8 + bs * (67.6 / 23)) * MOBA_SCALE;
-          var edgePos = 35.1 * MOBA_SCALE;
-          var bx = side === 0 ? tPos : side === 1 ? edgePos : side === 2 ? -tPos : -edgePos;
-          var bz = side === 0 ? -edgePos : side === 1 ? tPos : side === 2 ? edgePos : -tPos;
-          dummy.position.set(bx, 0.75, bz);
-          dummy.rotation.set(0, side % 2 ? Math.PI / 2 : 0, 0);
-          dummy.scale.set(1, 1, 1);
-          dummy.updateMatrix();
-          border.setMatrixAt(bi3, dummy.matrix);
-          if (border.setColorAt) border.setColorAt(bi3, bi3 % 2 ? toneB : toneA);
-          bi3++;
-        }
+      /* rochas penduradas sob a ilha: um InstancedMesh só, pedras
+         variadas reaproveitando geometria/material; qualidade
+         baixa/mobile usa menos instâncias do mesmo desenho. */
+      var rockCount = IS_MOBILE ? 18 : MOBA_ISLAND.hangingRocks;
+      var hangingRocks = new THREE.InstancedMesh(
+        new THREE.DodecahedronGeometry(1, 0), stoneDarkMat, rockCount);
+      for (var hri = 0; hri < rockCount; hri++) {
+        var hra = hri / rockCount * Math.PI * 2 + (hri % 5) * 0.11;
+        var hrf = 0.42 + (hri % 6) * 0.09;
+        dummy.position.set(Math.cos(hra) * MOBA_ISLAND.rx * hrf,
+          -9 - (hri % 7) * 2.1 - hrf * 4,
+          Math.sin(hra) * MOBA_ISLAND.rz * hrf);
+        dummy.rotation.set(hri * 0.37, hra, hri * 0.19);
+        dummy.scale.set(2.2 + (hri % 4) * 0.9, 3.4 + (hri % 5) * 1.15,
+          2.0 + (hri % 3) * 0.8);
+        dummy.updateMatrix();
+        hangingRocks.setMatrixAt(hri, dummy.matrix);
+        if (hangingRocks.setColorAt)
+          hangingRocks.setColorAt(hri, hri % 3 ? toneB : toneA);
       }
-    } else for (var i = 0; i < 48; i++) {
-      var a = i / 48 * Math.PI * 2;
-      dummy.position.set(Math.cos(a) * (ARENA_RX + 1.1), 0.75,
-        Math.sin(a) * (ARENA_RZ + 1.1));
+      mapGroup.add(hangingRocks);
+    }
+
+    /* Muro da borda: instancing num desenho só. No Vale são 72
+       blocos grossos de pedra (3,2m de profundidade) seguindo a
+       elipse da estrada circular, com altura/comprimento variados
+       e tampa de pedra legível; nas arenas, o anel fino de sempre. */
+    var borderCount = theme.square ? MOBA_ISLAND.borderBlocks : 48;
+    var borderGeo = theme.square
+      ? new THREE.BoxGeometry(5.6, MOBA_ISLAND.wallH, MOBA_ISLAND.wallThick)
+      : new THREE.BoxGeometry(5.4, 1.5, 0.9);
+    var border = new THREE.InstancedMesh(borderGeo, wallMat, borderCount);
+    var borderCaps = theme.square ? new THREE.InstancedMesh(
+      new THREE.BoxGeometry(5.9, 0.38, MOBA_ISLAND.wallThick + 0.55),
+      stoneMat, borderCount) : null;
+    for (var bi3 = 0; bi3 < borderCount; bi3++) {
+      var ba3 = bi3 / borderCount * Math.PI * 2;
+      var brx = theme.square ? MOBA_ISLAND.wallRx : ARENA_RX + 1.1;
+      var brz = theme.square ? MOBA_ISLAND.wallRz : ARENA_RZ + 1.1;
+      var radialOff = theme.square ? ((bi3 % 5) - 2) * 0.09 : 0;
+      var bx = Math.cos(ba3) * (brx + radialOff);
+      var bz = Math.sin(ba3) * (brz + radialOff);
+      var bhScale = theme.square ? 0.9 + (bi3 % 4) * 0.09 : 1;
+      var blScale = theme.square ? 0.94 + (bi3 % 3) * 0.06 : 1;
+      dummy.position.set(bx, (theme.square ? MOBA_ISLAND.wallH : 1.5) * bhScale / 2, bz);
       dummy.rotation.set(0,
-        Math.atan2(Math.cos(a) * ARENA_RZ, -Math.sin(a) * ARENA_RX) + Math.PI / 2, 0);
-      dummy.scale.set(1, 1, 1);
+        Math.atan2(Math.cos(ba3) * brz, -Math.sin(ba3) * brx) + Math.PI / 2, 0);
+      dummy.scale.set(blScale, bhScale, 1);
       dummy.updateMatrix();
-      border.setMatrixAt(i, dummy.matrix);
-      if (border.setColorAt) border.setColorAt(i, i % 2 ? toneB : toneA);
+      border.setMatrixAt(bi3, dummy.matrix);
+      if (border.setColorAt) border.setColorAt(bi3, bi3 % 2 ? toneB : toneA);
+      if (borderCaps) {
+        dummy.position.y = MOBA_ISLAND.wallH * bhScale + 0.17;
+        dummy.scale.set(blScale, 1, 1);
+        dummy.updateMatrix();
+        borderCaps.setMatrixAt(bi3, dummy.matrix);
+        if (borderCaps.setColorAt)
+          borderCaps.setColorAt(bi3, bi3 % 3 ? toneA : toneB);
+      }
     }
     border.receiveShadow = true;
     mapGroup.add(border);
-    /* filete dourado contínuo no topo do muro + brilho turquesa no piso */
-    if (theme.square) {
-      /* filete dourado e brilho retos, acompanhando o quadrado */
-      [[0,-35.1 * MOBA_SCALE,71.2 * MOBA_SCALE,0.55],[0,35.1 * MOBA_SCALE,71.2 * MOBA_SCALE,0.55],[-35.1 * MOBA_SCALE,0,0.55,71.2 * MOBA_SCALE],[35.1 * MOBA_SCALE,0,0.55,71.2 * MOBA_SCALE]]
-        .forEach(function (r) {
-          var trimBar = new THREE.Mesh(new THREE.BoxGeometry(r[2], 0.14, r[3]),
-            new THREE.MeshBasicMaterial({ color: theme.trim, transparent: true, opacity: 0.9 }));
-          trimBar.position.set(r[0], 1.56, r[1]);
-          mapGroup.add(trimBar);
-          var glowBar = new THREE.Mesh(new THREE.BoxGeometry(
-              r[2] > 1 ? r[2] - 1.6 : 0.4, 0.06, r[3] > 1 ? r[3] - 1.6 : 0.4),
-            new THREE.MeshBasicMaterial({ color: theme.edgeGlow, transparent: true, opacity: 0.85 }));
-          glowBar.position.set(r[0] > 0 ? r[0] - 0.8 : r[0] < 0 ? r[0] + 0.8 : 0, 0.05,
-            r[1] > 0 ? r[1] - 0.8 : r[1] < 0 ? r[1] + 0.8 : 0);
-          mapGroup.add(glowBar);
-        });
-    } else {
-      var topTrim = new THREE.Mesh(new THREE.RingGeometry(0.982, 1.018, segN(96)),
-        new THREE.MeshBasicMaterial({ color: theme.trim, transparent: true,
-          opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
-      topTrim.rotation.x = -Math.PI / 2; topTrim.position.y = 1.52;
-      topTrim.scale.set(ARENA_RX + 1.1, ARENA_RZ + 1.1, 1);
-      mapGroup.add(topTrim);
-      var edgeGlow = new THREE.Mesh(new THREE.RingGeometry(0.985, 1.0, segN(96)),
-        new THREE.MeshBasicMaterial({ color: theme.edgeGlow, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
-      edgeGlow.rotation.x = -Math.PI / 2; edgeGlow.position.y = 0.05;
-      edgeGlow.scale.set(ARENA_RX + 0.9, ARENA_RZ + 0.9, 1);
-      mapGroup.add(edgeGlow);
-    }
+    if (borderCaps) { borderCaps.receiveShadow = true; mapGroup.add(borderCaps); }
+    /* filete dourado contínuo no topo do muro + brilho turquesa no
+       piso, sempre em anel oval acompanhando a borda */
+    var trimRx = theme.square ? MOBA_ISLAND.wallRx : ARENA_RX + 1.1;
+    var trimRz = theme.square ? MOBA_ISLAND.wallRz : ARENA_RZ + 1.1;
+    var topTrim = new THREE.Mesh(new THREE.RingGeometry(0.986, 1.014, segN(96)),
+      new THREE.MeshBasicMaterial({ color: theme.trim, transparent: true,
+        opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    topTrim.rotation.x = -Math.PI / 2;
+    topTrim.position.y = theme.square ? MOBA_ISLAND.wallH + 0.4 : 1.52;
+    topTrim.scale.set(trimRx, trimRz, 1);
+    mapGroup.add(topTrim);
+    var edgeGlow = new THREE.Mesh(new THREE.RingGeometry(0.982, 1.0, segN(96)),
+      new THREE.MeshBasicMaterial({ color: theme.edgeGlow, transparent: true,
+        opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+    edgeGlow.rotation.x = -Math.PI / 2; edgeGlow.position.y = 0.05;
+    edgeGlow.scale.set(theme.square ? MOBA_ISLAND.playRx + 0.7 : ARENA_RX + 0.9,
+      theme.square ? MOBA_ISLAND.playRz + 0.7 : ARENA_RZ + 0.9, 1);
+    mapGroup.add(edgeGlow);
 
     /* Tochas da borda: pilares e taças instanciados, chama viva */
     var torchPillars = new THREE.InstancedMesh(
@@ -11791,13 +11828,9 @@
       new THREE.TorusGeometry(0.52, 0.07, 7, segN(18)), goldMat, 8);
     for (var ti = 0; ti < 8; ti++) {
       var ta = ti / 8 * Math.PI * 2;
-      var px = Math.cos(ta) * (ARENA_RX + 1.1), pz = Math.sin(ta) * (ARENA_RZ + 1.1);
-      if (theme.square) {
-        var sqE = 35.1 * MOBA_SCALE;
-        var sqT = [[-sqE,-sqE],[0,-sqE],[sqE,-sqE],[sqE,0],
-                   [sqE,sqE],[0,sqE],[-sqE,sqE],[-sqE,0]][ti];
-        px = sqT[0]; pz = sqT[1];
-      }
+      var torchA = theme.square ? ta + Math.PI / 8 : ta;
+      var px = Math.cos(torchA) * (theme.square ? MOBA_ISLAND.wallRx : ARENA_RX + 1.1);
+      var pz = Math.sin(torchA) * (theme.square ? MOBA_ISLAND.wallRz : ARENA_RZ + 1.1);
       dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
       dummy.position.set(px, 2.3, pz); dummy.updateMatrix();
       torchPillars.setMatrixAt(ti, dummy.matrix);
@@ -12077,7 +12110,12 @@
       for (var cli = 0; cli < 26; cli++) {
         var cla = cli / 26 * Math.PI * 2 + (cli % 3) * 0.14;
         var clr = 50 + (cli % 5) * 7;
-        dummy.position.set(Math.cos(cla) * clr, -11.5 + (cli % 4) * 2.2,
+        if (theme.square) {
+          /* nuvens sob a ilha do Vale, acompanhando a elipse */
+          dummy.position.set(Math.cos(cla) * (MOBA_ISLAND.rx + 7 + (cli % 5) * 4),
+            -14 + (cli % 4) * 2.4,
+            Math.sin(cla) * (MOBA_ISLAND.rz + 7 + (cli % 5) * 4));
+        } else dummy.position.set(Math.cos(cla) * clr, -11.5 + (cli % 4) * 2.2,
           Math.sin(cla) * clr * 0.82);
         dummy.rotation.set(0, cla, 0);
         dummy.scale.set(6 + (cli % 4) * 2.2, 1.15 + (cli % 3) * 0.35,
@@ -12247,7 +12285,9 @@
       var fa = fi / 12 * Math.PI * 2 + 0.26;
       var fc = new THREE.Mesh(new THREE.OctahedronGeometry(0.65 + (fi % 3) * 0.32),
         floatMats[fi % 3]);
-      fc.position.set(Math.cos(fa) * (ARENA_RX + 9.5), 5.5 + (fi % 4) * 2.1, Math.sin(fa) * (ARENA_RZ + 9.5));
+      fc.position.set(Math.cos(fa) * (theme.square ? MOBA_ISLAND.rx + 10 : ARENA_RX + 9.5),
+        5.5 + (fi % 4) * 2.1,
+        Math.sin(fa) * (theme.square ? MOBA_ISLAND.rz + 10 : ARENA_RZ + 9.5));
       fc.name = "arenaCrystal";
       mapGroup.add(fc);
     }
@@ -12257,12 +12297,8 @@
     var poles = new THREE.InstancedMesh(poleGeo, stoneDarkMat, 8);
     for (var bi = 0; bi < 8; bi++) {
       var ba = bi / 8 * Math.PI * 2 + Math.PI / 8;
-      var bx2 = Math.cos(ba) * (ARENA_RX + 1.1), bz2 = Math.sin(ba) * (ARENA_RZ + 1.1);
-      if (theme.square) {
-        var sqF = [[-17.5,-35.1],[17.5,-35.1],[35.1,-17.5],[35.1,17.5],
-                   [17.5,35.1],[-17.5,35.1],[-35.1,17.5],[-35.1,-17.5]][bi];
-        bx2 = sqF[0] * MOBA_SCALE; bz2 = sqF[1] * MOBA_SCALE;
-      }
+      var bx2 = Math.cos(ba) * (theme.square ? MOBA_ISLAND.wallRx : ARENA_RX + 1.1);
+      var bz2 = Math.sin(ba) * (theme.square ? MOBA_ISLAND.wallRz : ARENA_RZ + 1.1);
       dummy.position.set(bx2, 3.1, bz2);
       dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
@@ -12280,7 +12316,8 @@
     var rocks = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), mat(theme.rock, 0.95), 9);
     var tops = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1.2, 9), mat(theme.rockTop, 0.95), 9);
     for (var isl = 0; isl < 9; isl++) {
-      var ia = isl / 9 * Math.PI * 2 + 0.4, id = rand(62, 96);
+      var ia = isl / 9 * Math.PI * 2 + 0.4,
+        id = theme.square ? rand(88, 122) : rand(62, 96);
       var ix = Math.cos(ia) * id, iz = Math.sin(ia) * id, iy = rand(-16, 8);
       var rw = rand(4, 8), rh2 = rand(7, 13);
       dummy.position.set(ix, iy, iz);
@@ -12551,7 +12588,7 @@
      defesa, esquiva e builds valem contra torre e guardião. */
   /* Cerco SEM teto de tempo: relógio em contagem crescente e a
      partida só acaba derrubando o núcleo ou por rendição votada */
-  var MOBA_HALF = 34 * MOBA_SCALE;     /* meio-lado do quadrado (mapa maior) */
+  var MOBA_HALF = MOBA_ISLAND.rz;      /* legado: maior raio da ilha oval */
   var MOBA_WAVE_EVERY = 25;            /* onda padrão: a cada 25s, sempre */
   var MOBA_LANE_NAMES = ["rota oeste", "rota leste"];
   var MOBA_PATHS = MOBA_ROUTE_POINTS;
@@ -14023,8 +14060,7 @@
         u.z = near3.z + dz3 / dd3 * min3;
       }
     }
-    u.x = clamp(u.x, -MOBA_HALF + 0.9, MOBA_HALF - 0.9);
-    u.z = clamp(u.z, -MOBA_HALF + 0.9, MOBA_HALF - 0.9);
+    clampMobaIslandPoint(u, 0.9); /* borda oval: tropa não atravessa nem cai */
     /* ataque */
     if (t && u.atkCd <= 0 && d <= wantDist + 0.45) {
       u.atkCd = u.rate * rand(0.92, 1.1);
@@ -14625,14 +14661,21 @@
     if (!cv || cv.hidden) return;
     var g = cv.getContext("2d");
     var W = cv.width, H = cv.height;
-    function mx(x) { return (x / (MOBA_HALF + 2) * 0.5 + 0.5) * W; }
-    function mz(z) { return (z / (MOBA_HALF + 2) * 0.5 + 0.5) * H; }
+    function mx(x) { return (x / (MOBA_ISLAND.rx + 2) * 0.5 + 0.5) * W; }
+    function mz(z) { return (z / (MOBA_ISLAND.rz + 2) * 0.5 + 0.5) * H; }
     g.clearRect(0, 0, W, H);
     g.fillStyle = "rgba(16,36,26,.92)";
     g.beginPath();
     if (g.roundRect) g.roundRect(0, 0, W, H, 12); else g.rect(0, 0, W, H);
     g.fill();
     g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1.5; g.stroke();
+    /* ilha oval + muro circular grosso no minimapa */
+    g.fillStyle = "rgba(38,74,52,.96)";
+    g.beginPath();
+    g.ellipse(mx(0), mz(0), mx(MOBA_ISLAND.rx) - mx(0),
+      mz(MOBA_ISLAND.rz) - mz(0), 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "rgba(214,199,160,.95)"; g.lineWidth = 3; g.stroke();
     /* caverna central + somente as duas rotas em C */
     g.fillStyle = "rgba(74,61,53,.95)";
     g.beginPath();
@@ -16888,8 +16931,8 @@
       arenaScene.add(mesh);
       var gx = th.x, gz = th.z;
       if (matchMode === "moba") {
-        gx = clamp(gx, -MOBA_HALF + 1, MOBA_HALF - 1);
-        gz = clamp(gz, -MOBA_HALF + 1, MOBA_HALF - 1);
+        var gpt = clampMobaIslandPoint({ x: gx, z: gz }, 1);
+        gx = gpt.x; gz = gpt.z;
       } else {
         var gq = Math.pow(gx / (ARENA_RX - 1), 2) + Math.pow(gz / (ARENA_RZ - 1), 2);
         if (gq > 1) { var gsc = 1 / Math.sqrt(gq); gx *= gsc; gz *= gsc; }
@@ -17371,12 +17414,14 @@
       case "theo": /* Salto mortal com dano na queda */
         f.leapT = 0.62;
         f.leapFrom = { x: f.x, z: f.z };
-        var lx = clamp(f.x + Math.sin(f.angle) * 10, -ARENA_RX + 1.5, ARENA_RX - 1.5);
-        var lz = clamp(f.z + Math.cos(f.angle) * 10, -ARENA_RZ + 1.5, ARENA_RZ - 1.5);
+        var lx = f.x + Math.sin(f.angle) * 10;
+        var lz = f.z + Math.cos(f.angle) * 10;
         if (matchMode === "moba") {
-          lx = clamp(lx, -MOBA_HALF + 1.5, MOBA_HALF - 1.5);
-          lz = clamp(lz, -MOBA_HALF + 1.5, MOBA_HALF - 1.5);
+          var lpt = clampMobaIslandPoint({ x: lx, z: lz }, 1.5);
+          lx = lpt.x; lz = lpt.z;
         } else {
+          lx = clamp(lx, -ARENA_RX + 1.5, ARENA_RX - 1.5);
+          lz = clamp(lz, -ARENA_RZ + 1.5, ARENA_RZ - 1.5);
           var lq = Math.pow(lx / (ARENA_RX - 1.5), 2) + Math.pow(lz / (ARENA_RZ - 1.5), 2);
           if (lq > 1) { var lsc = 1 / Math.sqrt(lq); lx *= lsc; lz *= lsc; }
         }
@@ -17612,9 +17657,8 @@
       pointSeg(cx, cz, ax, az, bx, bz).d, pointSeg(dx, dz, ax, az, bx, bz).d);
   }
   function clampToArena(f) {
-    if (matchMode === "moba") { /* quadrado do Vale das Duas Curvas */
-      f.x = clamp(f.x, -MOBA_HALF + 0.9, MOBA_HALF - 0.9);
-      f.z = clamp(f.z, -MOBA_HALF + 0.9, MOBA_HALF - 0.9);
+    if (matchMode === "moba") { /* elipse da ilha do Vale */
+      clampMobaIslandPoint(f, 0.9);
     } else {
       var q = Math.pow(f.x / (ARENA_RX - 0.9), 2) + Math.pow(f.z / (ARENA_RZ - 0.9), 2);
       if (q > 1) { var sc = 1 / Math.sqrt(q); f.x *= sc; f.z *= sc; }
