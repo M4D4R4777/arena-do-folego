@@ -1896,8 +1896,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuPatent"></div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.8.2 · Berserk padrão</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.9.0 · seleção leve</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -1925,12 +1924,9 @@
       <!-- Passo 1: modo -->
       <section id="screenMode" class="screenSection" hidden aria-label="Escolha o modo">
         <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Escolha o modo</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
-        <div class="modeHead"><span id="patentChip">Patente Bronze · 0 pts</span></div>
         <div id="modeSeg" role="group" aria-label="Escolha o modo">
           <button type="button" data-mode="duel"><strong>1v1</strong><small>Você x 1 bot · primeiro a 5</small></button>
-          <button type="button" data-mode="duelOnline"><strong>1v1 Online</strong><small>Você x outra pessoa · primeiro a 5</small></button>
           <button type="button" data-mode="team"><strong>3v3</strong><small>Escolha em turnos · sem repetir</small></button>
-          <button type="button" data-mode="ranked"><strong>Ranqueada</strong><small>10 lutadores · top 3 sobem</small></button>
           <button type="button" data-mode="moba" class="sel"><strong>Cerco às Torres</strong><small>3v3 · torres, soldados e dragão</small></button>
         </div>
         <p id="modeDesc"></p>
@@ -1941,25 +1937,6 @@
           <button type="button" data-map="2"><strong>Templo das Cerejeiras</strong><small>Rotas abertas e pontes</small></button>
         </div>
         <p id="mapDesc"></p>
-        <div id="rankedCard">
-          <div>
-            <div class="rankTop">
-              <div id="patentBadge" aria-hidden="true">B</div>
-              <div>
-                <div id="patentName">Bronze</div>
-                <div id="patentPoints">0 pontos</div>
-              </div>
-            </div>
-            <div class="rankProgress" aria-hidden="true"><i id="rankProgressFill"></i></div>
-            <div id="floorInfo"></div>
-            <div id="rankStats"></div>
-            <button id="btnResetRank" type="button">Zerar patente e torre</button>
-          </div>
-          <div>
-            <div class="towerTitle">Torre do Fôlego — suba os andares</div>
-            <div id="towerFloors"></div>
-          </div>
-        </div>
         <div id="diffRow">
           <span id="diffLabel">IA</span>
           <div id="diffSeg">
@@ -1968,8 +1945,6 @@
             <button data-diff="2">Difícil</button>
           </div>
         </div>
-        <button class="socialBtn" id="btnOnlineQueue" type="button">JOGAR ONLINE · SALA DE ESPERA</button>
-        <p class="screenHint" style="margin-top:9px">Mostra o servidor, quantas pessoas estão online e os segundos até os <b>bots completarem</b> os times.</p>
       </section>
 
       <!-- Passo 2: personagem -->
@@ -2106,7 +2081,6 @@
                 placeholder="Código" aria-label="Código do grupo">
               <button class="miniBtn soft" id="btnJoinGroup" type="button">Entrar</button>
             </div>
-            <button class="socialBtn" id="btnGroupQueue" type="button">JOGAR ONLINE · SALA DE ESPERA</button>
           </div>
           <button class="socialBtn google" id="btnLinkGoogle" type="button" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.5 12c0-.72.14-1.43.35-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.77.43 3.45 1.18 4.93l2.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 12 0 11 11 0 0 0 2.18 6.07l3.66 2.84C6.71 7.31 8.25 6.38 9.99 6.38z"/></svg>
@@ -3208,7 +3182,7 @@
       if (d.equipped && typeof d.equipped === "object") base.equipped = d.equipped;
       base.selected = clamp(Math.round(d.selected) || 0, 0, CHARS.length - 1);
       /* Todos x Todos foi excluído: quem tinha ele salvo cai no Cerco */
-      if (["team","ranked","duel","moba"].indexOf(d.mode) >= 0) base.mode = d.mode;
+      if (["team","duel","moba"].indexOf(d.mode) >= 0) base.mode = d.mode; /* Online/Ranqueada removidos: salvo antigo cai no Cerco */
       base.diff = clamp(Math.round(d.diff == null ? 1 : d.diff), 0, 2);
       base.map = clamp(Math.round(d.map == null ? 0 : d.map), 0, 2);
       base.builds = sanitizeBuilds(d.builds);
@@ -8365,12 +8339,15 @@
   }
   var THUMB_PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   var thumbQueue = [], thumbBusy = false;
-  function fillThumbs(container) {
+  function fillThumbs(container, selectedOnly) {
     if (!container) return;
     Array.prototype.forEach.call(container.querySelectorAll("img[data-thumb]"), function (img) {
       var parts = img.getAttribute("data-thumb").split("|");
       var key = parts[0] + "|" + parts[1];
       if (thumbCache[key]) { img.src = thumbCache[key]; return; }
+      /* seleção leve: não cria/renderiza miniatura 3D de quem não
+         está selecionado; card fica com nome/ícone até ser escolhido */
+      if (selectedOnly && +parts[0] !== selectedIdx) return;
       var jaNaFila = thumbQueue.some(function (j) {
         return j.charIdx === +parts[0] && j.skinIdx === +parts[1];
       });
@@ -8583,64 +8560,64 @@
     if (o.name === "lobbyFlame") lobbyFlames.push(o);
   });
   freezeStatic(lobbyGroup, ["lobbyCrystal", "lobbyFlame"]);
-  var lobbyModels = CHARS.map(function (ch, i) {
-    var sk = equippedSkinIdx(ch.id);
-    var model = buildCharacter(ch, sk);
-    lobbyGroup.add(model.root);
-    return { ch: ch, model: model, idx: i, abiT: -1, skinIdx: sk, home: new THREE.Vector3(), target: new THREE.Vector3(), targetScale: 1 };
-  });
+  /* SELEÇÃO LEVE (v3.9.0): a vitrine constrói, anima e renderiza
+     SOMENTE o lutador selecionado. Antes os 20 modelos nasciam
+     juntos e, na tela de escolha, 19 ficavam animando no arco
+     atrás do destaque — era isso que travava o celular. Agora
+     trocar a seleção descarta o boneco anterior e constrói só o
+     novo; os demais existem apenas como card (nome/ícone/miniatura
+     estática já em cache). */
+  var selectedIdx = profile.selected, difficulty = profile.diff;
+  var lobbyModels = []; /* esparso: só lobbyModels[selectedIdx] existe */
   var menuScreen = "menu"; /* menu | mode | char | draft | vault | shop */
   var previewSkinIdx = 0;
-  function setLobbySkin(idx, skinIdx) {
-    var lm = lobbyModels[idx];
-    if (lm.skinIdx === skinIdx) return;
-    var old = lm.model;
-    var model = buildCharacter(lm.ch, skinIdx);
-    model.root.position.copy(old.root.position);
-    model.root.scale.copy(old.root.scale);
-    model.root.rotation.copy(old.root.rotation);
-    lobbyGroup.remove(old.root);
+  function ensureLobbyModel(idx, skinIdx) {
+    var ch = CHARS[idx];
+    if (skinIdx == null) skinIdx = equippedSkinIdx(ch.id);
+    var cur = lobbyModels[idx];
+    if (cur && cur.skinIdx === skinIdx) return cur;
+    /* descarta qualquer outro boneco da vitrine antes de criar o novo */
+    lobbyModels.forEach(function (lm, i) {
+      if (!lm) return;
+      lobbyGroup.remove(lm.model.root);
+      disposeModel(lm.model);
+      delete lobbyModels[i];
+    });
+    var model = buildCharacter(ch, skinIdx);
+    model.root.position.set(0, 0.69, 1.4);
     lobbyGroup.add(model.root);
-    lm.model = model; lm.skinIdx = skinIdx; lm.shadowOn = null;
+    var lm = { ch: ch, model: model, idx: idx, abiT: -1, skinIdx: skinIdx,
+      target: new THREE.Vector3(0, 0.69, 1.4), targetScale: 1, shadowOn: null };
+    lobbyModels[idx] = lm;
+    return lm;
+  }
+  function setLobbySkin(idx, skinIdx) {
+    /* skin de quem não está selecionado não constrói boneco nenhum:
+       ela só aparece quando aquele lutador for o escolhido */
+    if (idx !== selectedIdx) return;
+    ensureLobbyModel(idx, skinIdx);
     refreshLobbyTargets();
   }
-  function lobbyHome(i) {
-    /* arco de 12 atrás + destaque no centro */
-    var others = CHARS.length - 1;
-    var slot = i < selectedIdx ? i : i - 1;
-    var t = others <= 1 ? 0.5 : slot / (others - 1);
-    var ang = lerp(-1.32, 1.32, t);
-    return new THREE.Vector3(Math.sin(ang) * 10.6, 0, -Math.cos(ang) * 7.2 - 1.8);
-  }
-  var selectedIdx = profile.selected, difficulty = profile.diff;
   function refreshLobbyTargets() {
     var wide = isWideLobby();
     var phoneLand = isLandscapePhone();
-    var solo = menuScreen !== "char"; /* menu/modo/cofre/loja: só o destaque */
-    lobbyModels.forEach(function (lm, i) {
-      var wantShadow = i === selectedIdx;
-      if (lm.shadowOn !== wantShadow) {
-        lm.shadowOn = wantShadow;
-        lm.model.root.traverse(function (o) { if (o.isMesh) o.castShadow = wantShadow && o.userData.canCast !== false; });
-      }
-      if (i === selectedIdx) {
-        lm.model.root.visible = true;
-        lm.target.set(0, 0.69, 1.4); /* pés no topo do pódio */
-        lm.targetScale = menuScreen === "menu"
-          ? (phoneLand ? 1.28 : wide ? 1.42 : 1.05)
-          : (menuScreen === "vault" || menuScreen === "shop")
-            ? (phoneLand ? 1.22 : wide ? 1.34 : 1.02)
-            : (phoneLand ? 1.04 : wide ? 1.26 : 0.98);
-        setModelOpacity(lm.model, 1);
-      } else if (solo) {
-        lm.model.root.visible = false;
-      } else {
-        lm.model.root.visible = true;
-        lm.target.copy(lobbyHome(i));
-        lm.targetScale = phoneLand ? 0.62 : wide ? 0.76 : 0.68;
-        setModelOpacity(lm.model, 0.8);
-      }
-    });
+    var lm = ensureLobbyModel(selectedIdx,
+      (menuScreen === "vault" || menuScreen === "shop")
+        ? previewSkinIdx : equippedSkinIdx(CHARS[selectedIdx].id));
+    if (lm.shadowOn !== true) {
+      lm.shadowOn = true;
+      lm.model.root.traverse(function (o) {
+        if (o.isMesh) o.castShadow = o.userData.canCast !== false;
+      });
+    }
+    lm.model.root.visible = true;
+    lm.target.set(0, 0.69, 1.4); /* pés no topo do pódio */
+    lm.targetScale = menuScreen === "menu"
+      ? (phoneLand ? 1.28 : wide ? 1.42 : 1.05)
+      : (menuScreen === "vault" || menuScreen === "shop")
+        ? (phoneLand ? 1.22 : wide ? 1.34 : 1.02)
+        : (phoneLand ? 1.04 : wide ? 1.26 : 0.98);
+    setModelOpacity(lm.model, 1);
   }
   function layoutLobby() {
     if (!lobbyGroup) return;
@@ -8703,7 +8680,7 @@
       btn.addEventListener("click", function () { selectChar(i, true); });
       charGrid.appendChild(btn);
     });
-    fillThumbs(charGrid);
+    fillThumbs(charGrid, true);
   }
   renderCharGrid();
   /* barra de desbloqueio do lutador selecionado (provar pode,
@@ -9191,17 +9168,13 @@
   });
   /* ---------- UI dos modos, torre e patente ---------- */
   function refreshModeUI() {
+    /* Online e Ranqueada saíram (v3.9.0): modo salvo antigo cai no Cerco */
+    if (["duel", "team", "moba"].indexOf(gameMode) < 0) gameMode = "moba";
     Array.prototype.forEach.call($("modeSeg").children, function (btn) {
       btn.classList.toggle("sel", btn.getAttribute("data-mode") === gameMode);
     });
-    var floor = rankedProgress.floor;
-    var info = rankForPoints(rankedProgress.points);
-    var fd = floorDiff(floor);
     var desc = "";
-    if (gameMode === "duelOnline") {
-      desc = "<b>1v1 Online sincronizado</b>: você contra <b>outra pessoa</b>, na mesma luta, cada um no seu aparelho. Primeiro a <b>5 eliminações</b> ou quem estiver na frente em <b>3 minutos</b>. O <b>servidor</b> decide posição, dano e ouro — ninguém trapaceia. Se o rival cair, a luta <b>pausa 30s</b> esperando ele voltar. Mapa fixo: <b>Arena do Fôlego</b>. Vale ouro na conta, então é <b>só com login Google</b>. Suas <b>3 builds</b> e skin equipada valem aqui. Dá pra entrar pela fila ou <b>desafiar um amigo online</b> na tela de Amigos.";
-      $("btnPlay").textContent = "PROCURAR OPONENTE ONLINE";
-    } else if (gameMode === "duel") {
+    if (gameMode === "duel") {
       desc = "<b>Duelo 1v1</b>: só você e um bot, frente a frente, sem ninguém pra te salvar. Primeiro a <b>" + DUEL_KILLS_TO_WIN + " eliminações</b> vence — leitura de defesa, esquiva e fôlego decide. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO DUELO 1V1";
     } else if (gameMode === "team") {
@@ -9210,9 +9183,6 @@
     } else if (gameMode === "moba") {
       desc = "<b>Cerco às Torres 3v3</b> no Vale do Cerco: mapa <b>quadrado</b>, sua base num canto e a inimiga no oposto. <b>Rota de cima e de baixo</b> contornam as bordas, o <b>meio</b> corta a diagonal e o <b>rio</b> cruza a selva. Soldados intercalados marcham pela estrada <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma rota pra expor o <b>núcleo</b>. Estradas largas de areia com <b>muros grossos de pedra nas laterais</b> (ombro baixo pra estrada, crista alta pra selva) e aberturas pra selva, base com muro de pedra na frente e portões nas saídas das rotas, rio só dentro da selva (<b>quem anda na água fica lento</b>) e matos dentro da selva pra emboscada. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b>: farmando onda, monstro, torre e dragão você sobe devagar — nível + itens da loja dão a força pra derrubar tropas, torres e, em trio, o dragão. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. <b>Lobos e golem</b> da selva dão buff, mas têm território: saiu da região deles, eles voltam e se regeneram. O <b>dragão</b> do fosso do rio nasce aos 55s e <b>volta a cada 1 minuto</b>. Matando soldado, monstro, torre e dragão você ganha <b>ouro da partida</b> — toque no ouro junto do minimapa e compre itens (dano, magia, vampirismo, corta-cura, velocidade) na <b>mini-loja</b>. Os <b>bots jogam com estratégia</b>: avançam com a onda, focam a torre quando os soldados tankam, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam o dragão — a partida progride mesmo sem você. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>núcleo</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO CERCO 3V3";
-    } else {
-      desc = "<b>10 lutadores</b> por 3 minutos no andar " + floor + ". Só o <b>top 3 sobe</b> de andar.";
-      $("btnPlay").textContent = floor >= 10 ? "DEFENDER O TOPO (ANDAR 10)" : "LUTAR NO ANDAR " + floor + " · TOP 3 SOBEM";
     }
     if (gameMode !== "team" && !isFighterUnlocked(CHARS[selectedIdx])) {
       desc += "<br>🔒 <b>" + CHARS[selectedIdx].name + "</b> ainda está bloqueado (" +
@@ -9225,52 +9195,21 @@
         parseInt(btn.getAttribute("data-map"), 10) === selectedMap);
     });
     if (typeof MAPS !== "undefined") $("mapDesc").innerHTML = MAPS[selectedMap].desc;
-    /* na ranqueada quem manda na dificuldade é o andar */
-    var ranked = gameMode === "ranked";
-    $("diffSeg").classList.toggle("disabled", ranked);
-    Array.prototype.forEach.call($("diffSeg").children, function (b) { b.disabled = ranked; });
-    $("diffLabel").textContent = ranked ? "Andar define a IA" : "IA";
-    $("rankedCard").style.display = ranked ? "grid" : "none";
+    $("diffSeg").classList.remove("disabled");
+    Array.prototype.forEach.call($("diffSeg").children, function (b) { b.disabled = false; });
+    $("diffLabel").textContent = "IA";
     /* o cerco tem mapa próprio (Vale do Cerco): some o seletor */
     var mobaMode = gameMode === "moba";
-    var fixedMap = mobaMode || gameMode === "duelOnline";
-    $("mapLabel").style.display = fixedMap ? "none" : "";
-    $("mapSeg").style.display = fixedMap ? "none" : "grid";
-    $("mapDesc").style.display = fixedMap ? "none" : "";
-    $("diffRow").style.display = gameMode === "duelOnline" ? "none" : "";
-    $("menuPatent").textContent = "Patente " + info.rank.name + " · Andar " + floor + "/10";
-    /* patente */
-    $("patentChip").textContent = "Patente " + info.rank.name + " · " + rankedProgress.points + " pts · Andar " + floor + "/10";
-    $("patentChip").style.borderColor = info.rank.color;
-    $("patentChip").style.color = info.rank.color;
-    $("patentBadge").textContent = info.rank.name.charAt(0);
-    $("patentBadge").style.background = info.rank.color;
-    $("patentName").textContent = info.rank.name;
-    $("patentName").style.color = info.rank.color;
-    $("patentPoints").innerHTML = rankedProgress.points + " pontos" +
-      (info.next ? "<br>Faltam " + info.missing + " pra " + info.next.name : "<br>Patente máxima!");
-    $("rankProgressFill").style.width = Math.round(info.pct * 100) + "%";
-    $("rankProgressFill").style.background = info.rank.color;
-    var nextTxt = floor >= 10
-      ? "Você está no <b>topo da torre</b>: termine no top 3 pra defender o andar 10 e somar pontos."
-      : "Terminando no top 3, você sobe pro <b>andar " + (floor + 1) + " — " + FLOORS[floor] + "</b>.";
-    $("floorInfo").innerHTML = "Andar <b>" + floor + "/10 · " + FLOORS[floor - 1] + "</b> · bots com dano <b>" +
-      Math.round(fd.dmg * 100) + "%</b> e vida <b>" + Math.round(fd.hpMult * 100) + "%</b>.<br>" + nextTxt;
-    $("rankStats").innerHTML = "<b>" + rankedProgress.wins + " subidas</b> · " +
-      rankedProgress.losses + " sem subir · melhor andar <b>" + rankedProgress.bestFloor + "</b>";
-    /* torre: do topo (10) pra base (1) */
-    var html = "";
-    for (var f = 10; f >= 1; f--) {
-      var cls = f === floor ? "current" : f < floor ? "cleared" : "";
-      var tag = f === floor ? "Você" : f < floor ? "Vencido" : "Trancado";
-      html += '<div class="floorPill ' + cls + '" title="Andar ' + f + " — " + FLOORS[f - 1] +
-        '"><b>' + f + "</b><small>" + tag + "</small></div>";
-    }
-    $("towerFloors").innerHTML = html;
+    $("mapLabel").style.display = mobaMode ? "none" : "";
+    $("mapSeg").style.display = mobaMode ? "none" : "grid";
+    $("mapDesc").style.display = mobaMode ? "none" : "";
+    $("diffRow").style.display = "";
   }
   Array.prototype.forEach.call($("modeSeg").children, function (btn) {
     btn.addEventListener("click", function () {
-      gameMode = btn.getAttribute("data-mode");
+      var pickedMode = btn.getAttribute("data-mode");
+      if (["duel", "team", "moba"].indexOf(pickedMode) < 0) return;
+      gameMode = pickedMode;
       profile.mode = gameMode; saveProfile();
       refreshModeUI();
       beep(760, 0.09, "triangle", 0.045, 1020);
@@ -9283,30 +9222,6 @@
       refreshModeUI();
       beep(660, 0.09, "triangle", 0.045, 880);
     });
-  });
-  var resetArmed = false, resetTimer = 0;
-  $("btnResetRank").addEventListener("click", function () {
-    var btn = $("btnResetRank");
-    if (!resetArmed) {
-      resetArmed = true;
-      btn.textContent = "Tem certeza? Toque de novo pra zerar";
-      btn.classList.add("armed");
-      clearTimeout(resetTimer);
-      resetTimer = setTimeout(function () {
-        resetArmed = false;
-        btn.textContent = "Zerar patente e torre";
-        btn.classList.remove("armed");
-      }, 3500);
-      return;
-    }
-    clearTimeout(resetTimer);
-    resetArmed = false;
-    rankedProgress = { floor: 1, points: 0, wins: 0, losses: 0, bestFloor: 1 };
-    saveRankedProgress();
-    btn.textContent = "Zerar patente e torre";
-    btn.classList.remove("armed");
-    refreshModeUI();
-    beep(392, 0.16, "triangle", 0.06, 262);
   });
   refreshModeUI();
   /* ---------- Fluxo de telas: menu → modo → personagem / cofre / loja ---------- */
@@ -10030,7 +9945,7 @@
     if (slot.isPlayer) {
       selectedIdx = charIdx;
       profile.selected = charIdx; saveProfile();
-      lobbyModels[charIdx].abiT = 0;
+      ensureLobbyModel(charIdx).abiT = 0;
       beep(784, 0.14, "triangle", 0.06, 1175);
     } else {
       beep(slot.team === 0 ? 660 : 440, 0.1, "triangle", 0.045,
@@ -14435,6 +14350,8 @@
   }
 
   function startMatch() {
+    /* rede de segurança: Online/Ranqueada não têm entrada (v3.9.0) */
+    if (["duel", "team", "moba"].indexOf(gameMode) < 0) gameMode = "moba";
     buildArena(gameMode === "moba" ? 3 : selectedMap);
     clearMatch();
     matchMode = gameMode;
@@ -17940,13 +17857,6 @@
       state = "lobby";
       updateMusic();
       openDraft();
-    } else if (gameMode === "duelOnline") {
-      $("endOverlay").hidden = true;
-      document.body.classList.add("inLobby");
-      $("lobby").hidden = false;
-      state = "lobby";
-      updateMusic();
-      joinDuelQueue();
     } else startMatch();
   }
   $("btnPlay").addEventListener("click", playFromButton);
@@ -19362,7 +19272,7 @@
       else if (tries > 40) { clearInterval(iv); if (onFail) onFail(); }
     }, 500);
   }
-  function joinDuelQueue() {
+  function joinDuelQueue() { return; /* modo Online removido na v3.9.0 */
     if (!duelGoogleGate()) return;
     duelQueueActive = true;
     $("queueOverlay").hidden = false;
@@ -19388,7 +19298,7 @@
     wsSend({ type: "leave_duel_queue" });
     $("queueOverlay").hidden = true;
   }
-  function challengeDuel(accountId) {
+  function challengeDuel(accountId) { return; /* modo Online removido na v3.9.0 */
     if (!duelGoogleGate()) return;
     if (!isFighterUnlocked(CHARS[selectedIdx])) {
       setMsg("friendsMsg", "🔒 " + CHARS[selectedIdx].name +
@@ -19839,16 +19749,8 @@
       toast((onlineDuel ? onlineDuel.oppName : "Oponente") +
         " voltou! Retomando…", "teal");
     } else if (m.type === "duel_challenge_received") {
-      pendingDuelChallenge = m;
-      $("inviteTxt").innerHTML = "<b>" + escHtml(m.from.name) +
-        "</b> te desafiou pro <b>1v1 ONLINE</b> de " +
-        escHtml(charById(m.from.character).name) +
-        "! Você entra de " + CHARS[selectedIdx].name +
-        " (troca de lutador antes se quiser).";
-      $("btnInviteAccept").textContent = "Aceitar duelo";
-      $("btnInviteDecline").textContent = "Recusar";
-      $("inviteBanner").hidden = false;
-      beep(880, 0.14, "triangle", 0.06, 1175);
+      /* modo Online removido: desafio antigo é recusado sem abrir tela */
+      wsSend({ type: "duel_decline", challengeId: m.challengeId });
     } else if (m.type === "duel_challenge_sent") {
       setMsg("friendsMsg", "Desafio enviado pra " + m.to.name +
         "! Esperando ele aceitar (30s)…", true);
@@ -19991,9 +19893,7 @@
         (pl.state === "friends" ? " · amigo" : "") + '</span></div>' +
         '<span class="fState on">ONLINE</span>' + add +
         '<button class="miniBtn" data-friend-invite="' +
-        escHtml(pl.accountId) + '">Chamar</button>' +
-        '<button class="miniBtn" data-duel-challenge="' +
-        escHtml(pl.accountId) + '">Desafiar 1v1</button></div>';
+        escHtml(pl.accountId) + '">Chamar</button></div>';
     }).join("");
     wireFriendButtons();
   }
@@ -20571,8 +20471,7 @@
       $("friendsList").innerHTML = friends.length ? friends.map(function (p) {
         return friendRowHtml(p,
           (p.online
-            ? '<button class="miniBtn" data-friend-invite="' + escHtml(p.accountId) + '">Convidar</button>' +
-              '<button class="miniBtn" data-duel-challenge="' + escHtml(p.accountId) + '">Desafiar 1v1</button>'
+            ? '<button class="miniBtn" data-friend-invite="' + escHtml(p.accountId) + '">Convidar</button>'
             : '') +
           '<button class="miniBtn danger" data-friend-remove="' + escHtml(p.accountId) + '">Remover</button>');
       }).join("") : '<p class="emptyLine">Nenhum amigo ainda. Procure pelo nome exato ou ID do perfil aqui em cima.</p>';
@@ -20602,9 +20501,6 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-friend-invite]"), function (b) {
       b.onclick = function () { inviteFriend(b.getAttribute("data-friend-invite")); };
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-duel-challenge]"), function (b) {
-      b.onclick = function () { challengeDuel(b.getAttribute("data-duel-challenge")); };
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-friend-add]"), function (b) {
       b.onclick = function () { friendAction("request", b.getAttribute("data-friend-add"), "Pedido de amizade enviado!"); };
@@ -20687,7 +20583,7 @@
     });
   }
   /* ---------- sala de espera ---------- */
-  function joinQueue() {
+  function joinQueue() { return; /* sala de espera online removida na v3.9.0 */
     if (!session) { openLoginOverlay(); return; }
     connectOnlineWs();
     $("queueTitle").textContent = "SALA DE ESPERA";
@@ -20809,7 +20705,6 @@
         setMsg("friendsMsg", "Conectando no servidor… tenta de novo em instantes.");
       }
     });
-    $("btnGroupQueue").addEventListener("click", joinQueue);
     $("btnLeaveQueue").addEventListener("click", leaveQueue);
     $("btnLogout").addEventListener("click", doLogout);
     $("btnInviteAccept").addEventListener("click", function () {
@@ -20844,16 +20739,14 @@
       }
       pendingInvite = null;
     });
-    var onlineBtn = $("btnOnlineQueue");
-    if (onlineBtn) onlineBtn.addEventListener("click", joinQueue);
   }
 
   /* ================= INÍCIO ================= */
-  lobbyModels.forEach(function (lm, i) {
-    refreshLobbyTargets();
-    lm.model.root.position.copy(lm.target);
-    lm.model.root.scale.set(lm.targetScale, lm.targetScale, lm.targetScale);
-  });
+  refreshLobbyTargets();
+  lobbyModels[selectedIdx].model.root.position.copy(lobbyModels[selectedIdx].target);
+  lobbyModels[selectedIdx].model.root.scale.set(
+    lobbyModels[selectedIdx].targetScale, lobbyModels[selectedIdx].targetScale,
+    lobbyModels[selectedIdx].targetScale);
   Array.prototype.forEach.call($("diffSeg").children, function (b) {
     b.classList.toggle("sel", parseInt(b.getAttribute("data-diff"), 10) === difficulty);
   });
