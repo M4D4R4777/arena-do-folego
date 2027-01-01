@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.13.7 muro na pista: muro de pedra grossa (3,8m) acompanhando a borda externa das duas pistas em C do Vale, sem faixa verde entre pista e muro, diagonais fechando os cantos e perimetro norte/sul; colisao acompanha a curva. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "f303d4449ac4bed411a290d947a89021aedfe941cb276076f2eb06913580f16b",
-  "version": 65,
-  "versionName": "3.13.7"
+  "notes": "v3.13.8 mato leve: corrige travamento ao entrar nos matos (BUSH_VISUAL fora de escopo lancava erro a cada frame dentro do mato e abortava o frame); arbusto translucido so nas folhas, sombra dos clusters so fora do celular. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "66204c7b638cdbee6a1a63ba82e02a005aadc809f4ebf09d54766b268e814f88",
+  "version": 66,
+  "versionName": "3.13.8"
 }
