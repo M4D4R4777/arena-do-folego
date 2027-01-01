@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.13.4 grama baixa: arbustos baixos detalhados com galhos, clusters irregulares de folhas em camadas, ramos pontiagudos e variacao de forma/cor; topo 3,07m para 1,91m, mais largos/densos, regra de esconder/nevoa intacta, instancing e culling preservados. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "3c97a0321ac313a8c21eb8aa4a0e3ce7c096a3ddf83e007162865d28d86f6923",
-  "version": 62,
-  "versionName": "3.13.4"
+  "notes": "v3.13.5 Vale visivel: culling fail-open, superficies grandes sem culling nativo, camera antes do culling, camera livre somente dono adm autenticado com pausar/despausar partida local. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "70d13fc03a15975d1f54e060b35429f0f120293cc2b04e38ac6bc338e0d90ea1",
+  "version": 63,
+  "versionName": "3.13.5"
 }
