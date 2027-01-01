@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.12.0 mapa e VFX: camps do Vale alternados na diagonal, pontos de recuperar vida nas rotas (+18%, 30s) e caverna (+22%, 35s) com minimapa e uso seguro por bots; Torn Strands, Petals, White Hit, Break the Floor, Ground Blooms e Add Light adaptados com atlas 512, pools e tetos por qualidade para proteger FPS no celular. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "8e0c642909f2387557eb6888d12895b7b2b37ad367714a493e8aa3c04805a0da",
-  "version": 56,
-  "versionName": "3.12.0"
+  "notes": "v3.12.1 retratos selecao: foto estatica de frente dos 20 lutadores nos cards de selecao e draft, gerada em codigo SVG com silhueta, rosto/acessorio, roupa, arma, elemento e skin equipada, em cache e sem renderizar 20 modelos 3D; vitrine continua com um unico boneco animado. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "84cab0827b4645fb1273ee07feb3f9419189bccf772aecc5c516b4786e82dfb9",
+  "version": 57,
+  "versionName": "3.12.1"
 }
