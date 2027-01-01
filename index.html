@@ -1897,7 +1897,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.2 · lobby corrigido</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.3 · Vale corrigido</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -10936,7 +10936,12 @@
      mover nenhum conteúdo interno. */
   var MOBA_ISLAND = { rx: 58.5, rz: 62.5, wallRx: 57.2, wallRz: 61.2,
     playRx: 55.2, playRz: 59.2, wallThick: 3.2, wallH: 2.25,
-    borderBlocks: 72, hangingRocks: 8 };
+    borderBlocks: 72, hangingRocks: 8,
+    /* alturas (v3.13.3): piso jogável em 0,02; topo da face externa
+       0,37 abaixo do piso e cone só abaixo de -7,2 — a parte de
+       baixo nunca sobe pra dentro da arena */
+    floorY: 0.02, baseTopY: -0.35, underTopY: -7.2,
+    wallBlockLen: 6.0, wallCapLen: 6.25 };
   /* Estrada externa colada no muro (v3.13.1, pedido do Daniel):
      a faixa de areia desenhada tem meia-largura 6,65m e terminava
      ~2m antes da face interna do muro. O acostamento visual
@@ -11779,6 +11784,8 @@
     var floor = new THREE.Mesh(new THREE.CircleGeometry(1, segN(80)),
           new THREE.MeshStandardMaterial({ map: arenaFloorTexture(theme), roughness: 0.92 }));
     floor.rotation.x = -Math.PI / 2;
+    floor.position.y = theme.square ? MOBA_ISLAND.floorY : 0;
+    if (theme.square) floor.userData.alwaysVisible = true;
     if (theme.square) floor.scale.set(MOBA_ISLAND.rx, MOBA_ISLAND.rz, 1);
     else floor.scale.set(ARENA_RX + 1.6, ARENA_RZ + 1.6, 1);
     floor.receiveShadow = true;
@@ -11790,19 +11797,19 @@
       new THREE.CylinderGeometry(1, theme.square ? 0.88 : 0.82, 7,
         theme.square ? UNDER_ISLAND_LOD.baseSeg : segN(64)),
       theme.square ? stoneDarkMat : mat(theme.base, 0.95));
-    if (theme.square) base.scale.set(MOBA_ISLAND.rx + 1.4, 1, MOBA_ISLAND.rz + 1.4);
+    if (theme.square) base.scale.set(MOBA_ISLAND.rx + 0.55, 1, MOBA_ISLAND.rz + 0.55);
     else base.scale.set(ARENA_RX + 2.2, 1, ARENA_RZ + 2.2);
-    base.position.y = -3.55;
+    base.position.y = theme.square ? MOBA_ISLAND.baseTopY - 3.5 : -3.55;
     if (theme.square) base.userData.underIsland = true;
     mapGroup.add(base);
     var under = new THREE.Mesh(
       new THREE.ConeGeometry(1, theme.square ? 24 : 17,
         theme.square ? UNDER_ISLAND_LOD.underSeg : segN(56)),
       theme.square ? stoneDarkMat : mat(theme.under, 0.95));
-    if (theme.square) under.scale.set(MOBA_ISLAND.rx - 5, 1, MOBA_ISLAND.rz - 5);
+    if (theme.square) under.scale.set(MOBA_ISLAND.rx - 7, 1, MOBA_ISLAND.rz - 7);
     else under.scale.set(ARENA_RX - 7, 1, ARENA_RZ - 5);
     under.rotation.x = Math.PI;
-    under.position.y = theme.square ? -18.8 : -15.5;
+    under.position.y = theme.square ? MOBA_ISLAND.underTopY - 12 : -15.5;
     if (theme.square) under.userData.underIsland = true;
     mapGroup.add(under);
     if (theme.square) {
@@ -11817,7 +11824,7 @@
         var hra = hri / rockCount * Math.PI * 2 + (hri % 5) * 0.11;
         var hrf = 0.42 + (hri % 6) * 0.09;
         dummy.position.set(Math.cos(hra) * MOBA_ISLAND.rx * hrf,
-          -9 - (hri % 7) * 2.1 - hrf * 4,
+          -11 - (hri % 7) * 2.1 - hrf * 4,
           Math.sin(hra) * MOBA_ISLAND.rz * hrf);
         dummy.rotation.set(hri * 0.37, hra, hri * 0.19);
         dummy.scale.set(2.2 + (hri % 4) * 0.9, 3.4 + (hri % 5) * 1.15,
@@ -11837,30 +11844,36 @@
        e tampa de pedra legível; nas arenas, o anel fino de sempre. */
     var borderCount = theme.square ? MOBA_ISLAND.borderBlocks : 48;
     var borderGeo = theme.square
-      ? new THREE.BoxGeometry(5.6, MOBA_ISLAND.wallH, MOBA_ISLAND.wallThick)
+      ? new THREE.BoxGeometry(MOBA_ISLAND.wallBlockLen, MOBA_ISLAND.wallH,
+          MOBA_ISLAND.wallThick)
       : new THREE.BoxGeometry(5.4, 1.5, 0.9);
     var border = new THREE.InstancedMesh(borderGeo, wallMat, borderCount);
+    if (theme.square) border.userData.alwaysVisible = true;
     var borderCaps = theme.square ? new THREE.InstancedMesh(
-      new THREE.BoxGeometry(5.9, 0.38, MOBA_ISLAND.wallThick + 0.55),
+      new THREE.BoxGeometry(MOBA_ISLAND.wallCapLen, 0.38,
+        MOBA_ISLAND.wallThick + 0.55),
       stoneMat, borderCount) : null;
+    if (borderCaps) borderCaps.userData.alwaysVisible = true;
     for (var bi3 = 0; bi3 < borderCount; bi3++) {
       var ba3 = bi3 / borderCount * Math.PI * 2;
       var brx = theme.square ? MOBA_ISLAND.wallRx : ARENA_RX + 1.1;
       var brz = theme.square ? MOBA_ISLAND.wallRz : ARENA_RZ + 1.1;
-      var radialOff = theme.square ? ((bi3 % 5) - 2) * 0.09 : 0;
-      var bx = Math.cos(ba3) * (brx + radialOff);
-      var bz = Math.sin(ba3) * (brz + radialOff);
-      var bhScale = theme.square ? 0.9 + (bi3 % 4) * 0.09 : 1;
-      var blScale = theme.square ? 0.94 + (bi3 % 3) * 0.06 : 1;
+      var bx = Math.cos(ba3) * brx;
+      var bz = Math.sin(ba3) * brz;
+      var bhScale = 1;
+      var blScale = 1;
       dummy.position.set(bx, (theme.square ? MOBA_ISLAND.wallH : 1.5) * bhScale / 2, bz);
+      /* v3.13.3: comprimento do bloco TANGENTE à elipse. A fórmula
+         antiga girava os blocos/tampas na radial (como raios),
+         abrindo vãos entre placas no print do Daniel. */
       dummy.rotation.set(0,
-        Math.atan2(Math.cos(ba3) * brz, -Math.sin(ba3) * brx) + Math.PI / 2, 0);
+        Math.atan2(Math.cos(ba3) * brz, Math.sin(ba3) * brx), 0);
       dummy.scale.set(blScale, bhScale, 1);
       dummy.updateMatrix();
       border.setMatrixAt(bi3, dummy.matrix);
       if (border.setColorAt) border.setColorAt(bi3, bi3 % 2 ? borderToneB : borderToneA);
       if (borderCaps) {
-        dummy.position.y = MOBA_ISLAND.wallH * bhScale + 0.17;
+        dummy.position.y = MOBA_ISLAND.wallH * bhScale + 0.19;
         dummy.scale.set(blScale, 1, 1);
         dummy.updateMatrix();
         borderCaps.setMatrixAt(bi3, dummy.matrix);
@@ -11868,9 +11881,9 @@
           borderCaps.setColorAt(bi3, bi3 % 3 ? borderToneA : borderToneB);
       }
     }
-    border.receiveShadow = true;
+    border.receiveShadow = !IS_MOBILE;
     mapGroup.add(border);
-    if (borderCaps) { borderCaps.receiveShadow = true; mapGroup.add(borderCaps); }
+    if (borderCaps) { borderCaps.receiveShadow = !IS_MOBILE; mapGroup.add(borderCaps); }
     /* filete dourado contínuo no topo do muro + brilho turquesa no
        piso, sempre em anel oval acompanhando a borda */
     var trimRx = theme.square ? MOBA_ISLAND.wallRx : ARENA_RX + 1.1;
@@ -11879,7 +11892,7 @@
       new THREE.MeshBasicMaterial({ color: theme.trim, transparent: true,
         opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
     topTrim.rotation.x = -Math.PI / 2;
-    topTrim.position.y = theme.square ? MOBA_ISLAND.wallH + 0.4 : 1.52;
+    topTrim.position.y = theme.square ? MOBA_ISLAND.wallH + 0.41 : 1.52;
     topTrim.scale.set(trimRx, trimRz, 1);
     mapGroup.add(topTrim);
     var edgeGlow = new THREE.Mesh(new THREE.RingGeometry(0.982, 1.0, segN(96)),
@@ -12173,9 +12186,8 @@
        com cachoeiras. Tudo decorativo, sem colisão nova. */
     (function addDecor() {
       /* nuvens / fumaça ao redor da ilha flutuante */
-      var cloudMat = new THREE.MeshStandardMaterial({ color: theme.cloud,
-        roughness: 1, flatShading: true, transparent: true,
-        opacity: theme.decor === "lava" ? 0.82 : 0.94 });
+      var cloudMat = new THREE.MeshBasicMaterial({ color: theme.cloud,
+        transparent: true, opacity: theme.decor === "lava" ? 0.82 : 0.94 });
       var cloudCount = theme.square ? UNDER_ISLAND_LOD.clouds : 26;
       var clouds = new THREE.InstancedMesh(
         new THREE.SphereGeometry(1,
@@ -12188,7 +12200,7 @@
         if (theme.square) {
           /* nuvens sob a ilha do Vale, acompanhando a elipse */
           dummy.position.set(Math.cos(cla) * (MOBA_ISLAND.rx + 7 + (cli % 5) * 4),
-            -14 + (cli % 4) * 2.4,
+            -16 + (cli % 4) * 2.4,
             Math.sin(cla) * (MOBA_ISLAND.rz + 7 + (cli % 5) * 4));
         } else dummy.position.set(Math.cos(cla) * clr, -11.5 + (cli % 4) * 2.2,
           Math.sin(cla) * clr * 0.82);
@@ -12630,6 +12642,7 @@
       var sph = chunkWorldSphere(child);
       if (!sph) return;
       var kind = child.isLight ? "light"
+        : (child.userData && child.userData.alwaysVisible) ? "always"
         : (child.userData && child.userData.underIsland) ? "under"
         : sph.r > 34 ? "landmark" : "detail";
       camCullChunks.push({ obj: child, tag: tag, kind: kind,
@@ -12662,7 +12675,8 @@
     } else underIslandShown = true;
     var visible = 0;
     camCullChunks.forEach(function (c) {
-      var vis = viewSphereVisible(c.x, c.y, c.z, c.r);
+      var vis = c.kind === "always" ? true
+        : viewSphereVisible(c.x, c.y, c.z, c.r);
       if (vis && c.kind === "detail")
         vis = dist2(c.x, c.z, camPos.x, camPos.z) <=
           VIEW_CULL.detailDist[settings.quality] + c.r;
@@ -15692,8 +15706,12 @@
       ? "Derrube as 2 torres de uma rota e destrua o cristal principal · guardiões a cada 1 min" : "";
     $("scoreboard").classList.toggle("ranked", matchMode === "ranked");
     $("rankResult").hidden = true;
-    camYaw = camYawTarget = 0; camDist = camDistTarget = CAM_DIST_ARENA;
-    camPos.set(player.x, 31, player.z + 24.5);
+    camYaw = camYawTarget = 0;
+    camDist = camDistTarget = matchMode === "moba" ? CAM_DIST_MOBA : CAM_DIST_ARENA;
+    /* camPos é o ALVO da câmera: nasce no jogador, não 24,5m ao
+       sul dele (v3.13.3 — alvo fora da ilha enquadrava o muro/sky
+       e o boneco ficava fora da tela) */
+    camPos.set(player.x, 0, player.z);
     attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     var mapName = MAPS[currentMapIdx].name;
     if (matchMode === "ranked") {
@@ -19953,8 +19971,16 @@
       camDist += (camDistTarget - camDist) * Math.min(1, dt * 7);
       var tx = player.x + player.vx * 0.13;
       var tz = player.z + player.vz * 0.13;
-      camPos.x += (tx - camPos.x) * Math.min(1, dt * 6);
-      camPos.z += (tz - camPos.z) * Math.min(1, dt * 6);
+      /* teleporte/recall/respawn: alvo cola no jogador na hora,
+         sem atravessar o mapa deixando o boneco fora do quadro */
+      if (dist2(camPos.x, camPos.z, tx, tz) > 16) {
+        camPos.x = tx; camPos.z = tz;
+      } else {
+        camPos.x += (tx - camPos.x) * Math.min(1, dt * 6);
+        camPos.z += (tz - camPos.z) * Math.min(1, dt * 6);
+      }
+      if (!player.dead && player.model && player.model.root)
+        player.model.root.visible = true;
       var d = camDist * f2;
       var shx = shake > 0 ? rand(-shake, shake) * 0.7 : 0;
       var shy = shake > 0 ? rand(-shake, shake) * 0.5 : 0;
@@ -20855,7 +20881,7 @@
     $("scoreSub").textContent = "Você × " + m.opponent.name +
       " · primeiro a 5 · 3 minutos";
     camYaw = camYawTarget = 0; camDist = camDistTarget = CAM_DIST_ARENA;
-    camPos.set(player.x, 31, player.z + 24.5);
+    camPos.set(player.x, 0, player.z); /* alvo no jogador */
     attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     setCombatStatus("1v1 ONLINE contra " + m.opponent.name + " (" +
       foeCh.name + ") · primeiro a 5 eliminações · boa luta!", "gold", 3.6);

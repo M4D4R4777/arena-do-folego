@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.13.2 lobby corrigido: corrige ReferenceError toneA/toneB fora de escopo na construcao da ilha/muro que matava o script antes de animate/initSocial (lobby preto, Offline, 0 ouro, nao entrava em modo); culling so na partida e luzes/visibilidade restauradas no lobby. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "1a34eee2e4394f014fd10c7c49ffd80e80c3240c1c9675296039d483498ca705",
-  "version": 60,
-  "versionName": "3.13.2"
+  "notes": "v3.13.3 Vale corrigido: blocos/tampas do muro tangentes e continuos (antes radiais, placas separadas), parte inferior da ilha abaixo do piso, piso/muro sempre visiveis, alvo da camera nasce no jogador com snap apos teleporte, nuvens material basico e muro sem receiveShadow no mobile. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "da979d9abd200d62b1cd606ed0c9060c5b2298c111466eb30e0d80bf9ea8da49",
+  "version": 61,
+  "versionName": "3.13.3"
 }
