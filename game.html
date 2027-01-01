@@ -1897,7 +1897,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.3 · Vale corrigido</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.4 · grama baixa</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -12126,55 +12126,135 @@
     posts.castShadow = !(theme.square && IS_MOBILE);
     mapGroup.add(posts); mapGroup.add(postGems);
 
-    /* ---- Matos de emboscada ----
+    /* ---- Arbustos de emboscada (todos os modos) ----
        Quem entra sem ser visto fica invisível pro time inimigo;
        quem foi visto entrando continua marcado pra quem viu.
-       Visual novo com menos peças: copa em camadas de verdes,
-       flores e frutinhas douradas, geometria compartilhada. */
-    var blobGeo = new THREE.SphereGeometry(1, segN(10), segN(8));
-    var flowerGeo = new THREE.SphereGeometry(0.16, segN(10), segN(8));
+       v3.13.4: arbusto baixo detalhado, não bola verde lisa:
+       galhos de madeira, clusters irregulares de folhas em
+       camadas, ramos/folhas pontiagudos e variação de forma/cor.
+       Antes a copa chegava a ~3,07m; agora o topo fica em
+       ~1,91m (-38%), mais largo e denso para continuar cobrindo
+       quem está dentro. Instancing por arbusto (4 desenhos:
+       clusters, galhos, ramos e flores), textura compartilhada e
+       culling do grupo preservados. Regra de esconder/névoa não
+       muda; próprio/aliado lê pelo arbusto translúcido. */
+    var BUSH_VISUAL = { centerY: 0.78, centerScaleY: 0.92,
+      centerSpread: 1.28, clusterBaseY: 0.52, clusterStepY: 0.18,
+      clusterScaleY: 0.50, clusterSpread: 1.18, flowerY: 1.28,
+      topY: 1.91, playerOpacity: 0.42,
+      clustersMobile: 11, clustersDesktop: 15 };
+    var leafClusterGeo = new THREE.IcosahedronGeometry(1, 0);
+    var leafSprigGeo = new THREE.ConeGeometry(0.34, 1, 5);
+    var branchGeo = new THREE.CylinderGeometry(0.045, 0.09, 1, 5);
+    var flowerGeo = new THREE.IcosahedronGeometry(0.16, 0);
     function addBush(x, z, rx, rz) {
       var group = new THREE.Group();
       group.position.set(x, 0, z);
-      var mats = [];
-      var greens = theme.bushGreens;
-      var leafMats = greens.map(function (gc) {
-        var m = new THREE.MeshStandardMaterial({ color: gc, map: texLeaf,
-          roughness: 0.95, flatShading: true, transparent: false, opacity: 1 });
-        mats.push(m);
-        return m;
-      });
-      var center = new THREE.Mesh(blobGeo, leafMats[3]);
-      center.position.y = 1.2;
-      center.scale.set(rx / 1.45, 1.35, rz / 1.45);
-      center.castShadow = true;
-      group.add(center);
-      for (var bi2 = 0; bi2 < (IS_MOBILE ? 5 : 7); bi2++) {
-        var ba2 = bi2 / 7 * Math.PI * 2 + (x + z) * 0.13;
-        var br = 0.52 + (bi2 % 3) * 0.16;
-        var blob = new THREE.Mesh(blobGeo, leafMats[bi2 % 4]);
-        var bs = 1.05 + (bi2 % 3) * 0.3;
-        blob.position.set(Math.cos(ba2) * rx * br, 0.85 + (bi2 % 3) * 0.45,
-          Math.sin(ba2) * rz * br);
-        blob.scale.set(bs, bs * 0.8, bs);
-        if (!IS_MOBILE && bi2 % 3 === 0) blob.castShadow = true;
-        group.add(blob);
+      var sideCount = IS_MOBILE ? 5 : 7;
+      var clusterCount = IS_MOBILE ? BUSH_VISUAL.clustersMobile
+        : BUSH_VISUAL.clustersDesktop;
+      var sprigCount = sideCount * 2;
+      var flowerCount = IS_MOBILE ? 2 : 4;
+      var leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
+        map: texLeaf, roughness: 0.95, flatShading: true,
+        transparent: false, opacity: 1 });
+      var branchMat = new THREE.MeshStandardMaterial({ color: 0x5b3a22,
+        map: texWood, roughness: 0.95, flatShading: true,
+        transparent: false, opacity: 1 });
+      var flowerMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
+        roughness: 0.4, flatShading: true, transparent: false, opacity: 1 });
+      var mats = [leafMat, branchMat, flowerMat];
+      var clusters = new THREE.InstancedMesh(leafClusterGeo, leafMat, clusterCount);
+      var branches = new THREE.InstancedMesh(branchGeo, branchMat, sideCount);
+      var sprigs = new THREE.InstancedMesh(leafSprigGeo, leafMat, sprigCount);
+      var flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerCount);
+      clusters.castShadow = true;
+      var greens = theme.bushGreens.map(function (gc) { return new THREE.Color(gc); });
+      var flowerCols = theme.flowers.map(function (fc2) { return new THREE.Color(fc2); });
+      var seed = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+      function vary(i, salt) {
+        var v = Math.sin((i + 1) * 12.9898 + seed * 78.233 + salt * 37.719) * 43758.5453;
+        return v - Math.floor(v);
       }
-      var flowerMats = theme.flowers.map(function (fc2) {
-        var m = new THREE.MeshStandardMaterial({ color: fc2, roughness: 0.4,
-          flatShading: true, transparent: false, opacity: 1 });
-        mats.push(m);
-        return m;
-      });
-      for (var fi2 = 0; fi2 < (IS_MOBILE ? 2 : 4); fi2++) {
-        var fa2 = fi2 / 4 * Math.PI * 2 + 0.7 + x * 0.1;
-        var flower = new THREE.Mesh(flowerGeo, flowerMats[fi2 % 2]);
-        flower.position.set(Math.cos(fa2) * rx * 0.68, 1.85,
-          Math.sin(fa2) * rz * 0.68);
-        group.add(flower);
+      /* centro baixo e largo: base da cobertura, silhueta irregular */
+      dummy.position.set(0, BUSH_VISUAL.centerY, 0);
+      dummy.rotation.set(seed * 0.35, seed * Math.PI * 2, seed * 0.22);
+      dummy.scale.set(rx / BUSH_VISUAL.centerSpread,
+        BUSH_VISUAL.centerScaleY, rz / BUSH_VISUAL.centerSpread);
+      dummy.updateMatrix();
+      clusters.setMatrixAt(0, dummy.matrix);
+      if (clusters.setColorAt) clusters.setColorAt(0, greens[3]);
+      var up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+      for (var bi2 = 0; bi2 < sideCount; bi2++) {
+        var ba2 = bi2 / sideCount * Math.PI * 2 + seed * 1.7 + vary(bi2, 1) * 0.35;
+        var br = 0.42 + (bi2 % 3) * 0.14 + vary(bi2, 2) * 0.08;
+        var cx = Math.cos(ba2) * rx * br;
+        var cz = Math.sin(ba2) * rz * br;
+        var cy = BUSH_VISUAL.clusterBaseY +
+          (bi2 % 3) * BUSH_VISUAL.clusterStepY + vary(bi2, 3) * 0.1;
+        var bs = 0.95 + (bi2 % 3) * 0.26 + vary(bi2, 4) * 0.22;
+        /* cluster lateral achatado e girado: nada de esfera lisa */
+        dummy.position.set(cx, cy, cz);
+        dummy.rotation.set(vary(bi2, 5) * 0.9, ba2 + vary(bi2, 6),
+          vary(bi2, 7) * 0.9);
+        dummy.scale.set(bs * BUSH_VISUAL.clusterSpread * (0.9 + vary(bi2, 8) * 0.35),
+          bs * BUSH_VISUAL.clusterScaleY,
+          bs * BUSH_VISUAL.clusterSpread * (0.82 + vary(bi2, 9) * 0.4));
+        dummy.updateMatrix();
+        clusters.setMatrixAt(1 + bi2, dummy.matrix);
+        if (clusters.setColorAt) clusters.setColorAt(1 + bi2, greens[bi2 % 4]);
+        /* cluster superior menor, deslocado pra dentro: camada de folhas */
+        var topIdx = 1 + sideCount + bi2;
+        dummy.position.set(cx * 0.68, Math.min(1.22, cy + 0.28), cz * 0.68);
+        dummy.rotation.set(vary(bi2, 10) * 1.2, ba2 * 1.7,
+          vary(bi2, 11) * 1.2);
+        dummy.scale.set(bs * 0.72, bs * 0.36, bs * 0.66);
+        dummy.updateMatrix();
+        clusters.setMatrixAt(topIdx, dummy.matrix);
+        if (clusters.setColorAt) clusters.setColorAt(topIdx, greens[(bi2 + 2) % 4]);
+        /* galho visível da base até o cluster */
+        dir.set(cx, cy, cz);
+        var branchLen = Math.max(0.35, dir.length());
+        dummy.position.set(cx * 0.5, cy * 0.5, cz * 0.5);
+        dummy.quaternion.setFromUnitVectors(up, dir.normalize());
+        dummy.scale.set(1, branchLen, 1);
+        dummy.updateMatrix();
+        branches.setMatrixAt(bi2, dummy.matrix);
+        dummy.quaternion.identity();
+        /* dois ramos de folhas pontiagudos por lado */
+        for (var si = 0; si < 2; si++) {
+          var sa = ba2 + (si ? 0.55 : -0.45) + vary(bi2, 12 + si) * 0.3;
+          dummy.position.set(cx + Math.cos(sa) * 0.42,
+            Math.min(1.36, cy + 0.24 + si * 0.14),
+            cz + Math.sin(sa) * 0.42);
+          dummy.rotation.set(Math.sin(sa) * 0.75, sa, -Math.cos(sa) * 0.75);
+          var ss = 0.72 + vary(bi2, 14 + si) * 0.38;
+          dummy.scale.set(ss, ss * 0.9, ss);
+          dummy.updateMatrix();
+          var sprigIdx = bi2 * 2 + si;
+          sprigs.setMatrixAt(sprigIdx, dummy.matrix);
+          if (sprigs.setColorAt) sprigs.setColorAt(sprigIdx, greens[(bi2 + si + 1) % 4]);
+        }
       }
+      for (var fi2 = 0; fi2 < flowerCount; fi2++) {
+        var fa2 = fi2 / flowerCount * Math.PI * 2 + 0.7 + seed * 2.1;
+        dummy.position.set(Math.cos(fa2) * rx * 0.62,
+          BUSH_VISUAL.flowerY + vary(fi2, 20) * 0.18,
+          Math.sin(fa2) * rz * 0.62);
+        dummy.rotation.set(vary(fi2, 21), fa2, vary(fi2, 22));
+        dummy.scale.set(1, 0.82, 1);
+        dummy.updateMatrix();
+        flowers.setMatrixAt(fi2, dummy.matrix);
+        if (flowers.setColorAt) flowers.setColorAt(fi2, flowerCols[fi2 % flowerCols.length]);
+      }
+      [clusters, branches, sprigs, flowers].forEach(function (mesh) {
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        group.add(mesh);
+      });
       mapGroup.add(group);
-      bushes.push({ x: x, z: z, rx: rx, rz: rz, group: group, mats: mats, op: 1 });
+      bushes.push({ x: x, z: z, rx: rx, rz: rz, group: group, mats: mats, op: 1,
+        visualTopY: BUSH_VISUAL.topY });
     }
     BUSH_SPOTS.forEach(function (b) { addBush(b[0], b[1], b[2], b[3]); });
 
@@ -16130,7 +16210,7 @@
     }
     if (f.isPlayer) {
       bushes.forEach(function (b) {
-        var op = f.inBush && f.bush === b ? 0.48 : 1;
+        var op = f.inBush && f.bush === b ? BUSH_VISUAL.playerOpacity : 1;
         if (b.op === op) return;
         b.op = op;
         /* fora da emboscada o mato é opaco: sem custo de transparência */
