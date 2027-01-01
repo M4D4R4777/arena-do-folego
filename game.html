@@ -213,12 +213,29 @@
     #mobaGoldBtn { top: calc(162px + env(safe-area-inset-top,0px)); width: 104px; }
     #quickBuy { top: calc(196px + env(safe-area-inset-top,0px)); width: 104px; }
   }
+  /* HUD limpo do Vale (v3.14.1, pedido do Daniel): nada de caixa
+     grande no topo. Só um rodapé bem pequenininho no centro, acima
+     do FPS e entre joystick/botões; detalhe completo fica no
+     placar de estatísticas (toque no topo). */
   #mobaObj {
-    position: absolute; left: 148px; top: calc(90px + env(safe-area-inset-top,0px));
-    z-index: 5; max-width: 210px; pointer-events: none;
-    background: rgba(9,13,26,.72); border: 1px solid rgba(249,115,22,.5);
-    color: #ffedd5; border-radius: 10px; padding: 4px 9px;
-    font-size: 11px; font-weight: 800; line-height: 1.35;
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index: 5; max-width: min(46vw, 540px); pointer-events: none;
+    background: rgba(9,13,26,.58); border: 1px solid rgba(249,115,22,.38);
+    color: #ffedd5; border-radius: 999px; padding: 2px 9px;
+    font-size: 10px; font-weight: 800; line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-align: center;
+  }
+  body.inMoba #combatStatus {
+    top: calc(88px + env(safe-area-inset-top,0px));
+    max-width: min(56vw, 560px);
+  }
+  .scoreObj {
+    color:#ffedd5; background:rgba(249,115,22,.14);
+    border:1px solid rgba(249,115,22,.45); border-radius:10px;
+    padding:6px 8px; margin:0 0 7px; font-size:11.5px;
+    font-weight:800; line-height:1.45;
   }
   #mobaObj[hidden] { display: none; }
   body.inLobby #mobaMap, body.inLobby #mobaObj, body.inLobby #mobaGoldBtn, body.inLobby #matchShop, body.inLobby #quickBuy, body.inLobby #recallBtn, body.inLobby #recallBar { display: none !important; }
@@ -1917,7 +1934,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.14.0 · muros internos</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.14.1 · HUD limpo</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -14040,12 +14057,14 @@
     refreshMobaShields();
     mobaFogT = 0;
     updateMobaFog(0, true); /* ninguém nasce enxergando o outro lado */
+    document.body.classList.add("inMoba");
     $("mobaMap").hidden = false;
     $("mobaObj").hidden = false;
     $("mobaGoldBtn").hidden = false;
     $("recallBtn").hidden = false;
     $("btnCamReset").hidden = true; /* câmera fixa no Cerco */
     camYaw = camYawTarget = 0; camDist = camDistTarget = CAM_DIST_MOBA;
+    $("mobaObj").textContent = mobaFooterText();
     refreshMatchGoldUI(); refreshQuickBuy();
     drawMinimap();
   }
@@ -14063,6 +14082,7 @@
     torchFlames = torchFlames.filter(function (fl) { return !fl.userData.moba; });
     mobaStructs = []; mobaUnits = []; mobaBolts = []; mobaDrops = [];
     mobaCamps = []; mobaBosses = [null, null]; mobaBossBuffs = [null, null]; mobaCenterBuff = null;
+    document.body.classList.remove("inMoba");
     var mapEl = $("mobaMap"), objEl = $("mobaObj");
     if (mapEl) mapEl.hidden = true;
     if (objEl) objEl.hidden = true;
@@ -15464,6 +15484,31 @@
     if (player && player.buffSpdT > 0) parts.push("Lobos: " + Math.ceil(player.buffSpdT) + "s");
     return parts.join(" · ");
   }
+  /* Rodapé mínimo do Vale: só os tempos que importam na hora.
+     O texto completo (mobaObjectiveText) vai pro placar. */
+  function mobaFooterText() {
+    var parts = ["Onda " + Math.ceil(mobaWaveT) + "s"];
+    if (player) {
+      var lv = player.level || 1;
+      parts.push(lv >= 10 ? "Nv 10" : "Nv " + lv + " · XP " +
+        Math.round(clamp((player.xp - xpForLevel(lv)) /
+          Math.max(1, xpForLevel(lv + 1) - xpForLevel(lv)), 0, 1) * 100) + "%");
+    }
+    MOBA_BOSS_SPOTS.forEach(function (spot, bossIdx) {
+      var boss = mobaBosses[bossIdx], icon = spot.kind === "bossNorth" ? "🔥" : "🌊";
+      if (boss && !boss.dead)
+        parts.push(icon + (boss.seenByTeam && boss.seenByTeam[0] ? " vivo" : " ?"));
+      else if (mobaBossT[bossIdx] > 0) {
+        var t = Math.ceil(mobaBossT[bossIdx]);
+        parts.push(icon + " " + Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2));
+      }
+    });
+    if (mobaCenterBuff) parts.push(mobaCenterBuff.def.icon + " " + Math.ceil(mobaCenterBuff.life) + "s");
+    else parts.push("✨ " + Math.ceil(mobaCenterBuffT) + "s");
+    if (player && player.centerBuffKind)
+      parts.push("buff " + Math.ceil(player.centerBuffUntil - elapsed) + "s");
+    return parts.join(" · ");
+  }
   /* ---------- LOJA DA PARTIDA (ouro do cerco, separado da conta) ----------
      Ganha matando soldado/monstro/torre/dragão/lutador + um
      pouquinho por segundo. Compra buff que dura a partida toda:
@@ -16032,7 +16077,8 @@
     if (mobaObjT <= 0) {
       mobaObjT = 0.5;
       var objEl = $("mobaObj");
-      if (objEl && !objEl.hidden) objEl.textContent = mobaObjectiveText();
+      if (objEl && !objEl.hidden) objEl.textContent = mobaFooterText();
+      if (typeof scoreOpen !== "undefined" && scoreOpen) updateScoreboard();
       refreshQuickBuy();
     }
   }
@@ -16362,7 +16408,8 @@
       return html;
     }
     if (matchMode === "team" || matchMode === "moba") {
-      var html2 = head(false);
+      var html2 = (matchMode === "moba"
+        ? '<div class="scoreObj">' + mobaObjectiveText() + "</div>" : "") + head(false);
       for (var t = 0; t < 2; t++) {
         html2 += '<div class="sTeam" style="color:' + TEAM_COLORS[t] +
           '"><span class="dot" style="background:' + TEAM_COLORS[t] + '"></span>' + TEAM_NAMES[t] +
