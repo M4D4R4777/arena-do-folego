@@ -245,7 +245,15 @@
   .iconBtn:active { transform: scale(.94); }
   .iconBtn svg { width: 18px; height: 18px; }
   /* aviso discreto e temporario (abate, exaustao, mato...) */
-  #combatStatus {
+    #adminFreeCamPanel { position:absolute; left:50%; bottom:12px; transform:translateX(-50%);
+    z-index:40; display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center;
+    max-width:min(96vw,760px); padding:10px 12px; border-radius:16px;
+    background:rgba(8,20,24,.88); color:#ccfbf1; border:1px solid rgba(45,212,191,.65);
+    font-size:13px; font-weight:800; }
+  #adminFreeCamPanel[hidden] { display:none; }
+  #adminFreeCamPanel button { min-height:42px; padding:8px 12px; border-radius:12px;
+    border:1px solid rgba(153,246,228,.7); background:#134e4a; color:#ecfeff; font-weight:900; }
+#combatStatus {
     position: absolute; left: 50%; top: calc(54px + env(safe-area-inset-top,0px)); z-index: 5;
     transform: translateX(-50%); max-width: 74%;
     background: rgba(9,13,26,.66); border: 1px solid rgba(255,255,255,.13); border-radius: 999px;
@@ -1820,10 +1828,19 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><circle cx="12" cy="12" r="3.2"/></svg>
       </button>
       <button class="iconBtn" id="btnMute" aria-label="Ligar ou desligar o som"></button>
+      <button class="iconBtn" id="btnAdminFreeCam" hidden aria-label="Câmera livre do dono" title="Câmera livre (só dono)">🎥</button>
       <button class="iconBtn" id="btnPause" aria-label="Pausar o jogo">
         <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>
       </button>
     </div>
+  </div>
+  <div id="adminFreeCamPanel" hidden>
+    <strong>🎥 Câmera livre do dono</strong>
+    <span id="adminFreeCamHint">Joystick/WASD move · arrastar gira · pinça/roda zoom</span>
+    <button type="button" id="btnAdminFreeCamPause">⏸ Pausar partida</button>
+    <button type="button" id="btnAdminFreeCamUp">⬆ Subir</button>
+    <button type="button" id="btnAdminFreeCamDown">⬇ Descer</button>
+    <button type="button" id="btnAdminFreeCamExit">✕ Sair</button>
   </div>
   <div id="combatStatus"></div>
   <div id="lockChip" hidden></div>
@@ -1897,7 +1914,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.4 · grama baixa</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.5 · Vale visível</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -11778,11 +11795,14 @@
     var sky = new THREE.Mesh(new THREE.SphereGeometry(270, segN(28), segN(16)),
       new THREE.MeshBasicMaterial({ map: arenaSkyTexture(theme),
         side: THREE.BackSide, fog: false, depthWrite: false }));
-    sky.renderOrder = -1;
+    sky.renderOrder = -10;
+    sky.frustumCulled = false; /* céu nunca some por esfera errada */
     mapGroup.add(sky);
 
     var floor = new THREE.Mesh(new THREE.CircleGeometry(1, segN(80)),
-          new THREE.MeshStandardMaterial({ map: arenaFloorTexture(theme), roughness: 0.92 }));
+          new THREE.MeshStandardMaterial({ map: arenaFloorTexture(theme), roughness: 0.92,
+            side: theme.square ? THREE.DoubleSide : THREE.FrontSide }));
+    floor.frustumCulled = false; /* piso é a cena: culling nativo nunca esconde */
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = theme.square ? MOBA_ISLAND.floorY : 0;
     if (theme.square) floor.userData.alwaysVisible = true;
@@ -11800,6 +11820,7 @@
     if (theme.square) base.scale.set(MOBA_ISLAND.rx + 0.55, 1, MOBA_ISLAND.rz + 0.55);
     else base.scale.set(ARENA_RX + 2.2, 1, ARENA_RZ + 2.2);
     base.position.y = theme.square ? MOBA_ISLAND.baseTopY - 3.5 : -3.55;
+    base.frustumCulled = false;
     if (theme.square) base.userData.underIsland = true;
     mapGroup.add(base);
     var under = new THREE.Mesh(
@@ -11810,6 +11831,7 @@
     else under.scale.set(ARENA_RX - 7, 1, ARENA_RZ - 5);
     under.rotation.x = Math.PI;
     under.position.y = theme.square ? MOBA_ISLAND.underTopY - 12 : -15.5;
+    under.frustumCulled = false;
     if (theme.square) under.userData.underIsland = true;
     mapGroup.add(under);
     if (theme.square) {
@@ -11834,6 +11856,7 @@
         if (hangingRocks.setColorAt)
           hangingRocks.setColorAt(hri, hri % 3 ? borderToneB : borderToneA);
       }
+      hangingRocks.frustumCulled = false;
       hangingRocks.userData.underIsland = true;
       mapGroup.add(hangingRocks);
     }
@@ -11848,12 +11871,13 @@
           MOBA_ISLAND.wallThick)
       : new THREE.BoxGeometry(5.4, 1.5, 0.9);
     var border = new THREE.InstancedMesh(borderGeo, wallMat, borderCount);
+    border.frustumCulled = false;
     if (theme.square) border.userData.alwaysVisible = true;
     var borderCaps = theme.square ? new THREE.InstancedMesh(
       new THREE.BoxGeometry(MOBA_ISLAND.wallCapLen, 0.38,
         MOBA_ISLAND.wallThick + 0.55),
       stoneMat, borderCount) : null;
-    if (borderCaps) borderCaps.userData.alwaysVisible = true;
+    if (borderCaps) { borderCaps.frustumCulled = false; borderCaps.userData.alwaysVisible = true; }
     for (var bi3 = 0; bi3 < borderCount; bi3++) {
       var ba3 = bi3 / borderCount * Math.PI * 2;
       var brx = theme.square ? MOBA_ISLAND.wallRx : ARENA_RX + 1.1;
@@ -11891,6 +11915,7 @@
     var topTrim = new THREE.Mesh(new THREE.RingGeometry(0.986, 1.014, segN(96)),
       new THREE.MeshBasicMaterial({ color: theme.trim, transparent: true,
         opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    topTrim.frustumCulled = false;
     topTrim.rotation.x = -Math.PI / 2;
     topTrim.position.y = theme.square ? MOBA_ISLAND.wallH + 0.41 : 1.52;
     topTrim.scale.set(trimRx, trimRz, 1);
@@ -11898,6 +11923,7 @@
     var edgeGlow = new THREE.Mesh(new THREE.RingGeometry(0.982, 1.0, segN(96)),
       new THREE.MeshBasicMaterial({ color: theme.edgeGlow, transparent: true,
         opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+    edgeGlow.frustumCulled = false;
     edgeGlow.rotation.x = -Math.PI / 2; edgeGlow.position.y = 0.05;
     edgeGlow.scale.set(theme.square ? MOBA_ISLAND.playRx + 0.7 : ARENA_RX + 0.9,
       theme.square ? MOBA_ISLAND.playRz + 0.7 : ARENA_RZ + 0.9, 1);
@@ -12290,6 +12316,7 @@
         dummy.updateMatrix();
         clouds.setMatrixAt(cli, dummy.matrix);
       }
+      clouds.frustumCulled = false;
       if (theme.square) clouds.userData.underIsland = true;
       mapGroup.add(clouds);
       /* árvores em canteiros (tronco + copa instanciados) */
@@ -12615,6 +12642,127 @@
   var camYaw = 0, camDist = CAM_DIST_ARENA, camYawTarget = 0,
     camDistTarget = CAM_DIST_ARENA;
   function resetCamera() { camYawTarget = 0; camDistTarget = CAM_DIST_ARENA; }
+  /* ===== CÂMERA LIVRE DO DONO (v3.13.5, pedido do Daniel) =====
+     Só a conta adm autenticada do dono: isAdmin vem do servidor
+     na sessão Google (não é nome local digitado). Jogador comum
+     nem vê o botão. Dentro dela dá pra pausar/despausar a
+     partida local (bots/tropas/timers congelam) pra olhar o
+     mapa; sair volta a câmera pro jogador e despausa. Online
+     não entra: servidor não pausa e não vira vantagem. */
+  var adminFreeCam = { on: false, paused: false, x: 0, z: 0,
+    yaw: 0, dist: CAM_DIST_MOBA, height: 1.26 };
+  function canAdminFreeCam() {
+    /* quem é adm quem decide é o servidor (isAdmin na sessão
+       Google autenticada); nenhum nome adm cravado no cliente */
+    return typeof isAdminSession === "function" && isAdminSession() &&
+      !(typeof onlineDuel !== "undefined" && onlineDuel && !onlineDuel.ended);
+  }
+  function refreshAdminFreeCamButton() {
+    var btn = $("btnAdminFreeCam");
+    if (!btn) return;
+    btn.hidden = !(canAdminFreeCam() &&
+      (state === "playing" || state === "paused" || state === "ended"));
+    var panel = $("adminFreeCamPanel");
+    if (panel) panel.hidden = !adminFreeCam.on;
+    var pauseBtn = $("btnAdminFreeCamPause");
+    if (pauseBtn) pauseBtn.textContent = adminFreeCam.paused
+      ? "▶ Continuar partida" : "⏸ Pausar partida";
+  }
+  function setAdminFreeCam(on) {
+    if (on && !canAdminFreeCam()) { refreshAdminFreeCamButton(); return false; }
+    adminFreeCam.on = !!on;
+    if (on) {
+      adminFreeCam.x = camPos.x; adminFreeCam.z = camPos.z;
+      adminFreeCam.yaw = camYaw; adminFreeCam.dist = camDist;
+      adminFreeCam.height = 1.26; adminFreeCam.paused = false;
+      attackHeld = false; blockHeld = false;
+      toast("CÂMERA LIVRE DO DONO", "teal");
+      setCombatStatus("Câmera livre: joystick/WASD move, arrastar gira, " +
+        "pinça/roda zoom. Pausa no painel pra olhar o mapa parado.", "good", 4);
+    } else {
+      adminFreeCam.paused = false;
+      if (player) camPos.set(player.x, 0, player.z);
+      camYaw = camYawTarget = 0;
+      camDist = camDistTarget =
+        matchMode === "moba" ? CAM_DIST_MOBA : CAM_DIST_ARENA;
+    }
+    refreshAdminFreeCamButton();
+    return true;
+  }
+  function toggleAdminFreeCamPause() {
+    if (!adminFreeCam.on || !canAdminFreeCam()) return;
+    adminFreeCam.paused = !adminFreeCam.paused;
+    attackHeld = false; blockHeld = false;
+    refreshAdminFreeCamButton();
+    setCombatStatus(adminFreeCam.paused
+      ? "Partida PAUSADA na câmera livre — bots, tropas e timers parados."
+      : "Partida continuando.", "good", 2.4);
+  }
+  /* Posiciona a câmera da partida (jogador ou livre) e atualiza
+     o frustum ANTES de qualquer culling do frame. */
+  function placeMatchCamera(dt) {
+    if (!player) return;
+    if (adminFreeCam.on && !canAdminFreeCam()) setAdminFreeCam(false);
+    var vs2 = viewportSize();
+    var aspect = vs2.w / vs2.h;
+    var f2 = aspect < 0.75 ? 0.92 : aspect < 1.15 ? 1.0 : 0.94;
+    if (adminFreeCam.on) {
+      var mx = 0, mz = 0;
+      if (typeof keys !== "undefined") {
+        if (keys.left) mx -= 1;
+        if (keys.right) mx += 1;
+        if (keys.up) mz -= 1;
+        if (keys.down) mz += 1;
+      }
+      if (typeof joy !== "undefined" && joy.active &&
+          (Math.abs(joy.dx) > 0.12 || Math.abs(joy.dy) > 0.12)) {
+        mx = joy.dx; mz = joy.dy;
+      }
+      var mm = Math.sqrt(mx * mx + mz * mz);
+      if (mm > 1) { mx /= mm; mz /= mm; }
+      var sinY = Math.sin(adminFreeCam.yaw), cosY = Math.cos(adminFreeCam.yaw);
+      var speed = 34 * dt;
+      adminFreeCam.x += (cosY * mx + sinY * mz) * speed;
+      adminFreeCam.z += (-sinY * mx + cosY * mz) * speed;
+      adminFreeCam.x = clamp(adminFreeCam.x, -85, 85);
+      adminFreeCam.z = clamp(adminFreeCam.z, -90, 90);
+      camPos.set(adminFreeCam.x, 0, adminFreeCam.z);
+      camYaw = adminFreeCam.yaw;
+      camDist = adminFreeCam.dist;
+      var dFree = camDist * f2;
+      camera.position.set(
+        camPos.x + Math.sin(camYaw) * dFree,
+        dFree * adminFreeCam.height,
+        camPos.z + Math.cos(camYaw) * dFree);
+      camera.lookAt(camPos.x, 0.9, camPos.z);
+    } else {
+      if (matchMode === "moba" && state === "playing") {
+        camYawTarget = 0; camDistTarget = CAM_DIST_MOBA;
+      }
+      camYaw = angLerp(camYaw, camYawTarget, Math.min(1, dt * 9));
+      camDist += (camDistTarget - camDist) * Math.min(1, dt * 7);
+      var tx = player.x + player.vx * 0.13;
+      var tz = player.z + player.vz * 0.13;
+      if (dist2(camPos.x, camPos.z, tx, tz) > 16) {
+        camPos.x = tx; camPos.z = tz;
+      } else {
+        camPos.x += (tx - camPos.x) * Math.min(1, dt * 6);
+        camPos.z += (tz - camPos.z) * Math.min(1, dt * 6);
+      }
+      var d = camDist * f2;
+      var shx = shake > 0 ? rand(-shake, shake) * 0.7 : 0;
+      var shy = shake > 0 ? rand(-shake, shake) * 0.5 : 0;
+      shake = Math.max(0, shake - dt * 2.2);
+      camera.position.set(
+        camPos.x + Math.sin(camYaw) * d + shx,
+        d * 1.26 + shy,
+        camPos.z + Math.cos(camYaw) * d);
+      camera.lookAt(camPos.x, 0.9, camPos.z);
+    }
+    if (!player.dead && player.model && player.model.root)
+      player.model.root.visible = true;
+    refreshViewFrustum();
+  }
 
   /* ===== RENDER SÓ O QUE A CÂMERA DO JOGADOR VÊ (v3.13.1) =====
      Frustum culling pela visão de cima do Daniel no celular —
@@ -12623,7 +12771,7 @@
      animação visual do que está fora do enquadramento param.
      Margem anti-pop-in nas bordas + distância só para detalhe
      pequeno/efeito, conforme a qualidade. */
-  var VIEW_CULL = { margin: 6, entityMargin: 4,
+  var VIEW_CULL = { margin: 6, entityMargin: 4, nearKeep: 36,
     detailDist: [40, 50, 62], fxDist: [46, 56, 68],
     underShowQ: 0.32, underHideQ: 0.27, chunkEvery: 0.12 };
   function sphereInPlanes(planes, x, y, z, r) {
@@ -12635,7 +12783,7 @@
   }
   var viewFrustum = new THREE.Frustum();
   var viewProjMat = new THREE.Matrix4();
-  var viewFrustumReady = false;
+  var viewFrustumReady = false, viewFrustumSane = false;
   var _cullSphere = new THREE.Sphere();
   function refreshViewFrustum() {
     camera.updateMatrixWorld();
@@ -12643,16 +12791,33 @@
       camera.matrixWorldInverse);
     viewFrustum.setFromProjectionMatrix(viewProjMat);
     viewFrustumReady = true;
+    /* FAIL-OPEN (v3.13.5, print marrom do Daniel): se o frustum
+       não contém nem o jogador/alvo, ele está velho/errado
+       (ex.: câmera do lobby no 1º frame) e NÃO pode esconder a
+       cena — mostra tudo até o frustum voltar a ser são. */
+    viewFrustumSane = viewFrustum.planes.every(function (pl) {
+      return isFinite(pl.normal.x + pl.normal.y + pl.normal.z + pl.constant);
+    });
+    if (viewFrustumSane && state !== "lobby" && player) {
+      _cullSphere.center.set(player.x, 1.2, player.z);
+      _cullSphere.radius = 3;
+      if (!viewFrustum.intersectsSphere(_cullSphere) &&
+          !(typeof adminFreeCam !== "undefined" && adminFreeCam.on))
+        viewFrustumSane = false;
+    }
   }
   function viewSphereVisible(x, y, z, r, margin) {
     /* culling é só da partida: lobby/vitrine/seleção/menu nunca
        somem nem escurecem por frustum da câmera de partida */
-    if (state === "lobby" || !viewFrustumReady) return true;
+    if (state === "lobby" || !viewFrustumReady || !viewFrustumSane) return true;
     _cullSphere.center.set(x, y, z);
     _cullSphere.radius = r + (margin == null ? VIEW_CULL.margin : margin);
     return viewFrustum.intersectsSphere(_cullSphere);
   }
   function viewPointVisible(x, z, r) {
+    /* perto do alvo da câmera nunca some, mesmo se o frustum
+       estiver errado: o print marrom era entidade/base sumindo */
+    if (dist2(x, z, camPos.x, camPos.z) <= VIEW_CULL.nearKeep) return true;
     return viewSphereVisible(x, 1.2, z, r || 2, VIEW_CULL.entityMargin);
   }
   function viewDetailVisible(x, z, r) {
@@ -12756,7 +12921,8 @@
     var visible = 0;
     camCullChunks.forEach(function (c) {
       var vis = c.kind === "always" ? true
-        : viewSphereVisible(c.x, c.y, c.z, c.r);
+        : (dist2(c.x, c.z, camPos.x, camPos.z) - c.r <= VIEW_CULL.nearKeep) ||
+          viewSphereVisible(c.x, c.y, c.z, c.r);
       if (vis && c.kind === "detail")
         vis = dist2(c.x, c.z, camPos.x, camPos.z) <=
           VIEW_CULL.detailDist[settings.quality] + c.r;
@@ -15792,6 +15958,8 @@
        sul dele (v3.13.3 — alvo fora da ilha enquadrava o muro/sky
        e o boneco ficava fora da tela) */
     camPos.set(player.x, 0, player.z);
+    adminFreeCam.on = false; adminFreeCam.paused = false;
+    refreshAdminFreeCamButton();
     attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     var mapName = MAPS[currentMapIdx].name;
     if (matchMode === "ranked") {
@@ -15817,6 +15985,7 @@
     updateHUD();
   }
   function backToLobby() {
+    if (adminFreeCam.on) setAdminFreeCam(false);
     if (onlineDuel) { onlineDuel = null; clearDuelMeshes(); }
     attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     $("scoreboard").classList.remove("ranked");
@@ -18476,7 +18645,9 @@
     }
     var mx = 0, mz = 0;
     var canMove = f.stunT <= 0 && f.rootT <= 0 && f.leapT <= 0;
-    if (f.isPlayer) {
+    if (f.isPlayer && adminFreeCam.on) {
+      mx = 0; mz = 0; f.wantBlock = false;
+    } else if (f.isPlayer) {
       if (keys.left) mx -= 1;
       if (keys.right) mx += 1;
       if (keys.up) mz -= 1;
@@ -19395,7 +19566,10 @@
     applyOrientation();
     resize();
   }
-  $("btnPause").addEventListener("click", function () { setPaused(state === "playing"); });
+  $("btnPause").addEventListener("click", function () {
+    if (adminFreeCam.on) toggleAdminFreeCamPause();
+    else setPaused(state === "playing");
+  });
   $("mobaGoldBtn").addEventListener("click", function () { setShopOpen(true); });
   $("btnShopClose").addEventListener("click", function () { setShopOpen(false); });
   $("recallBtn").addEventListener("click", startRecall);
@@ -19512,8 +19686,16 @@
     if (k === settings.keys.ability && !e.repeat && state === "playing" && player)
       if (onlineDuel && !onlineDuel.ended) duelWantAbility = true;
       else doAbility(player);
-    if (k === "c" && state === "playing") resetCamera();
-    if (k === "p" || k === "escape") setPaused(state === "playing");
+    if (k === "f" && !e.repeat && state === "playing" && canAdminFreeCam())
+      setAdminFreeCam(!adminFreeCam.on);
+    else if (adminFreeCam.on && k === "p" && !e.repeat)
+      toggleAdminFreeCamPause();
+    else if (adminFreeCam.on && k === "escape")
+      setAdminFreeCam(false);
+    else {
+      if (k === "c" && state === "playing" && !adminFreeCam.on) resetCamera();
+      if (k === "p" || k === "escape") setPaused(state === "playing");
+    }
     if (k === "tab" && state === "playing") { e.preventDefault(); setScoreOpen(!scoreOpen); }
     if (k === "enter" && state === "lobby") {
       if (menuScreen === "menu") showScreen("mode");
@@ -19574,12 +19756,20 @@
        apagava o ponto inicial e o toque curto nunca era reconhecido
        como marcação (start.t/sx viravam undefined) */
     prev.x = e.clientX; prev.y = e.clientY;
-    if (matchMode === "moba") return; /* câmera fixa no Cerco */
+    if (matchMode === "moba" && !adminFreeCam.on) return; /* câmera fixa no Cerco */
     if (camPointerCount() === 2) {
       var pts = Object.keys(camPointers).map(function (id) { return camPointers[id]; });
       var nd = dist2(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
-      if (pinchDist > 0) camDistTarget = clamp(camDistTarget * pinchDist / Math.max(20, nd), CAM_DIST_MIN, CAM_DIST_MAX);
+      if (pinchDist > 0) {
+        if (adminFreeCam.on)
+          adminFreeCam.dist = clamp(adminFreeCam.dist * pinchDist / Math.max(20, nd), 8, 70);
+        else
+          camDistTarget = clamp(camDistTarget * pinchDist / Math.max(20, nd), CAM_DIST_MIN, CAM_DIST_MAX);
+      }
       pinchDist = nd;
+    } else if (adminFreeCam.on) {
+      adminFreeCam.yaw -= dx * 0.0052 * settings.camSens;
+      adminFreeCam.dist = clamp(adminFreeCam.dist + dy * 0.045 * settings.camSens, 8, 70);
     } else {
       /* sensibilidade da câmera vem das Configurações */
       camYawTarget -= dx * 0.0052 * settings.camSens;
@@ -19604,10 +19794,26 @@
   canvas.addEventListener("pointerup", camPointerEnd);
   canvas.addEventListener("pointercancel", camPointerEnd);
   canvas.addEventListener("wheel", function (e) {
-    if (state !== "playing" || matchMode === "moba") return;
+    if (state !== "playing" || (matchMode === "moba" && !adminFreeCam.on)) return;
     e.preventDefault();
-    camDistTarget = clamp(camDistTarget + e.deltaY * 0.02, CAM_DIST_MIN, CAM_DIST_MAX);
+    if (adminFreeCam.on)
+      adminFreeCam.dist = clamp(adminFreeCam.dist + e.deltaY * 0.02, 8, 70);
+    else
+      camDistTarget = clamp(camDistTarget + e.deltaY * 0.02, CAM_DIST_MIN, CAM_DIST_MAX);
   }, { passive: false });
+  $("btnAdminFreeCam").addEventListener("click", function () {
+    setAdminFreeCam(!adminFreeCam.on);
+  });
+  $("btnAdminFreeCamPause").addEventListener("click", toggleAdminFreeCamPause);
+  $("btnAdminFreeCamExit").addEventListener("click", function () {
+    setAdminFreeCam(false);
+  });
+  $("btnAdminFreeCamUp").addEventListener("click", function () {
+    if (adminFreeCam.on) adminFreeCam.height = clamp(adminFreeCam.height + 0.18, 0.45, 2.6);
+  });
+  $("btnAdminFreeCamDown").addEventListener("click", function () {
+    if (adminFreeCam.on) adminFreeCam.height = clamp(adminFreeCam.height - 0.18, 0.45, 2.6);
+  });
   $("btnCamReset").addEventListener("click", function () {
     resetCamera();
     beep(880, 0.08, "triangle", 0.04);
@@ -19770,7 +19976,8 @@
       hitStopT -= rawDt;
       dt = Math.min(dt, rawDt * 0.08);
     }
-    elapsed += dt;
+    var matchDt = adminFreeCam.on && adminFreeCam.paused ? 0 : dt;
+    elapsed += state === "lobby" ? dt : matchDt;
     if (toastTimer > 0) {
       toastTimer -= rawDt;
       if (toastTimer <= 0) $("toast").className = "";
@@ -19965,10 +20172,11 @@
       renderer.render(lobbyScene, camera);
       return;
     }
-    /* partida */
+    /* partida: câmera primeiro, frustum são antes do culling */
+    if (player) placeMatchCamera(rawDt);
     if (state === "playing") {
       var prevMatchTime = matchTime;
-      matchTime += matchMode === "moba" ? dt : -dt; /* Cerco: crescente */
+      matchTime += matchMode === "moba" ? matchDt : -matchDt; /* Cerco: crescente */
       [60, 30, 10].forEach(function (mark) {
         if (prevMatchTime > mark && matchTime <= mark) {
           if (matchMode === "ranked") {
@@ -19987,18 +20195,18 @@
         updateOnlineDuel(dt);
       } else {
       if (matchMode !== "moba" && matchTime <= 0) { matchTime = 0; endMatch(null); }
-      fighters.forEach(function (f) { updateFighter(f, dt); });
+      fighters.forEach(function (f) { updateFighter(f, matchDt); });
       updateLock(dt);
       for (var si = pendingStrikes.length - 1; si >= 0; si--) {
-        pendingStrikes[si].t -= dt;
+        pendingStrikes[si].t -= matchDt;
         if (pendingStrikes[si].t <= 0) {
           var st = pendingStrikes[si];
           pendingStrikes.splice(si, 1);
           executeStrike(st);
         }
       }
-      updateProjectiles(dt);
-      if (matchMode === "moba") updateMoba(dt);
+      updateProjectiles(matchDt);
+      if (matchMode === "moba") updateMoba(matchDt);
       updateHUD();
       }
     } else if (state === "ended") {
@@ -20006,11 +20214,11 @@
         if (f.abiT >= 0) { f.abiT += dt / 0.62; if (f.abiT >= 1) f.abiT = -1; }
         var celebrating = f === player && /VITÓRIA|SUBIU|TOPO|TOP 3/.test($("endTitle").textContent) && !/NÃO SUBIU/.test($("endTitle").textContent);
         if (celebrating && Math.random() < dt * 2) f.abiT = 0;
-        animateCharacter(f.model, f.ch, dt, elapsed, 0, -1, f.abiT, f.dead);
+        animateCharacter(f.model, f.ch, matchDt, elapsed, 0, -1, f.abiT, f.dead);
       });
-      if (matchMode === "moba") updateMobaVisual(dt);
+      if (matchMode === "moba") updateMobaVisual(matchDt);
     }
-    updateHealDrops(dt);
+    updateHealDrops(matchDt);
     torchFlames.forEach(function (fl, i) {
       if (matchMode !== "moba")
         fl.visible = viewDetailVisible(fl.position.x, fl.position.z, 1.2);
@@ -20035,44 +20243,9 @@
       if (!viewDetailVisible(fl.position.x, fl.position.z, 2)) return;
       fl.rotation.x = Math.sin(elapsed * 3.2 + fi * 1.4) * 0.1;
     });
-    arenaFx.update(dt);
-    updateDmgNumbers(dt);
-    /* Câmera: nos modos de arena gira e dá zoom; no CERCO é FIXA
-       pra todo mundo — mesmo ângulo e mesma distância, sem câmera
-       livre pesando nem vantagem de visão. O minimapa conta o resto. */
-    if (player) {
-      if (matchMode === "moba" && state === "playing") {
-        camYawTarget = 0; camDistTarget = CAM_DIST_MOBA; /* fixa, mais perto */
-      }
-      var vs2 = viewportSize();
-      var aspect = vs2.w / vs2.h;
-      var f2 = aspect < 0.75 ? 0.92 : aspect < 1.15 ? 1.0 : 0.94;
-      camYaw = angLerp(camYaw, camYawTarget, Math.min(1, dt * 9));
-      camDist += (camDistTarget - camDist) * Math.min(1, dt * 7);
-      var tx = player.x + player.vx * 0.13;
-      var tz = player.z + player.vz * 0.13;
-      /* teleporte/recall/respawn: alvo cola no jogador na hora,
-         sem atravessar o mapa deixando o boneco fora do quadro */
-      if (dist2(camPos.x, camPos.z, tx, tz) > 16) {
-        camPos.x = tx; camPos.z = tz;
-      } else {
-        camPos.x += (tx - camPos.x) * Math.min(1, dt * 6);
-        camPos.z += (tz - camPos.z) * Math.min(1, dt * 6);
-      }
-      if (!player.dead && player.model && player.model.root)
-        player.model.root.visible = true;
-      var d = camDist * f2;
-      var shx = shake > 0 ? rand(-shake, shake) * 0.7 : 0;
-      var shy = shake > 0 ? rand(-shake, shake) * 0.5 : 0;
-      shake = Math.max(0, shake - dt * 2.2);
-      camera.position.set(
-        camPos.x + Math.sin(camYaw) * d + shx,
-        d * 1.26 + shy,
-        camPos.z + Math.cos(camYaw) * d);
-      camera.lookAt(camPos.x, 0.9, camPos.z);
-    }
-    refreshViewFrustum();
-    updateViewCulling(dt);
+    arenaFx.update(matchDt);
+    updateDmgNumbers(matchDt);
+    updateViewCulling(rawDt);
     renderer.render(arenaScene, camera);
   }
 
@@ -21616,6 +21789,8 @@
       if (btn) btn.setAttribute("aria-expanded", "false");
       clearAdminPanel();
     }
+    if (typeof refreshAdminFreeCamButton === "function")
+      refreshAdminFreeCamButton();
   }
   /* confere com o servidor se esta sessão é adm (ex.: nome adm foi
      configurado depois do login, ou sessão salva de versão antiga) */
