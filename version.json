@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.13.9 base limpa: praca das bases em areia ate o muro sem faixa verde larga, pequeno ponto de surgimento na base; centro vira arena aberta de luta com cura disputada, buffs aleatorios curtos que so valem la dentro e ouro extra por abate no centro. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "12e59bb73cf03fca0c7d509b8979fbc49fb66e67e13ea2330084b3fb4adf0973",
-  "version": 67,
-  "versionName": "3.13.9"
+  "notes": "v3.14.0 muros internos: pedra grossa dos dois lados das pistas em C, duas entradas por lateral e duas na frente de cada base, chao externo de pedra escura sem plano verde, banner de buff unico. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "65a4043431cfd0b9ce32d49379877fac68e0c37551255759e5124cbd9706bbfb",
+  "version": 68,
+  "versionName": "3.14.0"
 }

@@ -1917,7 +1917,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.9 · base limpa</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.14.0 · muros internos</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -9983,7 +9983,7 @@
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else if (gameMode === "moba") {
-      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>arena central</b> aberta pra lutar, com entradas claras das rotas, cura disputada no meio, buffs aleatórios curtos que só valem lá dentro e <b>ouro extra por abate lá</b>, acampamentos alternados na diagonal — oeste com lobo ao norte e golem ao sul, leste com golem ao norte e lobo ao sul — e dois guardiões diferentes: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. Há ainda <b>pontos verdes de recuperar vida</b>: nas duas rotas curam <b>18%</b> e voltam em 30s; no centro da arena cura <b>22%</b> e volta em 35s. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro do centro <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
+      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>arena central</b> aberta pra lutar, com muros de pedra dos dois lados das pistas com duas entradas por lateral e duas na frente de cada base, cura disputada no meio, buffs aleatórios curtos que só valem lá dentro e <b>ouro extra por abate lá</b>, acampamentos alternados na diagonal — oeste com lobo ao norte e golem ao sul, leste com golem ao norte e lobo ao sul — e dois guardiões diferentes: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. Há ainda <b>pontos verdes de recuperar vida</b>: nas duas rotas curam <b>18%</b> e voltam em 30s; no centro da arena cura <b>22%</b> e volta em 35s. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro do centro <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO VALE 3V3";
     }
     if (gameMode !== "team" && !isFighterUnlocked(CHARS[selectedIdx])) {
@@ -11232,15 +11232,47 @@
      Tupla: [x1,z1,x2,z2, alturaEstrada, postes, alturaSelva, lado]
      lado = sinal da normal (-uz,ux) que aponta pra selva/campo. */
   function mobaWallSegments() {
-    /* v3.13.9: sem muros internos — centro é arena aberta e as
-       bases são praça limpa até o muro externo. Gates ficam só
-       como pontos de referência de rota pros bots. */
-    var gates = [{ x: -25, z: 0 }, { x: 25, z: 0 },
-      { x: 0, z: -30 }, { x: 0, z: 30 },
-      { x: 0, z: 34 }, { x: 0, z: -34 },
-      { x: -24, z: 40 }, { x: 24, z: 40 },
-      { x: -24, z: -40 }, { x: 24, z: -40 }];
-    return { walls: [], gates: gates };
+    /* MUROS INTERNOS DA PISTA (v3.14.0, pedido do Daniel):
+       pedra grossa acompanhando o lado de DENTRO das duas pistas
+       em C, igual ao muro de fora — face do lado da estrada
+       encostada na borda interna da areia (centro da rota
+       47 - 7,2 + 1,42 = 41,2 no bojo). Entradas legíveis:
+       cada lateral tem DUAS aberturas pro centro (z = +16 e
+       z = -16, ~8m livres) e a frente de cada base tem DUAS
+       entradas centrais deslocadas (x = -9 e x = +9, ~8m
+       livres), uma um pouco pra esquerda, outra pra direita.
+       Colisão só no muro (walls); tropas seguem as rotas por
+       fora e bots usam os gates abaixo pra não raspar pedra. */
+    var walls = [], gates = [];
+    function innerX(z) {
+      var routeX = Math.abs(z) >= 36 ? 34.2
+        : 38 + 9 * Math.cos(Math.PI * z / 64);
+      return routeX - 7.2;
+    }
+    [-1, 1].forEach(function (side) {
+      for (var z = 36; z > -36; z -= 4) {
+        var midZ = z - 2;
+        if (Math.abs(midZ) >= 12 && Math.abs(midZ) <= 20) continue;
+        var posts = [12, 20, -12, -20].indexOf(z) >= 0 ||
+          [12, 20, -12, -20].indexOf(z - 4) >= 0;
+        walls.push([side * innerX(z), z, side * innerX(z - 4), z - 4,
+          2.25, posts ? 1 : 0, 3.1, -side]);
+      }
+      gates.push({ x: side * innerX(16), z: 16 });
+      gates.push({ x: side * innerX(-16), z: -16 });
+      gates.push({ x: side * 31, z: 37 });
+      gates.push({ x: side * 31, z: -37 });
+    });
+    [-36, 36].forEach(function (wz) {
+      var corner = innerX(36);
+      [[-corner, -13], [-5, 5], [13, corner]].forEach(function (run) {
+        walls.push([run[0], wz, run[1], wz, 2.25, 1, 3.1,
+          wz > 0 ? -1 : 1]);
+      });
+      gates.push({ x: -9, z: wz });
+      gates.push({ x: 9, z: wz });
+    });
+    return { walls: walls, gates: gates };
   }
   (function scaleMobaMap() {
     /* coordenadas do Vale já são finais; só muros/portões são gerados */
@@ -11858,8 +11890,13 @@
     if (theme.square) {
       /* chão externo plano até o horizonte: sem ilha flutuante,
          sem cone/rocha/nuvem embaixo do Vale (v3.13.6). */
+      /* fora do muro: pedra/terra escura com textura, nunca o
+         plano verde gigante do print do Daniel (v3.14.0) */
+      var outerTex = texStone.clone();
+      outerTex.repeat.set(48, 48); outerTex.needsUpdate = true;
       var outerGround = new THREE.Mesh(new THREE.PlaneGeometry(520, 520),
-        new THREE.MeshStandardMaterial({ color: 0x16241c, roughness: 1 }));
+        new THREE.MeshStandardMaterial({ map: outerTex, color: 0x4a453e,
+          roughness: 1 }));
       outerGround.rotation.x = -Math.PI / 2;
       outerGround.position.y = -0.08;
       outerGround.frustumCulled = false;
@@ -15268,6 +15305,12 @@
       g.lineTo(mx(MOBA_BOUNDS.wallX), mz(wz));
       g.stroke();
     });
+    /* muros internos da pista + entradas (mesmos segmentos) */
+    g.strokeStyle = "rgba(160,175,165,.9)"; g.lineWidth = 2.2;
+    MAPS[3].walls.forEach(function (w) {
+      g.beginPath(); g.moveTo(mx(w[0]), mz(w[1]));
+      g.lineTo(mx(w[2]), mz(w[3])); g.stroke();
+    });
     /* arena central aberta + somente as duas rotas em C */
     g.fillStyle = "rgba(160,139,104,.95)";
     g.beginPath();
@@ -15830,10 +15873,10 @@
     if (mobaGroup) mobaGroup.add(group);
     mobaCenterBuff = { def: def, x: x, z: z, group: group, orb: orb,
       life: MOBA_CENTER.buffLife, t: 0 };
-    setCombatStatus(def.icon + " Buff " + def.name + " (" + def.desc +
-      ") surgiu na arena central!", "gold", 3);
-    feed(def.icon + " Buff <b>" + def.name + "</b> na arena central — " +
-      def.desc + " por " + MOBA_CENTER.buffDur + "s lá dentro");
+    /* aviso ÚNICO do buff (v3.14.0): antes combatStatus + feed
+       empilhavam dois banners sobrepostos no topo da tela */
+    setCombatStatus(def.icon + " Buff " + def.name + " na arena central — " +
+      def.desc + " por " + MOBA_CENTER.buffDur + "s lá dentro", "gold", 3);
     beep(660, 0.18, "triangle", 0.05, 990);
   }
   function clearCenterBuff() {
