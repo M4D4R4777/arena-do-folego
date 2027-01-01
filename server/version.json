@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.12.1 retratos selecao: foto estatica de frente dos 20 lutadores nos cards de selecao e draft, gerada em codigo SVG com silhueta, rosto/acessorio, roupa, arma, elemento e skin equipada, em cache e sem renderizar 20 modelos 3D; vitrine continua com um unico boneco animado. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "84cab0827b4645fb1273ee07feb3f9419189bccf772aecc5c516b4786e82dfb9",
-  "version": 57,
-  "versionName": "3.12.1"
+  "notes": "v3.13.0 ilha flutuante: borda externa do Vale das Duas Curvas circular/oval acompanhando a estrada, muro grosso de pedra com 72 blocos instanciados e tampa legivel, piso oval, face rochosa afunilando sob a arena com rochas penduradas e nuvens embaixo, colisao oval para lutador/tropas/granada/salto e minimapa oval. Rotas, bases, caverna, camps alternados, curas, bots, tropas e nevoa preservados. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "8a4061cdc2eb6cf4115f9187b7831f628d69634ceb7fcf5797c232eedc10e0aa",
+  "version": 58,
+  "versionName": "3.13.0"
 }
