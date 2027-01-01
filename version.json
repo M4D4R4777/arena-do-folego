@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.13.8 mato leve: corrige travamento ao entrar nos matos (BUSH_VISUAL fora de escopo lancava erro a cada frame dentro do mato e abortava o frame); arbusto translucido so nas folhas, sombra dos clusters so fora do celular. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "66204c7b638cdbee6a1a63ba82e02a005aadc809f4ebf09d54766b268e814f88",
-  "version": 66,
-  "versionName": "3.13.8"
+  "notes": "v3.13.9 base limpa: praca das bases em areia ate o muro sem faixa verde larga, pequeno ponto de surgimento na base; centro vira arena aberta de luta com cura disputada, buffs aleatorios curtos que so valem la dentro e ouro extra por abate no centro. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "12e59bb73cf03fca0c7d509b8979fbc49fb66e67e13ea2330084b3fb4adf0973",
+  "version": 67,
+  "versionName": "3.13.9"
 }

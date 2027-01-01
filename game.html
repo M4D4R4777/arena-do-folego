@@ -1864,7 +1864,7 @@
       <span class="shopGold" id="shopGoldVal">350 ouro</span>
       <button class="shopClose" id="btnShopClose" type="button" aria-label="Fechar a loja">✕</button>
     </div>
-    <p class="shopNote">Ouro <b>da partida</b> (separado do ouro da conta): ganha matando soldado, monstro da caverna, torre, guardião e lutador — e um pouquinho por segundo. Item vale até o fim da partida. Só dá pra comprar <b>dentro da base</b>. A cura fica no anel verde <b>atrás do cristal principal</b>. Fora dela, usa o <b>RECALL</b> pra voltar. O jogo pausa enquanto a loja está aberta.</p>
+    <p class="shopNote">Ouro <b>da partida</b> (separado do ouro da conta): ganha matando soldado, monstro do centro, torre, guardião e lutador — e um pouquinho por segundo. Item vale até o fim da partida. Só dá pra comprar <b>dentro da base</b>. A cura fica no anel verde <b>atrás do cristal principal</b>. Fora dela, usa o <b>RECALL</b> pra voltar. O jogo pausa enquanto a loja está aberta.</p>
     <p class="shopLegend"><b>D.A</b> dano de ataque · <b>D.M</b> dano de magia · <b>VDA</b> velocidade de ataque · <b>VDM</b> velocidade de movimento · <b>VAMP</b> vampirismo · <b>C-CURA</b> corta-cura · <b>DEF</b> defesa · <b>VIDA</b> vida/cura · <b>REC</b> recarga da habilidade</p>
     <div id="shopBody"></div>
   </div>
@@ -1917,7 +1917,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.8 · mato leve</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.9 · base limpa</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -1948,7 +1948,7 @@
         <div id="modeSeg" role="group" aria-label="Escolha o modo">
           <button type="button" data-mode="duel"><strong>1v1</strong><small>Você x 1 bot · primeiro a 5</small></button>
           <button type="button" data-mode="team"><strong>3v3</strong><small>Escolha em turnos · sem repetir</small></button>
-          <button type="button" data-mode="moba" class="sel"><strong>Vale das Duas Curvas</strong><small>3v3 · 2 rotas em C e caverna central</small></button>
+          <button type="button" data-mode="moba" class="sel"><strong>Vale das Duas Curvas</strong><small>3v3 · 2 rotas em C e arena central</small></button>
         </div>
         <p id="modeDesc"></p>
         <div id="mapLabel">Mapa</div>
@@ -2415,7 +2415,7 @@
                       da tela (esquerda no PC, topo no celular),
                       nunca atrás do painel de cards.
    5. Modos ......... Vale das Duas Curvas (3v3: bases norte/sul,
-                      somente rotas oeste/leste em C, caverna central
+                      somente rotas oeste/leste em C, arena central
                       com túneis, camps espelhados, Guardião da Brasa
                       ao norte e Guardião da Maré ao sul, ondas
                       alternando rota a cada 25s, 2 torres por rota,
@@ -9983,7 +9983,7 @@
       desc = "<b>Escolha de times em turnos</b>, com <b>ordem sorteada</b> a cada partida — e quem vem <b>ganhando muito escolhe mais pra trás</b>, pra equilibrar. Dá pra <b>propor troca de vez</b> com um aliado (ele aceita ou recusa). <b>Personagem escolhido trava pros dois times</b> — ninguém repete. Primeiro time a <b>" + TEAM_KILLS_TO_WIN + " eliminações</b>.";
       $("btnPlay").textContent = "ESCOLHA DE TIMES 3V3 →";
     } else if (gameMode === "moba") {
-      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>caverna</b>, com túneis curvos, matos nas bocas, acampamentos alternados na diagonal — oeste com lobo ao norte e golem ao sul, leste com golem ao norte e lobo ao sul — e dois guardiões diferentes: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. Há ainda <b>pontos verdes de recuperar vida</b>: nas duas rotas curam <b>18%</b> e voltam em 30s; na caverna curam <b>22%</b> e voltam em 35s. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro da caverna <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
+      desc = "<b>Vale das Duas Curvas 3v3</b>: sua base fica ao <b>sul</b> e a inimiga ao <b>norte</b>. Só existem <b>duas rotas</b>, oeste e leste, curvadas em <b>C</b> e sinalizadas no chão. No centro fica a <b>arena central</b> aberta pra lutar, com entradas claras das rotas, cura disputada no meio, buffs aleatórios curtos que só valem lá dentro e <b>ouro extra por abate lá</b>, acampamentos alternados na diagonal — oeste com lobo ao norte e golem ao sul, leste com golem ao norte e lobo ao sul — e dois guardiões diferentes: <b>Guardião da Brasa</b> ao norte, com buff de dano/regeneração, e <b>Guardião da Maré</b> ao sul, com buff de velocidade/fôlego/regeneração. Soldados alternam a rota <b>a cada 25s</b>, com <b>2 torres por rota</b> — derrube as 2 de uma mesma rota pra expor o <b>cristal principal</b>. A cura da base fica no anel verde <b>atrás do cristal</b>. Há ainda <b>pontos verdes de recuperar vida</b>: nas duas rotas curam <b>18%</b> e voltam em 30s; no centro da arena cura <b>22%</b> e volta em 35s. <b>Toque num adversário, torre ou monstro pra marcar</b>: anel dourado + corda de luz, e seu ataque foca no marcado. <b>Níveis 1 a 10</b> sobem devagar farmando onda, monstro, torre e guardião. <b>Nenhum ataque alcança a torre de fora do alcance dela</b>: pra bater, entra onde ela acerta de volta, com os soldados tankando. Monstro do centro <b>não ataca só porque você passou perto</b>: ele luta se você atacar ou se houver briga no território dele. Tropa inimiga também <b>não troca o foco pra você enquanto estiver lutando com suas tropas</b>. Os guardiões nascem aos 55s e voltam 1 minuto depois de cair. Matando soldado, monstro, torre e guardião você ganha <b>ouro da partida</b> pra mini-loja. Os <b>bots jogam com estratégia</b>: acompanham a onda, focam a torre com soldados tankando, recuam quando a torre mira neles, defendem rotacionando, agrupam na rota mais fraca e contestam os guardiões. Sem teto de tempo: o relógio sobe e a partida só acaba derrubando o <b>cristal principal</b> ou por <b>rendição votada</b> (pausa → votar rendição, 2 de 3). Suas <b>3 builds</b> valem aqui também.";
       $("btnPlay").textContent = "ENTRAR NO VALE 3V3";
     }
     if (gameMode !== "team" && !isFighterUnlocked(CHARS[selectedIdx])) {
@@ -10909,7 +10909,7 @@
   /* ===== VALE DAS DUAS CURVAS (v3.10.0) =====
      Uma única fonte de geometria para textura do piso, muros,
      rotas das tropas, bots, minimapa e objetivos: bases norte/sul,
-     duas rotas laterais em C e caverna central com túneis curvos.
+     duas rotas laterais em C e arena central aberta.
      O nome fica numa constante para trocar depois sem caçar texto. */
   var MOBA_MODE_NAME = "Vale das Duas Curvas";
   function mobaRoutePoints(side) {
@@ -10950,9 +10950,27 @@
      [x, z, fração da vida máxima, respawn em segundos, zona] */
   var MOBA_HEAL_SPOTS = [
     [-42, 0, 0.18, 30, "rota"], [42, 0, 0.18, 30, "rota"],
-    [-21, 0, 0.22, 35, "caverna"], [21, 0, 0.22, 35, "caverna"],
-    [-8, 0, 0.22, 35, "caverna"], [8, 0, 0.22, 35, "caverna"]
+    [0, 0, 0.22, 35, "centro"]
   ];
+  /* ARENA CENTRAL (v3.13.9, pedido do Daniel): centro aberto de
+     luta, sem caverna/muros/torres confusos. Cura central única
+     disputada (22%, volta em 35s), buff aleatório curto que só
+     vale dentro da arena e ouro extra por abate lá dentro. */
+  var MOBA_CENTER = { halfX: 25, halfZ: 30, killGold: 75,
+    killGoldAssist: 30, buffEveryMin: 35, buffEveryMax: 50,
+    buffLife: 18, buffDur: 10 };
+  var MOBA_CENTER_BUFFS = [
+    { kind: "furia", icon: "⚔", name: "Fúria", desc: "+12% dano",
+      color: 0xf97316, css: "#fb923c" },
+    { kind: "vento", icon: "💨", name: "Vento", desc: "+12% velocidade",
+      color: 0x38bdf8, css: "#38bdf8" },
+    { kind: "folego", icon: "✨", name: "Fôlego", desc: "regen. fôlego/mana",
+      color: 0xa78bfa, css: "#a78bfa" }
+  ];
+  function inMobaCenter(x, z) {
+    return Math.abs(x) <= MOBA_CENTER.halfX &&
+      Math.abs(z) <= MOBA_CENTER.halfZ;
+  }
   var MOBA_BOSS_SPOTS = [
     { kind: "bossNorth", x: 0, z: -20, name: "Guardião da Brasa",
       shortName: "Brasa", color: 0xa855f7, accent: 0xf97316 },
@@ -11153,7 +11171,7 @@
         [-22,12,-17,8,2.1,1],[22,-12,17,-8,2.1,1]],
       drops: [[13,7],[-13,-7],[13,-7],[-13,7]] }    ,
     { name: "Vale das Duas Curvas", decor: "sky", square: true,
-      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, caverna central com túneis, acampamentos alternados na diagonal (lobo/golem de um lado, golem/lobo do outro), pontos verdes de recuperar vida nas rotas e na caverna, um guardião diferente em cada metade da caverna e borda retangular de pedra grossa, sem ilha flutuante.",
+      desc: "Mapa do <b>Vale das Duas Curvas</b>: bases norte e sul, duas rotas laterais em C, arena central aberta com cura e buffs aleatórios, acampamentos alternados na diagonal (lobo/golem de um lado, golem/lobo do outro), pontos verdes de recuperar vida nas rotas e no centro da arena, um guardião diferente em cada metade do centro e borda retangular de pedra grossa, sem ilha flutuante.",
       skyBg: 0x14261f, fog: [0x1d3a2c, 130, 310], hemi: [0xffe0b3, 0x1e3328], sun: 0xffd9a0,
       floor: ["#2e4a3a", "#27402f", "#1a2c22"], lane: "rgba(214,199,160,.17)",
       laneEdge: "rgba(245,197,66,.5)", accentCss: "rgba(245,197,66,.9)",
@@ -11184,7 +11202,7 @@
         [39,-24,4.2,3.4],[-39,24,4.2,3.4],
         [-12,31,4.2,3.4],[12,-31,4.2,3.4],
         [12,31,4.2,3.4],[-12,-31,4.2,3.4]],
-      pillars: [[-21,-25],[21,25],[21,-25],[-21,25]],
+      pillars: [], /* centro aberto: sem pilares/torres sem função */
       /* paredes da selva: fecham os acampamentos com boca estreita
          e guardam as entradas do rio, sem tocar nas estradas */
       walls: [], /* geradas em mobaWallSegments(): laterais das
@@ -11214,50 +11232,15 @@
      Tupla: [x1,z1,x2,z2, alturaEstrada, postes, alturaSelva, lado]
      lado = sinal da normal (-uz,ux) que aponta pra selva/campo. */
   function mobaWallSegments() {
-    var walls = [], gates = [];
-    function seg(x1, z1, x2, z2, hRoad, hCave, side) {
-      walls.push([x1, z1, x2, z2, hRoad, 1, hCave, side]);
-    }
-    function gate(x, z) { gates.push({ x: x, z: z }); }
-    var cx = MOBA_CAVE.halfX, cz = MOBA_CAVE.halfZ;
-    /* perímetro da caverna: entradas largas oeste/leste e norte/sul.
-       A crista alta fica virada para dentro da caverna. */
-    seg(-cx, -cz, -cx, -6, 2.7, 3.9, 1);
-    seg(-cx, 6, -cx, cz, 2.7, 3.9, 1);
-    seg(cx, -cz, cx, -6, 2.7, 3.9, -1);
-    seg(cx, 6, cx, cz, 2.7, 3.9, -1);
-    seg(-cx, -cz, -6, -cz, 2.7, 3.9, 1);
-    seg(6, -cz, cx, -cz, 2.7, 3.9, 1);
-    seg(-cx, cz, -6, cz, 2.7, 3.9, -1);
-    seg(6, cz, cx, cz, 2.7, 3.9, -1);
-    gate(-cx, 0); gate(cx, 0); gate(0, -cz); gate(0, cz);
-    /* túneis curvos internos: paredes em arco parcial ao redor dos
-       guardiões e uma espinha curva no centro, sempre com passagem */
-    seg(-18, -24, -9, -15, 2.45, 3.45, 1);
-    seg(18, -24, 9, -15, 2.45, 3.45, -1);
-    seg(-18, 24, -9, 15, 2.45, 3.45, -1);
-    seg(18, 24, 9, 15, 2.45, 3.45, 1);
-    seg(-19, 8, -12, 2, 2.45, 3.45, 1);
-    seg(-12, -5, -19, -8, 2.45, 3.45, 1);
-    seg(19, -8, 12, -2, 2.45, 3.45, -1);
-    seg(12, 5, 19, 8, 2.45, 3.45, -1);
-    gate(-7, -18); gate(7, -18); gate(-7, 18); gate(7, 18);
-    gate(-12, -1.5); gate(12, 1.5);
-    /* esporões de pedra entre rota e caverna: cobertura estratégica
-       sem fechar o campo nem invadir a estrada em C */
-    seg(-33, -23, -28, -15, 2.1, 3.1, 1);
-    seg(33, -23, 28, -15, 2.1, 3.1, -1);
-    seg(-33, 23, -28, 15, 2.1, 3.1, -1);
-    seg(33, 23, 28, 15, 2.1, 3.1, 1);
-    gate(-28, -12); gate(28, -12); gate(-28, 12); gate(28, 12);
-    /* frente das bases: portão central livre; rotas saem pelos lados */
-    seg(-18, 34, -7, 34, 2.6, 3.9, -1);
-    seg(7, 34, 18, 34, 2.6, 3.9, -1);
-    seg(-18, -34, -7, -34, 2.6, 3.9, 1);
-    seg(7, -34, 18, -34, 2.6, 3.9, 1);
-    gate(0, 34); gate(0, -34);
-    gate(-24, 40); gate(24, 40); gate(-24, -40); gate(24, -40);
-    return { walls: walls, gates: gates };
+    /* v3.13.9: sem muros internos — centro é arena aberta e as
+       bases são praça limpa até o muro externo. Gates ficam só
+       como pontos de referência de rota pros bots. */
+    var gates = [{ x: -25, z: 0 }, { x: 25, z: 0 },
+      { x: 0, z: -30 }, { x: 0, z: 30 },
+      { x: 0, z: 34 }, { x: 0, z: -34 },
+      { x: -24, z: 40 }, { x: 24, z: 40 },
+      { x: -24, z: -40 }, { x: 24, z: -40 }];
+    return { walls: [], gates: gates };
   }
   (function scaleMobaMap() {
     /* coordenadas do Vale já são finais; só muros/portões são gerados */
@@ -11506,50 +11489,61 @@
       g.beginPath(); g.moveTo(X(x1), Y(z1)); g.lineTo(X(x2), Y(z2)); g.stroke();
     }
     if (theme.square) {
-      /* VALE DAS DUAS CURVAS: campo escuro, caverna central de pedra
-         com túneis curvos e somente duas estradas laterais em C. */
+      /* VALE DAS DUAS CURVAS (v3.13.9): praça das bases em
+         areia/pedra até o muro (sem faixa verde larga interna),
+         arena central aberta de pedra e verde só na selva entre
+         rota e arena, onde os arbustos/camps fazem sentido. */
       g.fillStyle = "#203b2c"; g.fillRect(0, 0, 1024, 1024);
       var jgrad = g.createRadialGradient(512, 512, 80, 512, 512, 560);
       jgrad.addColorStop(0, "rgba(74,140,90,.30)");
       jgrad.addColorStop(1, "rgba(8,24,16,.58)");
       g.fillStyle = jgrad; g.fillRect(0, 0, 1024, 1024);
-      /* caverna: laje arredondada, veios de pedra e túneis escuros */
-      function caveRect(x, z, w, h, r, fill) {
+      /* praças norte/sul: areia da base encostando no muro */
+      [1, -1].forEach(function (sgn) {
+        var pz0 = sgn > 0 ? 30 : -MOBA_BOUNDS.halfZ;
+        var pz1 = sgn > 0 ? MOBA_BOUNDS.halfZ : -30;
+        g.fillStyle = "#cbb287";
+        g.fillRect(X(-MOBA_BOUNDS.halfX), Y(pz0),
+          SX(MOBA_BOUNDS.halfX * 2), SY(pz1 - pz0));
+        g.fillStyle = "rgba(160,128,84,.35)";
+        for (var pi2 = 0; pi2 < 7; pi2++)
+          g.fillRect(X(-MOBA_BOUNDS.halfX), Y(pz0 + (pz1 - pz0) * pi2 / 7),
+            SX(MOBA_BOUNDS.halfX * 2), 3);
+      });
+      /* arena central aberta: laje de pedra clara, anel de luta
+         e entradas de areia oeste/leste/norte/sul */
+      function arenaRect(x, z, w, h, r, fill) {
         g.fillStyle = fill; g.beginPath();
         if (g.roundRect) g.roundRect(X(x), Y(z), SX(w), SY(h), SX(r));
         else g.rect(X(x), Y(z), SX(w), SY(h));
         g.fill();
       }
-      caveRect(-MOBA_CAVE.halfX, -MOBA_CAVE.halfZ,
-        MOBA_CAVE.halfX * 2, MOBA_CAVE.halfZ * 2, 7, "#4a3d35");
-      caveRect(-MOBA_CAVE.halfX + 2, -MOBA_CAVE.halfZ + 2,
-        (MOBA_CAVE.halfX - 2) * 2, (MOBA_CAVE.halfZ - 2) * 2, 6,
-        "rgba(84,68,58,.92)");
-      g.lineCap = "round"; g.lineJoin = "round";
-      [[-25,0,-11,0,11,0,25,0],[0,-30,0,-12,0,12,0,30],
-       [-18,-24,-8,-13,8,-13,18,-24],[-18,24,-8,13,8,13,18,24],
-       [-19,-6,-11,0,-11,0,-19,6],[19,-6,11,0,11,0,19,6]
-      ].forEach(function (tn) {
-        g.strokeStyle = "rgba(35,29,27,.88)"; g.lineWidth = SX(6.4);
-        g.beginPath(); g.moveTo(X(tn[0]), Y(tn[1]));
-        g.quadraticCurveTo(X(tn[2]), Y(tn[3]), X(tn[4]), Y(tn[5]));
-        g.lineTo(X(tn[6]), Y(tn[7])); g.stroke();
-        g.strokeStyle = "rgba(151,124,96,.35)"; g.lineWidth = SX(1.1);
-        g.beginPath(); g.moveTo(X(tn[0]), Y(tn[1]));
-        g.quadraticCurveTo(X(tn[2]), Y(tn[3]), X(tn[4]), Y(tn[5]));
-        g.lineTo(X(tn[6]), Y(tn[7])); g.stroke();
-      });
-      /* clareiras espelhadas + covis dos dois guardiões */
+      arenaRect(-MOBA_CENTER.halfX, -MOBA_CENTER.halfZ,
+        MOBA_CENTER.halfX * 2, MOBA_CENTER.halfZ * 2, 8, "#8a7a5f");
+      arenaRect(-MOBA_CENTER.halfX + 2, -MOBA_CENTER.halfZ + 2,
+        (MOBA_CENTER.halfX - 2) * 2, (MOBA_CENTER.halfZ - 2) * 2, 7,
+        "#a08b68");
+      g.strokeStyle = "rgba(245,197,66,.75)"; g.lineWidth = 6;
+      g.beginPath(); g.ellipse(X(0), Y(0), SX(17), SY(17), 0, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(255,243,196,.5)"; g.lineWidth = 3;
+      g.beginPath(); g.ellipse(X(0), Y(0), SX(10), SY(10), 0, 0, Math.PI * 2); g.stroke();
+      /* entradas claras ligando arena às rotas e às bases */
+      g.fillStyle = "#dec79f";
+      g.fillRect(X(-42), Y(-4.5), SX(17), SY(9));
+      g.fillRect(X(25), Y(-4.5), SX(17), SY(9));
+      g.fillRect(X(-4.5), Y(30), SX(9), SY(14));
+      g.fillRect(X(-4.5), Y(-44), SX(9), SY(14));
+      /* clareiras dos camps + covis dos guardiões (fora do anel) */
       MOBA_CAMP_SPOTS.forEach(function (cp) {
-        g.fillStyle = cp.kind === "wolf" ? "rgba(58,72,48,.72)" : "rgba(74,52,34,.72)";
-        g.beginPath(); g.ellipse(X(cp.x), Y(cp.z), SX(8.5), SY(8.5), 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = cp.kind === "wolf" ? "rgba(58,72,48,.55)" : "rgba(74,52,34,.55)";
+        g.beginPath(); g.ellipse(X(cp.x), Y(cp.z), SX(7.5), SY(7.5), 0, 0, Math.PI * 2); g.fill();
       });
       MOBA_BOSS_SPOTS.forEach(function (bp) {
-        g.fillStyle = bp.kind === "bossNorth" ? "rgba(88,28,135,.62)" : "rgba(13,84,90,.68)";
-        g.beginPath(); g.ellipse(X(bp.x), Y(bp.z), SX(9.5), SY(9.5), 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = bp.kind === "bossNorth" ? "rgba(88,28,135,.45)" : "rgba(13,84,90,.5)";
+        g.beginPath(); g.ellipse(X(bp.x), Y(bp.z), SX(8.5), SY(8.5), 0, 0, Math.PI * 2); g.fill();
         g.strokeStyle = bp.kind === "bossNorth" ? "rgba(249,115,22,.75)" : "rgba(56,189,248,.75)";
         g.lineWidth = 4; g.beginPath();
-        g.ellipse(X(bp.x), Y(bp.z), SX(8.2), SY(8.2), 0, 0, Math.PI * 2); g.stroke();
+        g.ellipse(X(bp.x), Y(bp.z), SX(7.4), SY(7.4), 0, 0, Math.PI * 2); g.stroke();
       });
       /* acostamento externo: areia da borda da estrada até o muro,
          sem faixa de grama entre estrada circular e pedra */
@@ -11617,15 +11611,17 @@
       g.fillText("ROTA LESTE", 0, 9); g.restore();
       g.font = "800 24px Sora, sans-serif";
       g.fillStyle = "rgba(254,215,170,.92)";
-      g.fillText("CAVERNA", X(0), Y(-27.5));
+      g.fillText("ARENA CENTRAL", X(0), Y(-27.5));
       g.shadowBlur = 0;
-      /* bases norte/sul; anel verde da cura atrás do cristal */
+      /* bases norte/sul: só um pequeno ponto de surgimento
+         atrás/perto do cristal + anel verde da fonte */
       MOBA_BASE_POS.forEach(function (b, team) {
         var css = team === 0 ? "rgba(56,189,248," : "rgba(248,113,113,";
-        g.fillStyle = css + ".20)";
-        g.beginPath(); g.ellipse(X(b.x), Y(b.z), SX(15), SY(13), 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = css + ".85)"; g.lineWidth = 7;
-        g.beginPath(); g.ellipse(X(b.x), Y(b.z), SX(15), SY(13), 0, 0, Math.PI * 2); g.stroke();
+        var padZ = b.z + (team === 0 ? -4 : 4); /* ponto onde surgem */
+        g.fillStyle = css + ".30)";
+        g.beginPath(); g.ellipse(X(b.x), Y(padZ), SX(7), SY(5), 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = css + ".9)"; g.lineWidth = 6;
+        g.beginPath(); g.ellipse(X(b.x), Y(padZ), SX(7), SY(5), 0, 0, Math.PI * 2); g.stroke();
         var fp = MOBA_FOUNTAIN_POS[team];
         g.fillStyle = "rgba(74,222,128,.20)";
         g.beginPath(); g.ellipse(X(fp.x), Y(fp.z), SX(6.5), SY(6.5), 0, 0, Math.PI * 2); g.fill();
@@ -13116,7 +13112,7 @@
       atkCd: 0, abiCd: 0, atkT: -1, abiT: -1, atkDur: 0.3,
       comboStep: 0, lastAtkAt: -9, atkStep: 0, bladeOut: false,
       stunT: 0, slowT: 0, rootT: 0, invisT: 0, shieldT: 0, turboT: 0,
-      buffDmgT: 0, buffSpdT: 0, mobaLane: 1, matchGold: 0, items: {},
+      buffDmgT: 0, buffSpdT: 0, centerBuffKind: null, centerBuffUntil: 0, mobaLane: 1, matchGold: 0, items: {},
       it: null, antiHealT: 0, antiHealPct: 0, recallT: 0, recallHp: 0,
       blindT: 0, critNext: false, invulnT: 1.2, dead: false, respawnT: 0,
       burnT: 0, burnDps: 0, burnBy: null, burnTick: 0,
@@ -13219,6 +13215,7 @@
   var mobaBossBuffs = [null, null]; /* {kind,until} por time */
   var mobaStats = { towers: [0, 0], bosses: [0, 0] }; /* destruídos POR time */
   var mobaTeamBuffUntil = [0, 0], mobaGoldBonus = 0, mobaResult = null;
+  var mobaCenterBuff = null, mobaCenterBuffT = 20; /* 1º buff aos 20s */
   var mobaMapT = 0, mobaObjT = 0, mobaCullT = 0, mobaPassiveT = 0, mobaBotShopT = 6, mobaShieldMsgAt = -9, mobaTowerWarnAt = -9;
   var MOBA_TEAM_HEX = [0x38bdf8, 0xef4444];
   var MOBA_TEAM_CSS = ["#38bdf8", "#f87171"];
@@ -13364,6 +13361,7 @@
       attacker.ch.dmgKind !== "fisico") ? attacker.it.magic : attacker.it.phys;
     if (mobaBossBuffKind(attacker.team) === "bossNorth") m *= 1.18;
     if (attacker.buffDmgT > 0) m *= 1.2;
+    if (attacker.centerBuffKind === "furia" && elapsed < attacker.centerBuffUntil && inMobaCenter(attacker.x, attacker.z)) m *= 1.12;
     return m;
   }
   function mobaBarSprite(ent, w, h, scale) {
@@ -13900,9 +13898,9 @@
     arenaFx.burst(spot.x, 3, spot.z, spot.accent, 60, 10, 0.9, 10);
     arenaFx.ring(spot.x, 0.3, spot.z, spot.accent, 7, 0.7);
     toast("O " + spot.name.toUpperCase() + " DESPERTOU!", "red");
-    setCombatStatus(spot.name + " acordou na caverna — quem derrotar leva o buff dele pro time!",
+    setCombatStatus(spot.name + " acordou na arena central — quem derrotar leva o buff dele pro time!",
       "gold", 3.4);
-    feed("<b>" + spot.name + "</b> despertou na caverna");
+    feed("<b>" + spot.name + "</b> despertou na arena central");
     beep(idx === 0 ? 98 : 82, 0.7, "sawtooth", 0.09, 55);
   }
   function mobaDecor() {
@@ -13913,19 +13911,6 @@
     var postGeo = new THREE.CylinderGeometry(0.16, 0.22, 2.7, 7);
     var postM = mobaMat(0x5a3a20, 0.9);
     MOBA_BOSS_SPOTS.forEach(function (spot) {
-      for (var i = 0; i < 11; i++) {
-        var a = i / 11 * Math.PI * 2;
-        var gapA = spot.kind === "bossNorth" ? -Math.PI / 2 : Math.PI / 2;
-        var da = Math.atan2(Math.sin(a - gapA), Math.cos(a - gapA));
-        if (Math.abs(da) < 0.42) continue; /* entrada do covil livre */
-        var rock = new THREE.Mesh(rockGeo, rockM);
-        var rs = rand(0.75, 1.35);
-        rock.scale.set(rs, rs, rs);
-        rock.position.set(spot.x + Math.cos(a) * 7.6, rand(0.3, 0.8),
-          spot.z + Math.sin(a) * 7.6);
-        rock.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-        rock.castShadow = !IS_MOBILE; mobaGroup.add(rock);
-      }
       var pitFloor = new THREE.Mesh(new THREE.CircleGeometry(6.4, segN(32)),
         new THREE.MeshBasicMaterial({
           color: spot.kind === "bossNorth" ? 0x2e1065 : 0x083344,
@@ -13947,18 +13932,6 @@
         mobaGroup.add(flame); torchFlames.push(flame);
       });
     });
-    /* cristais/estalagmites da caverna, fora das passagens */
-    var crystalGeo = new THREE.ConeGeometry(0.55, 2.4, 6);
-    var crystalMats = [mobaMat(0xa855f7, 0.45), mobaMat(0x14b8a6, 0.45),
-                       mobaMat(0xf59e0b, 0.45)];
-    [[-22,-27],[22,-27],[-22,27],[22,27],[-22,-4],[22,4],
-     [-22,4],[22,-4],[-7,-27],[7,27],[7,-27],[-7,27]
-    ].forEach(function (cp, ci) {
-      var cr = new THREE.Mesh(crystalGeo, crystalMats[ci % 3]);
-      cr.position.set(cp[0], 1.1, cp[1]);
-      cr.rotation.z = (ci % 2 ? -1 : 1) * 0.12;
-      cr.castShadow = !IS_MOBILE; mobaGroup.add(cr);
-    });
     function signpost(x, z, ry, color) {
       var post = new THREE.Mesh(postGeo, postM);
       post.position.set(x, 1.35, z); post.castShadow = !IS_MOBILE;
@@ -13974,8 +13947,8 @@
     signpost(24, 40, Math.PI / 2, 0xf59e0b);   /* rota leste */
     signpost(-24, -40, -Math.PI / 2, 0xef4444);
     signpost(24, -40, Math.PI / 2, 0xef4444);
-    signpost(-29, 5, Math.PI / 2, 0xa855f7);   /* boca oeste da caverna */
-    signpost(29, -5, -Math.PI / 2, 0x14b8a6);  /* boca leste da caverna */
+    signpost(-27, 5, Math.PI / 2, 0xf5c542);   /* entrada oeste da arena */
+    signpost(27, -5, -Math.PI / 2, 0xf5c542);  /* entrada leste da arena */
     mobaCamps.forEach(function (camp) {
       var terr = camp.kind === "wolf" ? 8 : 8.5;
       var disc = new THREE.Mesh(new THREE.CircleGeometry(terr, segN(28)),
@@ -14002,6 +13975,8 @@
     arenaScene.add(mobaGroup);
     mobaStats = { towers: [0, 0], bosses: [0, 0] };
     mobaTeamBuffUntil = [0, 0]; mobaBossBuffs = [null, null];
+    mobaCenterBuff = null; mobaCenterBuffT = 20;
+    fighters.forEach(function (f) { f.centerBuffKind = null; f.centerBuffUntil = 0; });
     mobaGoldBonus = 0; mobaResult = null;
     mobaWaveT = 8; mobaWaveN = 0; mobaPassiveT = 0; mobaBotShopT = 6;
     fighters.forEach(function (f) {
@@ -14050,7 +14025,7 @@
     }
     torchFlames = torchFlames.filter(function (fl) { return !fl.userData.moba; });
     mobaStructs = []; mobaUnits = []; mobaBolts = []; mobaDrops = [];
-    mobaCamps = []; mobaBosses = [null, null]; mobaBossBuffs = [null, null];
+    mobaCamps = []; mobaBosses = [null, null]; mobaBossBuffs = [null, null]; mobaCenterBuff = null;
     var mapEl = $("mobaMap"), objEl = $("mobaObj");
     if (mapEl) mapEl.hidden = true;
     if (objEl) objEl.hidden = true;
@@ -14322,7 +14297,7 @@
           grantMatchGold(attacker, camp.kind === "wolf" ? 70 : 90);
           if (attacker.isPlayer) mobaGoldBonus += 20;
         }
-        feed("<b>" + (camp.kind === "wolf" ? "Lobos da caverna" : "Golem da caverna") +
+        feed("<b>" + (camp.kind === "wolf" ? "Lobos do centro" : "Golem do centro") +
           "</b> derrotado" + (attacker && attacker.isPlayer ? " por você — buff ativo!" :
           attacker && attacker.team === 0 ? " por " + attacker.ch.name : ""));
       }
@@ -15002,6 +14977,21 @@
           healDrop: true, noFight: true, retreat: true };
       }
     }
+    /* ----- 0b. buff da arena central: disputar quando seguro ----- */
+    if (!ai.shopping && !ai.healing && hpFrac >= 0.5 && mobaCenterBuff &&
+        dist2(f.x, f.z, mobaCenterBuff.x, mobaCenterBuff.z) < 40) {
+      var foeAtBuff = fighters.some(function (o) {
+        return o && !o.dead && o.team !== team &&
+          dist2(o.x, o.z, mobaCenterBuff.x, mobaCenterBuff.z) < 7;
+      });
+      var alliesNear = fighters.filter(function (o) {
+        return o && !o.dead && o.team === team &&
+          dist2(o.x, o.z, mobaCenterBuff.x, mobaCenterBuff.z) < 18;
+      }).length;
+      if (!foeAtBuff || alliesNear >= 2)
+        return { x: mobaCenterBuff.x, z: mobaCenterBuff.z, range: 0.7,
+          lane: null, prog: null, centerBuff: true };
+    }
     /* ----- 1. base: curar e comprar ----- */
     if (hpFrac < 0.36) ai.healing = true;
     if (!ai.shopping && matchT > 65 && hpFrac < 0.74 &&
@@ -15278,8 +15268,8 @@
       g.lineTo(mx(MOBA_BOUNDS.wallX), mz(wz));
       g.stroke();
     });
-    /* caverna central + somente as duas rotas em C */
-    g.fillStyle = "rgba(74,61,53,.95)";
+    /* arena central aberta + somente as duas rotas em C */
+    g.fillStyle = "rgba(160,139,104,.95)";
     g.beginPath();
     if (g.roundRect) g.roundRect(mx(-MOBA_CAVE.halfX), mz(-MOBA_CAVE.halfZ),
       mx(MOBA_CAVE.halfX) - mx(-MOBA_CAVE.halfX),
@@ -15298,6 +15288,15 @@
       });
       g.stroke();
     });
+    /* anel da arena + buff aleatório (estrela colorida) */
+    g.strokeStyle = "rgba(245,197,66,.8)"; g.lineWidth = 1.6;
+    g.beginPath(); g.arc(mx(0), mz(0), 13, 0, Math.PI * 2); g.stroke();
+    if (mobaCenterBuff) {
+      g.fillStyle = mobaCenterBuff.def.css;
+      g.beginPath(); g.arc(mx(mobaCenterBuff.x), mz(mobaCenterBuff.z),
+        3.6 + Math.sin(elapsed * 6) * 0.9, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#fff"; g.lineWidth = 1.2; g.stroke();
+    }
     /* mato estratégico */
     g.fillStyle = "rgba(34,197,94,.8)";
     MAPS[3].bushes.forEach(function (b) {
@@ -15413,6 +15412,11 @@
     } else if (mobaTeamBuffActive(1)) {
       parts.push("Inimigo com buff: " + Math.ceil(mobaTeamBuffUntil[1] - elapsed) + "s");
     }
+    if (mobaCenterBuff) parts.push(mobaCenterBuff.def.icon + " Buff " +
+      mobaCenterBuff.def.name + " na arena: " + Math.ceil(mobaCenterBuff.life) + "s");
+    else parts.push("✨ Buff da arena em " + Math.ceil(mobaCenterBuffT) + "s");
+    if (player && player.centerBuffKind)
+      parts.push("Buff da arena: " + Math.ceil(player.centerBuffUntil - elapsed) + "s");
     if (player && player.buffDmgT > 0) parts.push("Fúria/golem: " + Math.ceil(player.buffDmgT) + "s");
     if (player && player.buffSpdT > 0) parts.push("Lobos: " + Math.ceil(player.buffSpdT) + "s");
     return parts.join(" · ");
@@ -15796,6 +15800,93 @@
       setPaused(false);
     }
   }
+
+  /* BUFF ALEATÓRIO DA ARENA CENTRAL (v3.13.9): surge a cada
+     35–50s num ponto aleatório do centro, fica 18s esperando e
+     dá 10s de benefício que EXPIRA ao sair da arena — só serve
+     pra luta daquela região, sem virar buff de mapa inteiro. */
+  function spawnCenterBuff() {
+    var def = MOBA_CENTER_BUFFS[Math.floor(Math.random() * MOBA_CENTER_BUFFS.length)];
+    var x = 0, z = 0, tries = 0;
+    do {
+      x = rand(-16, 16); z = rand(-18, 18); tries++;
+    } while (tries < 12 && (dist2(x, z, 0, 0) < 6 ||
+      MOBA_BOSS_SPOTS.some(function (bp) { return dist2(x, z, bp.x, bp.z) < 9; }) ||
+      MOBA_CAMP_SPOTS.some(function (cp) { return dist2(x, z, cp.x, cp.z) < 8; })));
+    var group = new THREE.Group();
+    var orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.85),
+      new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.3,
+        emissive: def.color, emissiveIntensity: 0.55, flatShading: true }));
+    orb.position.y = 1.6; group.add(orb);
+    var ring = mobaRing(2.2, def.color, 0.5);
+    ring.position.y = 0.07; group.add(ring);
+    var beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.9, 9, segN(14), 1, true),
+      new THREE.MeshBasicMaterial({ color: def.color, transparent: true,
+        opacity: 0.16, side: THREE.DoubleSide, depthWrite: false,
+        blending: THREE.AdditiveBlending }));
+    beam.position.y = 4.5; group.add(beam);
+    group.position.set(x, 0, z);
+    if (mobaGroup) mobaGroup.add(group);
+    mobaCenterBuff = { def: def, x: x, z: z, group: group, orb: orb,
+      life: MOBA_CENTER.buffLife, t: 0 };
+    setCombatStatus(def.icon + " Buff " + def.name + " (" + def.desc +
+      ") surgiu na arena central!", "gold", 3);
+    feed(def.icon + " Buff <b>" + def.name + "</b> na arena central — " +
+      def.desc + " por " + MOBA_CENTER.buffDur + "s lá dentro");
+    beep(660, 0.18, "triangle", 0.05, 990);
+  }
+  function clearCenterBuff() {
+    if (mobaCenterBuff && mobaCenterBuff.group.parent)
+      mobaCenterBuff.group.parent.remove(mobaCenterBuff.group);
+    mobaCenterBuff = null;
+    mobaCenterBuffT = rand(MOBA_CENTER.buffEveryMin, MOBA_CENTER.buffEveryMax);
+  }
+  function updateCenterBuff(dt) {
+    /* expira benefício de quem saiu da arena ou passou do tempo */
+    fighters.forEach(function (f) {
+      if (!f.centerBuffKind) return;
+      if (f.dead || elapsed >= f.centerBuffUntil ||
+          !inMobaCenter(f.x, f.z)) {
+        if (f.isPlayer && !f.dead && elapsed < f.centerBuffUntil)
+          setCombatStatus("Buff da arena acabou — ele só vale lá dentro.", "", 1.6);
+        f.centerBuffKind = null; f.centerBuffUntil = 0;
+      } else if (f.centerBuffKind === "folego") {
+        f.stamina = Math.min(f.maxStamina, f.stamina + f.maxStamina * 0.18 * dt);
+        f.mana = Math.min(f.maxMana, f.mana + f.maxMana * 0.14 * dt);
+      }
+    });
+    if (!mobaCenterBuff) {
+      mobaCenterBuffT -= dt;
+      if (mobaCenterBuffT <= 0) spawnCenterBuff();
+      return;
+    }
+    var b = mobaCenterBuff;
+    b.t += dt; b.life -= dt;
+    b.orb.position.y = 1.6 + Math.sin(b.t * 3.4) * 0.28;
+    b.orb.rotation.y += dt * 2.8;
+    b.group.visible = viewDetailVisible(b.x, b.z, 2.4) &&
+      (b.life >= 2.5 || Math.sin(b.t * 14) > -0.2);
+    if (b.life <= 0) { clearCenterBuff(); return; }
+    for (var i = 0; i < fighters.length; i++) {
+      var f2 = fighters[i];
+      if (f2.dead || f2.team < 0) continue;
+      if (dist2(f2.x, f2.z, b.x, b.z) > 2.3) continue;
+      f2.centerBuffKind = b.def.kind;
+      f2.centerBuffUntil = elapsed + MOBA_CENTER.buffDur;
+      arenaFx.burst(f2.x, 1.8, f2.z, b.def.color, 22, 5, 0.6, 6);
+      arenaFx.ring(f2.x, 0.25, f2.z, b.def.color, 3.4, 0.55);
+      if (f2.isPlayer) {
+        toast(b.def.icon + " " + b.def.name.toUpperCase() + "! " +
+          b.def.desc + " · " + MOBA_CENTER.buffDur + "s na arena", "teal");
+        sndPickup();
+      } else if (f2.team === 0) {
+        setCombatStatus("Aliado pegou o buff " + b.def.name + " da arena!", "good", 1.8);
+      }
+      clearCenterBuff();
+      break;
+    }
+  }
   function updateMoba(dt) {
     /* time inimigo desiste se estiver sendo massacrado */
     enemySurrenderCheckT -= dt;
@@ -15851,7 +15942,7 @@
       mobaBossT[bossIdx] -= dt;
       if (mobaBossT[bossIdx] <= 10 && !mobaBossWarned[bossIdx]) {
         mobaBossWarned[bossIdx] = true;
-        setCombatStatus(spot.name + " volta em 10s na caverna — se posiciona com o time!", "gold", 3);
+        setCombatStatus(spot.name + " volta em 10s na arena central — se posiciona com o time!", "gold", 3);
         feed("<b>" + spot.name + "</b> volta em 10s");
       }
       if (mobaBossT[bossIdx] <= 0) spawnBoss(bossIdx);
@@ -15874,6 +15965,7 @@
     mobaStructs.forEach(function (s) { updateStruct(s, dt); });
     updateMobaBolts(dt);
     updateMobaDrops(dt);
+    updateCenterBuff(dt);
     /* fonte da base: cura e fôlego de quem volta pra casa */
     fighters.forEach(function (f) {
       if (f.dead || f.team < 0) return;
@@ -16849,6 +16941,7 @@
     if (matchMode === "moba" && attacker && attacker.team >= 0) {
       if (mobaBossBuffKind(attacker.team) === "bossNorth") dmg *= 1.18;  /* Brasa */
       if (attacker.buffDmgT > 0) dmg *= 1.2;               /* golem/fúria */
+      if (attacker.centerBuffKind === "furia" && elapsed < attacker.centerBuffUntil && inMobaCenter(attacker.x, attacker.z)) dmg *= 1.12; /* buff da arena */
     }
     if (opts.crit) dmg *= 2;
     var blocked = target.blocking && target.exhaustedT <= 0;
@@ -16993,8 +17086,17 @@
     victim.damagedBy = [];
     if (attacker && attacker !== victim) {
       if (matchMode === "moba") {
-        grantMatchGold(attacker, 200);
-        assisters.forEach(function (a) { grantMatchGold(a, 80); });
+        var centerKill = inMobaCenter(victim.x, victim.z);
+        grantMatchGold(attacker, 200 + (centerKill ? MOBA_CENTER.killGold : 0));
+        assisters.forEach(function (a) {
+          grantMatchGold(a, 80 + (centerKill ? MOBA_CENTER.killGoldAssist : 0));
+        });
+        if (centerKill && attacker.isPlayer) {
+          dmgNumber(victim.x, 3.6, victim.z,
+            "+" + MOBA_CENTER.killGold + " ouro da arena!", "heal");
+          setCombatStatus("Abate na arena central: +" +
+            MOBA_CENTER.killGold + " de ouro extra!", "gold", 2.2);
+        }
         gainXp(attacker, 130 + 25 * ((victim.level || 1) - 1));
         assisters.forEach(function (a) { gainXp(a, 65); });
       }
@@ -18670,6 +18772,7 @@
     if (f.slowT > 0) s *= 0.45;
     if (f.turboT > 0) s *= 1.5;
     if (f.buffSpdT > 0) s *= 1.16;              /* buff dos lobos */
+    if (f.centerBuffKind === "vento" && elapsed < f.centerBuffUntil && inMobaCenter(f.x, f.z)) s *= 1.12; /* buff da arena */
     if (matchMode === "moba" && mobaBossBuffKind(f.team) === "bossSouth") s *= 1.12; /* Maré */
     if (f.invisT > 0) s *= 1.12;
     if (f.it) s *= f.it.move; /* botas da loja */
