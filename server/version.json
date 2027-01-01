@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.14.1 HUD limpo: caixa grande do Vale sai do topo, rodape minimo com onda/nivel/guardioes/buff, detalhe completo no placar de estatisticas, banner abaixo do ping. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "68c71dff3270722b9d2625de999db4a2aef2be3f6f9c4e9f27c0ec7158cb44ff",
-  "version": 69,
-  "versionName": "3.14.1"
+  "notes": "v3.14.2 monstros nas quinas: camps lobo/golem encostados nas quatro quinas internas da arena central, guardioes Brasa/Mare nas bordas norte/sul do centro, miolo da luta, cura central e entradas livres. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "bb90cc33e04e1eb0acc1b4a5102e0678634f7127edfc350078a14b2c483fe506",
+  "version": 70,
+  "versionName": "3.14.2"
 }
