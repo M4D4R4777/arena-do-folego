@@ -1896,7 +1896,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.10.0 · Vale das Duas Curvas</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.11.0 · juice de combate</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -6474,7 +6474,7 @@
              cloth: cloth, fxParts: fxParts,
              ring: ring, ringMat: ringMat, ringRimMat: ringRimMat, ring2Mat: ring2Mat, shield: shield, mats: mats,
              extras: extras, auraMat: auraMat, skinIdx: skinIdx || 0,
-             phase: Math.random() * 6, hitT: 0, dashPoseT: 0,
+             phase: Math.random() * 6, hitT: 0, dashPoseT: 0, juiceReactT: 0, juiceReactPow: 0, juiceReactSide: 1, recoilT: 0,
              blockK: 0, exhaustK: 0, blockHitT: 0 };
     return modelOut;
   }
@@ -7222,13 +7222,30 @@
         break;
     }
 
-    /* reação ao tomar dano: tranco pra trás + flash */
+    /* reação ao tomar dano: tranco pra trás + flash. O juice
+       intensifica o cambaleio conforme a arma/golpe, sem mudar
+       posição, velocidade nem resultado do combate. */
     if (m.hitT > 0) {
       m.hitT = Math.max(0, m.hitT - dt);
       var hk = m.hitT / 0.18;
       lean -= 0.34 * hk;
       headTilt += Math.sin(t * 70) * 0.14 * hk;
       armLz += 0.7 * hk; armRz -= 0.7 * hk;
+    }
+    if (m.juiceReactT > 0) {
+      m.juiceReactT = Math.max(0, m.juiceReactT - dt);
+      var jk = Math.sin(Math.min(1, m.juiceReactT / 0.28) * Math.PI);
+      var jp = (m.juiceReactPow || 0.5) * jk;
+      lean -= 0.22 * jp;
+      headTilt += 0.16 * jp * (m.juiceReactSide || 1);
+      armLz += 0.42 * jp; armRz -= 0.42 * jp;
+      bob -= 0.05 * jp;
+    }
+    if (m.recoilT > 0) {
+      m.recoilT = Math.max(0, m.recoilT - dt);
+      var rk = Math.sin(Math.min(1, m.recoilT / 0.16) * Math.PI);
+      lean -= 0.13 * rk;
+      armR -= 0.22 * rk; armL -= 0.12 * rk;
     }
     /* pose do dash universal (Shift): corpo lançado, braços pra trás */
     if (m.dashPoseT > 0) {
@@ -11615,7 +11632,7 @@
      Hoje, aliados e inimigos são bots. */
   var state = "lobby"; /* lobby | playing | paused | ended */
   var fighters = [], projectiles = [], bombs = [], pendingStrikes = [];
-  var slowMoT = 0, lastStamWarn = -9;
+  var slowMoT = 0, hitStopT = 0, lastHitStopAt = -9, lastJuiceSndAt = -9, lastStamWarn = -9;
   var player = null, matchTime = MATCH_TIME, elapsed = 0, shake = 0;
   var camPos = new THREE.Vector3(0, 30, 40);
   /* câmera movimentável: yaw gira ao redor, dist é o zoom */
@@ -12784,6 +12801,10 @@
         }
       }
     }
+    if (attacker && attacker.ch)
+      juiceImpact(attacker, ent, { juiceStep: opts.juiceStep,
+        ability: opts.ability, crit: opts.crit,
+        y: ent.isStruct ? 3.4 : 1.8 });
     drawEntBar(ent);
     if (attacker && attacker.isPlayer) {
       dmgNumber(ent.x, (ent.isStruct ? 6.4 : 2.8), ent.z,
@@ -12818,6 +12839,7 @@
       noiseHit(0.7, 0.16, "lowpass", 900, 90);
       beep(64, 0.8, "sawtooth", 0.1, 32);
       if (player && dist2(player.x, player.z, ent.x, ent.z) < 26) shake = Math.min(0.8, shake + 0.45);
+      juiceTowerFall(ent);
       /* vira ruína: some o topo, fica a base quebrada */
       ent.group.children.slice().forEach(function (child) {
         if (child === ent.barSprite) { child.visible = false; return; }
@@ -12965,7 +12987,7 @@
     mobaDrops.push({ kind: kind, x: x, z: z, group: group, orb: orb, t: 0, life: 14 });
   }
   /* ---------- ganchos de dano dos lutadores ---------- */
-  function mobaArcHit(f, angle, range, arc, dmg, crit) {
+  function mobaArcHit(f, angle, range, arc, dmg, crit, juiceStep) {
     if (matchMode !== "moba") return;
     mobaStructs.concat(mobaUnits).forEach(function (ent) {
       if (ent.dead || ent.team === f.team) return;
@@ -12973,16 +12995,16 @@
       var d = dist2(f.x, f.z, ent.x, ent.z);
       var a = Math.atan2(ent.x - f.x, ent.z - f.z);
       if (d - ent.r <= range + 0.55 && angDiff(a, angle) < arc + Math.atan2(ent.r, Math.max(1, d))) {
-        damageMoba(ent, dmg, f, { crit: crit });
+        damageMoba(ent, dmg, f, { crit: crit, juiceStep: juiceStep });
       }
     });
   }
-  function mobaAoE(attacker, x, z, radius, dmg, crit, structMult) {
+  function mobaAoE(attacker, x, z, radius, dmg, crit, structMult, juiceStep) {
     if (matchMode !== "moba" || !attacker) return;
     mobaStructs.concat(mobaUnits).forEach(function (ent) {
       if (ent.dead || ent.team === attacker.team) return;
       if (dist2(x, z, ent.x, ent.z) - ent.r < radius) {
-        damageMoba(ent, dmg, attacker, { crit: crit, structMult: structMult || 1 });
+        damageMoba(ent, dmg, attacker, { crit: crit, structMult: structMult || 1, juiceStep: juiceStep, ability: juiceStep == null });
       }
     });
   }
@@ -14571,7 +14593,7 @@
     $("rankResult").hidden = true;
     camYaw = camYawTarget = 0; camDist = camDistTarget = 24.5;
     camPos.set(player.x, 31, player.z + 24.5);
-    attackHeld = false; blockHeld = false; slowMoT = 0;
+    attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     var mapName = MAPS[currentMapIdx].name;
     if (matchMode === "ranked") {
       setCombatStatus(mapName + " · Andar " + matchFloor + ": termine no TOP 3! Drops verdes curam 25%", "gold", 3.4);
@@ -14597,7 +14619,7 @@
   }
   function backToLobby() {
     if (onlineDuel) { onlineDuel = null; clearDuelMeshes(); }
-    attackHeld = false; blockHeld = false; slowMoT = 0;
+    attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     $("scoreboard").classList.remove("ranked");
     setScoreOpen(false);
     clearMatch();
@@ -15424,6 +15446,9 @@
       if (target.isPlayer) { shake = Math.min(0.55, shake + 0.22); sndHurt(); }
       else if (attacker && attacker.isPlayer) sndHit();
     }
+    if (opts.juice !== false && attacker && attacker.ch)
+      juiceImpact(attacker, target, { juiceStep: opts.juiceStep,
+        ability: opts.ability, crit: opts.crit, blocked: blocked });
     var ctrlMult = blocked && !broke ? 0.5 : 1;
     if (opts.knock) {
       var a = Math.atan2(target.x - opts.fromX, target.z - opts.fromZ);
@@ -15623,6 +15648,195 @@
      e tiro impactam. Leve: pool com teto no makeFx e a qualidade
      gráfica manda (Baixo desliga chão/cristal). power: 0.6 golpe 1,
      0.85 golpe 2, 1.5 golpe 3 do combo. */
+
+  /* ================= JUICE DE COMBATE POR ARMA (v3.11.0) =================
+     Camada única de apresentação: hit flash/sparks, slash trails,
+     shockwave/poeira, reação do alvo, hit stop curtíssimo, shake
+     contido e som de impacto sintetizado. Intensidade proporcional
+     ao golpe (1 fraco, 2 médio, 3/habilidade forte). Não altera
+     dano, hitbox, cooldown, knockback nem resultado. Reaproveita os
+     pools/tetos do makeFx e respeita qualidade + nível de efeitos. */
+  var JUICE_CAPS = { particle: [64, 110, 170], ring: [8, 14, 20],
+    flash: 18, slash: 10 };
+  var JUICE_STYLES = {
+    rafa:     { style:"lightning", element:"Raio", color:0xfde047, spark:9,  shake:0.05, stop:0.35, react:0.75, trail:"arc" },
+    bia:      { style:"dagger",    element:"Trevas", color:0xc4b5fd, spark:6, shake:0.015, stop:0.12, react:0.55, trail:"thin" },
+    caio:     { style:"mass",      element:"Terra", color:0xfbbf24, spark:13, shake:0.16, stop:1, react:1.25, trail:"wide", shock:true },
+    luna:     { style:"magic",     element:"Raio", color:0xfde047, spark:11, shake:0.05, stop:0.4, react:0.8, trail:"tail" },
+    theo:     { style:"spear",     element:"Vento", color:0x86efac, spark:7, shake:0.03, stop:0.25, react:0.8, trail:"line" },
+    maya:     { style:"bow",       element:"Ouro", color:0xfacc15, spark:6, shake:0.01, stop:0.1, react:0.55, trail:"thin" },
+    igor:     { style:"shotgun",   element:"Fumaça", color:0xa3e635, spark:10, shake:0.1, stop:0.55, react:0.95, trail:"pellet", shock:true },
+    nina:     { style:"pistol",    element:"Tiro", color:0xf472b6, spark:6, shake:0.025, stop:0.12, react:0.5, trail:"tracer" },
+    otto:     { style:"grenade",   element:"Explosão", color:0xf97316, spark:15, shake:0.18, stop:0.9, react:1.15, trail:"smoke", shock:true },
+    zara:     { style:"blade",     element:"Lâmina", color:0xfbbf24, spark:8, shake:0.03, stop:0.25, react:0.75, trail:"thin" },
+    enzo:     { style:"sonic",     element:"Som", color:0x67e8f9, spark:8, shake:0.07, stop:0.45, react:0.95, trail:"ring", shock:true },
+    pri:      { style:"magic",     element:"Terra", color:0x4ade80, spark:11, shake:0.09, stop:0.65, react:0.95, trail:"tail", shock:true },
+    leo:      { style:"magic",     element:"Luz", color:0xfde68a, spark:10, shake:0.04, stop:0.35, react:0.75, trail:"tail" },
+    pyra:     { style:"magic",     element:"Fogo", color:0xf97316, spark:13, shake:0.08, stop:0.55, react:0.9, trail:"tail", shock:true },
+    nevia:    { style:"magic",     element:"Gelo", color:0xbae6fd, spark:11, shake:0.04, stop:0.35, react:0.75, trail:"tail" },
+    mare:     { style:"magic",     element:"Água", color:0x22d3ee, spark:12, shake:0.07, stop:0.5, react:1, trail:"tail", shock:true },
+    nox:      { style:"chainblade",element:"Escuridão", color:0xa78bfa, spark:10, shake:0.05, stop:0.4, react:0.85, trail:"arc" },
+    trovao:   { style:"lance",     element:"Raio", color:0x38bdf8, spark:9, shake:0.05, stop:0.45, react:0.95, trail:"line" },
+    machado:  { style:"heavyblade",element:"Machado", color:0xf59e0b, spark:12, shake:0.13, stop:0.85, react:1.15, trail:"wide", shock:true },
+    corrente: { style:"chain",     element:"Corrente", color:0x2dd4bf, spark:8, shake:0.04, stop:0.35, react:0.85, trail:"arc" }
+  };
+  function juiceStyleOf(ch) {
+    return (ch && JUICE_STYLES[ch.id]) ||
+      { style:"blade", element:"", color:(ch && ch.color) || 0xffffff,
+        spark:7, shake:0.03, stop:0.25, react:0.7, trail:"thin" };
+  }
+  function juiceIntensity(step, ability, crit) {
+    var base = ability ? 1.55 : [0.62, 0.88, 1.45][clamp(step || 0, 0, 2)];
+    return base * (crit ? 1.3 : 1);
+  }
+  function juiceProfile(ch, step, ability, crit) {
+    var st = juiceStyleOf(ch), inten = juiceIntensity(step, ability, crit);
+    return { style: st.style, element: st.element, color: st.color,
+      trail: st.trail, shock: !!st.shock, intensity: inten,
+      spark: Math.max(2, Math.round(st.spark * inten)),
+      shake: st.shake * inten, stop: st.stop * inten,
+      react: st.react * inten };
+  }
+  function juiceRelevance(x, z, attacker, target) {
+    if ((attacker && attacker.isPlayer) || (target && target.isPlayer)) return 1;
+    if (!player) return 0.45;
+    var d = dist2(player.x, player.z, x, z);
+    return clamp(1.12 - d / 30, 0.18, 0.9);
+  }
+  function sndJuiceImpact(profile, vol) {
+    if (muted || !ensureAudio()) return;
+    var v = clamp(vol == null ? 0.7 : vol, 0.05, 1) *
+      clamp(profile.intensity, 0.45, 1.5);
+    var st = profile.style;
+    if (st === "mass" || st === "heavyblade" || st === "grenade") {
+      noiseHit(0.2, 0.1 * v, "lowpass", 850, 120);
+      tone(st === "grenade" ? 62 : 82, 0.26, "sine", 0.14 * v, 38, 0, null, 650);
+      if (st === "heavyblade") noiseHit(0.1, 0.045 * v, "bandpass", 2400, 700);
+    } else if (st === "blade" || st === "dagger" || st === "chainblade" ||
+               st === "chain" || st === "spear" || st === "lance") {
+      noiseHit(0.09, 0.055 * v, "bandpass", st === "dagger" ? 4200 : 3000, 900, 0, 4);
+      tone(st === "lance" ? 720 : 980, 0.07, "triangle", 0.025 * v, 420, 0, null, 5200);
+    } else if (st === "bow") {
+      noiseHit(0.08, 0.04 * v, "bandpass", 3400, 6200, 0, 6);
+      tone(1320, 0.08, "sine", 0.022 * v, 760, 0, null, 6500);
+    } else if (st === "pistol" || st === "shotgun") {
+      noiseHit(st === "shotgun" ? 0.18 : 0.07, (st === "shotgun" ? 0.11 : 0.06) * v,
+        "bandpass", st === "shotgun" ? 1500 : 2800, 650);
+      tone(st === "shotgun" ? 96 : 240, 0.11, "triangle", 0.07 * v, 70, 0, null, 1100);
+    } else if (st === "sonic") {
+      tone(210, 0.2, "sawtooth", 0.055 * v, 96, 0, null, 1800);
+      noiseHit(0.14, 0.035 * v, "bandpass", 900, 420, 0, 2);
+    } else { /* magia/lightning: impacto elemental sintetizado */
+      var el = profile.element;
+      if (el === "Fogo") { noiseHit(0.18, 0.07 * v, "lowpass", 1600, 260); tone(150, 0.18, "sawtooth", 0.045 * v, 65, 0, null, 1400); }
+      else if (el === "Gelo") { noiseHit(0.12, 0.05 * v, "highpass", 4200, 8200); tone(1760, 0.14, "sine", 0.035 * v, 880, 0, null, 7000); }
+      else if (el === "Raio") { noiseHit(0.1, 0.06 * v, "highpass", 3000, 7800); tone(1240, 0.1, "sawtooth", 0.032 * v, 310, 0, null, 4800); }
+      else if (el === "Água") { noiseHit(0.16, 0.055 * v, "bandpass", 1100, 420, 0, 1.4); tone(420, 0.14, "sine", 0.04 * v, 180); }
+      else if (el === "Terra") { noiseHit(0.18, 0.08 * v, "lowpass", 900, 160); tone(92, 0.2, "sine", 0.1 * v, 48, 0, null, 700); }
+      else if (el === "Luz") { tone(1568, 0.16, "sine", 0.045 * v, 2093); noiseHit(0.09, 0.03 * v, "highpass", 5200, 8600); }
+      else { tone(196, 0.2, "sine", 0.06 * v, 98); noiseHit(0.14, 0.04 * v, "lowpass", 1100, 240); }
+    }
+  }
+  function juiceImpact(attacker, target, opts) {
+    opts = opts || {};
+    if (!attacker || !attacker.ch || state !== "playing") return null;
+    var step = opts.juiceStep != null ? opts.juiceStep
+      : attacker.juiceStep != null ? attacker.juiceStep : 1;
+    var ability = !!opts.ability ||
+      (attacker.juiceAbilityAt != null && elapsed - attacker.juiceAbilityAt < 0.08);
+    var prof = juiceProfile(attacker.ch, step, ability, opts.crit);
+    var x = opts.x != null ? opts.x : target ? target.x : attacker.x;
+    var z = opts.z != null ? opts.z : target ? target.z : attacker.z;
+    var y = opts.y != null ? opts.y : 1.85 + (target && target.y ? target.y : 0);
+    var rel = juiceRelevance(x, z, attacker, target);
+    var fxm = fxLevelMult();
+    /* hit flash + sparks na cor do elemento/arma */
+    arenaFx.flash(x, y, z, Math.atan2(x - attacker.x, z - attacker.z),
+      prof.color, clamp(0.75 + prof.intensity * 0.55, 0.8, 1.9), 0.11);
+    arenaFx.burst(x, y, z, 0xfff7d6, Math.round(prof.spark * 0.55), 5.2, 0.38, 3.4);
+    arenaFx.burst(x, y, z, prof.color, prof.spark, 4.4, 0.48, 3);
+    if (prof.shock && prof.intensity >= 0.8) {
+      arenaFx.ring(x, 0.24, z, prof.color,
+        clamp(2.2 + prof.intensity * 2.1, 3, 6.2), 0.42);
+      arenaFx.burst(x, 0.45, z, 0xd6d3d1,
+        Math.round(7 * prof.intensity), 3.6, 0.72, 2.4); /* poeira */
+      if (prof.intensity >= 1.25)
+        arenaFx.ground(x, z, 0x292524, 1.7 * prof.intensity, 1.15, 0.42);
+    }
+    if (target && target.model && !target.isStruct) {
+      target.model.juiceReactT = 0.28;
+      target.model.juiceReactPow = clamp(prof.react * (opts.blocked ? 0.45 : 1), 0.25, 1.7);
+      target.model.juiceReactSide = ((target.x - attacker.x) >= 0 ? 1 : -1);
+    }
+    if (prof.shake > 0.012)
+      shake = Math.min(0.78, shake + prof.shake * rel * fxm);
+    /* hit stop só em golpe forte e relevante; teto e trava anti-spam
+       protegem timers/bots e evitam congelar a partida em área */
+    if (prof.stop >= 0.72 && rel > 0.55 && settings.fxLevel > 0 &&
+        elapsed - lastHitStopAt > 0.38) {
+      lastHitStopAt = elapsed;
+      hitStopT = Math.max(hitStopT,
+        Math.min(0.055, 0.026 * prof.stop * fxm));
+    }
+    if ((prof.intensity >= 0.85 || opts.crit || ability) &&
+        elapsed - lastJuiceSndAt > 0.045) {
+      lastJuiceSndAt = elapsed;
+      sndJuiceImpact(prof, rel);
+    }
+    return prof;
+  }
+  function juiceSwing(f, st) {
+    if (!f || !f.ch || !st) return;
+    var prof = juiceProfile(f.ch, st.step || 0, false, st.crit);
+    var range = f.ch.range * ((st.fx && st.fx.range) || 1);
+    var ix = f.x + Math.sin(st.angle) * range * 0.72;
+    var iz = f.z + Math.cos(st.angle) * range * 0.72;
+    if (prof.style === "mass" || prof.style === "heavyblade") {
+      arenaFx.slash(f.x, 1.65 + f.y, f.z, st.angle, prof.color,
+        range * 1.02, st.step === 0 ? "chop" : st.step === 1 ? "sweep" : "spin",
+        st.step === 2 ? 0.4 : 0.3);
+    } else if (prof.style === "blade" || prof.style === "chainblade" ||
+               prof.style === "chain") {
+      arenaFx.slash(f.x, 1.55 + f.y, f.z, st.angle, prof.color,
+        range * (prof.style === "blade" ? 0.82 : 1),
+        st.step === 2 ? "spin" : "sweep", 0.26);
+    } else if (prof.style === "spear" || prof.style === "lance") {
+      arenaFx.slash(f.x, 1.65 + f.y, f.z, st.angle, prof.color,
+        range * 0.9, "chop", 0.24);
+      arenaFx.burst(ix, 1.7 + f.y, iz, prof.color, 7, 4.6, 0.34, 2.4);
+    } else if (prof.style === "lightning") {
+      arenaFx.flash(ix, 1.8 + f.y, iz, st.angle, prof.color, 1.15, 0.1);
+      arenaFx.burst(ix, 1.8 + f.y, iz, prof.color, 10, 5.5, 0.34, 3.5);
+    } else if (prof.style === "sonic") {
+      arenaFx.ring(ix, 0.55 + f.y, iz, prof.color, 2.6 + prof.intensity, 0.36);
+    }
+    if ((f.ch.id === "nina" || f.ch.id === "igor") && f.model)
+      f.model.recoilT = f.ch.id === "igor" ? 0.2 : 0.14;
+  }
+  function juiceAbility(f) {
+    if (!f || !f.ch) return;
+    var prof = juiceProfile(f.ch, 2, true, false);
+    arenaFx.flash(f.x, 2 + f.y, f.z, f.angle, prof.color, 1.65, 0.14);
+    arenaFx.burst(f.x, 1.8 + f.y, f.z, prof.color, prof.spark, 5.5, 0.55, 4.5);
+    if (prof.shock)
+      arenaFx.ring(f.x, 0.28, f.z, prof.color, 5.8, 0.5);
+  }
+  function juiceTowerFall(ent) {
+    if (!ent) return;
+    var rel = juiceRelevance(ent.x, ent.z, null, null);
+    arenaFx.flash(ent.x, 3.2, ent.z, 0, 0xfde047, 2.6, 0.18);
+    arenaFx.ring(ent.x, 0.3, ent.z, 0xd6d3d1, ent.kind === "nexus" ? 12 : 9, 0.8);
+    arenaFx.burst(ent.x, 0.7, ent.z, 0xd6d3d1, 26, 6.5, 1.05, 3.2);
+    arenaFx.ground(ent.x, ent.z, 0x292524, ent.kind === "nexus" ? 6 : 4.5, 2.2, 0.55);
+    shake = Math.min(0.85, shake + (ent.kind === "nexus" ? 0.5 : 0.38) * rel * fxLevelMult());
+    if (settings.fxLevel > 0 && elapsed - lastHitStopAt > 0.38) {
+      lastHitStopAt = elapsed;
+      hitStopT = Math.max(hitStopT, ent.kind === "nexus" ? 0.07 : 0.055);
+    }
+    sndJuiceImpact({ style:"grenade", element:"Explosão",
+      intensity: ent.kind === "nexus" ? 1.8 : 1.45 }, rel);
+  }
+
   function envFx(ch, x, z, power) {
     var p = power || 1;
     var el = ch.element;
@@ -15841,7 +16055,7 @@
         fromX: ox, fromZ: oz, fromY: oy, x: gx, z: gz,
         radius: spec.radius, dmg: f.ch.dmg * fx.dmg * th.mult,
         color: 0xa3e635, grenade: true, arcH: spec.arcH, endY: 0.35,
-        knock: spec.knock * fx.knock, crit: crit, trailT: 0 });
+        knock: spec.knock * fx.knock, crit: crit, trailT: 0, juiceStep: step });
     });
   }
 
@@ -16049,6 +16263,8 @@
     var sndVol = f.isPlayer ? 1
       : clamp(1.05 - dist2(f.x, f.z, player.x, player.z) / 34, 0.22, 0.9);
     sndAtk(ch, sndStep, sndVol, !!st.second);
+    f.juiceStep = st.step || 0;
+    juiceSwing(f, st);
     var fx = st.fx || comboFx(ch, st.step || 0);
     var power = [0.6, 0.85, 1.5][st.step || 0];
     var effRange = ch.range * fx.range;
@@ -16144,10 +16360,10 @@
         var a = Math.atan2(o.x - f.x, o.z - f.z);
         if (d <= effRange + 0.55 && angDiff(a, st.angle) < 1.25 * fx.arc) {
           dealDamage(o, ch.dmg * fx.dmg, f, { crit: st.crit,
-            knock: (ch.id === "caio" ? 13 : 6.5) * fx.knock, fromX: f.x, fromZ: f.z });
+            knock: (ch.id === "caio" ? 13 : 6.5) * fx.knock, fromX: f.x, fromZ: f.z, juiceStep: st.step });
         }
       });
-      mobaArcHit(f, st.angle, effRange, 1.25 * fx.arc, ch.dmg * fx.dmg, st.crit);
+      mobaArcHit(f, st.angle, effRange, 1.25 * fx.arc, ch.dmg * fx.dmg, st.crit, st.step);
     } else if (st.kind === "lance") {
       /* estocada longa em linha: atravessa TODOS na frente, arco estreito */
       arenaFx.ring(f.x + Math.sin(st.angle) * 3.2, 1.5 + f.y, f.z + Math.cos(st.angle) * 3.2, ch.color, 2.6, 0.3);
@@ -16160,10 +16376,10 @@
         var d = dist2(f.x, f.z, o.x, o.z);
         var a = Math.atan2(o.x - f.x, o.z - f.z);
         if (d <= effRange + 0.55 && angDiff(a, st.angle) < 0.34 * fx.arc) {
-          dealDamage(o, ch.dmg * fx.dmg, f, { crit: st.crit, knock: 7 * fx.knock, fromX: f.x, fromZ: f.z });
+          dealDamage(o, ch.dmg * fx.dmg, f, { crit: st.crit, knock: 7 * fx.knock, fromX: f.x, fromZ: f.z, juiceStep: st.step });
         }
       });
-      mobaArcHit(f, st.angle, effRange, 0.34 * fx.arc, ch.dmg * fx.dmg, st.crit);
+      mobaArcHit(f, st.angle, effRange, 0.34 * fx.arc, ch.dmg * fx.dmg, st.crit, st.step);
     } else { /* cone */
       if (ch.id === "enzo" && f.model && f.model.tip) {
         /* anéis de som saindo da boca do megafone, pra frente */
@@ -16192,10 +16408,10 @@
             knock: (ch.coneKnock || 8) * fx.knock,
             fromX: f.x, fromZ: f.z,
             slow: ch.id === "nox" ? 1.1 : (ch.coneSlow || 0),
-            blind: ch.id === "nox" ? 0.8 : 0 });
+            blind: ch.id === "nox" ? 0.8 : 0, juiceStep: st.step });
         }
       });
-      mobaArcHit(f, st.angle, effRange, coneArc, ch.dmg * fx.dmg, st.crit);
+      mobaArcHit(f, st.angle, effRange, coneArc, ch.dmg * fx.dmg, st.crit, st.step);
     }
   }
 
@@ -16250,6 +16466,8 @@
     f.mana -= cost;
     f.abiCd = ch.abiCd * (f.bs ? f.bs.abiCd : 1) * (f.it ? f.it.abiCd : 1);
     f.abiT = 0;
+    f.juiceAbilityAt = elapsed;
+    juiceAbility(f);
     revealFromBush(f);
     if (f.invisT > 0 && ch.id !== "bia" && ch.id !== "nox" && ch.id !== "igor") f.invisT = 0;
     if (f.isPlayer) sndAbi();
@@ -17247,11 +17465,15 @@
       /* rastro de partículas só pra magia (fogo/gelo/raio...): bala,
          chumbo, flecha e lâmina já têm o tracer luminoso colado no
          projétil — partícula caindo atrás deles só sujava a leitura */
-      if (["fire", "water", "ice", "bolt", "seed", "light", "shadow", "orb"].indexOf(p.kind) >= 0) {
+      if (p.kind !== "blade") {
+        /* cauda da magia e rastro fino de flecha/faca/bala/foice:
+           1 partícula por intervalo, pool/teto do makeFx mandam */
+        var magicTrail = ["fire", "water", "ice", "bolt", "seed", "light", "shadow", "orb"].indexOf(p.kind) >= 0;
         p.trailT -= dt;
         if (p.trailT <= 0) {
-          p.trailT = 0.03;
-          arenaFx.burst(p.x, p.y, p.z, p.color, 1, 0.35, 0.62, 0.4);
+          p.trailT = (magicTrail ? 0.03 : 0.05) / Math.max(0.35, fxLevelMult());
+          arenaFx.burst(p.x, p.y, p.z, p.color, 1, 0.3,
+            magicTrail ? 0.62 : 0.3, 0.35);
         }
       }
       if (p.chain && p.owner && p.owner.model)
@@ -17297,7 +17519,8 @@
             var fx = p.fx || {};
             var res = dealDamage(o, p.dmg, p.owner, { crit: p.crit, knock: fx.knock || 3.5,
               burn: fx.burn, burnDps: fx.burnDps, slow: fx.slow, stun: fx.stun, blind: fx.blind,
-              fromX: p.x - p.vx * 0.1, fromZ: p.z - p.vz * 0.1 });
+              fromX: p.x - p.vx * 0.1, fromZ: p.z - p.vz * 0.1,
+              juiceStep: fx.step });
             if (res !== "dodged" && res !== false) {
               envFx(p.owner.ch, o.x, o.z, [0.55, 0.8, 1.4][fx.step || 0]);
               /* IMPACTO legível: clarão no ponto que acertou +
@@ -17400,12 +17623,14 @@
           arenaFx.burst(b.x, 1.5, b.z, 0x78716c, 12, 3.2, 1.0, 3);
           arenaFx.ring(b.x, 0.3, b.z, 0xf97316, b.radius + 0.9, 0.45);
           envFx(b.owner.ch, b.x, b.z, 1.15);
+          juiceImpact(b.owner, null, { x: b.x, y: 1, z: b.z,
+            juiceStep: b.juiceStep, crit: b.crit });
           enemiesOf(b.owner).forEach(function (o) {
             var dBoom = dist2(b.x, b.z, o.x, o.z);
             if (dBoom < b.radius + 0.4) {
               dealDamage(o, b.dmg * (dBoom < b.radius * 0.55 ? 1 : 0.65),
                 b.owner, { crit: b.crit, knock: b.knock || 9,
-                  fromX: b.x, fromZ: b.z });
+                  fromX: b.x, fromZ: b.z, juiceStep: b.juiceStep });
             }
           });
           mobaAoE(b.owner, b.x, b.z, b.radius, b.dmg, b.crit);
@@ -17416,9 +17641,11 @@
           arenaFx.burst(b.x, 1.8, b.z, 0xf97316, 30, 9, 0.9, 8);
           arenaFx.ring(b.x, 0.3, b.z, 0xf97316, b.radius + 1.5, 0.55);
           envFx(b.owner.ch, b.x, b.z, 1.6);
+          juiceImpact(b.owner, null, { x: b.x, y: 1.2, z: b.z,
+            juiceStep: 2, ability: true });
           enemiesOf(b.owner).forEach(function (o) {
             if (dist2(b.x, b.z, o.x, o.z) < b.radius) {
-              dealDamage(o, b.dmg, b.owner, { knock: 16, fromX: b.x, fromZ: b.z });
+              dealDamage(o, b.dmg, b.owner, { knock: 16, fromX: b.x, fromZ: b.z, juiceStep: 2, ability: true });
             }
           });
           mobaAoE(b.owner, b.x, b.z, b.radius, b.dmg, false);
@@ -17476,7 +17703,7 @@
   function endMatch(winner) {
     if (state !== "playing") return;
     state = "ended";
-    attackHeld = false; blockHeld = false; slowMoT = 0;
+    attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     var sorted = matchMode === "ranked" ? rankedStandings()
       : fighters.slice().sort(function (a, b) { return b.kills - a.kills || a.deaths - b.deaths; });
     var title = $("endTitle");
@@ -18271,6 +18498,12 @@
     if (slowMoT > 0 && state === "playing") { /* recompensa da esquiva perfeita */
       slowMoT -= rawDt;
       dt = rawDt * 0.35;
+    }
+    if (hitStopT > 0 && state === "playing") { /* juice: congela um
+       instante em golpe forte; teto de 55-70ms e trava anti-spam
+       no juiceImpact protegem timers, bots e o ritmo da partida */
+      hitStopT -= rawDt;
+      dt = Math.min(dt, rawDt * 0.08);
     }
     elapsed += dt;
     if (toastTimer > 0) {
@@ -19451,7 +19684,7 @@
       " · primeiro a 5 · 3 minutos";
     camYaw = camYawTarget = 0; camDist = camDistTarget = 24.5;
     camPos.set(player.x, 31, player.z + 24.5);
-    attackHeld = false; blockHeld = false; slowMoT = 0;
+    attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     setCombatStatus("1v1 ONLINE contra " + m.opponent.name + " (" +
       foeCh.name + ") · primeiro a 5 eliminações · boa luta!", "gold", 3.6);
     toast("DUELO ONLINE!", "teal");
@@ -19740,7 +19973,7 @@
     onlineDuel.ended = true;
     onlineDuel.phase = "finished";
     state = "ended";
-    attackHeld = false; blockHeld = false; slowMoT = 0;
+    attackHeld = false; blockHeld = false; slowMoT = 0; hitStopT = 0;
     clearDuelMeshes();
     var foe = fighters[1];
     var myScore = m.score[onlineDuel.side];
