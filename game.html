@@ -1897,7 +1897,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.1 · câmera e culling</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.2 · lobby corrigido</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -11761,6 +11761,13 @@
     var wallMat = new THREE.MeshStandardMaterial({
       map: arenaWallTexture(theme), roughness: 0.82, flatShading: true });
     var dummy = new THREE.Object3D();
+    /* tons das instâncias do muro/rochas: locais desta função.
+       (v3.13.2: antes usava toneA/toneB do buildLobby, fora de
+       escopo — ReferenceError na construção inicial matava o
+       script antes de animate()/initSocial(): lobby preto,
+       Offline, 0 ouro e nenhum modo entrava.) */
+    var borderToneA = new THREE.Color(0xffffff),
+        borderToneB = new THREE.Color(0xb9c6ee);
 
     /* céu em degradê combinando com o lobby */
     var sky = new THREE.Mesh(new THREE.SphereGeometry(270, segN(28), segN(16)),
@@ -11818,7 +11825,7 @@
         dummy.updateMatrix();
         hangingRocks.setMatrixAt(hri, dummy.matrix);
         if (hangingRocks.setColorAt)
-          hangingRocks.setColorAt(hri, hri % 3 ? toneB : toneA);
+          hangingRocks.setColorAt(hri, hri % 3 ? borderToneB : borderToneA);
       }
       hangingRocks.userData.underIsland = true;
       mapGroup.add(hangingRocks);
@@ -11851,14 +11858,14 @@
       dummy.scale.set(blScale, bhScale, 1);
       dummy.updateMatrix();
       border.setMatrixAt(bi3, dummy.matrix);
-      if (border.setColorAt) border.setColorAt(bi3, bi3 % 2 ? toneB : toneA);
+      if (border.setColorAt) border.setColorAt(bi3, bi3 % 2 ? borderToneB : borderToneA);
       if (borderCaps) {
         dummy.position.y = MOBA_ISLAND.wallH * bhScale + 0.17;
         dummy.scale.set(blScale, 1, 1);
         dummy.updateMatrix();
         borderCaps.setMatrixAt(bi3, dummy.matrix);
         if (borderCaps.setColorAt)
-          borderCaps.setColorAt(bi3, bi3 % 3 ? toneA : toneB);
+          borderCaps.setColorAt(bi3, bi3 % 3 ? borderToneA : borderToneB);
       }
     }
     border.receiveShadow = true;
@@ -12546,7 +12553,9 @@
     viewFrustumReady = true;
   }
   function viewSphereVisible(x, y, z, r, margin) {
-    if (!viewFrustumReady) return true;
+    /* culling é só da partida: lobby/vitrine/seleção/menu nunca
+       somem nem escurecem por frustum da câmera de partida */
+    if (state === "lobby" || !viewFrustumReady) return true;
     _cullSphere.center.set(x, y, z);
     _cullSphere.radius = r + (margin == null ? VIEW_CULL.margin : margin);
     return viewFrustum.intersectsSphere(_cullSphere);
@@ -12629,7 +12638,15 @@
     });
     camCullT = 0;
   }
+  function restoreCullVisibility() {
+    underIslandShown = true;
+    camCullChunks.forEach(function (c) {
+      if (c.kind === "light") c.obj.intensity = c.baseIntensity;
+      else c.obj.visible = true;
+    });
+  }
   function updateViewCulling(dt) {
+    if (state === "lobby") { restoreCullVisibility(); return; }
     camCullT -= dt;
     if (camCullT > 0) return;
     camCullT = VIEW_CULL.chunkEvery;
