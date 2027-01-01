@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.13.3 Vale corrigido: blocos/tampas do muro tangentes e continuos (antes radiais, placas separadas), parte inferior da ilha abaixo do piso, piso/muro sempre visiveis, alvo da camera nasce no jogador com snap apos teleporte, nuvens material basico e muro sem receiveShadow no mobile. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "da979d9abd200d62b1cd606ed0c9060c5b2298c111466eb30e0d80bf9ea8da49",
-  "version": 61,
-  "versionName": "3.13.3"
+  "notes": "v3.13.4 grama baixa: arbustos baixos detalhados com galhos, clusters irregulares de folhas em camadas, ramos pontiagudos e variacao de forma/cor; topo 3,07m para 1,91m, mais largos/densos, regra de esconder/nevoa intacta, instancing e culling preservados. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "3c97a0321ac313a8c21eb8aa4a0e3ce7c096a3ddf83e007162865d28d86f6923",
+  "version": 62,
+  "versionName": "3.13.4"
 }
