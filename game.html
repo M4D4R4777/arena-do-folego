@@ -1917,7 +1917,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.6 · Vale na tela</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.7 · muro na pista</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -10953,29 +10953,80 @@
      piso, muro reto de pedra, colisão e minimapa; sem cone, sem
      rochas penduradas, sem nuvens sob o mapa. */
   var MOBA_BOUNDS = { halfX: 58.5, halfZ: 62.5, wallX: 57.2, wallZ: 61.2,
-    playX: 55.2, playZ: 59.2, wallThick: 3.2, wallH: 2.25,
+    playX: 55.2, playZ: 59.2, wallThick: 3.8, wallH: 2.4,
     wallBlockLen: 6.0, wallCapLen: 6.25 };
-  /* Estrada externa colada no muro: acostamento visual de areia
-     até a face interna do muro retangular, sem faixa de grama. */
+  /* MURO COLADO NA PISTA (v3.13.7, escolha do Daniel): muro de
+     pedra grossa acompanhando a borda externa das duas pistas em
+     C, sem faixa verde larga entre pista e muro. A face interna
+     do muro encosta na borda da areia (centro da rota +
+     halfOuter); diagonais fecham os cantos até o perímetro
+     norte/sul reto. Sem ilha flutuante: Vale continua retangular
+     no piso/colisão geral, só o muro segue a curva da pista. */
   var MOBA_ROAD = { halfOuter: 6.65, shoulderMax: 3.0, wallOverlap: 0.35 };
   function mobaRoadOuterPoint(pt) {
+    /* acostamento de areia só até entrar 0,35m sob o muro curvo */
     var len = Math.sqrt(pt.x * pt.x + pt.z * pt.z) || 1;
     var ux = pt.x / len, uz = pt.z / len;
-    var innerX = MOBA_BOUNDS.wallX - MOBA_BOUNDS.wallThick / 2;
-    var innerZ = MOBA_BOUNDS.wallZ - MOBA_BOUNDS.wallThick / 2;
-    var scale = Math.min(
-      Math.abs(ux) > 0.001 ? innerX / Math.abs(pt.x || 0.001) : 1e9,
-      Math.abs(uz) > 0.001 ? innerZ / Math.abs(pt.z || 0.001) : 1e9);
-    if (!(scale > 1)) scale = 1;
-    var distWall = len * (scale - 1);
-    var reach = Math.min(distWall + MOBA_ROAD.wallOverlap,
-      MOBA_ROAD.halfOuter + MOBA_ROAD.shoulderMax);
+    var reach = MOBA_ROAD.halfOuter + MOBA_ROAD.wallOverlap;
     return { x: pt.x + ux * reach, z: pt.z + uz * reach,
-      gap: Math.max(0, distWall - MOBA_ROAD.halfOuter), reach: reach };
+      gap: 0, reach: reach };
+  }
+  /* blocos do muro do Vale: curva das pistas + diagonais dos
+     cantos + perímetro norte/sul. Cada bloco: centro, rotação
+     tangente ao caminho e escala de comprimento com sobreposição
+     (sem placas separadas nem vão na curva). */
+  function mobaWallPathPoints() {
+    var pts = [];
+    var off = MOBA_ROAD.halfOuter + MOBA_BOUNDS.wallThick / 2;
+    function addRun(line, overlap) {
+      for (var i = 1; i < line.length; i++) {
+        var a = line[i - 1], b = line[i];
+        var dx = b.x - a.x, dz = b.z - a.z;
+        var segLen = Math.sqrt(dx * dx + dz * dz) || 1;
+        var n = Math.max(1, Math.round(segLen / 5.2));
+        for (var k = 0; k < n; k++) {
+          var t = (k + 0.5) / n;
+          pts.push({ x: a.x + dx * t, z: a.z + dz * t,
+            rot: Math.atan2(-dz / segLen, dx / segLen),
+            len: segLen / n / MOBA_BOUNDS.wallBlockLen * overlap });
+        }
+      }
+    }
+    MOBA_ROUTE_POINTS.forEach(function (route) {
+      var side = route[3].x < 0 ? -1 : 1;
+      var line = [];
+      for (var i = 2; i <= route.length - 3; i++) {
+        var p = route[i], pa = route[i - 1], pb = route[i + 1];
+        var tx = pb.x - pa.x, tz = pb.z - pa.z;
+        var tl = Math.sqrt(tx * tx + tz * tz) || 1; tx /= tl; tz /= tl;
+        var nx = -tz, nz = tx;
+        if (nx * side < 0) { nx = -nx; nz = -nz; }
+        line.push({ x: p.x + nx * off, z: p.z + nz * off });
+      }
+      var full = [{ x: side * MOBA_BOUNDS.wallX, z: MOBA_BOUNDS.wallZ }]
+        .concat(line, [{ x: side * MOBA_BOUNDS.wallX, z: -MOBA_BOUNDS.wallZ }]);
+      addRun(full, 1.18);
+    });
+    [-MOBA_BOUNDS.wallZ, MOBA_BOUNDS.wallZ].forEach(function (wz) {
+      addRun([{ x: -MOBA_BOUNDS.wallX, z: wz },
+              { x: MOBA_BOUNDS.wallX, z: wz }], 1.06);
+    });
+    return pts;
+  }
+  var MOBA_WALL_PTS = mobaWallPathPoints();
+  /* meia-largura jogável acompanhando o muro curvo: no bojo da
+     curva o lutador para antes da face interna; perto das bases
+     abre até a diagonal dos cantos, sem atravessar pedra. */
+  function mobaPlayHalfX(z) {
+    var az = Math.abs(z);
+    if (az <= 34) return 38 + 9 * Math.cos(Math.PI * z / 64) + 5.9;
+    if (az <= 47) return 43.0 - (az - 34) * (11.5 / 13);
+    return Math.min(MOBA_BOUNDS.playX, 31.5 + (az - 47) * 1.65);
   }
   function clampMobaPoint(pt, pad) {
     var p = pad || 0;
-    pt.x = clamp(pt.x, -MOBA_BOUNDS.playX + p, MOBA_BOUNDS.playX - p);
+    var hx = mobaPlayHalfX(pt.z) - p;
+    pt.x = clamp(pt.x, -hx, hx);
     pt.z = clamp(pt.z, -MOBA_BOUNDS.playZ + p, MOBA_BOUNDS.playZ - p);
     return pt;
   }
@@ -11801,7 +11852,7 @@
       /* chão externo plano até o horizonte: sem ilha flutuante,
          sem cone/rocha/nuvem embaixo do Vale (v3.13.6). */
       var outerGround = new THREE.Mesh(new THREE.PlaneGeometry(520, 520),
-        new THREE.MeshStandardMaterial({ color: theme.base, roughness: 1 }));
+        new THREE.MeshStandardMaterial({ color: 0x16241c, roughness: 1 }));
       outerGround.rotation.x = -Math.PI / 2;
       outerGround.position.y = -0.08;
       outerGround.frustumCulled = false;
@@ -11841,22 +11892,9 @@
        material CLONADO, exclusivo deles. */
     var borderPts = [];
     if (theme.square) {
-      var nxB = Math.ceil(MOBA_BOUNDS.wallX * 2 / MOBA_BOUNDS.wallBlockLen);
-      var nzB = Math.ceil(MOBA_BOUNDS.wallZ * 2 / MOBA_BOUNDS.wallBlockLen);
-      for (var sxB = 0; sxB < nxB; sxB++) {
-        var xB = -MOBA_BOUNDS.wallX + (sxB + 0.5) * MOBA_BOUNDS.wallX * 2 / nxB;
-        borderPts.push({ x: xB, z: -MOBA_BOUNDS.wallZ, rot: 0,
-          len: MOBA_BOUNDS.wallX * 2 / nxB / MOBA_BOUNDS.wallBlockLen });
-        borderPts.push({ x: xB, z: MOBA_BOUNDS.wallZ, rot: 0,
-          len: MOBA_BOUNDS.wallX * 2 / nxB / MOBA_BOUNDS.wallBlockLen });
-      }
-      for (var szB = 0; szB < nzB; szB++) {
-        var zB = -MOBA_BOUNDS.wallZ + (szB + 0.5) * MOBA_BOUNDS.wallZ * 2 / nzB;
-        borderPts.push({ x: -MOBA_BOUNDS.wallX, z: zB, rot: Math.PI / 2,
-          len: MOBA_BOUNDS.wallZ * 2 / nzB / MOBA_BOUNDS.wallBlockLen });
-        borderPts.push({ x: MOBA_BOUNDS.wallX, z: zB, rot: Math.PI / 2,
-          len: MOBA_BOUNDS.wallZ * 2 / nzB / MOBA_BOUNDS.wallBlockLen });
-      }
+      /* muro curvo colado na borda externa das pistas em C +
+         diagonais dos cantos + norte/sul (mobaWallPathPoints) */
+      borderPts = MOBA_WALL_PTS;
     } else {
       for (var abB = 0; abB < 48; abB++) {
         var baB = abB / 48 * Math.PI * 2;
@@ -11872,12 +11910,17 @@
           MOBA_BOUNDS.wallThick)
       : new THREE.BoxGeometry(5.4, 1.5, 0.9);
     var borderMat = wallMat.clone();
+    if (theme.square && borderMat.map) {
+      borderMat.map = borderMat.map.clone();
+      borderMat.map.repeat.set(2, 1);
+      borderMat.map.needsUpdate = true;
+    }
     var border = new THREE.InstancedMesh(borderGeo, borderMat, borderCount);
     border.frustumCulled = false;
     if (theme.square) border.userData.alwaysVisible = true;
     var borderCaps = theme.square ? new THREE.InstancedMesh(
-      new THREE.BoxGeometry(MOBA_BOUNDS.wallCapLen, 0.38,
-        MOBA_BOUNDS.wallThick + 0.55),
+      new THREE.BoxGeometry(MOBA_BOUNDS.wallCapLen, 0.42,
+        MOBA_BOUNDS.wallThick + 0.7),
       stoneMat.clone(), borderCount) : null;
     if (borderCaps) { borderCaps.frustumCulled = false; borderCaps.userData.alwaysVisible = true; }
     borderPts.forEach(function (ptB, bi3) {
@@ -11888,7 +11931,7 @@
       border.setMatrixAt(bi3, dummy.matrix);
       if (border.setColorAt) border.setColorAt(bi3, bi3 % 2 ? borderToneB : borderToneA);
       if (borderCaps) {
-        dummy.position.y = MOBA_BOUNDS.wallH + 0.19;
+        dummy.position.y = MOBA_BOUNDS.wallH + 0.21;
         dummy.updateMatrix();
         borderCaps.setMatrixAt(bi3, dummy.matrix);
         if (borderCaps.setColorAt)
@@ -11899,30 +11942,23 @@
     mapGroup.add(border);
     if (borderCaps) { borderCaps.receiveShadow = !IS_MOBILE; mapGroup.add(borderCaps); }
     if (theme.square) {
-      /* filete dourado + brilho no piso em retângulo, acompanhando
-         o muro reto (sem anel oval da ilha removida) */
+      /* filete dourado sobre a tampa, acompanhando a curva do
+         muro bloco a bloco (instanciado, material próprio) */
       var trimMat = new THREE.MeshBasicMaterial({ color: theme.trim,
         transparent: true, opacity: 0.9, depthWrite: false });
-      var glowMat = new THREE.MeshBasicMaterial({ color: theme.edgeGlow,
-        transparent: true, opacity: 0.85, depthWrite: false });
-      [[0, -MOBA_BOUNDS.wallZ, MOBA_BOUNDS.wallX * 2, 0.34],
-       [0, MOBA_BOUNDS.wallZ, MOBA_BOUNDS.wallX * 2, 0.34],
-       [-MOBA_BOUNDS.wallX, 0, 0.34, MOBA_BOUNDS.wallZ * 2],
-       [MOBA_BOUNDS.wallX, 0, 0.34, MOBA_BOUNDS.wallZ * 2]].forEach(function (r) {
-        var trim = new THREE.Mesh(new THREE.BoxGeometry(r[2], 0.06, r[3]), trimMat);
-        trim.position.set(r[0], MOBA_BOUNDS.wallH + 0.41, r[1]);
-        trim.frustumCulled = false; trim.userData.alwaysVisible = true;
-        mapGroup.add(trim);
+      var wallTrim = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(MOBA_BOUNDS.wallBlockLen, 0.07, 0.34),
+        trimMat, borderCount);
+      wallTrim.frustumCulled = false;
+      wallTrim.userData.alwaysVisible = true;
+      borderPts.forEach(function (ptT, ti2) {
+        dummy.position.set(ptT.x, MOBA_BOUNDS.wallH + 0.46, ptT.z);
+        dummy.rotation.set(0, ptT.rot, 0);
+        dummy.scale.set(ptT.len, 1, 1);
+        dummy.updateMatrix();
+        wallTrim.setMatrixAt(ti2, dummy.matrix);
       });
-      [[0, -MOBA_BOUNDS.playZ - 0.7, MOBA_BOUNDS.playX * 2, 0.3],
-       [0, MOBA_BOUNDS.playZ + 0.7, MOBA_BOUNDS.playX * 2, 0.3],
-       [-MOBA_BOUNDS.playX - 0.7, 0, 0.3, MOBA_BOUNDS.playZ * 2],
-       [MOBA_BOUNDS.playX + 0.7, 0, 0.3, MOBA_BOUNDS.playZ * 2]].forEach(function (r) {
-        var glow = new THREE.Mesh(new THREE.BoxGeometry(r[2], 0.04, r[3]), glowMat);
-        glow.position.set(r[0], 0.05, r[1]);
-        glow.frustumCulled = false; glow.userData.alwaysVisible = true;
-        mapGroup.add(glow);
-      });
+      mapGroup.add(wallTrim);
     } else {
       var topTrim = new THREE.Mesh(new THREE.RingGeometry(0.986, 1.014, segN(96)),
         new THREE.MeshBasicMaterial({ color: theme.trim, transparent: true,
@@ -11950,11 +11986,9 @@
       new THREE.TorusGeometry(0.52, 0.07, 7, segN(18)), goldMat, 8);
     for (var ti = 0; ti < 8; ti++) {
       var ta = ti / 8 * Math.PI * 2;
-      var torchRect = [[-MOBA_BOUNDS.wallX, -MOBA_BOUNDS.wallZ * 0.55],
-        [0, -MOBA_BOUNDS.wallZ], [MOBA_BOUNDS.wallX, -MOBA_BOUNDS.wallZ * 0.55],
-        [MOBA_BOUNDS.wallX, MOBA_BOUNDS.wallZ * 0.55], [0, MOBA_BOUNDS.wallZ],
-        [-MOBA_BOUNDS.wallX, MOBA_BOUNDS.wallZ * 0.55],
-        [-MOBA_BOUNDS.wallX, 0], [MOBA_BOUNDS.wallX, 0]];
+      var torchRect = [[-45.9, -34.7], [0, -MOBA_BOUNDS.wallZ], [45.9, -34.7],
+        [45.9, 34.7], [0, MOBA_BOUNDS.wallZ], [-45.9, 34.7],
+        [-55.4, 0], [55.4, 0]];
       var px = theme.square ? torchRect[ti][0] : Math.cos(ta) * (ARENA_RX + 1.1);
       var pz = theme.square ? torchRect[ti][1] : Math.sin(ta) * (ARENA_RZ + 1.1);
       dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
@@ -12504,8 +12538,8 @@
         [MOBA_BOUNDS.wallX, -MOBA_BOUNDS.wallZ],
         [MOBA_BOUNDS.wallX, MOBA_BOUNDS.wallZ],
         [-MOBA_BOUNDS.wallX, MOBA_BOUNDS.wallZ],
-        [0, -MOBA_BOUNDS.wallZ], [MOBA_BOUNDS.wallX, 0],
-        [0, MOBA_BOUNDS.wallZ], [-MOBA_BOUNDS.wallX, 0]];
+        [0, -MOBA_BOUNDS.wallZ], [55.4, 0],
+        [0, MOBA_BOUNDS.wallZ], [-55.4, 0]];
       var bx2 = theme.square ? flagRect[bi][0] : Math.cos(ba) * (ARENA_RX + 1.1);
       var bz2 = theme.square ? flagRect[bi][1] : Math.sin(ba) * (ARENA_RZ + 1.1);
       dummy.position.set(bx2, 3.1, bz2);
@@ -15207,14 +15241,32 @@
     if (g.roundRect) g.roundRect(0, 0, W, H, 12); else g.rect(0, 0, W, H);
     g.fill();
     g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1.5; g.stroke();
-    /* Vale retangular + muro reto no minimapa (sem ilha) */
+    /* Vale retangular no minimapa; muro curvo colado na pista
+       desenhado pelo caminho real dos blocos (sem ilha) */
     g.fillStyle = "rgba(38,74,52,.96)";
     g.beginPath();
     g.rect(mx(-MOBA_BOUNDS.halfX), mz(-MOBA_BOUNDS.halfZ),
       mx(MOBA_BOUNDS.halfX) - mx(-MOBA_BOUNDS.halfX),
       mz(MOBA_BOUNDS.halfZ) - mz(-MOBA_BOUNDS.halfZ));
     g.fill();
-    g.strokeStyle = "rgba(214,199,160,.95)"; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = "rgba(160,175,165,.95)"; g.lineWidth = 3.4;
+    g.lineJoin = "round";
+    MOBA_PATHS.forEach(function (pts) {
+      var side = pts[3].x < 0 ? -1 : 1;
+      var off = MOBA_ROAD.halfOuter + MOBA_BOUNDS.wallThick / 2;
+      g.beginPath();
+      g.moveTo(mx(side * MOBA_BOUNDS.wallX), mz(MOBA_BOUNDS.wallZ));
+      for (var wi = 2; wi <= pts.length - 3; wi++)
+        g.lineTo(mx(pts[wi].x + side * off), mz(pts[wi].z));
+      g.lineTo(mx(side * MOBA_BOUNDS.wallX), mz(-MOBA_BOUNDS.wallZ));
+      g.stroke();
+    });
+    [-MOBA_BOUNDS.wallZ, MOBA_BOUNDS.wallZ].forEach(function (wz) {
+      g.beginPath();
+      g.moveTo(mx(-MOBA_BOUNDS.wallX), mz(wz));
+      g.lineTo(mx(MOBA_BOUNDS.wallX), mz(wz));
+      g.stroke();
+    });
     /* caverna central + somente as duas rotas em C */
     g.fillStyle = "rgba(74,61,53,.95)";
     g.beginPath();
