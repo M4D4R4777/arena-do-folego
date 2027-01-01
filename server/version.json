@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.13.6 Vale na tela: corrige render abortado por material compartilhado com cor por instancia (Vale marrom), remove ilha flutuante e volta piso/muro retos, camera livre do dono em FPS com olhar livre. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "6cbf7af83cefc2cdb097ccca0e783e394a9f9eab9b31b2062fba10c7187acc2e",
-  "version": 64,
-  "versionName": "3.13.6"
+  "notes": "v3.13.7 muro na pista: muro de pedra grossa (3,8m) acompanhando a borda externa das duas pistas em C do Vale, sem faixa verde entre pista e muro, diagonais fechando os cantos e perimetro norte/sul; colisao acompanha a curva. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "f303d4449ac4bed411a290d947a89021aedfe941cb276076f2eb06913580f16b",
+  "version": 65,
+  "versionName": "3.13.7"
 }
