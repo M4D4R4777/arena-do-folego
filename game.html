@@ -1917,7 +1917,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.7 · muro na pista</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.13.8 · mato leve</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -10894,7 +10894,18 @@
   var obstacles = []; /* círculos {x,z,r}: cristal e pilares */
   var walls = [];     /* segmentos {x1,z1,x2,z2,r}: paredes retas/curvadas */
   var wallMeshes = []; /* meshes dos muros p/ culling no Cerco */
-  var bushes = [];    /* matos {x,z,rx,rz,group,mats} */
+  var bushes = [];    /* matos {x,z,rx,rz,group,mats,leafMat} */
+  /* Visual do arbusto baixo detalhado (v3.13.4). Fica no escopo
+     externo de propósito: buildArena constrói o mato e
+     updateBushState lê playerOpacity a cada frame. Na v3.13.7
+     esta constante vivia dentro de buildArena e updateBushState
+     lançava ReferenceError a cada frame com o jogador no mato,
+     abortando o resto do frame — o "trava horrores" do Daniel. */
+  var BUSH_VISUAL = { centerY: 0.78, centerScaleY: 0.92,
+    centerSpread: 1.28, clusterBaseY: 0.52, clusterStepY: 0.18,
+    clusterScaleY: 0.50, clusterSpread: 1.18, flowerY: 1.28,
+    topY: 1.91, playerOpacity: 0.42,
+    clustersMobile: 11, clustersDesktop: 15 };
   /* ===== VALE DAS DUAS CURVAS (v3.10.0) =====
      Uma única fonte de geometria para textura do piso, muros,
      rotas das tropas, bots, minimapa e objetivos: bases norte/sul,
@@ -12214,11 +12225,8 @@
        clusters, galhos, ramos e flores), textura compartilhada e
        culling do grupo preservados. Regra de esconder/névoa não
        muda; próprio/aliado lê pelo arbusto translúcido. */
-    var BUSH_VISUAL = { centerY: 0.78, centerScaleY: 0.92,
-      centerSpread: 1.28, clusterBaseY: 0.52, clusterStepY: 0.18,
-      clusterScaleY: 0.50, clusterSpread: 1.18, flowerY: 1.28,
-      topY: 1.91, playerOpacity: 0.42,
-      clustersMobile: 11, clustersDesktop: 15 };
+    /* BUSH_VISUAL mora no escopo externo (ver declaração junto de
+       bushes): updateBushState também lê a constante. */
     var leafClusterGeo = new THREE.IcosahedronGeometry(1, 0);
     var leafSprigGeo = new THREE.ConeGeometry(0.34, 1, 5);
     var branchGeo = new THREE.CylinderGeometry(0.045, 0.09, 1, 5);
@@ -12244,7 +12252,10 @@
       var branches = new THREE.InstancedMesh(branchGeo, branchMat, sideCount);
       var sprigs = new THREE.InstancedMesh(leafSprigGeo, leafMat, sprigCount);
       var flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerCount);
-      clusters.castShadow = true;
+      /* sombra do mato só fora do celular, igual às árvores:
+         cluster instanciado no mapa de sombra a cada frame
+         alternado não paga o custo no S20 (v3.13.8) */
+      clusters.castShadow = !IS_MOBILE;
       var greens = theme.bushGreens.map(function (gc) { return new THREE.Color(gc); });
       var flowerCols = theme.flowers.map(function (fc2) { return new THREE.Color(fc2); });
       var seed = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
@@ -12329,8 +12340,8 @@
         group.add(mesh);
       });
       mapGroup.add(group);
-      bushes.push({ x: x, z: z, rx: rx, rz: rz, group: group, mats: mats, op: 1,
-        visualTopY: BUSH_VISUAL.topY });
+      bushes.push({ x: x, z: z, rx: rx, rz: rz, group: group, mats: mats,
+        leafMat: leafMat, op: 1, visualTopY: BUSH_VISUAL.topY });
     }
     BUSH_SPOTS.forEach(function (b) { addBush(b[0], b[1], b[2], b[3]); });
 
@@ -16458,11 +16469,16 @@
         var op = f.inBush && f.bush === b ? BUSH_VISUAL.playerOpacity : 1;
         if (b.op === op) return;
         b.op = op;
-        /* fora da emboscada o mato é opaco: sem custo de transparência */
-        b.mats.forEach(function (m) {
-          m.opacity = op;
-          m.transparent = op < 1;
-        });
+        /* Só as folhas ficam translúcidas pro jogador se enxergar:
+           galhos e flores seguem opacos (menos fragmento
+           transparente empilhado na tela) e fora da emboscada o
+           mato volta opaco, sem custo de transparência. Trocar
+           transparent/opacity não recompila programa no Three:
+           só muda a lista de desenho e o uniform. */
+        if (b.leafMat) {
+          b.leafMat.opacity = op;
+          b.leafMat.transparent = op < 1;
+        }
       });
     }
   }
