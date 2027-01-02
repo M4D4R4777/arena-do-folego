@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.14.3 martelo Sculta: o Berserk empunha o martelo de guerra real gerado no Sculta (GLB embutido no game.html, 2.640 tris, 8 materiais fundidos), socket na mao, face no plano do golpe, fallback procedural se o GLB falhar. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "6a1403125404c4451608e480ed8be648256901611284a3ad8a2f9d955265e067",
-  "version": 71,
-  "versionName": "3.14.3"
+  "notes": "v3.14.4 Berserk Sculta: modelo inteiro aprovado (partida 14.945 tris, lobby 31.948, 36 ossos, 9 animacoes) embutido no game.html, martelo acompanha a mao ate o impacto no chao, fallback procedural + martelo v3.14.3. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "572e3c9e3caa7ae7c1414f658169b04ece19e4d742a26df81e8318a8f3beeb76",
+  "version": 72,
+  "versionName": "3.14.4"
 }
