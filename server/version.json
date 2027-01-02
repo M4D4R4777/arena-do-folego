@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.14.4 Berserk Sculta: modelo inteiro aprovado (partida 14.945 tris, lobby 31.948, 36 ossos, 9 animacoes) embutido no game.html, martelo acompanha a mao ate o impacto no chao, fallback procedural + martelo v3.14.3. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "572e3c9e3caa7ae7c1414f658169b04ece19e4d742a26df81e8318a8f3beeb76",
-  "version": 72,
-  "versionName": "3.14.4"
+  "notes": "v3.14.5 abertura leve: splash imediato com status, GLBs embutidos como texto inerte sob demanda, Google/rede fora do caminho critico, login/contas/progresso/APK preservados. Atualizacao automatica via GitHub Pages.",
+  "sha256": "1d33517824f3420f49452522c47b3809d67cdcc81515d6a7b7be3058bcd08701",
+  "version": 73,
+  "versionName": "3.14.5"
 }
