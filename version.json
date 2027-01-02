@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.14.2 monstros nas quinas: camps lobo/golem encostados nas quatro quinas internas da arena central, guardioes Brasa/Mare nas bordas norte/sul do centro, miolo da luta, cura central e entradas livres. Atualizacao automatica do APK via GitHub Pages.",
-  "sha256": "bb90cc33e04e1eb0acc1b4a5102e0678634f7127edfc350078a14b2c483fe506",
-  "version": 70,
-  "versionName": "3.14.2"
+  "notes": "v3.14.3 martelo Sculta: o Berserk empunha o martelo de guerra real gerado no Sculta (GLB embutido no game.html, 2.640 tris, 8 materiais fundidos), socket na mao, face no plano do golpe, fallback procedural se o GLB falhar. Atualizacao automatica do APK via GitHub Pages.",
+  "sha256": "6a1403125404c4451608e480ed8be648256901611284a3ad8a2f9d955265e067",
+  "version": 71,
+  "versionName": "3.14.3"
 }
