@@ -1334,14 +1334,14 @@
   }
   #shopMissing b { color:#fde047; }
   .skinCharChip { position:relative; }
-  .chipBadge {
+   .chipBadge { white-space:nowrap; font-size:8.5px;
     position:absolute; right:2px; bottom:2px; z-index:2; pointer-events:none;
     font-size:9px; font-weight:900; line-height:1; padding:2.5px 5px; border-radius:999px;
     background:rgba(8,12,28,.88); border:1px solid rgba(255,255,255,.35); color:#e2e8f0;
   }
-  #screenVault .chipBadge { color:#99f6e4; border-color:rgba(94,234,212,.6); }
+  #screenVault  .chipBadge { white-space:nowrap; font-size:8.5px; color:#99f6e4; border-color:rgba(94,234,212,.6); }
   #screenVault .chipBadge.zero { color:#8fa1c7; border-color:rgba(255,255,255,.22); }
-  #screenShop .chipBadge { color:#fde047; border-color:rgba(250,204,21,.6); }
+  #screenShop  .chipBadge { white-space:nowrap; font-size:8.5px; color:#fde047; border-color:rgba(250,204,21,.6); }
   #screenShop .chipBadge.done { color:#042f2e; background:#5eead4; border-color:#5eead4; }
   .skinCard .cardBadge {
     display:inline-block; font-size:9.5px; font-weight:900; letter-spacing:.08em;
@@ -1805,6 +1805,11 @@
     .buildDetail { font-size: 11.5px; padding: 7px 10px; margin-top: 8px; min-height: 36px; }
   }
 
+  #screenShop:not([hidden]) { display:flex; flex-direction:column; }
+  #screenShop .panelHead { order:1; } #screenShop #vaultHero { order:2; }
+  #screenShop .screenHint { order:3; } #shopMissing { order:4; }
+  #shopCharRow { order:5; } #shopGrid { order:6; } #shopMsg { order:7; }
+  #screenShop .priceGuide { order:8; margin-top:10px; } #redeemBox { order:9; }
   @media (prefers-reduced-motion: reduce) {
     #btnAbility.ready { animation: none; }
     .feedItem { animation: none; }
@@ -1832,6 +1837,11 @@
   #bootRetry { margin-top:12px; border:0; border-radius:999px; padding:10px 18px;
     background:#ffd23f; color:#451a03; font:900 13px "Sora",system-ui,sans-serif; cursor:pointer; }
   #bootRetry[hidden] { display:none; }
+  #screenShop:not([hidden]) { display:flex; flex-direction:column; }
+  #screenShop .panelHead { order:1; } #screenShop #vaultHero { order:2; }
+  #screenShop .screenHint { order:3; } #shopMissing { order:4; }
+  #shopCharRow { order:5; } #shopGrid { order:6; } #shopMsg { order:7; }
+  #screenShop .priceGuide { order:8; margin-top:10px; } #redeemBox { order:9; }
   @media (prefers-reduced-motion: reduce) { #bootSplash,.bootFill{transition:none} }
 
   /* ---------- Fase 2 botões + Fase 3 lobby/menu ---------- */
@@ -1888,6 +1898,99 @@
     #menuBtns { width:min(248px,36cqw); }
     .emoteAct { min-height:40px; }
   }
+
+  /* ===== Fase 4: seleção/cofre/loja (meta 10, mínimo 7) ===== */
+  #screenChar .panelHead, #screenVault .panelHead, #screenShop .panelHead { margin-bottom:7px; }
+  #screenChar .panelHead h2, #screenVault .panelHead h2, #screenShop .panelHead h2 { font-size:clamp(20px,3cqw,26px); }
+  #screenChar .backBtn, #screenVault .backBtn, #screenShop .backBtn { width:38px; height:38px; border-radius:12px; }
+  #screenChar .goldChip, #screenVault .goldChip, #screenShop .goldChip { font-size:13px; padding:4px 10px 4px 6px; }
+  #charTools { display:flex; align-items:center; gap:6px; margin:0 0 7px; }
+  #charSearch { flex:1 1 118px; min-width:0; min-height:36px; border-radius:11px; padding:7px 10px;
+    border:1px solid rgba(255,255,255,.22); background:rgba(2,6,23,.55); color:#fff;
+    font:inherit; font-size:12.5px; font-weight:700; outline:none; }
+  #charSearch::placeholder { color:#8fa1c7; }
+  #charSearch:focus { border-color:#5eead4; box-shadow:0 0 0 2px rgba(94,234,212,.25); }
+  .charFilter { flex:none; min-height:36px; padding:6px 7px; border-radius:11px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:#cbd5e1;
+    font:inherit; font-size:11.5px; font-weight:900; }
+  .charFilter.sel { background:#ffd23f; border-color:#ffd23f; color:#451a03; }
+  #charSummary { flex:none; font-size:10.5px; font-weight:900; color:#99f6e4; white-space:nowrap; }
+  #charGrid { gap:6px; }
+  .charCard { min-height:68px; padding:5px 2px 5px; border-radius:12px; content-visibility:auto; }
+  .charCard .miniWrap, .charCard .mini { height:40px; }
+  .charCard .nm { font-size:9.3px; letter-spacing:-.02em; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .charCard .tp { display:none; }
+  .charCard.locked .mini { filter:grayscale(.45) brightness(.82); }
+  .charCard .lockTag { top:3px; right:3px; font-size:9.5px; padding:1.5px 5px; }
+  .charCard .selTag { position:absolute; top:3px; left:3px; z-index:2; width:18px; height:18px;
+    display:none; place-items:center; border-radius:50%; background:#ffd23f; color:#451a03;
+    font-size:12px; font-weight:900; box-shadow:0 2px 7px rgba(0,0,0,.4); }
+  .charCard.sel .selTag { display:grid; }
+  .charCard .skinTag { position:absolute; left:3px; bottom:3px; z-index:2; font-size:9px; font-weight:900;
+    padding:1.5px 5px; border-radius:999px; background:rgba(2,6,23,.82); color:#99f6e4;
+    border:1px solid rgba(94,234,212,.45); }
+  .charCard[hidden] { display:none; }
+  .charCard:focus-visible, .charFilter:focus-visible, .skinCharChip:focus-visible,
+  .skinAction:focus-visible, #charVaultBtn:focus-visible, #charShopBtn:focus-visible,
+  #btnTestAnim:focus-visible, #btnUnlock:focus-visible { outline:3px solid #5eead4; outline-offset:2px; }
+  #charDetail { margin-top:9px; padding:11px 12px; gap:12px; border-radius:15px; }
+  #detailName { font-size:clamp(22px,3.6cqw,30px); }
+  #charQuick { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:9px; }
+  #charVaultBtn, #charShopBtn { min-height:42px; border-radius:12px; cursor:pointer; padding:7px 10px;
+    font:inherit; font-size:12.5px; font-weight:900; color:#ecfeff; text-align:left; }
+  #charVaultBtn { background:linear-gradient(160deg,rgba(15,118,110,.75),rgba(19,78,74,.65));
+    border:1.5px solid rgba(94,234,212,.55); }
+  #charShopBtn { background:linear-gradient(160deg,rgba(124,58,237,.72),rgba(76,29,149,.65));
+    border:1.5px solid rgba(250,204,21,.5); }
+  #charVaultBtn small, #charShopBtn small { display:block; font-size:10.5px; font-weight:700; opacity:.86; margin-top:1px; }
+  #btnTestAnim { min-height:40px; font-size:12.5px; }
+  #unlockBar { margin-top:8px; padding:8px 10px; }
+  #btnUnlock { min-height:42px; padding:8px 13px; font-size:13px; }
+  /* Cofre/Loja: herói e textos compactos, skins aparecem sem rolar tanto */
+  #vaultHero { padding:9px 12px; margin-bottom:8px; border-radius:15px; }
+  #vaultHeroName { font-size:clamp(20px,2.7cqw,27px); }
+  #vaultHeroTitle { font-size:11px; margin-top:2px; }
+  #vaultHeroStats, #vaultHeroBuilds { font-size:11px; line-height:1.4; margin-top:3px; }
+  #screenVault .screenHint, #screenShop .screenHint { font-size:11.5px; line-height:1.4; margin-bottom:8px; }
+  #vaultProgress, #shopMissing { margin-bottom:8px; padding:8px 11px; border-radius:14px; }
+  #vaultProgress .cpHead b { font-size:18px; }
+  #vaultProgress .cpBar { height:8px; margin-top:5px; }
+  #vaultProgress .cpRar { margin-top:6px; }
+  .skinCharRow { position:sticky; top:-1px; z-index:5; gap:5px; margin:0 -2px 9px; padding:5px 2px;
+    background:linear-gradient(180deg,rgba(9,13,28,.97),rgba(9,13,28,.9)); border-radius:0 0 13px 13px; }
+  .skinCharChip { width:42px; height:52px; border-radius:12px; }
+  .skinCharChip img { height:46px; }
+  .skinGrid { gap:8px; }
+  .skinCard { padding:8px 10px 8px 7px; border-radius:14px; }
+  .skinCard .miniSkinWrap { width:62px; }
+  .skinCard .miniSkin { height:82px; }
+  .skinCard .skName { font-size:13.5px; }
+  .skinCard .skFx { min-height:0; font-size:11px; }
+  .skinAction { min-height:40px; font-size:12.5px; border-radius:11px; }
+  .priceTag { font-size:18px; margin-top:5px; }
+  #redeemBox { padding:9px 11px; margin-bottom:8px; border-radius:14px; }
+  #redeemBox h3 { font-size:15px; margin:0 0 3px; }
+  #redeemBox p { font-size:11.5px; line-height:1.4; margin:0 0 7px; }
+  #redeemInput, #btnRedeem { min-height:40px; }
+  .priceGuide { margin-bottom:8px; gap:5px; }
+  .priceGuide span { font-size:10.5px; padding:3px 8px; }
+  @container (max-width:640px) {
+    #charTools { flex-wrap:wrap; }
+    #charSearch { flex-basis:100%; }
+    #charSummary { margin-left:auto; }
+    .charCard .miniWrap, .charCard .mini { height:36px; }
+    .skinCharChip { width:40px; height:50px; }
+    .skinCharChip img { height:44px; }
+  }
+  #screenShop:not([hidden]) { display:flex; flex-direction:column; }
+  #screenShop .panelHead { order:1; } #screenShop #vaultHero { order:2; }
+  #screenShop .screenHint { order:3; } #shopMissing { order:4; }
+  #shopCharRow { order:5; } #shopGrid { order:6; } #shopMsg { order:7; }
+  #screenShop .priceGuide { order:8; margin-top:10px; } #redeemBox { order:9; }
+  @media (prefers-reduced-motion: reduce) {
+    .charCard, .skinCard, .skinCharChip { transition:none; }
+    .charCard:hover, .charCard.sel, .skinCard:hover, .skinCharChip.sel { transform:none; }
+  }
 </style>
 </head>
 <body class="inLobby screen-menu">
@@ -1917,7 +2020,7 @@
       <div class="bootSub">Preparando sua conta e o lobby…</div>
       <div class="bootTrack" aria-hidden="true"><div class="bootFill" id="bootFill"></div></div>
       <div class="bootStatus" id="bootStatus">Abrindo o jogo…</div>
-      <div class="bootVersion">v3.14.6 · lobby limpo</div>
+      <div class="bootVersion">v3.14.7 · seleção leve</div>
       <button id="bootRetry" type="button" hidden>RECARREGAR</button>
     </div>
   </div>
@@ -2043,7 +2146,7 @@
       <div id="menuHero">
         <div id="menuCharName">Voltaje</div>
         <div id="menuCharSkin">Visual padrão</div>
-        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.14.6 · lobby limpo</div>
+        <div id="menuVersion" style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#93a4c8;margin-top:4px">v3.14.7 · seleção leve</div>
       </div>
       <nav id="menuBtns" aria-label="Menu principal">
         <button class="menuBtn play" id="btnMenuPlay" type="button">
@@ -2097,6 +2200,14 @@
       <!-- Passo 2: personagem -->
       <section id="screenChar" class="screenSection" hidden aria-label="Escolha seu personagem">
         <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Escolha seu lutador</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
+        <div id="charTools" aria-label="Buscar e filtrar lutadores">
+          <input id="charSearch" type="search" autocomplete="off" placeholder="Buscar lutador" aria-label="Buscar lutador">
+          <button class="charFilter sel" type="button" data-char-filter="all" aria-pressed="true">Todos</button>
+          <button class="charFilter" type="button" data-char-filter="free" aria-pressed="false">Meus</button>
+          <button class="charFilter" type="button" data-char-filter="magic" aria-pressed="false">Mágicos</button>
+          <button class="charFilter" type="button" data-char-filter="physical" aria-pressed="false">Físicos</button>
+          <span id="charSummary" role="status"></span>
+        </div>
         <div id="charGrid" role="listbox" aria-label="Escolha seu personagem"></div>
         <div id="unlockBar" hidden>
           <span id="unlockTxt"></span>
@@ -2123,7 +2234,10 @@
           <button id="btnTestAnim">▶ Ver animação da habilidade</button>
         </div>
       </div>
-        <button id="charSkinLine" type="button"></button>
+        <div id="charQuick">
+          <button id="charVaultBtn" type="button">COFRE<small id="charSkinLine">Skin equipada</small></button>
+          <button id="charShopBtn" type="button">LOJA<small>Provar e comprar skins</small></button>
+        </div>
         <div id="buildEditorChar"></div>
       </section>
 
@@ -2162,7 +2276,7 @@
       <!-- Loja -->
       <section id="screenShop" class="screenSection" hidden aria-label="Loja de skins">
         <div class="panelHead"><button class="backBtn" type="button" data-back aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Loja de skins</h2><span class="goldChip"><span class="coin"></span><b class="goldVal">0</b><small>ouro</small></span></div>
-        <p class="screenHint">Skins compradas com <b>ouro ganho jogando</b> — ou resgate um <b>código de presente</b> aqui em cima. Toque numa skin pra <b>provar no boneco</b> antes de comprar.</p>
+        <p class="screenHint">Skins compradas com <b>ouro ganho jogando</b> — ou resgate um <b>código de presente</b> no fim da loja. Toque numa skin pra <b>provar no boneco</b> antes de comprar.</p>
         <div id="redeemBox" aria-label="Resgatar código">
           <h3>🎁 Resgatar código</h3>
           <p>Ganhou um código de presente? Cola aqui — ele vale <b>uma vez só</b>
@@ -40059,6 +40173,9 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
       btn.className = "charCard" + (i === selectedIdx ? " sel" : "") +
         (locked ? " locked" : "");
       btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", i === selectedIdx ? "true" : "false");
+      btn.dataset.search = (ch.name + " " + ch.title + " " + roleOf(ch).label + " " +
+        ch.type + " " + (ch.element || "físico") + " " + ch.weapon).toLowerCase();
       btn.setAttribute("aria-label", ch.name + ", " + ch.title + ", função " +
         roleOf(ch).label + (locked
           ? ", bloqueado — desbloqueia por " + fighterPrice(ch) + " de ouro"
@@ -40066,10 +40183,13 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
             " de mana, habilidade " + ch.abiName));
       var hex = "#" + ("000000" + ch.color.toString(16)).slice(-6);
       btn.style.setProperty("--char", hex);
-      btn.innerHTML = '<span class="miniWrap"><img class="mini portrait" alt="" data-portrait="' + i + "|" +
+      var ownedSkins = (profile.owned[ch.id] || []).length;
+      btn.innerHTML = '<span class="selTag" aria-hidden="true">✓</span>' +
+        '<span class="miniWrap"><img class="mini portrait" alt="" loading="lazy" decoding="async" data-portrait="' + i + "|" +
         equippedSkinIdx(ch.id) + '" src="' + fighterPortrait(i, equippedSkinIdx(ch.id)) +
         '"><span class="elemBadge">' + charBadge(ch) +
         '</span></span>' +
+        (ownedSkins ? '<span class="skinTag">' + ownedSkins + '/4 skins</span>' : "") +
         (locked ? '<span class="lockTag">🔒 ' + fmtGold(fighterPrice(ch)) + "</span>" : "") +
         '<span class="nm">' + ch.name + '</span><span class="tp">' +
         roleOf(ch).label + (ch.element ? " · " + ch.element : "") + "</span>";
@@ -40078,6 +40198,37 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
     });
   }
   renderCharGrid();
+  /* Fase 4: busca/filtro só esconde cards; não reconstrói grade,
+     não cria modelo e mantém um único boneco animado na vitrine. */
+  var charFilterMode = "all";
+  function applyCharFilter() {
+    var q = ($("charSearch").value || "").trim().toLowerCase();
+    var shown = 0;
+    Array.prototype.forEach.call(charGrid.children, function (el, i) {
+      var ch = CHARS[i];
+      var okFilter = charFilterMode === "all" ||
+        (charFilterMode === "free" && isFighterUnlocked(ch)) ||
+        (charFilterMode === "magic" && !!ch.element) ||
+        (charFilterMode === "physical" && !ch.element);
+      var okSearch = !q || (el.dataset.search || "").indexOf(q) >= 0;
+      el.hidden = !(okFilter && okSearch);
+      if (!el.hidden) shown++;
+    });
+    $("charSummary").textContent = shown + " de " + CHARS.length +
+      " · " + unlockedFighterCount() + " seus";
+  }
+  $("charSearch").addEventListener("input", applyCharFilter);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-char-filter]"), function (b) {
+    b.addEventListener("click", function () {
+      charFilterMode = b.getAttribute("data-char-filter");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-char-filter]"), function (x) {
+        var on = x === b; x.classList.toggle("sel", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      applyCharFilter();
+    });
+  });
+  applyCharFilter();
   /* barra de desbloqueio do lutador selecionado (provar pode,
      jogar só depois de desbloquear com o ouro das partidas) */
   function refreshUnlockBar() {
@@ -40112,7 +40263,7 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
     unlockFighter(ch);
     saveProfile();
     refreshGoldUI();
-    renderCharGrid();
+    renderCharGrid(); applyCharFilter();
     refreshUnlockBar();
     refreshModeUI();
     lobbyModels[selectedIdx].abiT = 0;
@@ -40137,6 +40288,7 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
     setLobbySkin(i, previewSkinIdx);
     Array.prototype.forEach.call(charGrid.children, function (el, j) {
       el.classList.toggle("sel", j === i);
+      el.setAttribute("aria-selected", j === i ? "true" : "false");
     });
     $("detailName").textContent = ch.name;
     $("detailName").style.color = "#" + ("000000" + ch.color.toString(16)).slice(-6);
@@ -40634,8 +40786,8 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
   function updateCharSkinLine() {
     var ch = CHARS[selectedIdx];
     var sk = skinDef(selectedIdx, equippedSkinIdx(ch.id));
-    $("charSkinLine").innerHTML = "Skin equipada: <b>" + sk.name + "</b>" +
-      (sk.rarity ? " (" + RARITIES[sk.rarity].name + ")" : "") + " — trocar no Cofre ›";
+    $("charSkinLine").textContent = "Skin: " + sk.name +
+      (sk.rarity ? " · " + RARITIES[sk.rarity].name : " · padrão");
   }
   function showScreen(name) {
     if (typeof stopPreview === "function") stopPreview();
@@ -40675,7 +40827,7 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
     layoutLobby();
     var sc = $("lobbyScroll"); if (sc) sc.scrollTop = 0;
   }
-  function previewSkin(skinIdx, kind) {
+  function previewSkin(skinIdx, kind, skipRender) {
     previewSkinIdx = skinIdx;
     setLobbySkin(selectedIdx, skinIdx);
     var lm = lobbyModels[selectedIdx];
@@ -40684,7 +40836,16 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
     lobbyFx.burst(lobbyGroup.position.x, 2.3 + lobbyGroup.position.y, 1.4, sk.color, 26, 5.5, 0.6, 5.5);
     lobbyFx.ring(lobbyGroup.position.x, 0.62 + lobbyGroup.position.y, 1.4, sk.accent, 3.8, 0.55);
     beep(660 + skinIdx * 90, 0.1, "triangle", 0.045, 990 + skinIdx * 90);
-    renderSkinScreen(kind);
+    if (!skipRender) renderSkinScreen(kind);
+    else {
+      updateVaultHero();
+      var grid = $(kind === "vault" ? "vaultGrid" : "shopGrid");
+      Array.prototype.forEach.call(grid.children, function (card) {
+        var img = card.querySelector("img[data-portrait]");
+        var si = img ? +img.getAttribute("data-portrait").split("|")[1] : -1;
+        card.classList.toggle("preview", si === skinIdx);
+      });
+    }
   }
   function updateVaultHero() {
     var ch = CHARS[selectedIdx];
@@ -40751,6 +40912,7 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
       var b = document.createElement("button");
       b.type = "button";
       b.className = "skinCharChip" + (i === selectedIdx ? " sel" : "");
+      b.setAttribute("aria-pressed", i === selectedIdx ? "true" : "false");
       b.style.setProperty("--char", hexCss(c.color));
       var have = (profile.owned[c.id] || []).length;
       var badge = kind === "vault"
@@ -40758,8 +40920,8 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
         : (have >= 4 ? '<span class="chipBadge done">✓</span>'
                      : '<span class="chipBadge">falta ' + (4 - have) + "</span>");
       var fighterLocked = !isFighterUnlocked(c);
-      b.innerHTML = '<img alt="" data-thumb="' + i + "|" + equippedSkinIdx(c.id) +
-        '" src="' + THUMB_PLACEHOLDER + '">' + badge +
+      b.innerHTML = '<img class="portrait" alt="" loading="lazy" decoding="async" data-portrait="' + i + "|" +
+        equippedSkinIdx(c.id) + '" src="' + fighterPortrait(i, equippedSkinIdx(c.id)) + '">' + badge +
         (fighterLocked ? '<span class="chipLock" title="Lutador bloqueado">🔒</span>' : "");
       b.title = c.name + " — " + c.title +
         (fighterLocked ? " · lutador bloqueado (" + fmtGold(fighterPrice(c)) +
@@ -40767,7 +40929,10 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
         ? " · você tem " + have + " de 4 skins"
         : have >= 4 ? " · coleção completa" : " · faltam " + (4 - have) + " skins");
       b.setAttribute("aria-label", (kind === "vault" ? "Ver suas skins de " : "Comprar skins de ") + c.name);
-      b.addEventListener("click", function () { selectChar(i, false); previewSkin(equippedSkinIdx(c.id), kind); });
+      b.addEventListener("click", function () {
+        /* selectChar já redesenha Cofre/Loja; preview sem segundo render */
+        selectChar(i, false); previewSkin(equippedSkinIdx(c.id), kind, true);
+      });
       row.appendChild(b);
     });
     var grid = $(kind === "vault" ? "vaultGrid" : "shopGrid");
@@ -40816,14 +40981,14 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
         }
         card.style.setProperty("--skin", hexCss(sk.color));
         card.innerHTML =
-          '<span class="miniSkinWrap"><img class="miniSkin" alt="" data-thumb="' +
-          selectedIdx + "|" + skinIdx + '" src="' + THUMB_PLACEHOLDER + '"></span>' +
+          '<span class="miniSkinWrap"><img class="miniSkin portrait" alt="" loading="lazy" decoding="async" data-portrait="' +
+          selectedIdx + "|" + skinIdx + '" src="' + fighterPortrait(selectedIdx, skinIdx) + '"></span>' +
           '<span class="skinInfo"><span><span class="rarityTag r' + skinIdx + '">' +
           RARITIES[skinIdx].name + "</span>" + badgeHtml + "</span>" +
           '<span class="skName">' + ch.name + " " + (skinIdx ? sk.name : "Padrão") + "</span>" +
           '<span class="skFx">' + RARITIES[skinIdx].fx + "</span>" +
           priceHtml + actionHtml + "</span>";
-        card.addEventListener("click", function () { previewSkin(skinIdx, kind); });
+        card.addEventListener("click", function () { previewSkin(skinIdx, kind, true); });
         var btn = card.querySelector(".skinAction");
         btn.addEventListener("click", function (e) {
           e.stopPropagation();
@@ -40873,7 +41038,7 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
           } else {
             msg.textContent = "Faltam " + fmtGold(sk.price - profile.gold) +
               " de ouro — jogue partidas pra juntar (kills e vitória pagam mais), " +
-              "ou resgate um código de presente aqui em cima.";
+              "ou resgate um código de presente no fim da loja.";
             beep(220, 0.12, "square", 0.04);
             previewSkin(skinIdx, kind);
           }
@@ -40888,7 +41053,8 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
         "As que comprar na Loja ou resgatar por código aparecem aqui na sua coleção.";
       grid.appendChild(empty);
     }
-    fillThumbs(row); fillThumbs(grid);
+    /* Fase 4: retratos SVG em cache; nenhuma miniatura 3D é
+       construída no Cofre/Loja e só o boneco da vitrine anima. */
     refreshGoldUI();
   }
   /* ================= EDITOR DE BUILDS =================
@@ -41462,7 +41628,8 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
   $("btnMenuShop").addEventListener("click", function () { beep(760, 0.09, "triangle", 0.05, 1100); showScreen("shop"); });
   $("btnToChar").addEventListener("click", function () { beep(700, 0.09, "triangle", 0.05, 980); showScreen("char"); });
   $("btnVaultShop").addEventListener("click", function () { showScreen("shop"); });
-  $("charSkinLine").addEventListener("click", function () { showScreen("vault"); });
+  $("charVaultBtn").addEventListener("click", function () { showScreen("vault"); });
+  $("charShopBtn").addEventListener("click", function () { showScreen("shop"); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function (b) {
     b.addEventListener("click", function () {
       beep(520, 0.08, "triangle", 0.04, 380);
@@ -46893,8 +47060,8 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
       w.title = (f.isPlayer ? "Você · " : "") + f.ch.name +
         (f.builds && f.builds.length ? " · Builds: " + buildNames(f.builds) : "");
       w.innerHTML = '<span class="tIcon" style="background:' + color + '">' +
-        '<img alt="" data-thumb="' + CHARS.indexOf(f.ch) + "|" + equippedSkinIdx(f.ch.id) +
-        '" src="' + THUMB_PLACEHOLDER + '"></span>' +
+        '<img class="portrait" alt="" data-portrait="' + CHARS.indexOf(f.ch) + "|" +
+        equippedSkinIdx(f.ch.id) + '" src="' + fighterPortrait(CHARS.indexOf(f.ch), equippedSkinIdx(f.ch.id)) + '"></span>' +
         '<span class="tHp"><i></i></span><span class="tRespawn" hidden></span>';
       if (!f.isPlayer && !isAlly(player, f)) {
         w.classList.add("lockable");
@@ -46925,7 +47092,6 @@ abJHlTC+wxexs2sUorM5Knw/R5UwvsMXsbNrFKKzOSp8Pw==
         chip(f, f.ch.name.charAt(0), "#" + ("000000" + f.ch.color.toString(16)).slice(-6));
       });
     }
-    fillThumbs(box);
     updateTopIcons();
   }
   function updateTopIcons() {
