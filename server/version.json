@@ -2,8 +2,8 @@
   "game": "arena-do-folego",
   "gameUrl": "https://M4D4R4777.github.io/arena-do-folego/game.html",
   "minShellVersion": "1.0.0",
-  "notes": "v3.14.6 lobby limpo: botoes abertura/login/menu menores, aviso do lobby em pilula pequena, perfil/ping legivel, emotes com alvo de toque maior. Fase 2 e Fase 3 julgadas pelo plugin. Atualizacao automatica via GitHub Pages.",
-  "sha256": "59f43d9b582c6a59064382ff27c4f59789d7b0f512bff2c253113ba6741ecafa",
-  "version": 74,
-  "versionName": "3.14.6"
+  "notes": "v3.14.7 selecao leve: busca/filtros, cards compactos, Cofre/Loja com retratos estaticos em cache sem miniaturas 3D, um boneco animado, botoes menores. Fase 4 julgada pelo plugin, meta 10 minimo 7. Atualizacao automatica via GitHub Pages.",
+  "sha256": "99ebc3b2d1124553060c88858155354ba0db85c8aa4c7a41998e7a7256465040",
+  "version": 75,
+  "versionName": "3.14.7"
 }
